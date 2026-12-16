@@ -22,12 +22,46 @@ internal static class NvdaLauncher
         }
     }
 
+    // NVDA can be running with speech turned off (synth set to
+    // noSpeech in its config). Voice guidance prompts about that.
+    public static bool IsSpeechOff()
+    {
+        try
+        {
+            var config = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "nvda", "nvda.ini");
+            if (!File.Exists(config))
+            {
+                return false;
+            }
+
+            foreach (var line in File.ReadLines(config))
+            {
+                var trimmed = line.Trim();
+                if (trimmed.StartsWith("synth", StringComparison.OrdinalIgnoreCase) &&
+                    trimmed.Contains("noSpeech", StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+        }
+        catch
+        {
+            // Treat unknown as speech on.
+        }
+
+        return false;
+    }
+
     // Returns a spoken result, or null when NVDA was already on.
     public static string? EnsureRunning()
     {
         if (IsRunning())
         {
-            return null;
+            return IsSpeechOff()
+                ? "NVDA is running but its speech is off. Press NVDA plus S to turn speech on, so web content can be read."
+                : null;
         }
 
         var path = FindNvdaPath();
