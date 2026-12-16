@@ -12,12 +12,29 @@ namespace AccessNote;
 // main menu, files, notes, documents, settings, and the rest.
 internal static class VoiceGuidanceListSpeaker
 {
+    private static bool _attached;
+
     public static void Attach(DependencyObject root, Func<AppSettings?> settings)
     {
-        foreach (var listBox in FindListBoxes(root))
+        if (_attached)
         {
-            listBox.SelectionChanged += (_, _) => SpeakSelection(listBox, settings);
+            return;
         }
+
+        _attached = true;
+        // A class handler catches every list in the app, including
+        // screens that are collapsed at startup and lists created
+        // later, which walking the visual tree missed.
+        EventManager.RegisterClassHandler(
+            typeof(ListBox),
+            System.Windows.Controls.Primitives.Selector.SelectionChangedEvent,
+            new SelectionChangedEventHandler((sender, _) =>
+            {
+                if (sender is ListBox listBox)
+                {
+                    SpeakSelection(listBox, settings);
+                }
+            }));
     }
 
     private static void SpeakSelection(ListBox listBox, Func<AppSettings?> settings)
@@ -27,7 +44,7 @@ internal static class VoiceGuidanceListSpeaker
             return;
         }
 
-        if (!listBox.IsKeyboardFocusWithin || listBox.SelectedItem is null)
+        if (!listBox.IsVisible || listBox.SelectedItem is null)
         {
             return;
         }
