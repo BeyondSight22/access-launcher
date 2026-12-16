@@ -4,6 +4,9 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -27,6 +30,9 @@ internal sealed class FilesModule
     private TextBox? _searchBox;
     private Action<string>? _announce;
     private bool _showingSearchResults;
+    private string? _pendingDeletePath;
+    private string? _clipboardPath;
+    private bool _clipboardIsCut;
 
     // Null means the drives list is showing.
     private string? _currentFolder;
@@ -63,6 +69,11 @@ internal sealed class FilesModule
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
+        if (key != Key.Delete)
+        {
+            _pendingDeletePath = null;
+        }
+
         if (key == Key.N && modifiers.HasFlag(ModifierKeys.Control))
         {
             // Jump straight to the Access Notes folder.
@@ -116,6 +127,36 @@ internal sealed class FilesModule
             return true;
         }
 
+        if (key == Key.Delete)
+        {
+            DeleteSelected();
+            return true;
+        }
+
+        if (key == Key.F2)
+        {
+            RenameSelected();
+            return true;
+        }
+
+        if (key == Key.C && modifiers.HasFlag(ModifierKeys.Control))
+        {
+            CopySelected(cut: false);
+            return true;
+        }
+
+        if (key == Key.X && modifiers.HasFlag(ModifierKeys.Control))
+        {
+            CopySelected(cut: true);
+            return true;
+        }
+
+        if (key == Key.V && modifiers.HasFlag(ModifierKeys.Control))
+        {
+            PasteHere();
+            return true;
+        }
+
         if (key == Key.Enter)
         {
             OpenSelected();
@@ -142,6 +183,298 @@ internal sealed class FilesModule
 
         return false;
     }
+
+
+    private FileEntry? SelectedEntry()
+    {
+        var index = _filesList?.SelectedIndex ?? -1;
+        return index >= 0 && index < _entries.Count ? _entries[index] : null;
+    }
+
+    private void DeleteSelected()
+    {
+        var entry = SelectedEntry();
+        if (entry == null || _currentFolder == null)
+        {
+            _announce?.Invoke("Nothing to delete here.");
+            return;
+        }
+
+        if (_pendingDeletePath != entry.FullPath)
+        {
+            _pendingDeletePath = entry.FullPath;
+            _announce?.Invoke(
+                $"Press Delete again to move {entry.Name} to the Recycle Bin. Any other key cancels.");
+            return;
+        }
+
+        _pendingDeletePath = null;
+        if (MoveToRecycleBin(entry.FullPath))
+        {
+            _announce?.Invoke($"{entry.Name} moved to the Recycle Bin.");
+            RefreshKeepingPlace();
+        }
+        else
+        {
+            _announce?.Invoke($"Could not delete {entry.Name}. It may be in use.");
+        }
+    }
+
+    private void RenameSelected()
+    {
+        var entry = SelectedEntry();
+        if (entry == null || _currentFolder == null)
+        {
+            _announce?.Invoke("Nothing to rename here.");
+            return;
+        }
+
+        var newName = ShowRenameDialog(entry.Name);
+        if (string.IsNullOrWhiteSpace(newName) || newName == entry.Name)
+        {
+            _announce?.Invoke("Rename cancelled.");
+            _filesList?.Focus();
+            return;
+        }
+
+        if (newName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        {
+            _announce?.Invoke("That name has characters Windows does not allow. Rename cancelled.");
+            _filesList?.Focus();
+            return;
+        }
+
+        var destination = Path.Combine(Path.GetDirectoryName(entry.FullPath)!, newName);
+        if (File.Exists(destination) || Directory.Exists(destination))
+        {
+            _announce?.Invoke($"Something named {newName} already exists here. Rename cancelled.");
+            _filesList?.Focus();
+            return;
+        }
+
+        try
+        {
+            if (entry.IsFolder)
+            {
+                Directory.Move(entry.FullPath, destination);
+            }
+            else
+            {
+                File.Move(entry.FullPath, destination);
+            }
+
+            _announce?.Invoke($"Renamed to {newName}.");
+            RefreshKeepingPlace(newName);
+        }
+        catch
+        {
+            _announce?.Invoke($"Could not rename {entry.Name}. It may be in use.");
+            _filesList?.Focus();
+        }
+    }
+
+    private static string? ShowRenameDialog(string currentName)
+    {
+        var box = new TextBox { Text = currentName, FontSize = 18, Margin = new Thickness(12) };
+        AutomationProperties.SetName(box, "New name");
+        var dialog = new Window
+        {
+            Title = "Rename",
+            Width = 420,
+            Height = 140,
+            Content = box,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Owner = Application.Current?.MainWindow
+        };
+        string? result = null;
+        box.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter)
+            {
+                result = box.Text.Trim();
+                dialog.DialogResult = true;
+            }
+            else if (e.Key == Key.Escape)
+            {
+                dialog.DialogResult = false;
+            }
+        };
+        dialog.Loaded += (_, _) =>
+        {
+            box.Focus();
+            var dot = currentName.LastIndexOf('.');
+            box.Select(0, dot > 0 ? dot : currentName.Length);
+        };
+        return dialog.ShowDialog() == true ? result : null;
+    }
+
+    private void CopySelected(bool cut)
+    {
+        var entry = SelectedEntry();
+        if (entry == null || _currentFolder == null)
+        {
+            _announce?.Invoke("Nothing to copy here.");
+            return;
+        }
+
+        _clipboardPath = entry.FullPath;
+        _clipboardIsCut = cut;
+        try
+        {
+            var files = new System.Collections.Specialized.StringCollection { entry.FullPath };
+            Clipboard.SetFileDropList(files);
+        }
+        catch
+        {
+            // Internal clipboard still works for paste in Access Files.
+        }
+
+        _announce?.Invoke(cut
+            ? $"{entry.Name} cut. Go to a folder and press Control V to move it there."
+            : $"{entry.Name} copied. Go to a folder and press Control V to paste it there.");
+    }
+
+    private void PasteHere()
+    {
+        if (_clipboardPath == null)
+        {
+            _announce?.Invoke("Nothing copied yet. Press Control C on a file or folder first.");
+            return;
+        }
+
+        if (_currentFolder == null)
+        {
+            _announce?.Invoke("Open a folder first, then paste.");
+            return;
+        }
+
+        var name = Path.GetFileName(_clipboardPath.TrimEnd(
+            Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        var destination = UniqueDestination(Path.Combine(_currentFolder, name));
+        try
+        {
+            var isFolder = Directory.Exists(_clipboardPath);
+            if (_clipboardIsCut)
+            {
+                if (isFolder)
+                {
+                    Directory.Move(_clipboardPath, destination);
+                }
+                else
+                {
+                    File.Move(_clipboardPath, destination);
+                }
+
+                _announce?.Invoke($"Moved {name} here.");
+                _clipboardPath = null;
+                _clipboardIsCut = false;
+            }
+            else
+            {
+                if (isFolder)
+                {
+                    CopyFolder(_clipboardPath, destination);
+                }
+                else
+                {
+                    File.Copy(_clipboardPath, destination);
+                }
+
+                _announce?.Invoke($"Pasted {Path.GetFileName(destination)} here.");
+            }
+
+            RefreshKeepingPlace(Path.GetFileName(destination));
+        }
+        catch
+        {
+            _announce?.Invoke($"Could not paste {name} here.");
+        }
+    }
+
+    private static string UniqueDestination(string destination)
+    {
+        if (!File.Exists(destination) && !Directory.Exists(destination))
+        {
+            return destination;
+        }
+
+        var folder = Path.GetDirectoryName(destination)!;
+        var stem = Path.GetFileNameWithoutExtension(destination);
+        var extension = Path.GetExtension(destination);
+        for (var i = 2; ; i++)
+        {
+            var candidate = Path.Combine(folder, $"{stem} ({i}){extension}");
+            if (!File.Exists(candidate) && !Directory.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+    }
+
+    private static void CopyFolder(string source, string destination)
+    {
+        Directory.CreateDirectory(destination);
+        foreach (var file in Directory.EnumerateFiles(source))
+        {
+            File.Copy(file, Path.Combine(destination, Path.GetFileName(file)));
+        }
+
+        foreach (var folder in Directory.EnumerateDirectories(source))
+        {
+            CopyFolder(folder, Path.Combine(destination, Path.GetFileName(folder)));
+        }
+    }
+
+    private void RefreshKeepingPlace(string? selectName = null)
+    {
+        var index = _filesList?.SelectedIndex ?? 0;
+        if (_currentFolder == null)
+        {
+            ShowDrives();
+            return;
+        }
+
+        ShowFolder(_currentFolder, announce: false);
+        if (_filesList == null || _entries.Count == 0)
+        {
+            return;
+        }
+
+        var target = selectName == null
+            ? Math.Min(index, _entries.Count - 1)
+            : Math.Max(0, _entries.FindIndex(e =>
+                string.Equals(e.Name, selectName, StringComparison.OrdinalIgnoreCase)));
+        _filesList.SelectedIndex = target;
+        _filesList.Focus();
+    }
+
+    // Moves a file or folder to the Recycle Bin, like Windows Explorer.
+    private static bool MoveToRecycleBin(string path)
+    {
+        var operation = new ShFileOpStruct
+        {
+            WFunc = 3, // FO_DELETE
+            PFrom = path + '\0' + '\0',
+            FFlags = 0x40 | 0x10 | 0x400 // allow undo, no confirmation, no error UI
+        };
+        return ShFileOperation(ref operation) == 0;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct ShFileOpStruct
+    {
+        public IntPtr Hwnd;
+        public uint WFunc;
+        [MarshalAs(UnmanagedType.LPWStr)] public string PFrom;
+        [MarshalAs(UnmanagedType.LPWStr)] public string? PTo;
+        public ushort FFlags;
+        public bool FAnyOperationsAborted;
+        public IntPtr HNameMappings;
+        [MarshalAs(UnmanagedType.LPWStr)] public string? LpszProgressTitle;
+    }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern int ShFileOperation(ref ShFileOpStruct fileOp);
 
     private void OpenSelected()
     {
