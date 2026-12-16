@@ -24,7 +24,7 @@ internal static class MailAddressResolver
 
         if (IsEmailAddress(text))
         {
-            return $"mailto:{text}";
+            return $"https://mail.google.com/mail/?view=cm&fs=1&to={Uri.EscapeDataString(text)}";
         }
 
         var looksLikeDomain =

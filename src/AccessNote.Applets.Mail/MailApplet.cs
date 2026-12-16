@@ -30,7 +30,7 @@ internal sealed class MailApplet : IApplet
         id: AppletId.Mail,
         label: "Access Mail",
         screenHintText: "Access Mail.",
-        helpText: "Access Mail. Up and Down move through compose and mail services, Enter opens the selected choice, Control L types an email address to write to that person or words to search Gmail, F6 switches between address box and list, Escape returns to the main menu. Mail sites open in your web browser.");
+        helpText: "Access Mail. Up and Down move through compose and mail services, Enter opens the selected choice, Control L types an email address to write to that person or words to search Gmail, F6 cycles email box, services list, and mail page, Alt Left goes back, Alt Right goes forward, F5 reloads, Control Home returns to the services list, Control T announces the page title, Escape returns to the main menu. Mail opens here in Access Mail, not in a separate browser.");
 
     public void Enter()
     {
@@ -38,6 +38,8 @@ internal sealed class MailApplet : IApplet
         _module.Enter(
             _screenView.AddressBoxControl,
             _screenView.SitesListControl,
+            _screenView.StatusTextControl,
+            _screenView.WebViewControl,
             _announceHint);
     }
 
