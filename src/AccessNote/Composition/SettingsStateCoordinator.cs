@@ -58,6 +58,7 @@ internal sealed class SettingsStateCoordinator
         {
             timer.Stop();
             (_announceAlways ?? _announce)(message);
+            SpeakWithWindowsSpeech(message);
         };
         timer.Start();
     }
@@ -68,5 +69,28 @@ internal sealed class SettingsStateCoordinator
             _settingsSession.Current.AnnounceHintsOnScreenOpen,
             _announce,
             message);
+    }
+
+    // Belt and braces: NVDA live-region announcements at startup
+    // proved unreliable on Kenneth's machine, so the greeting is
+    // also spoken with built-in Windows speech.
+    private static void SpeakWithWindowsSpeech(string message)
+    {
+        try
+        {
+            var voiceType = Type.GetTypeFromProgID("SAPI.SpVoice");
+            if (voiceType is null)
+            {
+                return;
+            }
+
+            dynamic voice = Activator.CreateInstance(voiceType)!;
+            // 1 = speak asynchronously.
+            voice.Speak(message, 1);
+        }
+        catch
+        {
+            // Speech is a fallback; the live region already fired.
+        }
     }
 }

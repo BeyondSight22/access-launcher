@@ -35,9 +35,10 @@ internal sealed class StartupFlowCoordinator
         if (_host.TryResolveStartApplet(_host.GetStartScreen(), out var appletId))
         {
             _host.OpenApplet(appletId);
-            return;
         }
 
+        // The greeting plays on every start, whichever screen
+        // the app opens on.
         _host.AnnounceHomeScreenHint();
     }
 }
