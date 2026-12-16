@@ -32,7 +32,8 @@ internal static class MainWindowCompositionRoot
             notesSortPolicy: notesSortPolicy,
             hintAnnouncementPolicy: hintAnnouncementPolicy,
             errorNotifier: errorNotifier,
-            announce: statusAnnouncer.Announce);
+            announce: statusAnnouncer.Announce,
+            announceAlways: statusAnnouncer.AnnounceAlways);
         var notesModule = NotesFeatureFactory.CreateModule(core, shell, notes, navigation, statusAnnouncer, errorNotifier, notesDialogs, settingsState);
         var soundService = new SoundService(
             soundsDirectory: System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "sounds"),

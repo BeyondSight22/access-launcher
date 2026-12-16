@@ -11,19 +11,22 @@ internal sealed class SettingsStateCoordinator
     private readonly HintAnnouncementPolicy _hintAnnouncementPolicy;
     private readonly ErrorNotifier _errorNotifier;
     private readonly Action<string> _announce;
+    private readonly Action<string>? _announceAlways;
 
     public SettingsStateCoordinator(
         SettingsSession settingsSession,
         NotesSortPolicy notesSortPolicy,
         HintAnnouncementPolicy hintAnnouncementPolicy,
         ErrorNotifier errorNotifier,
-        Action<string> announce)
+        Action<string> announce,
+        Action<string>? announceAlways = null)
     {
         _settingsSession = settingsSession;
         _notesSortPolicy = notesSortPolicy;
         _hintAnnouncementPolicy = hintAnnouncementPolicy;
         _errorNotifier = errorNotifier;
         _announce = announce;
+        _announceAlways = announceAlways;
     }
 
     public void TryLoadSettings()
@@ -50,11 +53,11 @@ internal sealed class SettingsStateCoordinator
     // Announcing it immediately at load meant it was never heard.
     public void AnnounceGreeting(string message)
     {
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1200) };
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
         timer.Tick += (_, _) =>
         {
             timer.Stop();
-            _announce(message);
+            (_announceAlways ?? _announce)(message);
         };
         timer.Start();
     }

@@ -16,13 +16,24 @@ internal sealed class StatusAnnouncer
         _shouldRaiseLiveRegion = shouldRaiseLiveRegion ?? throw new ArgumentNullException(nameof(shouldRaiseLiveRegion));
     }
 
-    public void Announce(string message)
+    public void Announce(string message) => Announce(message, force: false);
+
+    // For the startup greeting: always raise the live region,
+    // even if status announcements are turned off in settings,
+    // and raise it assertively so NVDA speaks it.
+    public void AnnounceAlways(string message) => Announce(message, force: true);
+
+    private void Announce(string message, bool force)
     {
         var normalizedMessage = AnnouncementTextPolicy.Normalize(message);
         _statusText.Text = normalizedMessage;
         AutomationProperties.SetName(_statusText, normalizedMessage);
+        if (force)
+        {
+            AutomationProperties.SetLiveSetting(_statusText, AutomationLiveSetting.Assertive);
+        }
 
-        if (!_shouldRaiseLiveRegion())
+        if (!force && !_shouldRaiseLiveRegion())
         {
             return;
         }
