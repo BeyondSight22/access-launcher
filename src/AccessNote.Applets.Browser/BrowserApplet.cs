@@ -30,7 +30,7 @@ internal sealed class BrowserApplet : IApplet
         id: AppletId.Browser,
         label: "Access Browser",
         screenHintText: "Access Browser.",
-        helpText: "Access Browser. Up and Down move through quick sites, Enter opens the selected site, Control L types an address or search words, F6 switches between address box and list, Escape returns to the main menu. Pages open in your web browser.");
+        helpText: "Access Browser. Pages load inside Access Launcher. Up and Down move through quick sites, Enter opens the selected site here, Control L types an address or search words, F6 cycles address box, quick sites, and page, Alt Left goes back, Alt Right goes forward, F5 reloads, Control Home goes to quick sites, Control T announces the page title, Escape returns to the main menu.");
 
     public void Enter()
     {
@@ -38,6 +38,8 @@ internal sealed class BrowserApplet : IApplet
         _module.Enter(
             _screenView.AddressBoxControl,
             _screenView.SitesListControl,
+            _screenView.StatusTextControl,
+            _screenView.WebViewControl,
             _announceHint);
     }
 

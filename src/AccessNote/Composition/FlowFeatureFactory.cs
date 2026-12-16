@@ -47,7 +47,7 @@ internal static class FlowFeatureFactory
             resolveStartApplet: appletRegistry.ResolveStartAppletId,
             showHomeScreen: () => screenRouter.ShowHomeScreen(0, shouldAnnounce: false),
             openApplet: screenRouter.OpenApplet,
-            announceHomeScreenHint: () => settingsState.AnnounceHint(GetHomeScreenDefaultHint(mainMenuEntries)));
+            announceHomeScreenHint: () => settingsState.AnnounceGreeting(GetHomeScreenDefaultHint(mainMenuEntries)));
         return new StartupFlowCoordinator(host);
     }
 

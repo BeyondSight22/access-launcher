@@ -1,16 +1,21 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Diagnostics;
+using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
 
 namespace AccessNote;
 
-// Access Browser v1: quick sites plus an address/search box.
-// Pages open in the default Windows web browser (Edge on Braillemer),
-// where NVDA already knows how to read them. No embedded browser yet.
+// Access Browser: pages load inside Access Launcher using the
+// Windows WebView2 (Edge) engine, so NVDA reads the page without
+// opening Chrome or Edge as a separate app.
 internal sealed class BrowserModule
 {
     private static readonly IReadOnlyList<QuickSite> QuickSites =
@@ -23,39 +28,58 @@ internal sealed class BrowserModule
         new("NFB Newsline", "https://nfb.org/programs-services/nfb-newsline")
     ];
 
-    private readonly ObservableCollection<string> _displayItems = new();
-
     private TextBox? _addressBox;
     private ListBox? _sitesList;
-    private Action<string>? _announce;
+    private TextBlock? _statusText;
+    private WebView2? _webView;
+    private Action<string> _announce = _ => { };
+    private bool _initialized;
+    private string? _pendingUrl;
 
-    public void Enter(TextBox addressBox, ListBox sitesList, Action<string> announce)
+    public void Enter(
+        TextBox addressBox,
+        ListBox sitesList,
+        TextBlock statusText,
+        WebView2 webView,
+        Action<string> announce)
     {
         _addressBox = addressBox;
         _sitesList = sitesList;
+        _statusText = statusText;
+        _webView = webView;
         _announce = announce;
-        _sitesList.ItemsSource = _displayItems;
-
-        _displayItems.Clear();
-        foreach (var site in QuickSites)
+        _sitesList.ItemsSource = QuickSites.Select(site => site.Name).ToList();
+        if (_sitesList.SelectedIndex < 0)
         {
-            _displayItems.Add(site.Name);
+            _sitesList.SelectedIndex = 0;
         }
 
-        _sitesList.SelectedIndex = _displayItems.Count > 0 ? 0 : -1;
-        _sitesList.Focus();
-        _announce(BrowserAnnouncementText.Opened(_displayItems.Count, _displayItems.FirstOrDefault()));
+        _ = EnsureInitializedAsync();
+        if (_webView.CoreWebView2 is not null)
+        {
+            _webView.Focus();
+            _announce($"Access Browser. {PageTitle()}");
+        }
+        else
+        {
+            _sitesList.Focus();
+            SetStatus("Access Browser. Choose a quick site and press Enter, or press Control L and type an address.");
+        }
     }
 
     public void RestoreFocus()
     {
-        _sitesList?.Focus();
+        if (_webView?.CoreWebView2 is not null)
+        {
+            _webView.Focus();
+        }
+        else
+        {
+            _sitesList?.Focus();
+        }
     }
 
-    public bool CanLeave()
-    {
-        return true;
-    }
+    public bool CanLeave() => true;
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
@@ -67,96 +91,214 @@ internal sealed class BrowserModule
 
         if (key == Key.F6)
         {
-            if (_addressBox?.IsKeyboardFocused == true)
+            CycleFocus();
+            return true;
+        }
+
+        if (key == Key.Enter && _addressBox?.IsKeyboardFocused == true)
+        {
+            NavigateToAddressBox();
+            return true;
+        }
+
+        if (key == Key.Enter && _sitesList?.IsKeyboardFocused == true)
+        {
+            var index = _sitesList.SelectedIndex;
+            if (index >= 0 && index < QuickSites.Count)
             {
-                _sitesList?.Focus();
-            }
-            else
-            {
-                FocusAddressBox();
+                Navigate(QuickSites[index].Url, QuickSites[index].Name);
             }
 
             return true;
         }
 
-        if (_addressBox?.IsKeyboardFocused == true)
+        if (key == Key.Left && modifiers.HasFlag(ModifierKeys.Alt))
         {
-            if (key == Key.Enter)
+            if (_webView?.CoreWebView2?.CanGoBack == true)
             {
-                OpenTypedAddress();
-                return true;
+                _webView.GoBack();
+                SetStatus("Going back.");
+            }
+            else
+            {
+                SetStatus("No previous page.");
             }
 
-            if (key == Key.Escape)
-            {
-                _sitesList?.Focus();
-                return true;
-            }
-
-            return false;
+            return true;
         }
 
-        if (key == Key.Enter)
+        if (key == Key.Right && modifiers.HasFlag(ModifierKeys.Alt))
         {
-            OpenSelectedSite();
+            if (_webView?.CoreWebView2?.CanGoForward == true)
+            {
+                _webView.GoForward();
+                SetStatus("Going forward.");
+            }
+            else
+            {
+                SetStatus("No next page.");
+            }
+
+            return true;
+        }
+
+        if (key == Key.F5 || (key == Key.R && modifiers.HasFlag(ModifierKeys.Control)))
+        {
+            _webView?.Reload();
+            SetStatus("Reloading page.");
+            return true;
+        }
+
+        if (key == Key.Home && modifiers.HasFlag(ModifierKeys.Control))
+        {
+            _sitesList?.Focus();
+            SetStatus("Quick sites.");
+            return true;
+        }
+
+        if (key == Key.T && modifiers.HasFlag(ModifierKeys.Control))
+        {
+            SetStatus(PageTitle());
             return true;
         }
 
         return false;
     }
 
+    private async Task EnsureInitializedAsync()
+    {
+        if (_initialized || _webView is null)
+        {
+            return;
+        }
+
+        _initialized = true;
+        try
+        {
+            var userDataFolder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "AccessLauncher", "Browser");
+            var environment = await CoreWebView2Environment.CreateAsync(
+                userDataFolder: userDataFolder);
+            await _webView.EnsureCoreWebView2Async(environment);
+            var core = _webView.CoreWebView2;
+            core.NavigationStarting += (_, args) =>
+                SetStatus($"Loading {args.Uri}");
+            core.NavigationCompleted += (_, args) =>
+            {
+                if (_addressBox is not null)
+                {
+                    _addressBox.Text = core.Source;
+                }
+
+                SetStatus(args.IsSuccess
+                    ? $"Loaded. {PageTitle()}"
+                    : $"The page could not load. {args.WebErrorStatus}");
+                _webView.Focus();
+            };
+            core.DocumentTitleChanged += (_, _) =>
+            {
+                if (_addressBox is not null)
+                {
+                    _addressBox.Text = core.Source;
+                }
+            };
+            core.NewWindowRequested += (_, args) =>
+            {
+                // Keep links inside Access Browser instead of
+                // opening a separate browser window.
+                args.Handled = true;
+                Navigate(args.Uri, null);
+            };
+
+            if (_pendingUrl is not null)
+            {
+                var url = _pendingUrl;
+                _pendingUrl = null;
+                core.Navigate(url);
+            }
+        }
+        catch (Exception ex)
+        {
+            _initialized = false;
+            SetStatus($"Access Browser could not start. The Microsoft Edge WebView2 runtime may be missing. {ex.Message}");
+        }
+    }
+
+    private void NavigateToAddressBox()
+    {
+        var input = _addressBox?.Text;
+        var url = BrowserAddressResolver.Resolve(input);
+        if (url is null)
+        {
+            SetStatus("Type an address or search words first.");
+            return;
+        }
+
+        Navigate(url, BrowserAddressResolver.IsSearch(input) ? $"Searching for {input?.Trim()}" : null);
+    }
+
+    private void Navigate(string url, string? label)
+    {
+        SetStatus(label is null ? $"Loading {url}" : $"Loading {label}.");
+        if (_webView?.CoreWebView2 is { } core)
+        {
+            core.Navigate(url);
+            _webView.Focus();
+        }
+        else
+        {
+            _pendingUrl = url;
+            _ = EnsureInitializedAsync();
+        }
+    }
+
+    private string PageTitle()
+    {
+        var title = _webView?.CoreWebView2?.DocumentTitle;
+        return string.IsNullOrWhiteSpace(title) ? "No page loaded yet." : title;
+    }
+
     private void FocusAddressBox()
     {
-        if (_addressBox == null)
+        if (_addressBox is null)
         {
             return;
         }
 
         _addressBox.Focus();
         _addressBox.SelectAll();
-        _announce?.Invoke(BrowserAnnouncementText.AddressPrompt());
     }
 
-    private void OpenSelectedSite()
+    private void CycleFocus()
     {
-        var index = _sitesList?.SelectedIndex ?? -1;
-        if (index < 0 || index >= QuickSites.Count)
+        if (_addressBox?.IsKeyboardFocused == true)
         {
-            return;
+            _sitesList?.Focus();
         }
-
-        var site = QuickSites[index];
-        OpenUrl(site.Url, BrowserAnnouncementText.OpeningSite(site.Name), site.Name);
+        else if (_sitesList?.IsKeyboardFocused == true)
+        {
+            _webView?.Focus();
+        }
+        else
+        {
+            FocusAddressBox();
+        }
     }
 
-    private void OpenTypedAddress()
+    private void SetStatus(string message)
     {
-        var typed = _addressBox?.Text.Trim() ?? string.Empty;
-        var url = BrowserAddressResolver.Resolve(typed);
-        if (url == null)
+        if (_statusText is not null)
         {
-            _announce?.Invoke(BrowserAnnouncementText.AddressPrompt());
-            return;
+            _statusText.Text = message;
+            AutomationProperties.SetName(_statusText, message);
+            var peer = FrameworkElementAutomationPeer.FromElement(_statusText)
+                       ?? FrameworkElementAutomationPeer.CreatePeerForElement(_statusText);
+            peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
         }
 
-        var announcement = BrowserAddressResolver.IsSearch(typed)
-            ? BrowserAnnouncementText.Searching(typed)
-            : BrowserAnnouncementText.OpeningSite(typed);
-        OpenUrl(url, announcement, typed);
+        _announce(message);
     }
-
-    private void OpenUrl(string url, string announcement, string displayName)
-    {
-        try
-        {
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-            _announce?.Invoke(announcement);
-        }
-        catch
-        {
-            _announce?.Invoke(BrowserAnnouncementText.OpenFailed(displayName));
-        }
-    }
-
-    private sealed record QuickSite(string Name, string Url);
 }
+
+internal sealed record QuickSite(string Name, string Url);

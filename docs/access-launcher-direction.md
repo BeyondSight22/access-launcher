@@ -147,3 +147,13 @@ check (may need a separate spell-check module if not built in).
   Delete twice removes; events in Documents\Access Calendar\
   events.txt, old database events migrate once. All Boo15mario
   menu apps now rewritten.
+- Access Browser embedded (2026-12-16, v0.7.0): pages load
+  inside Access Launcher with WebView2, no Chrome/Edge window;
+  quick sites, Control L address/search, F6 cycles address/sites/
+  page, Alt arrows back/forward, F5 reload, Control Home quick
+  sites, Control T page title; new-window links stay inside.
+  Chat and Mail still open in the default browser for now.
+- Greeting fix (2026-12-16, v0.7.0): "Welcome to Braillemer.
+  Access Launcher." now announced after a 1.2 second delay so
+  NVDA finishes the window/focus announcement first; Kenneth
+  reported no greeting in v0.6.0.
