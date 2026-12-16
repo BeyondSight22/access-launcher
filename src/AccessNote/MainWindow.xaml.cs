@@ -41,7 +41,18 @@ public partial class MainWindow : Window
 
         // Notify about Access Launcher updates at startup; the
         // user is prompted before anything is installed.
-        _ = UpdateService.CheckAsync(manual: false);
+        // Check after the greeting so the update prompt does not
+        // talk over it or open behind the main window.
+        var updateTimer = new System.Windows.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(4)
+        };
+        updateTimer.Tick += (_, _) =>
+        {
+            updateTimer.Stop();
+            _ = UpdateService.CheckAsync(manual: false);
+        };
+        updateTimer.Start();
     }
 
     private void OnClosing(object? sender, CancelEventArgs e)

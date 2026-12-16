@@ -70,6 +70,11 @@ internal static class UpdateService
                 return;
             }
 
+            MessageBox.Show(
+                $"Downloading Access Launcher {update.Version}. This can take a minute. Press OK to start.",
+                "Software Update",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
             await DownloadAndInstallAsync(update).ConfigureAwait(true);
         }
         finally
@@ -110,28 +115,36 @@ internal static class UpdateService
                 ?? Path.Combine(installDir, "Access Launcher.exe");
             var exeName = Path.GetFileName(currentExe);
 
-            // The script waits for this process to exit, copies the
-            // new files over the install folder, and relaunches.
-            var scriptPath = Path.Combine(workDir, "apply-update.bat");
+            // A PowerShell helper waits for this process to exit,
+            // copies the new files over the install folder, and
+            // relaunches. The old batch script could wait forever
+            // because its tasklist search matched other processes.
+            var logPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "AccessLauncher", "update.log");
+            Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
+            var scriptPath = Path.Combine(workDir, "apply-update.ps1");
+            string Quote(string value) => "'" + value.Replace("'", "''") + "'";
             var script = string.Join("\r\n",
-                "@echo off",
-                $"set PID={Environment.ProcessId}",
-                ":wait",
-                "tasklist /FI \"PID eq %PID%\" | find \"%PID%\" >nul",
-                "if not errorlevel 1 (",
-                "  timeout /t 1 /nobreak >nul",
-                "  goto wait",
-                ")",
-                $"xcopy /E /Y /I \"{sourceDir}\\*\" \"{installDir}\\\" >nul",
-                $"if exist \"{Path.Combine(installDir, Path.GetFileName(newExe))}\" ren \"{Path.Combine(installDir, Path.GetFileName(newExe))}\" \"{exeName}\" 2>nul",
-                $"start \"\" \"{currentExe}\"",
+                "$ErrorActionPreference = 'Continue'",
+                $"$log = {Quote(logPath)}",
+                "try {",
+                $"  Wait-Process -Id {Environment.ProcessId} -Timeout 120 -ErrorAction SilentlyContinue",
+                "  Start-Sleep -Seconds 1",
+                $"  Copy-Item -Path {Quote(Path.Combine(sourceDir, "*"))} -Destination {Quote(installDir)} -Recurse -Force",
+                $"  \"$(Get-Date) Updated to {update.Version}\" | Out-File -FilePath $log -Append",
+                "} catch {",
+                "  \"$(Get-Date) Update failed: $_\" | Out-File -FilePath $log -Append",
+                "}",
+                $"Start-Process -FilePath {Quote(currentExe)}",
                 "");
             await File.WriteAllTextAsync(scriptPath, script).ConfigureAwait(true);
 
             Process.Start(new ProcessStartInfo
             {
-                FileName = scriptPath,
-                UseShellExecute = true,
+                FileName = "powershell.exe",
+                Arguments = $"-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{scriptPath}\"",
+                UseShellExecute = false,
                 CreateNoWindow = true,
                 WindowStyle = ProcessWindowStyle.Hidden
             });

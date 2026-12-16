@@ -80,6 +80,7 @@ public static class UpdateChecker
                     : null;
                 if (name is not null &&
                     name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) &&
+                    !name.Contains("Setup", StringComparison.OrdinalIgnoreCase) &&
                     asset.TryGetProperty("browser_download_url", out var urlElement))
                 {
                     downloadUrl = urlElement.GetString();
