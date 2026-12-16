@@ -26,6 +26,7 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string SpeechVoiceKey = "speech_voice";
     private const string SpeechRateKey = "speech_rate";
     private const string SpeechVolumeKey = "speech_volume";
+    private const string ScreenReaderKey = "screen_reader";
 
     private readonly string _databasePath;
 
@@ -127,6 +128,12 @@ public sealed class SettingsStorage : ISettingsStorage
             settings.SpeechVolume = speechVolume;
         }
 
+        if (values.TryGetValue(ScreenReaderKey, out var screenReaderValue) &&
+            !string.IsNullOrWhiteSpace(screenReaderValue))
+        {
+            settings.ScreenReader = screenReaderValue;
+        }
+
         return settings;
     }
 
@@ -151,6 +158,7 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, SpeechVoiceKey, settings.SpeechVoice);
         UpsertSetting(connection, transaction, SpeechRateKey, settings.SpeechRate.ToString());
         UpsertSetting(connection, transaction, SpeechVolumeKey, settings.SpeechVolume.ToString());
+        UpsertSetting(connection, transaction, ScreenReaderKey, settings.ScreenReader);
 
         transaction.Commit();
     }

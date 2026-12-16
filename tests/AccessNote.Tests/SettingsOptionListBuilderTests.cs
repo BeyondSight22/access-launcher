@@ -14,7 +14,7 @@ public sealed class SettingsOptionListBuilderTests
         var resetCalled = false;
         var builder = new SettingsOptionListBuilder(session, () => resetCalled = true);
 
-        var options = builder.Build(categoryIndex: 6);
+        var options = builder.Build(categoryIndex: 7);
 
         var reset = Assert.Single(options, option => option.Label == "Reset settings to defaults");
         reset.ChangeBy?.Invoke(1);

@@ -49,6 +49,8 @@ public sealed class AppSettings
 
     public int SpeechVolume { get; set; } = 100;
 
+    public string ScreenReader { get; set; } = "NVDA";
+
     public AppSettings Clone()
     {
         return new AppSettings
@@ -64,7 +66,8 @@ public sealed class AppSettings
             VoiceGuidanceEnabled = VoiceGuidanceEnabled,
             SpeechVoice = SpeechVoice,
             SpeechRate = SpeechRate,
-            SpeechVolume = SpeechVolume
+            SpeechVolume = SpeechVolume,
+            ScreenReader = ScreenReader
         };
     }
 
@@ -83,6 +86,7 @@ public sealed class AppSettings
         SpeechVoice = source.SpeechVoice;
         SpeechRate = source.SpeechRate;
         SpeechVolume = source.SpeechVolume;
+        ScreenReader = source.ScreenReader;
     }
 
     public static AppSettings CreateDefault()
@@ -100,7 +104,8 @@ public sealed class AppSettings
             VoiceGuidanceEnabled = false,
             SpeechVoice = string.Empty,
             SpeechRate = 0,
-            SpeechVolume = 100
+            SpeechVolume = 100,
+            ScreenReader = "NVDA"
         };
     }
 }

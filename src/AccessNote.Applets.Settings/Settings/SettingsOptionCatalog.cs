@@ -16,8 +16,9 @@ internal static class SettingsOptionCatalog
     // key input is figured out.
     public static IReadOnlyList<string> Categories { get; } =
     [
+        "General",
         "Speech Settings",
-        "Braille (unavailable)",
+        "Braille",
         "Wi-Fi",
         "Bluetooth",
         "Airplane Mode",
@@ -37,14 +38,15 @@ internal static class SettingsOptionCatalog
 
         return categoryIndex switch
         {
-            0 => GetSpeechOptions(draft),
-            1 => GetBrailleUnavailableOptions(),
-            2 => GetWifiOptions(),
-            3 => GetBluetoothOptions(),
-            4 => GetAirplaneModeOptions(),
-            5 => GetSoftwareUpdateOptions(),
-            6 => GetControlPanelOptions(draft, resetToDefaults, availableThemeNames ?? DefaultThemeNames),
-            7 => GetAboutDeviceOptions(),
+            0 => GetGeneralOptions(draft),
+            1 => GetSpeechOptions(draft),
+            2 => GetBrailleOptions(draft),
+            3 => GetWifiOptions(),
+            4 => GetBluetoothOptions(),
+            5 => GetAirplaneModeOptions(),
+            6 => GetSoftwareUpdateOptions(),
+            7 => GetControlPanelOptions(draft, resetToDefaults, availableThemeNames ?? DefaultThemeNames),
+            8 => GetAboutDeviceOptions(),
             _ => Enumerable.Empty<SettingsOptionEntry>()
         };
     }
@@ -67,7 +69,8 @@ internal static class SettingsOptionCatalog
                left.VoiceGuidanceEnabled == right.VoiceGuidanceEnabled &&
                string.Equals(left.SpeechVoice, right.SpeechVoice, StringComparison.Ordinal) &&
                left.SpeechRate == right.SpeechRate &&
-               left.SpeechVolume == right.SpeechVolume;
+               left.SpeechVolume == right.SpeechVolume &&
+               string.Equals(left.ScreenReader, right.ScreenReader, StringComparison.Ordinal);
     }
 
     private static IEnumerable<SettingsOptionEntry> GetControlPanelAppOptions(AppSettings draft, IReadOnlyList<string> themeNames)
@@ -453,11 +456,53 @@ internal static class SettingsOptionCatalog
         }
     }
 
-    private static IEnumerable<SettingsOptionEntry> GetBrailleUnavailableOptions()
+    private static IEnumerable<SettingsOptionEntry> GetGeneralOptions(AppSettings draft)
     {
-        // Marked unavailable for now: values cannot be changed.
         return
         [
+            new SettingsOptionEntry
+            {
+                Label = "Screen reader",
+                Hint = "Left and Right to choose your screen reader. Braille and other screen settings open in this screen reader's settings. Save settings to apply.",
+                GetValue = () => draft.ScreenReader,
+                ChangeBy = delta =>
+                    draft.ScreenReader = CycleString(ScreenReaderSettings.Choices, draft.ScreenReader, delta)
+            },
+            new SettingsOptionEntry
+            {
+                Label = "Open screen reader settings",
+                Hint = "Press Enter to open the chosen screen reader's settings.",
+                GetValue = () => draft.ScreenReader,
+                ChangeBy = _ => ShowResult(
+                    "Screen reader settings",
+                    ScreenReaderSettings.OpenSettings(draft.ScreenReader, braille: false))
+            },
+            new SettingsOptionEntry
+            {
+                Label = "Start screen reader",
+                Hint = "Press Enter to start the chosen screen reader.",
+                GetValue = () => draft.ScreenReader,
+                ChangeBy = _ => ShowResult(
+                    "Screen reader",
+                    ScreenReaderSettings.Start(draft.ScreenReader))
+            }
+        ];
+    }
+
+    private static IEnumerable<SettingsOptionEntry> GetBrailleOptions(AppSettings draft)
+    {
+        // Braille settings live in the chosen screen reader.
+        return
+        [
+            new SettingsOptionEntry
+            {
+                Label = "Open Braille settings",
+                Hint = $"Press Enter to open Braille settings in {draft.ScreenReader}.",
+                GetValue = () => draft.ScreenReader,
+                ChangeBy = _ => ShowResult(
+                    "Braille settings",
+                    ScreenReaderSettings.OpenSettings(draft.ScreenReader, braille: true))
+            },
             UnavailableOption("Braille typing"),
             UnavailableOption("Dot firmness"),
             UnavailableOption("Keyboard echo")

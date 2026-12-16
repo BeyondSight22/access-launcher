@@ -10,8 +10,9 @@ public sealed class SettingsOptionCatalogTests
         Assert.Equal(
             new[]
             {
+                "General",
                 "Speech Settings",
-                "Braille (unavailable)",
+                "Braille",
                 "Wi-Fi",
                 "Bluetooth",
                 "Airplane Mode",
@@ -23,23 +24,23 @@ public sealed class SettingsOptionCatalogTests
     }
 
     [Fact]
-    public void BrailleCategory_OptionsAreUnavailable()
+    public void BrailleCategory_OpensScreenReaderSettings()
     {
         var options = SettingsOptionCatalog
-            .GetOptionsForCategory(1, new AppSettings(), () => { })
+            .GetOptionsForCategory(2, new AppSettings(), () => { })
             .ToArray();
 
         Assert.Equal(
-            new[] { "Braille typing", "Dot firmness", "Keyboard echo" },
+            new[] { "Open Braille settings", "Braille typing", "Dot firmness", "Keyboard echo" },
             options.Select(option => option.Label).ToArray());
-        Assert.All(options, option => Assert.Equal("Unavailable", option.GetValue()));
+        Assert.All(options.Skip(1), option => Assert.Equal("Unavailable", option.GetValue()));
     }
 
     [Fact]
     public void AboutDevice_ShowsVersion()
     {
         var options = SettingsOptionCatalog
-            .GetOptionsForCategory(7, new AppSettings(), () => { })
+            .GetOptionsForCategory(8, new AppSettings(), () => { })
             .ToArray();
 
         Assert.Equal("Access Launcher version", options[0].Label);
