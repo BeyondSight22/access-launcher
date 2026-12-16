@@ -74,6 +74,13 @@ internal sealed class FilesModule
             _pendingDeletePath = null;
         }
 
+        if (key == Key.N && modifiers.HasFlag(ModifierKeys.Control) &&
+            modifiers.HasFlag(ModifierKeys.Shift))
+        {
+            CreateFolderHere();
+            return true;
+        }
+
         if (key == Key.N && modifiers.HasFlag(ModifierKeys.Control))
         {
             // Jump straight to the Access Notes folder.
@@ -184,6 +191,51 @@ internal sealed class FilesModule
         return false;
     }
 
+
+
+    private void CreateFolderHere()
+    {
+        if (_currentFolder == null)
+        {
+            _announce?.Invoke("Open a folder first, then create a new folder.");
+            return;
+        }
+
+        var name = ShowRenameDialog("New folder");
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            _announce?.Invoke("New folder cancelled.");
+            _filesList?.Focus();
+            return;
+        }
+
+        if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        {
+            _announce?.Invoke("That name has characters Windows does not allow.");
+            _filesList?.Focus();
+            return;
+        }
+
+        var path = Path.Combine(_currentFolder, name);
+        if (Directory.Exists(path) || File.Exists(path))
+        {
+            _announce?.Invoke($"Something named {name} already exists here.");
+            _filesList?.Focus();
+            return;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(path);
+            _announce?.Invoke($"Folder {name} created.");
+            RefreshKeepingPlace(name);
+        }
+        catch
+        {
+            _announce?.Invoke($"Could not create folder {name}.");
+            _filesList?.Focus();
+        }
+    }
 
     private FileEntry? SelectedEntry()
     {
