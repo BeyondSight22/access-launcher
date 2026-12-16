@@ -1,588 +1,369 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Microsoft.Win32;
 using NAudio.Wave;
 
 namespace AccessNote;
 
+// Access Media Player, rewritten for Kenneth: plays audio from the
+// Music folder and Access Launcher Recordings, plus files opened
+// with O. Everything is announced.
 internal sealed class MediaPlayerModule
 {
-    private TextBlock? _trackTitleText;
+    private static readonly string[] AudioExtensions =
+        [".mp3", ".wav", ".wma", ".m4a", ".aac", ".flac", ".ogg"];
+
+    private TextBlock? _titleText;
     private TextBlock? _artistText;
     private TextBlock? _progressText;
     private TextBlock? _volumeText;
-    private TextBlock? _playbackStateText;
-    private ListBox? _playlistList;
+    private TextBlock? _stateText;
+    private ListBox? _playlist;
+    private Action<string> _announce = _ => { };
 
-    private WaveOutEvent? _waveOut;
-    private WaveStream? _audioStream;
-    private DispatcherTimer? _timer;
-
-    private readonly List<string> _playlist = new();
-    private int _currentTrackIndex = -1;
+    private readonly List<string> _tracks = new();
+    private WaveOutEvent? _output;
+    private AudioFileReader? _reader;
+    private int _currentIndex = -1;
     private float _volume = 1.0f;
-    private float _volumeBeforeMute = 1.0f;
-    private bool _isMuted;
+    private bool _muted;
+    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
 
-    private Action<string>? _announce;
+    public MediaPlayerModule()
+    {
+        _timer.Tick += (_, _) => UpdateProgress();
+    }
 
     public void Enter(
-        TextBlock trackTitleText,
+        TextBlock titleText,
         TextBlock artistText,
         TextBlock progressText,
         TextBlock volumeText,
-        TextBlock playbackStateText,
-        ListBox playlistList,
+        TextBlock stateText,
+        ListBox playlist,
         Action<string> announce)
     {
-        _trackTitleText = trackTitleText;
+        _titleText = titleText;
         _artistText = artistText;
         _progressText = progressText;
         _volumeText = volumeText;
-        _playbackStateText = playbackStateText;
-        _playlistList = playlistList;
+        _stateText = stateText;
+        _playlist = playlist;
         _announce = announce;
-
-        UpdatePlaylistDisplay();
-        UpdateVolumeDisplay();
-        UpdatePlaybackStateDisplay();
-        UpdateTrackInfoDisplay();
-
-        var status = _playlist.Count == 0
-            ? "Media Player. No tracks loaded. Press O to open a file."
-            : $"Media Player. {_playbackStateText.Text}. {_playlist.Count} tracks.";
-        _announce(status);
-
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _timer.Tick += OnTimerTick;
-        _timer.Start();
+        RefreshPlaylist();
+        UpdateVolumeText();
+        _playlist.Focus();
+        if (_playlist.Items.Count > 0)
+        {
+            _playlist.SelectedIndex = Math.Max(0, _currentIndex);
+        }
     }
 
-    public void RestoreFocus()
-    {
-        _playlistList?.Focus();
-    }
+    public void RestoreFocus() => _playlist?.Focus();
 
-    public bool CanLeave()
-    {
-        return true;
-    }
+    public bool CanLeave() => true;
 
     public void Stop()
     {
-        if (_timer != null)
-        {
-            _timer.Stop();
-            _timer.Tick -= OnTimerTick;
-            _timer = null;
-        }
-
-        StopPlayback();
+        _timer.Stop();
+        _output?.Stop();
+        _output?.Dispose();
+        _reader?.Dispose();
+        _output = null;
+        _reader = null;
+        SetState("Stopped");
     }
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
-        if (modifiers != ModifierKeys.None)
-            return false;
-
         switch (key)
         {
             case Key.Space:
-                if (_playlist.Count == 0 && _waveOut == null)
-                {
-                    _announce?.Invoke(MediaPlayerAnnouncementText.NoTracksLoaded());
-                    return true;
-                }
-
-                TogglePlayPause();
-                AnnouncePlaybackState();
+            case Key.Enter:
+                TogglePlay();
                 return true;
-
             case Key.S:
-                StopPlayback();
-                UpdatePlaybackStateDisplay();
-                UpdateTrackInfoDisplay();
-                UpdateProgressDisplay();
-                AnnouncePlaybackState();
+                Stop();
+                _announce("Stopped.");
                 return true;
-
             case Key.N:
-                if (_playlist.Count == 0)
-                {
-                    _announce?.Invoke(MediaPlayerAnnouncementText.NoTracksLoaded());
-                    return true;
-                }
-
-                NextTrack();
-                AnnounceTrackChanged();
+                PlayIndex(_currentIndex + 1);
                 return true;
-
             case Key.P:
-                if (_playlist.Count == 0)
-                {
-                    _announce?.Invoke(MediaPlayerAnnouncementText.NoTracksLoaded());
-                    return true;
-                }
-
-                PreviousTrack();
-                AnnounceTrackChanged();
+                PlayIndex(_currentIndex - 1);
                 return true;
-
-            case Key.Add:
-            case Key.OemPlus:
-                AdjustVolume(0.1f);
-                _announce?.Invoke(_volumeText?.Text ?? "");
-                return true;
-
-            case Key.Subtract:
-            case Key.OemMinus:
-                AdjustVolume(-0.1f);
-                _announce?.Invoke(_volumeText?.Text ?? "");
-                return true;
-
-            case Key.M:
-                ToggleMute();
-                _announce?.Invoke(_volumeText?.Text ?? "");
-                return true;
-
             case Key.Left:
-                Seek(-5);
-                _announce?.Invoke(_progressText?.Text ?? "");
+                Seek(-10);
                 return true;
-
             case Key.Right:
-                Seek(5);
-                _announce?.Invoke(_progressText?.Text ?? "");
+                Seek(10);
                 return true;
-
+            case Key.OemPlus:
+            case Key.Add:
+                ChangeVolume(0.1f);
+                return true;
+            case Key.OemMinus:
+            case Key.Subtract:
+                ChangeVolume(-0.1f);
+                return true;
+            case Key.M:
+                _muted = !_muted;
+                ApplyVolume();
+                _announce(_muted ? "Muted." : $"Volume {(int)(_volume * 100)} percent.");
+                return true;
             case Key.T:
-                AnnounceTrackInfo();
+                AnnouncePosition();
                 return true;
-
             case Key.O:
-                OpenFileDialog();
+                OpenFile();
                 return true;
-
-            case Key.U:
-                AddStreamUrl();
+            case Key.F5:
+                RefreshPlaylist();
+                _announce($"Playlist refreshed. {_tracks.Count} tracks.");
                 return true;
-
             default:
                 return false;
         }
     }
 
-    private void TogglePlayPause()
+    private void RefreshPlaylist()
     {
-        if (_waveOut == null)
+        _tracks.Clear();
+        var music = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+        var recordings = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            "Access Launcher Recordings");
+        foreach (var folder in new[] { music, recordings })
         {
-            if (_playlist.Count == 0) return;
-
-            if (_currentTrackIndex < 0)
-                _currentTrackIndex = 0;
-
-            PlayCurrentTrack();
-            return;
-        }
-
-        if (_waveOut.PlaybackState == PlaybackState.Playing)
-        {
-            _waveOut.Pause();
-        }
-        else if (_waveOut.PlaybackState == PlaybackState.Paused)
-        {
-            _waveOut.Play();
-        }
-        else
-        {
-            if (_playlist.Count > 0)
+            if (!Directory.Exists(folder))
             {
-                if (_currentTrackIndex < 0)
-                    _currentTrackIndex = 0;
-                PlayCurrentTrack();
+                continue;
+            }
+
+            try
+            {
+                _tracks.AddRange(Directory
+                    .EnumerateFiles(folder, "*.*", SearchOption.AllDirectories)
+                    .Where(file => AudioExtensions.Contains(
+                        Path.GetExtension(file), StringComparer.OrdinalIgnoreCase)));
+            }
+            catch (UnauthorizedAccessException)
+            {
             }
         }
 
-        UpdatePlaybackStateDisplay();
-    }
-
-    private void StopPlayback()
-    {
-        if (_waveOut != null)
+        _tracks.Sort(StringComparer.OrdinalIgnoreCase);
+        if (_playlist is not null)
         {
-            _waveOut.PlaybackStopped -= OnPlaybackStopped;
-            _waveOut.Stop();
-            _waveOut.Dispose();
-            _waveOut = null;
+            _playlist.ItemsSource = _tracks
+                .Select(Path.GetFileNameWithoutExtension)
+                .ToList();
         }
 
-        if (_audioStream != null)
+        if (_titleText is not null && _currentIndex < 0)
         {
-            _audioStream.Dispose();
-            _audioStream = null;
+            _titleText.Text = _tracks.Count == 0
+                ? "No audio found in Music"
+                : $"{_tracks.Count} tracks. Enter plays the selected track.";
         }
     }
 
-    private void PlayCurrentTrack()
+    private void TogglePlay()
     {
-        if (_currentTrackIndex < 0 || _currentTrackIndex >= _playlist.Count)
-            return;
-
-        StopPlayback();
-
-        var path = _playlist[_currentTrackIndex];
-
-        try
+        if (_output is not null && _reader is not null)
         {
-            if (IsStreamUrl(path))
+            if (_output.PlaybackState == PlaybackState.Playing)
             {
-                _audioStream = new MediaFoundationReader(path);
+                _output.Pause();
+                SetState("Paused");
+                _announce($"Paused. {CurrentTitle()}");
             }
             else
             {
-                _audioStream = new AudioFileReader(path);
+                _output.Play();
+                _timer.Start();
+                SetState("Playing");
+                _announce($"Playing. {CurrentTitle()}");
             }
 
-            _waveOut = new WaveOutEvent();
-            _waveOut.Init(_audioStream);
-            _waveOut.Volume = _isMuted ? 0f : _volume;
-            _waveOut.PlaybackStopped += OnPlaybackStopped;
-            _waveOut.Play();
-        }
-        catch
-        {
-            StopPlayback();
+            return;
         }
 
-        UpdateTrackInfoDisplay();
-        UpdatePlaybackStateDisplay();
-        UpdateProgressDisplay();
-        UpdatePlaylistSelection();
+        var index = _playlist?.SelectedIndex ?? 0;
+        PlayIndex(index < 0 ? 0 : index);
     }
 
-    private void NextTrack()
+    private void PlayIndex(int index)
     {
-        if (_playlist.Count == 0) return;
-
-        _currentTrackIndex = (_currentTrackIndex + 1) % _playlist.Count;
-        PlayCurrentTrack();
-    }
-
-    private void PreviousTrack()
-    {
-        if (_playlist.Count == 0) return;
-
-        _currentTrackIndex--;
-        if (_currentTrackIndex < 0)
-            _currentTrackIndex = _playlist.Count - 1;
-
-        PlayCurrentTrack();
-    }
-
-    private void AdjustVolume(float delta)
-    {
-        _volume = Math.Clamp(_volume + delta, 0f, 1f);
-        _isMuted = false;
-
-        if (_waveOut != null)
-            _waveOut.Volume = _volume;
-
-        UpdateVolumeDisplay();
-    }
-
-    private void ToggleMute()
-    {
-        if (_isMuted)
+        if (_tracks.Count == 0)
         {
-            _isMuted = false;
-            _volume = _volumeBeforeMute;
-        }
-        else
-        {
-            _volumeBeforeMute = _volume;
-            _isMuted = true;
+            _announce("No tracks. Press O to open an audio file.");
+            return;
         }
 
-        if (_waveOut != null)
-            _waveOut.Volume = _isMuted ? 0f : _volume;
-
-        UpdateVolumeDisplay();
-    }
-
-    private void Seek(int seconds)
-    {
-        if (_audioStream == null || !_audioStream.CanSeek) return;
-
-        var newPosition = _audioStream.CurrentTime.Add(TimeSpan.FromSeconds(seconds));
-
-        if (newPosition < TimeSpan.Zero)
-            newPosition = TimeSpan.Zero;
-
-        if (newPosition > _audioStream.TotalTime)
-            newPosition = _audioStream.TotalTime;
-
-        _audioStream.CurrentTime = newPosition;
-        UpdateProgressDisplay();
-    }
-
-    private void OpenFileDialog()
-    {
-        var dialog = new Microsoft.Win32.OpenFileDialog
+        index = ((index % _tracks.Count) + _tracks.Count) % _tracks.Count;
+        Stop();
+        _currentIndex = index;
+        try
         {
-            Filter = "Audio Files|*.mp3;*.wav;*.wma;*.aac;*.ogg;*.flac;*.m4a|All Files|*.*",
-            Multiselect = true,
-            Title = "Select audio files",
-        };
-
-        if (dialog.ShowDialog() == true)
-        {
-            var addedCount = 0;
-            foreach (var file in dialog.FileNames)
+            _reader = new AudioFileReader(_tracks[index]);
+            _output = new WaveOutEvent();
+            _output.Init(_reader);
+            ApplyVolume();
+            _output.PlaybackStopped += OnPlaybackStopped;
+            _output.Play();
+            _timer.Start();
+            if (_playlist is not null)
             {
-                _playlist.Add(file);
-                addedCount++;
+                _playlist.SelectedIndex = index;
             }
 
-            UpdatePlaylistDisplay();
-
-            if (_currentTrackIndex < 0 && _playlist.Count > 0)
+            if (_titleText is not null)
             {
-                _currentTrackIndex = 0;
-                PlayCurrentTrack();
+                _titleText.Text = CurrentTitle();
             }
 
-            if (addedCount > 0)
+            if (_artistText is not null)
             {
-                _announce?.Invoke(MediaPlayerAnnouncementText.TracksAdded(
-                    count: addedCount,
-                    trackTitle: GetCurrentTrackTitle(),
-                    playbackState: GetPlaybackStateText()));
+                _artistText.Text = Path.GetDirectoryName(_tracks[index]) ?? string.Empty;
             }
+
+            SetState("Playing");
+            UpdateProgress();
+            _announce($"Playing track {index + 1} of {_tracks.Count}. {CurrentTitle()}, {FormatTime(_reader.TotalTime)}.");
         }
-    }
-
-    private void AddStreamUrl()
-    {
-        var dialog = new System.Windows.Window
+        catch (Exception ex)
         {
-            Title = "Add Stream URL",
-            Width = 500,
-            Height = 150,
-            WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen,
-            ResizeMode = System.Windows.ResizeMode.NoResize,
-        };
-
-        var panel = new System.Windows.Controls.StackPanel { Margin = new System.Windows.Thickness(10) };
-        panel.Children.Add(new TextBlock { Text = "Enter stream URL:", Margin = new System.Windows.Thickness(0, 0, 0, 8) });
-        var textBox = new System.Windows.Controls.TextBox();
-        panel.Children.Add(textBox);
-        var button = new System.Windows.Controls.Button { Content = "OK", Width = 80, Margin = new System.Windows.Thickness(0, 10, 0, 0), HorizontalAlignment = System.Windows.HorizontalAlignment.Right };
-        button.Click += (_, _) => { dialog.DialogResult = true; dialog.Close(); };
-        panel.Children.Add(button);
-        dialog.Content = panel;
-        textBox.Focus();
-
-        if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(textBox.Text))
-        {
-            _playlist.Add(textBox.Text.Trim());
-            UpdatePlaylistDisplay();
-
-            if (_currentTrackIndex < 0 && _playlist.Count > 0)
-            {
-                _currentTrackIndex = 0;
-                PlayCurrentTrack();
-            }
-
-            _announce?.Invoke(MediaPlayerAnnouncementText.TracksAdded(
-                count: 1,
-                trackTitle: GetCurrentTrackTitle(),
-                playbackState: GetPlaybackStateText()));
+            Stop();
+            _announce($"Could not play that track. {ex.Message}");
         }
     }
 
     private void OnPlaybackStopped(object? sender, StoppedEventArgs e)
     {
-        _playbackStateText?.Dispatcher.BeginInvoke(() =>
+        Application.Current?.Dispatcher.BeginInvoke(() =>
         {
-            if (_currentTrackIndex >= 0 && _currentTrackIndex < _playlist.Count - 1)
+            if (_reader is not null && _reader.Position >= _reader.Length - 1024)
             {
-                _currentTrackIndex++;
-                PlayCurrentTrack();
-                AnnounceTrackChanged();
-            }
-            else
-            {
-                UpdatePlaybackStateDisplay();
-                _announce?.Invoke(MediaPlayerAnnouncementText.PlaybackFinished());
+                PlayIndex(_currentIndex + 1);
             }
         });
     }
 
-    private void OnTimerTick(object? sender, EventArgs e)
+    private void Seek(int seconds)
     {
-        UpdateProgressDisplay();
-    }
-
-    private void UpdateTrackInfoDisplay()
-    {
-        if (_currentTrackIndex >= 0 && _currentTrackIndex < _playlist.Count)
+        if (_reader is null)
         {
-            var path = _playlist[_currentTrackIndex];
-
-            if (IsStreamUrl(path))
-            {
-                if (_trackTitleText != null) _trackTitleText.Text = "Stream";
-                if (_artistText != null) _artistText.Text = path;
-            }
-            else
-            {
-                if (_trackTitleText != null) _trackTitleText.Text = Path.GetFileNameWithoutExtension(path);
-                if (_artistText != null) _artistText.Text = Path.GetDirectoryName(path) ?? string.Empty;
-            }
-        }
-        else
-        {
-            if (_trackTitleText != null) _trackTitleText.Text = "No track loaded";
-            if (_artistText != null) _artistText.Text = string.Empty;
-        }
-    }
-
-    private void UpdateProgressDisplay()
-    {
-        if (_audioStream != null)
-        {
-            var current = FormatTime(_audioStream.CurrentTime);
-            var total = FormatTime(_audioStream.TotalTime);
-            if (_progressText != null)
-                _progressText.Text = $"{current} / {total}";
-        }
-        else
-        {
-            if (_progressText != null)
-                _progressText.Text = "0:00 / 0:00";
-        }
-    }
-
-    private void UpdateVolumeDisplay()
-    {
-        if (_volumeText != null)
-        {
-            if (_isMuted)
-                _volumeText.Text = "Volume: Muted";
-            else
-                _volumeText.Text = $"Volume: {(int)(_volume * 100)}%";
-        }
-    }
-
-    private void UpdatePlaybackStateDisplay()
-    {
-        if (_playbackStateText == null) return;
-
-        if (_waveOut == null)
-        {
-            _playbackStateText.Text = "Stopped";
+            _announce("Nothing is playing.");
             return;
         }
 
-        _playbackStateText.Text = _waveOut.PlaybackState switch
+        var target = _reader.CurrentTime + TimeSpan.FromSeconds(seconds);
+        if (target < TimeSpan.Zero)
         {
-            PlaybackState.Playing => "Playing",
-            PlaybackState.Paused => "Paused",
-            _ => "Stopped",
+            target = TimeSpan.Zero;
+        }
+
+        if (target > _reader.TotalTime)
+        {
+            target = _reader.TotalTime;
+        }
+
+        _reader.CurrentTime = target;
+        UpdateProgress();
+        _announce($"{FormatTime(_reader.CurrentTime)} of {FormatTime(_reader.TotalTime)}.");
+    }
+
+    private void ChangeVolume(float delta)
+    {
+        _volume = Math.Clamp(_volume + delta, 0f, 1f);
+        _muted = false;
+        ApplyVolume();
+        UpdateVolumeText();
+        _announce($"Volume {(int)(_volume * 100)} percent.");
+    }
+
+    private void ApplyVolume()
+    {
+        if (_reader is not null)
+        {
+            _reader.Volume = _muted ? 0f : _volume;
+        }
+    }
+
+    private void UpdateVolumeText()
+    {
+        if (_volumeText is not null)
+        {
+            _volumeText.Text = _muted ? "Volume: muted" : $"Volume: {(int)(_volume * 100)}%";
+        }
+    }
+
+    private void AnnouncePosition()
+    {
+        if (_reader is null)
+        {
+            _announce(_tracks.Count == 0
+                ? "No tracks in the playlist."
+                : $"{_tracks.Count} tracks. Nothing is playing.");
+            return;
+        }
+
+        _announce($"{CurrentTitle()}. {FormatTime(_reader.CurrentTime)} of {FormatTime(_reader.TotalTime)}. Volume {(int)(_volume * 100)} percent.");
+    }
+
+    private void OpenFile()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Open audio file",
+            Filter = "Audio files|*.mp3;*.wav;*.wma;*.m4a;*.aac;*.flac;*.ogg|All files|*.*"
         };
-    }
-
-    private void UpdatePlaylistDisplay()
-    {
-        if (_playlistList == null) return;
-
-        _playlistList.Items.Clear();
-        foreach (var item in _playlist)
+        if (dialog.ShowDialog() == true)
         {
-            _playlistList.Items.Add(IsStreamUrl(item) ? item : Path.GetFileName(item));
-        }
+            _tracks.Insert(0, dialog.FileName);
+            if (_playlist is not null)
+            {
+                _playlist.ItemsSource = _tracks
+                    .Select(Path.GetFileNameWithoutExtension)
+                    .ToList();
+                _playlist.SelectedIndex = 0;
+                _playlist.Focus();
+            }
 
-        UpdatePlaylistSelection();
-    }
-
-    private void UpdatePlaylistSelection()
-    {
-        if (_playlistList == null) return;
-
-        if (_currentTrackIndex >= 0 && _currentTrackIndex < _playlistList.Items.Count)
-        {
-            _playlistList.SelectedIndex = _currentTrackIndex;
-            _playlistList.ScrollIntoView(_playlistList.SelectedItem);
+            PlayIndex(0);
         }
     }
 
-    private static bool IsStreamUrl(string path)
-    {
-        return path.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
-    }
+    private string CurrentTitle() =>
+        _currentIndex >= 0 && _currentIndex < _tracks.Count
+            ? Path.GetFileNameWithoutExtension(_tracks[_currentIndex])
+            : "No track";
 
-    private void AnnounceTrackInfo()
+    private void SetState(string state)
     {
-        var title = _trackTitleText?.Text ?? "No track loaded";
-        var state = _playbackStateText?.Text ?? "Stopped";
-
-        if (_audioStream != null)
+        if (_stateText is not null)
         {
-            var current = _audioStream.CurrentTime;
-            var total = _audioStream.TotalTime;
-            var remaining = total - current;
-            _announce?.Invoke($"{title}. {state}. {FormatTime(current)} of {FormatTime(total)}. {FormatTime(remaining)} remaining.");
-        }
-        else
-        {
-            _announce?.Invoke($"{title}. {state}.");
+            _stateText.Text = state;
         }
     }
 
-    private void AnnouncePlaybackState()
+    private void UpdateProgress()
     {
-        _announce?.Invoke(MediaPlayerAnnouncementText.PlaybackState(
-            state: GetPlaybackStateText(),
-            trackTitle: GetCurrentTrackTitle()));
-    }
-
-    private void AnnounceTrackChanged()
-    {
-        _announce?.Invoke(MediaPlayerAnnouncementText.TrackChanged(
-            trackTitle: GetCurrentTrackTitle(),
-            playbackState: GetPlaybackStateText()));
-    }
-
-    private string GetPlaybackStateText()
-    {
-        return _playbackStateText?.Text ?? "Stopped";
-    }
-
-    private string GetCurrentTrackTitle()
-    {
-        if (_currentTrackIndex < 0 || _currentTrackIndex >= _playlist.Count)
+        if (_progressText is not null && _reader is not null)
         {
-            return string.Empty;
+            _progressText.Text = $"{FormatTime(_reader.CurrentTime)} / {FormatTime(_reader.TotalTime)}";
         }
-
-        var path = _playlist[_currentTrackIndex];
-        if (IsStreamUrl(path))
-        {
-            return "Stream";
-        }
-
-        return Path.GetFileNameWithoutExtension(path);
     }
 
-    private static string FormatTime(TimeSpan time)
-    {
-        if (time.TotalHours >= 1)
-            return $"{(int)time.TotalHours}:{time.Minutes:D2}:{time.Seconds:D2}";
-
-        return $"{(int)time.TotalMinutes}:{time.Seconds:D2}";
-    }
+    private static string FormatTime(TimeSpan time) =>
+        time.TotalHours >= 1
+            ? $"{(int)time.TotalHours}:{time.Minutes:00}:{time.Seconds:00}"
+            : $"{time.Minutes}:{time.Seconds:00}";
 }

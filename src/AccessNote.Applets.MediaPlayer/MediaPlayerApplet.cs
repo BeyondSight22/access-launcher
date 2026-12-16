@@ -28,9 +28,9 @@ internal sealed class MediaPlayerApplet : IApplet
 
     public AppletDescriptor Descriptor { get; } = new(
         id: AppletId.MediaPlayer,
-        label: "Media Player",
-        screenHintText: "Media Player.",
-        helpText: "Media Player. Space play or pause, S stop, N next, P previous, T track info, Plus volume up, Minus volume down, M mute, O open file, U add stream URL, Left seek back, Right seek forward, Escape to return to home screen.",
+        label: "Access Media Player",
+        screenHintText: "Access Media Player.",
+        helpText: "Access Media Player. Tracks come from your Music folder and Access Launcher Recordings. Enter or Space plays or pauses, N next, P previous, S stop, Left and Right seek 10 seconds, Plus and Minus volume, M mute, T track info, O open a file, F5 refresh playlist, Escape returns to the main menu.",
         category: AppletCategory.TopLevel);
 
     public void Enter()

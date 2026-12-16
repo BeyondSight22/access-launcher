@@ -136,3 +136,8 @@ check (may need a separate spell-check module if not built in).
 - Installer (2026-12-16): Access Launcher Setup installs per-user
   to LocalAppData\Programs\Access Launcher with Start Menu and
   Desktop shortcuts and an uninstall entry; source in installer/.
+- Access Media Player rewritten (2026-12-16, v0.5.0): playlist
+  from Music folder and Access Launcher Recordings; Enter/Space
+  play-pause, N/P next/previous, S stop, arrows seek 10 seconds,
+  volume, mute, T info, O open file, F5 refresh; auto-advances.
+- Still to rewrite: Access Calendar.
