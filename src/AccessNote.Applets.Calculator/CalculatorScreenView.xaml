@@ -6,7 +6,7 @@
           Background="{DynamicResource ThemeEditorBackground}"
           BorderBrush="{DynamicResource ThemeStatusBorder}"
           BorderThickness="1"
-          AutomationProperties.Name="Calculator Region">
+          AutomationProperties.Name="Access Calculator Region">
     <Grid>
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
@@ -16,24 +16,23 @@
         <RowDefinition Height="*" />
       </Grid.RowDefinitions>
 
-      <TextBlock Text="Calculator"
+      <TextBlock Text="Access Calculator"
                  FontSize="36"
                  FontWeight="Bold"
                  Foreground="{DynamicResource ThemeHeaderForeground}"
                  Margin="0,0,0,14"
-                 AutomationProperties.Name="Calculator Header" />
+                 AutomationProperties.Name="Access Calculator Header" />
 
       <TextBlock x:Name="ModeText"
                  Grid.Row="1"
-                 Text="Basic"
+                 Text="Access Calculator"
                  FontSize="20"
                  Foreground="{DynamicResource ThemeForeground}"
                  Margin="0,0,0,8"
-                 AutomationProperties.Name="Calculator mode" />
+                 AutomationProperties.Name="Access Calculator" />
 
       <TextBox x:Name="ExpressionBox"
                Grid.Row="2"
-               IsReadOnly="True"
                FontSize="24"
                Foreground="{DynamicResource ThemeForeground}"
                Background="{DynamicResource ThemeEditorBackground}"
@@ -41,7 +40,7 @@
                BorderThickness="1"
                Margin="0,0,0,8"
                Padding="8"
-               AutomationProperties.Name="Expression" />
+               AutomationProperties.Name="Expression. Type a calculation and press Enter." />
 
       <TextBlock x:Name="ResultText"
                  Grid.Row="3"
@@ -49,7 +48,7 @@
                  FontWeight="Bold"
                  Foreground="{DynamicResource ThemeForeground}"
                  Margin="0,0,0,12"
-                 AutomationProperties.Name="Result" />
+                 AutomationProperties.Name="Result" AutomationProperties.LiveSetting="Assertive" />
 
       <ListBox x:Name="HistoryList"
                Grid.Row="4"
@@ -59,7 +58,13 @@
                BorderBrush="{DynamicResource ThemeBorder}"
                BorderThickness="1"
                FocusVisualStyle="{x:Null}"
-               AutomationProperties.Name="Calculation History" />
+               AutomationProperties.Name="Calculation history. Enter reuses an expression.">
+        <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem">
+            <Setter Property="AutomationProperties.Name" Value="{Binding}" />
+          </Style>
+        </ListBox.ItemContainerStyle>
+      </ListBox>
     </Grid>
   </Border>
 </UserControl>
