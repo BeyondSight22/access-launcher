@@ -35,6 +35,70 @@ internal static class VoiceGuidanceListSpeaker
                     SpeakSelection(listBox, settings);
                 }
             }));
+
+        // Speak dialogs too (update prompts, confirmations), so
+        // voice guidance does not go silent there.
+        EventManager.RegisterClassHandler(
+            typeof(Window),
+            FrameworkElement.LoadedEvent,
+            new RoutedEventHandler((sender, _) =>
+            {
+                if (sender is Window window &&
+                    settings() is { VoiceGuidanceEnabled: true } speech &&
+                    window is not MainWindowMarker)
+                {
+                    var text = DialogText(window);
+                    if (!string.IsNullOrWhiteSpace(text))
+                    {
+                        SpeechService.Speak(
+                            text, speech.SpeechVoice, speech.SpeechRate, speech.SpeechVolume);
+                    }
+                }
+            }));
+    }
+
+    private interface MainWindowMarker
+    {
+    }
+
+    private static string DialogText(Window window)
+    {
+        var parts = new System.Collections.Generic.List<string>();
+        if (!string.IsNullOrWhiteSpace(window.Title) &&
+            window.Title != "Access Launcher")
+        {
+            parts.Add(window.Title);
+        }
+
+        foreach (var textBlock in FindTextBlocks(window))
+        {
+            if (!string.IsNullOrWhiteSpace(textBlock.Text) &&
+                textBlock.Text.Length > 2)
+            {
+                parts.Add(textBlock.Text.Trim());
+            }
+        }
+
+        return string.Join(". ", parts);
+    }
+
+    private static System.Collections.Generic.IEnumerable<TextBlock> FindTextBlocks(
+        DependencyObject root)
+    {
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is TextBlock textBlock)
+            {
+                yield return textBlock;
+            }
+
+            foreach (var nested in FindTextBlocks(child))
+            {
+                yield return nested;
+            }
+        }
     }
 
     private static void SpeakSelection(ListBox listBox, Func<AppSettings?> settings)

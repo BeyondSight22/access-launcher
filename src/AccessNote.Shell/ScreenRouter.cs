@@ -8,16 +8,19 @@ internal sealed class ScreenRouter
     private readonly AppletRegistry _appletRegistry;
     private readonly Action<int, bool> _showHomeScreen;
     private readonly Action _restoreHomeScreenFocus;
+    private readonly Action<AppletId>? _onAppletOpened;
     private IApplet? _activeApplet;
 
     public ScreenRouter(
         AppletRegistry appletRegistry,
         Action<int, bool> showHomeScreen,
-        Action restoreHomeScreenFocus)
+        Action restoreHomeScreenFocus,
+        Action<AppletId>? onAppletOpened = null)
     {
         _appletRegistry = appletRegistry ?? throw new ArgumentNullException(nameof(appletRegistry));
         _showHomeScreen = showHomeScreen ?? throw new ArgumentNullException(nameof(showHomeScreen));
         _restoreHomeScreenFocus = restoreHomeScreenFocus ?? throw new ArgumentNullException(nameof(restoreHomeScreenFocus));
+        _onAppletOpened = onAppletOpened;
     }
 
     public AppletId? ActiveAppletId { get; private set; }
@@ -66,5 +69,6 @@ internal sealed class ScreenRouter
         _activeApplet = applet;
         ActiveAppletId = applet.Descriptor.Id;
         applet.Enter();
+        _onAppletOpened?.Invoke(appletId);
     }
 }

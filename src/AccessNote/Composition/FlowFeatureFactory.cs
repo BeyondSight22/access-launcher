@@ -6,12 +6,14 @@ internal static class FlowFeatureFactory
 {
     public static ScreenRouter CreateScreenRouter(
         HomeScreenModule mainMenuModule,
-        AppletRegistry appletRegistry)
+        AppletRegistry appletRegistry,
+        System.Action<AppletId>? onAppletOpened = null)
     {
         return new ScreenRouter(
             appletRegistry: appletRegistry,
             showHomeScreen: mainMenuModule.ShowHomeScreen,
-            restoreHomeScreenFocus: mainMenuModule.RestoreFocus);
+            restoreHomeScreenFocus: mainMenuModule.RestoreFocus,
+            onAppletOpened: onAppletOpened);
     }
 
     public static StartupFlowCoordinator CreateStartupFlowCoordinator(

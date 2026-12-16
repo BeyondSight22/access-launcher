@@ -132,7 +132,20 @@ internal static class MainWindowCompositionRoot
         var mainMenuEntries = HomeScreenEntryBuilder.Build(appletRegistry);
         var helpTextProvider = new HelpTextProvider(appletRegistry);
         var mainMenuModule = ShellFeatureFactory.CreateHomeScreenModule(shellView, mainMenuEntries, menuActions, statusAnnouncer);
-        var screenRouter = FlowFeatureFactory.CreateScreenRouter(mainMenuModule, appletRegistry);
+        var screenRouter = FlowFeatureFactory.CreateScreenRouter(
+            mainMenuModule,
+            appletRegistry,
+            onAppletOpened: appletId =>
+            {
+                // Kenneth's idea: with voice guidance on, start
+                // NVDA for web content if it is not already running.
+                if (appletId is AppletId.Browser or AppletId.Mail &&
+                    core.SettingsSession.Current.VoiceGuidanceEnabled &&
+                    NvdaLauncher.EnsureRunning() is { } message)
+                {
+                    statusAnnouncer.Announce(message);
+                }
+            });
         var startupFlowCoordinator = FlowFeatureFactory.CreateStartupFlowCoordinator(
             startup,
             shell,
