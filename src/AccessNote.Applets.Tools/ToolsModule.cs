@@ -30,7 +30,7 @@ internal sealed class ToolsModule
     private readonly List<string> _documentPaths = new();
 
     private static string DocumentsFolder => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+        LocalDocuments.Folder,
         "Access Documents");
 
     public void Enter(

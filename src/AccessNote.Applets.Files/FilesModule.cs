@@ -77,7 +77,7 @@ internal sealed class FilesModule
         if (key == Key.D && modifiers.HasFlag(ModifierKeys.Control))
         {
             var documentsFolder = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                LocalDocuments.Folder,
                 "Access Documents");
             Directory.CreateDirectory(documentsFolder);
             ShowFolder(documentsFolder);

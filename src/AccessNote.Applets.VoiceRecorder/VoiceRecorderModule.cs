@@ -34,7 +34,7 @@ internal sealed class VoiceRecorderModule
 
     public VoiceRecorderModule()
         : this(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            LocalDocuments.Folder,
             "Access Launcher Recordings"))
     {
     }

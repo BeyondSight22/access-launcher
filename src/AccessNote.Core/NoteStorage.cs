@@ -36,7 +36,7 @@ public sealed class NoteStorage : INoteStorage
 
     public static string GetDefaultNotesFolder()
     {
-        var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        var documents = LocalDocuments.Folder;
         return Path.Combine(documents, "Access Notes");
     }
 
@@ -45,10 +45,17 @@ public sealed class NoteStorage : INoteStorage
     public IReadOnlyList<NoteDocument> LoadNotes()
     {
         Directory.CreateDirectory(_notesFolder);
-        // The Word Processor's folder sits beside Access Notes;
-        // create it at startup too so both are visible in Documents.
-        var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-        Directory.CreateDirectory(Path.Combine(documents, "Access Documents"));
+        // Access Launcher folders live in the local Documents
+        // folder in Kenneth's user folder. Create them at startup
+        // and copy anything left in the old OneDrive location.
+        foreach (var folderName in new[]
+                 {
+                     "Access Notes", "Access Documents",
+                     "Access Calendar", "Access Launcher Recordings"
+                 })
+        {
+            LocalDocuments.MigrateFolder(folderName);
+        }
         MigrateFromDatabaseIfNeeded();
 
         var notes = new List<NoteDocument>();

@@ -29,7 +29,7 @@ public sealed class CalendarEventStorage : ICalendarEventStorage
 
     public static string GetDefaultCalendarFolder()
     {
-        var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        var documents = LocalDocuments.Folder;
         return Path.Combine(documents, "Access Calendar");
     }
 

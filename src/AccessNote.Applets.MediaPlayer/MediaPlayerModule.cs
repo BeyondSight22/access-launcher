@@ -137,7 +137,7 @@ internal sealed class MediaPlayerModule
         _tracks.Clear();
         var music = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
         var recordings = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            LocalDocuments.Folder,
             "Access Launcher Recordings");
         foreach (var folder in new[] { music, recordings })
         {
