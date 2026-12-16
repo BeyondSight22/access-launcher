@@ -35,6 +35,7 @@ public partial class MainWindow
                     { AppletId.VoiceRecorder, VoiceRecorderScreen },
                     { AppletId.Chat, ChatScreen },
                     { AppletId.Mail, MailScreen },
+                    { AppletId.Tools, ToolsScreen },
                 },
                 HomeScreenList = HomeScreenList,
                 StatusRegion = StatusRegion,
@@ -135,6 +136,10 @@ public partial class MainWindow
             Mail = new MainWindowMailInputs
             {
                 ScreenView = MailScreen,
+            },
+            Tools = new MainWindowToolsInputs
+            {
+                ScreenView = ToolsScreen,
             },
         };
     }

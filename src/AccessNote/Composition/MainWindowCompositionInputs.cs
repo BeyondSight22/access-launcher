@@ -30,6 +30,7 @@ internal sealed class MainWindowCompositionInputs
     public required MainWindowVoiceRecorderInputs VoiceRecorder { get; init; }
     public required MainWindowChatInputs Chat { get; init; }
     public required MainWindowMailInputs Mail { get; init; }
+    public required MainWindowToolsInputs Tools { get; init; }
 }
 
 internal sealed class MainWindowCoreInputs
@@ -162,4 +163,9 @@ internal sealed class MainWindowChatInputs
 internal sealed class MainWindowMailInputs
 {
     public required MailScreenView ScreenView { get; init; }
+}
+
+internal sealed class MainWindowToolsInputs
+{
+    public required ToolsScreenView ScreenView { get; init; }
 }

@@ -30,7 +30,7 @@ internal sealed class NotesApplet : IApplet
         id: AppletId.Notes,
         label: "Access Notes",
         screenHintText: "Notes.",
-        helpText: "Access Notes. Notes are text files in Documents, Access Notes. Control N new note, Control S save, F7 spell checker, F6 cycle focus, Escape to return to the main menu.",
+        helpText: "Access Notes. Notes are text files in Documents, Access Notes. Control N new note, Control S save, F6 cycle focus, Escape to return to the main menu.",
         startScreenOption: StartScreenOption.Notes);
 
     public void Enter()

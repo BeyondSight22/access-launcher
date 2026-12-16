@@ -19,7 +19,8 @@ public enum AppletId
     Browser,
     VoiceRecorder,
     Chat,
-    Mail
+    Mail,
+    Tools
 }
 
 public enum AppletCategory

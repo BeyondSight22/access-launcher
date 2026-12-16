@@ -12,7 +12,6 @@ internal enum NotesInputCommand
     CycleFocus,
     RenameActiveNote,
     DeleteActiveNote,
-    CheckSpelling,
     Escape
 }
 
@@ -48,9 +47,6 @@ internal static class NotesInputMap
 
         switch (key)
         {
-            case Key.F7:
-                command = NotesInputCommand.CheckSpelling;
-                return true;
             case Key.F6:
                 command = NotesInputCommand.CycleFocus;
                 return true;

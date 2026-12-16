@@ -18,6 +18,7 @@
         xmlns:voicerecorder="clr-namespace:AccessNote;assembly=AccessNote.Applets.VoiceRecorder"
         xmlns:chat="clr-namespace:AccessNote;assembly=AccessNote.Applets.Chat"
         xmlns:mail="clr-namespace:AccessNote;assembly=AccessNote.Applets.Mail"
+        xmlns:tools="clr-namespace:AccessNote;assembly=AccessNote.Applets.Tools"
         mc:Ignorable="d"
         Title="Access Launcher"
         Width="1200"
@@ -97,6 +98,8 @@
     <chat:ChatScreenView x:Name="ChatScreen" Visibility="Collapsed" />
 
     <mail:MailScreenView x:Name="MailScreen" Visibility="Collapsed" />
+
+    <tools:ToolsScreenView x:Name="ToolsScreen" Visibility="Collapsed" />
 
     <Border Grid.Row="1"
             x:Name="StatusRegion"

@@ -42,6 +42,7 @@ public sealed class HomeScreenEntryBuilderTests
                 "Access Mail",
                 "Access Voice Recorder",
                 "Access Media Player",
+                "Tools",
                 "Braille Display Mode",
                 "Settings",
                 "Power and Exit"
@@ -57,11 +58,11 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(AppletId.Calendar, entries[4].AppletId);
         Assert.Equal(AppletId.Calculator, entries[5].AppletId);
         Assert.Equal(AppletId.MediaPlayer, entries[8].AppletId);
-        Assert.Equal(AppletId.Settings, entries[10].AppletId);
-        Assert.Equal(HomeScreenEntryId.Exit, entries[11].Id);
+        Assert.Equal(AppletId.Settings, entries[11].AppletId);
+        Assert.Equal(HomeScreenEntryId.Exit, entries[12].Id);
 
         // Braille Display Mode is the only placeholder left.
-        foreach (var index in new[] { 9 })
+        foreach (var index in new[] { 9, 10 })
         {
             Assert.Equal(HomeScreenEntryId.Placeholder, entries[index].Id);
         }
@@ -69,7 +70,7 @@ public sealed class HomeScreenEntryBuilderTests
         // Braille Display Mode stays locked for now.
         Assert.Equal(
             "Braille Display Mode is locked for now.",
-            entries[9].AnnouncementText);
+            entries[10].AnnouncementText);
     }
 
     private sealed class TestApplet : IApplet

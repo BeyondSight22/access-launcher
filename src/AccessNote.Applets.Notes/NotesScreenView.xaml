@@ -106,7 +106,7 @@
                    VerticalScrollBarVisibility="Auto"
                    HorizontalScrollBarVisibility="Auto"
                    FontSize="20"
-                   SpellCheck.IsEnabled="True"
+                   SpellCheck.IsEnabled="False"
                    Language="en-US"
                    TextChanged="OnEditorTextChanged"
                    AutomationProperties.Name="Note editor" />

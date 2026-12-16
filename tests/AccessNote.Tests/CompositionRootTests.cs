@@ -47,6 +47,7 @@ public class CompositionRootTests
                             { AppletId.VoiceRecorder, new UserControl() },
                             { AppletId.Chat, new UserControl() },
                             { AppletId.Mail, new UserControl() },
+                            { AppletId.Tools, new UserControl() },
                         },
                         HomeScreenList = new ListBox(),
                         StatusRegion = new Border(),
@@ -109,6 +110,7 @@ public class CompositionRootTests
                     VoiceRecorder = new MainWindowVoiceRecorderInputs { ScreenView = new VoiceRecorderScreenView() },
                     Chat = new MainWindowChatInputs { ScreenView = new ChatScreenView() },
                     Mail = new MainWindowMailInputs { ScreenView = new MailScreenView() },
+                    Tools = new MainWindowToolsInputs { ScreenView = new ToolsScreenView() },
                 };
 
                 var ex = Record.Exception(() => MainWindowCompositionRoot.Create(inputs));
