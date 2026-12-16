@@ -40,6 +40,8 @@ internal sealed class NotesViewAdapter
 
     public string EditorText => _editorTextBox.Text;
 
+    public TextBox EditorTextBox => _editorTextBox;
+
     public NoteDocument? GetSelectedNote()
     {
         return _notesList.SelectedItem as NoteDocument;

@@ -106,6 +106,8 @@
                    VerticalScrollBarVisibility="Auto"
                    HorizontalScrollBarVisibility="Auto"
                    FontSize="20"
+                   SpellCheck.IsEnabled="True"
+                   Language="en-US"
                    TextChanged="OnEditorTextChanged"
                    AutomationProperties.Name="Note editor" />
         </Grid>

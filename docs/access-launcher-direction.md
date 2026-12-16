@@ -123,3 +123,10 @@ check (may need a separate spell-check module if not built in).
   files after closing, and relaunches. Publishing a release with
   a higher version tag (for example v0.3.0) and the zip is what
   makes an update appear.
+- Access Notes rewritten (2026-12-16, v0.3.0): notes are plain
+  .txt files in Documents\Access Notes, visible in Access Files
+  (Control N jumps there); old database notes migrate once.
+  F7 spell checker finds the next misspelled word and offers
+  suggestions; Enter replaces, Escape keeps.
+- Still to rewrite from the Boo15mario version: Access Calendar,
+  Access Calculator, Access Media Player.

@@ -13,6 +13,7 @@ internal sealed class NotesFlowCoordinator
     private readonly Action _cycleFocus;
     private readonly Action _renameActiveNote;
     private readonly Action _deleteActiveNote;
+    private readonly Action _checkSpelling;
     private readonly Action _handleEscape;
 
     public NotesFlowCoordinator(
@@ -24,6 +25,7 @@ internal sealed class NotesFlowCoordinator
         Action cycleFocus,
         Action renameActiveNote,
         Action deleteActiveNote,
+        Action checkSpelling,
         Action handleEscape)
     {
         _focusList = focusList;
@@ -34,6 +36,7 @@ internal sealed class NotesFlowCoordinator
         _cycleFocus = cycleFocus;
         _renameActiveNote = renameActiveNote;
         _deleteActiveNote = deleteActiveNote;
+        _checkSpelling = checkSpelling;
         _handleEscape = handleEscape;
     }
 
@@ -69,6 +72,9 @@ internal sealed class NotesFlowCoordinator
                 return true;
             case NotesInputCommand.DeleteActiveNote:
                 _deleteActiveNote();
+                return true;
+            case NotesInputCommand.CheckSpelling:
+                _checkSpelling();
                 return true;
             case NotesInputCommand.Escape:
                 _handleEscape();

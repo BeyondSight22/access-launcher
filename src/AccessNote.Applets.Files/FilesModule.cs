@@ -63,6 +63,15 @@ internal sealed class FilesModule
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
+        if (key == Key.N && modifiers.HasFlag(ModifierKeys.Control))
+        {
+            // Jump straight to the Access Notes folder.
+            var notesFolder = NoteStorage.GetDefaultNotesFolder();
+            Directory.CreateDirectory(notesFolder);
+            ShowFolder(notesFolder);
+            return true;
+        }
+
         if (key == Key.F && modifiers.HasFlag(ModifierKeys.Control))
         {
             FocusSearchBox();

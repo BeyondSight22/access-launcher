@@ -2,26 +2,29 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using Microsoft.Data.Sqlite;
 
 namespace AccessNote;
 
+// Access Notes storage, rewritten for Kenneth: each note is a plain
+// .txt file in Documents\Access Notes, so notes show up in the
+// Access Files applet and can be opened anywhere. The old SQLite
+// database is only read once, to migrate existing notes into files.
 public sealed class NoteStorage : INoteStorage
 {
-    private const string NotesTableSql = """
-        CREATE TABLE IF NOT EXISTS notes (
-            id TEXT PRIMARY KEY,
-            title TEXT NOT NULL,
-            content TEXT NOT NULL,
-            last_modified_utc TEXT NOT NULL
-        );
-        """;
-
     private readonly string _databasePath;
+    private readonly string _notesFolder;
 
     public NoteStorage(string databasePath)
+        : this(databasePath, GetDefaultNotesFolder())
+    {
+    }
+
+    public NoteStorage(string databasePath, string notesFolder)
     {
         _databasePath = databasePath;
+        _notesFolder = notesFolder;
     }
 
     public static string GetDefaultDatabasePath()
@@ -31,110 +34,106 @@ public sealed class NoteStorage : INoteStorage
         return Path.Combine(dir, "access-note.db");
     }
 
+    public static string GetDefaultNotesFolder()
+    {
+        var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        return Path.Combine(documents, "Access Notes");
+    }
+
+    public string NotesFolder => _notesFolder;
+
     public IReadOnlyList<NoteDocument> LoadNotes()
     {
-        EnsureDatabase();
+        Directory.CreateDirectory(_notesFolder);
+        MigrateFromDatabaseIfNeeded();
 
         var notes = new List<NoteDocument>();
-
-        using var connection = CreateConnection();
-        connection.Open();
-
-        var command = connection.CreateCommand();
-        command.CommandText = """
-            SELECT id, title, content, last_modified_utc
-            FROM notes
-            ORDER BY last_modified_utc DESC;
-            """;
-
-        using var reader = command.ExecuteReader();
-        while (reader.Read())
+        foreach (var file in Directory.EnumerateFiles(_notesFolder, "*.txt"))
         {
-            var id = reader.GetString(0);
-            var title = reader.GetString(1);
-            var content = reader.GetString(2);
-            var modifiedRaw = reader.GetString(3);
-
-            var modified = TryParseUtc(modifiedRaw);
-            notes.Add(NoteDocument.FromPersisted(id, title, content, modified));
+            var title = Path.GetFileNameWithoutExtension(file);
+            var content = File.ReadAllText(file);
+            var modified = File.GetLastWriteTimeUtc(file);
+            notes.Add(NoteDocument.FromPersisted(title, title, content, modified));
         }
 
-        return notes;
+        return notes.OrderByDescending(note => note.LastModifiedUtc).ToList();
     }
 
     public void SaveNotes(IEnumerable<NoteDocument> notes)
     {
-        EnsureDatabase();
+        Directory.CreateDirectory(_notesFolder);
 
-        using var connection = CreateConnection();
-        connection.Open();
-
-        using var transaction = connection.BeginTransaction();
-
-        var clear = connection.CreateCommand();
-        clear.Transaction = transaction;
-        clear.CommandText = "DELETE FROM notes;";
-        clear.ExecuteNonQuery();
-
+        var keptFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var note in notes)
         {
-            var insert = connection.CreateCommand();
-            insert.Transaction = transaction;
-            insert.CommandText = """
-                INSERT INTO notes (id, title, content, last_modified_utc)
-                VALUES ($id, $title, $content, $last_modified_utc);
-                """;
-            insert.Parameters.AddWithValue("$id", note.Id);
-            insert.Parameters.AddWithValue("$title", note.PersistedTitle);
-            insert.Parameters.AddWithValue("$content", note.PersistedContent);
-            insert.Parameters.AddWithValue(
-                "$last_modified_utc",
-                note.PersistedLastModifiedUtc.ToString("O", CultureInfo.InvariantCulture));
-            insert.ExecuteNonQuery();
+            var fileName = MakeUniqueFileName(note.PersistedTitle, keptFiles);
+            keptFiles.Add(fileName);
+            File.WriteAllText(Path.Combine(_notesFolder, fileName), note.PersistedContent);
         }
 
-        transaction.Commit();
+        foreach (var file in Directory.EnumerateFiles(_notesFolder, "*.txt"))
+        {
+            if (!keptFiles.Contains(Path.GetFileName(file)))
+            {
+                File.Delete(file);
+            }
+        }
     }
 
-    private void EnsureDatabase()
+    private static string MakeUniqueFileName(string title, HashSet<string> used)
     {
-        var directory = Path.GetDirectoryName(_databasePath);
-        if (!string.IsNullOrWhiteSpace(directory))
+        var safe = SanitizeFileName(title);
+        var candidate = safe + ".txt";
+        var counter = 2;
+        while (used.Contains(candidate))
         {
-            Directory.CreateDirectory(directory);
+            candidate = $"{safe} ({counter}).txt";
+            counter++;
         }
 
-        using var connection = CreateConnection();
-        connection.Open();
-
-        var create = connection.CreateCommand();
-        create.CommandText = NotesTableSql;
-        create.ExecuteNonQuery();
+        return candidate;
     }
 
-    private SqliteConnection CreateConnection()
+    internal static string SanitizeFileName(string title)
     {
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = _databasePath,
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            Cache = SqliteCacheMode.Default
-        };
-
-        return new SqliteConnection(builder.ToString());
+        var invalid = Path.GetInvalidFileNameChars();
+        var chars = title.Trim().Select(c => invalid.Contains(c) ? '-' : c).ToArray();
+        var safe = new string(chars).Trim().TrimEnd('.');
+        return string.IsNullOrWhiteSpace(safe) ? "Untitled note" : safe;
     }
 
-    private static DateTime TryParseUtc(string value)
+    private void MigrateFromDatabaseIfNeeded()
     {
-        if (DateTime.TryParse(
-                value,
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
-                out var parsed))
+        if (Directory.EnumerateFiles(_notesFolder, "*.txt").Any() ||
+            !File.Exists(_databasePath))
         {
-            return parsed;
+            return;
         }
 
-        return DateTime.UtcNow;
+        try
+        {
+            using var connection = new SqliteConnection(
+                new SqliteConnectionStringBuilder
+                {
+                    DataSource = _databasePath,
+                    Mode = SqliteOpenMode.ReadOnly
+                }.ToString());
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = "SELECT title, content FROM notes;";
+            using var reader = command.ExecuteReader();
+            var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            while (reader.Read())
+            {
+                var fileName = MakeUniqueFileName(reader.GetString(0), used);
+                used.Add(fileName);
+                File.WriteAllText(Path.Combine(_notesFolder, fileName), reader.GetString(1));
+            }
+        }
+        catch (SqliteException)
+        {
+            // No notes table yet; nothing to migrate.
+        }
     }
 }

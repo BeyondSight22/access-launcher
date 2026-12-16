@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+using System.Linq;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Threading;
 
@@ -88,6 +90,7 @@ internal sealed class NotesModule
             cycleFocus: _focus.CycleNotesFocus,
             renameActiveNote: _actions.RenameActiveNote,
             deleteActiveNote: _actions.DeleteActiveNote,
+            checkSpelling: CheckSpelling,
             handleEscape: _focus.HandleEscape);
     }
 
@@ -175,6 +178,80 @@ internal sealed class NotesModule
         }
 
         _state.SyncEditorTextToActiveNote();
+    }
+
+    // F7 spell checker: finds the next misspelled word from the
+    // caret, offers suggestions, and replaces it on Enter.
+    private void CheckSpelling()
+    {
+        var editor = _view.EditorTextBox;
+        var text = editor.Text;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            _announce("Spell checker. The note is empty.");
+            return;
+        }
+
+        var start = Math.Min(editor.CaretIndex, text.Length);
+        for (var pass = 0; pass < 2; pass++)
+        {
+            var from = pass == 0 ? start : 0;
+            var to = pass == 0 ? text.Length : start;
+            for (var i = from; i < to; i++)
+            {
+                var error = editor.GetSpellingError(i);
+                if (error is null)
+                {
+                    continue;
+                }
+
+                var wordStart = i;
+                while (wordStart > 0 && !char.IsWhiteSpace(text[wordStart - 1]))
+                {
+                    wordStart--;
+                }
+
+                var wordEnd = i;
+                while (wordEnd < text.Length && !char.IsWhiteSpace(text[wordEnd]))
+                {
+                    wordEnd++;
+                }
+
+                var word = text[wordStart..wordEnd].Trim('.', ',', '!', '?', ';', ':', '"', '(', ')');
+                var suggestions = error.Suggestions.Take(10).ToList();
+                editor.Focus();
+                editor.Select(wordStart, wordEnd - wordStart);
+
+                if (suggestions.Count == 0)
+                {
+                    _announce($"Spell checker. Misspelled: {word}. No suggestions.");
+                    return;
+                }
+
+                var dialog = new SpellCheckDialog(word, suggestions)
+                {
+                    Owner = Window.GetWindow(editor)
+                };
+                dialog.ShowDialog();
+
+                if (dialog.Replacement is { } replacement)
+                {
+                    editor.SelectedText = replacement;
+                    editor.CaretIndex = wordStart + replacement.Length;
+                    _announce($"Replaced {word} with {replacement}. Press F7 for the next word.");
+                }
+                else
+                {
+                    editor.CaretIndex = wordEnd;
+                    _announce($"Kept {word}. Press F7 for the next word.");
+                }
+
+                editor.Focus();
+                return;
+            }
+        }
+
+        _announce("Spell checker. No misspelled words found.");
     }
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
