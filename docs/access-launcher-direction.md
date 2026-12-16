@@ -141,3 +141,9 @@ check (may need a separate spell-check module if not built in).
   play-pause, N/P next/previous, S stop, arrows seek 10 seconds,
   volume, mute, T info, O open file, F5 refresh; auto-advances.
 - Still to rewrite: Access Calendar.
+- Access Calendar rewritten (2026-12-16, v0.6.0): day list for
+  the month with event counts, arrows move day/week, Page Up/Down
+  month, Home today, Enter events, Control N add event dialog,
+  Delete twice removes; events in Documents\Access Calendar\
+  events.txt, old database events migrate once. All Boo15mario
+  menu apps now rewritten.

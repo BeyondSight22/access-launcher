@@ -14,7 +14,7 @@
                FontWeight="Bold"
                Foreground="{DynamicResource ThemeHeaderForeground}"
                Margin="0,0,0,14"
-               AutomationProperties.Name="Calendar Header" />
+               AutomationProperties.Name="Access Calendar Header" />
 
     <Grid Grid.Row="1">
       <Grid.ColumnDefinitions>
@@ -29,7 +29,7 @@
               Background="{DynamicResource ThemeEditorBackground}"
               BorderBrush="{DynamicResource ThemeStatusBorder}"
               BorderThickness="1"
-              AutomationProperties.Name="Calendar Grid Region">
+              AutomationProperties.Name="Access Calendar days region">
         <Grid>
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -73,15 +73,11 @@
                    BorderThickness="1"
                    FocusVisualStyle="{x:Null}"
                    AutomationProperties.Name="Calendar days">
-            <ListBox.ItemsPanel>
-              <ItemsPanelTemplate>
-                <UniformGrid Columns="7" />
-              </ItemsPanelTemplate>
-            </ListBox.ItemsPanel>
             <ListBox.ItemContainerStyle>
               <Style TargetType="ListBoxItem">
-                <Setter Property="HorizontalContentAlignment" Value="Center" />
-                <Setter Property="Padding" Value="4" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Padding" Value="8" />
+                <Setter Property="AutomationProperties.Name" Value="{Binding}" />
                 <Setter Property="MinHeight" Value="36" />
               </Style>
             </ListBox.ItemContainerStyle>
@@ -124,12 +120,12 @@
               <Style TargetType="ListBoxItem">
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                 <Setter Property="Padding" Value="8" />
-                <Setter Property="AutomationProperties.Name" Value="{Binding DisplayText}" />
+                <Setter Property="AutomationProperties.Name" Value="{Binding}" />
               </Style>
             </ListBox.ItemContainerStyle>
             <ListBox.ItemTemplate>
               <DataTemplate>
-                <TextBlock Text="{Binding DisplayText}" />
+                <TextBlock Text="{Binding}" />
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>

@@ -28,9 +28,9 @@ internal sealed class CalendarApplet : IApplet
 
     public AppletDescriptor Descriptor { get; } = new(
         id: AppletId.Calendar,
-        label: "Calendar",
-        screenHintText: "Calendar.",
-        helpText: "Calendar. Arrow keys navigate days, PageUp PageDown change month, Enter view events, Control N new event, Delete remove event, F6 cycle focus, Escape to return to home screen.",
+        label: "Access Calendar",
+        screenHintText: "Access Calendar.",
+        helpText: "Access Calendar. Left and Right move a day, Up and Down move a week, Page Up and Page Down change month, Home goes to today, Enter views events, Control N adds an event, Delete twice removes an event, F6 switches between days and events, T announces today, Escape returns to the main menu. Events are saved in Documents, Access Calendar.",
         category: AppletCategory.Utility);
 
     public void Enter()

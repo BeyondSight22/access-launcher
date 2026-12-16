@@ -2,197 +2,191 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using Microsoft.Data.Sqlite;
 
 namespace AccessNote;
 
+// Access Calendar storage, rewritten for Kenneth: events live in a
+// plain text file in Documents\Access Calendar, one event per line:
+// 2026-12-25 | 6:00 PM | Christmas dinner | description
+// The old SQLite database is read once to migrate existing events.
 public sealed class CalendarEventStorage : ICalendarEventStorage
 {
-    private const string TableSql = """
-        CREATE TABLE IF NOT EXISTS calendar_events (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            date TEXT NOT NULL,
-            time TEXT,
-            description TEXT
-        );
-        """;
-
     private readonly string _databasePath;
+    private readonly string _eventsFile;
 
     public CalendarEventStorage(string databasePath)
+        : this(databasePath, Path.Combine(GetDefaultCalendarFolder(), "events.txt"))
+    {
+    }
+
+    public CalendarEventStorage(string databasePath, string eventsFile)
     {
         _databasePath = databasePath;
+        _eventsFile = eventsFile;
     }
 
-    public IReadOnlyList<CalendarEvent> GetEventsForDate(DateTime date)
+    public static string GetDefaultCalendarFolder()
     {
-        EnsureDatabase();
-
-        var events = new List<CalendarEvent>();
-        var dateKey = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
-        using var connection = CreateConnection();
-        connection.Open();
-
-        var command = connection.CreateCommand();
-        command.CommandText = """
-            SELECT id, title, date, time, description
-            FROM calendar_events
-            WHERE date = $date
-            ORDER BY time IS NULL, time, title;
-            """;
-        command.Parameters.AddWithValue("$date", dateKey);
-
-        using var reader = command.ExecuteReader();
-        while (reader.Read())
-        {
-            events.Add(ReadEvent(reader));
-        }
-
-        return events;
+        var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        return Path.Combine(documents, "Access Calendar");
     }
 
-    public IReadOnlyList<CalendarEvent> GetEventsForMonth(int year, int month)
-    {
-        EnsureDatabase();
+    public IReadOnlyList<CalendarEvent> GetEventsForDate(DateTime date) =>
+        LoadAll()
+            .Where(e => e.Date.Date == date.Date)
+            .OrderBy(e => e.Time ?? TimeSpan.MaxValue)
+            .ThenBy(e => e.Title, StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
-        var events = new List<CalendarEvent>();
-        var prefix = $"{year:D4}-{month:D2}";
-
-        using var connection = CreateConnection();
-        connection.Open();
-
-        var command = connection.CreateCommand();
-        command.CommandText = """
-            SELECT id, title, date, time, description
-            FROM calendar_events
-            WHERE date LIKE $prefix || '%'
-            ORDER BY date, time IS NULL, time, title;
-            """;
-        command.Parameters.AddWithValue("$prefix", prefix);
-
-        using var reader = command.ExecuteReader();
-        while (reader.Read())
-        {
-            events.Add(ReadEvent(reader));
-        }
-
-        return events;
-    }
+    public IReadOnlyList<CalendarEvent> GetEventsForMonth(int year, int month) =>
+        LoadAll()
+            .Where(e => e.Date.Year == year && e.Date.Month == month)
+            .OrderBy(e => e.Date)
+            .ThenBy(e => e.Time ?? TimeSpan.MaxValue)
+            .ToList();
 
     public void AddEvent(CalendarEvent calendarEvent)
     {
         ArgumentNullException.ThrowIfNull(calendarEvent);
-        EnsureDatabase();
-
-        using var connection = CreateConnection();
-        connection.Open();
-
-        var command = connection.CreateCommand();
-        command.CommandText = """
-            INSERT INTO calendar_events (title, date, time, description)
-            VALUES ($title, $date, $time, $description);
-            """;
-        command.Parameters.AddWithValue("$title", calendarEvent.Title);
-        command.Parameters.AddWithValue("$date", calendarEvent.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-        command.Parameters.AddWithValue("$time", calendarEvent.Time.HasValue
-            ? calendarEvent.Time.Value.ToString(@"hh\:mm", CultureInfo.InvariantCulture)
-            : (object)DBNull.Value);
-        command.Parameters.AddWithValue("$description", (object?)calendarEvent.Description ?? DBNull.Value);
-        command.ExecuteNonQuery();
-
-        calendarEvent.Id = (int)(long)new SqliteCommand("SELECT last_insert_rowid();", connection).ExecuteScalar()!;
+        var events = LoadAll().ToList();
+        calendarEvent.Id = events.Count == 0 ? 1 : events.Max(e => e.Id) + 1;
+        events.Add(calendarEvent);
+        SaveAll(events);
     }
 
     public void UpdateEvent(CalendarEvent calendarEvent)
     {
         ArgumentNullException.ThrowIfNull(calendarEvent);
-        EnsureDatabase();
-
-        using var connection = CreateConnection();
-        connection.Open();
-
-        var command = connection.CreateCommand();
-        command.CommandText = """
-            UPDATE calendar_events
-            SET title = $title, date = $date, time = $time, description = $description
-            WHERE id = $id;
-            """;
-        command.Parameters.AddWithValue("$id", calendarEvent.Id);
-        command.Parameters.AddWithValue("$title", calendarEvent.Title);
-        command.Parameters.AddWithValue("$date", calendarEvent.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-        command.Parameters.AddWithValue("$time", calendarEvent.Time.HasValue
-            ? calendarEvent.Time.Value.ToString(@"hh\:mm", CultureInfo.InvariantCulture)
-            : (object)DBNull.Value);
-        command.Parameters.AddWithValue("$description", (object?)calendarEvent.Description ?? DBNull.Value);
-        command.ExecuteNonQuery();
+        var events = LoadAll().ToList();
+        var index = events.FindIndex(e => e.Id == calendarEvent.Id);
+        if (index >= 0)
+        {
+            events[index] = calendarEvent;
+            SaveAll(events);
+        }
     }
 
     public void DeleteEvent(int id)
     {
-        EnsureDatabase();
-
-        using var connection = CreateConnection();
-        connection.Open();
-
-        var command = connection.CreateCommand();
-        command.CommandText = "DELETE FROM calendar_events WHERE id = $id;";
-        command.Parameters.AddWithValue("$id", id);
-        command.ExecuteNonQuery();
+        var events = LoadAll().Where(e => e.Id != id).ToList();
+        SaveAll(events);
     }
 
-    private static CalendarEvent ReadEvent(SqliteDataReader reader)
+    private List<CalendarEvent> LoadAll()
     {
-        var evt = new CalendarEvent
+        Directory.CreateDirectory(Path.GetDirectoryName(_eventsFile)!);
+        MigrateFromDatabaseIfNeeded();
+        if (!File.Exists(_eventsFile))
         {
-            Id = reader.GetInt32(0),
-            Title = reader.GetString(1),
-            Date = DateTime.ParseExact(reader.GetString(2), "yyyy-MM-dd", CultureInfo.InvariantCulture),
-        };
+            return new List<CalendarEvent>();
+        }
 
-        if (!reader.IsDBNull(3))
+        var events = new List<CalendarEvent>();
+        var id = 1;
+        foreach (var line in File.ReadAllLines(_eventsFile))
         {
-            var timeStr = reader.GetString(3);
-            if (TimeSpan.TryParseExact(timeStr, @"hh\:mm", CultureInfo.InvariantCulture, out var time))
+            if (TryParseLine(line, out var calendarEvent))
             {
-                evt.Time = time;
+                calendarEvent.Id = id++;
+                events.Add(calendarEvent);
             }
         }
 
-        if (!reader.IsDBNull(4))
-        {
-            evt.Description = reader.GetString(4);
-        }
-
-        return evt;
+        return events;
     }
 
-    private void EnsureDatabase()
+    private void SaveAll(List<CalendarEvent> events)
     {
-        var directory = Path.GetDirectoryName(_databasePath);
-        if (!string.IsNullOrWhiteSpace(directory))
-        {
-            Directory.CreateDirectory(directory);
-        }
-
-        using var connection = CreateConnection();
-        connection.Open();
-
-        var create = connection.CreateCommand();
-        create.CommandText = TableSql;
-        create.ExecuteNonQuery();
+        Directory.CreateDirectory(Path.GetDirectoryName(_eventsFile)!);
+        var lines = events
+            .OrderBy(e => e.Date)
+            .ThenBy(e => e.Time ?? TimeSpan.MaxValue)
+            .Select(FormatLine);
+        File.WriteAllLines(_eventsFile, lines);
     }
 
-    private SqliteConnection CreateConnection()
+    internal static string FormatLine(CalendarEvent e)
     {
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = _databasePath,
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            Cache = SqliteCacheMode.Default
-        };
+        var date = e.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var time = e.Time.HasValue
+            ? DateTime.Today.Add(e.Time.Value).ToString("h:mm tt", CultureInfo.InvariantCulture)
+            : string.Empty;
+        var title = e.Title.Replace('|', '-').Trim();
+        var description = (e.Description ?? string.Empty).Replace('|', '-').Trim();
+        return description.Length == 0
+            ? $"{date} | {time} | {title}"
+            : $"{date} | {time} | {title} | {description}";
+    }
 
-        return new SqliteConnection(builder.ToString());
+    internal static bool TryParseLine(string line, out CalendarEvent calendarEvent)
+    {
+        calendarEvent = new CalendarEvent();
+        var parts = line.Split('|').Select(p => p.Trim()).ToArray();
+        if (parts.Length < 3 ||
+            !DateTime.TryParseExact(parts[0], "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var date))
+        {
+            return false;
+        }
+
+        calendarEvent.Date = date;
+        if (parts[1].Length > 0 &&
+            DateTime.TryParse(parts[1], CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
+        {
+            calendarEvent.Time = time.TimeOfDay;
+        }
+
+        calendarEvent.Title = parts[2];
+        calendarEvent.Description = parts.Length > 3 ? parts[3] : null;
+        return calendarEvent.Title.Length > 0;
+    }
+
+    private void MigrateFromDatabaseIfNeeded()
+    {
+        if (File.Exists(_eventsFile) || !File.Exists(_databasePath))
+        {
+            return;
+        }
+
+        try
+        {
+            using var connection = new SqliteConnection(
+                new SqliteConnectionStringBuilder
+                {
+                    DataSource = _databasePath,
+                    Mode = SqliteOpenMode.ReadOnly
+                }.ToString());
+            connection.Open();
+            var command = connection.CreateCommand();
+            command.CommandText = "SELECT title, date, time, description FROM calendar_events ORDER BY date;";
+            using var reader = command.ExecuteReader();
+            var events = new List<CalendarEvent>();
+            while (reader.Read())
+            {
+                var e = new CalendarEvent
+                {
+                    Title = reader.GetString(0),
+                    Date = DateTime.ParseExact(reader.GetString(1), "yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    Description = reader.IsDBNull(3) ? null : reader.GetString(3)
+                };
+                if (!reader.IsDBNull(2) &&
+                    TimeSpan.TryParseExact(reader.GetString(2), @"hh\:mm", CultureInfo.InvariantCulture, out var time))
+                {
+                    e.Time = time;
+                }
+
+                events.Add(e);
+            }
+
+            if (events.Count > 0)
+            {
+                SaveAll(events);
+            }
+        }
+        catch (SqliteException)
+        {
+        }
     }
 }
