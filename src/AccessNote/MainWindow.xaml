@@ -1,0 +1,118 @@
+<Window x:Class="AccessNote.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:notes="clr-namespace:AccessNote;assembly=AccessNote.Applets.Notes"
+        xmlns:settings="clr-namespace:AccessNote;assembly=AccessNote.Applets.Settings"
+        xmlns:datetime="clr-namespace:AccessNote;assembly=AccessNote.Applets.DateTime"
+        xmlns:calculator="clr-namespace:AccessNote;assembly=AccessNote.Applets.Calculator"
+        xmlns:contacts="clr-namespace:AccessNote;assembly=AccessNote.Applets.Contacts"
+        xmlns:applauncher="clr-namespace:AccessNote;assembly=AccessNote.Applets.AppLauncher"
+        xmlns:mediaplayer="clr-namespace:AccessNote;assembly=AccessNote.Applets.MediaPlayer"
+        xmlns:midiplayer="clr-namespace:AccessNote;assembly=AccessNote.Applets.MidiPlayer"
+        xmlns:sysmonitor="clr-namespace:AccessNote;assembly=AccessNote.Applets.SystemMonitor"
+        xmlns:calendar="clr-namespace:AccessNote;assembly=AccessNote.Applets.Calendar"
+        xmlns:files="clr-namespace:AccessNote;assembly=AccessNote.Applets.Files"
+        xmlns:browser="clr-namespace:AccessNote;assembly=AccessNote.Applets.Browser"
+        xmlns:voicerecorder="clr-namespace:AccessNote;assembly=AccessNote.Applets.VoiceRecorder"
+        xmlns:chat="clr-namespace:AccessNote;assembly=AccessNote.Applets.Chat"
+        xmlns:mail="clr-namespace:AccessNote;assembly=AccessNote.Applets.Mail"
+        mc:Ignorable="d"
+        Title="Access Launcher"
+        Width="1200"
+        Height="800"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        WindowState="Maximized"
+        Loaded="OnLoaded"
+        Closing="OnClosing"
+        PreviewKeyDown="OnPreviewKeyDown">
+  <Grid Background="{DynamicResource ThemeBackground}" Margin="24">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <Grid x:Name="HomeScreenScreen">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+
+      <TextBlock Grid.Row="0"
+                 Text="Access Launcher"
+                 FontSize="36"
+                 FontWeight="Bold"
+                 Foreground="{DynamicResource ThemeHeaderForeground}"
+                 Margin="0,0,0,20"
+                 AutomationProperties.Name="Access Launcher Header" />
+
+      <ListBox x:Name="HomeScreenList"
+               Grid.Row="1"
+               FontSize="28"
+               Foreground="{DynamicResource ThemeForeground}"
+               Background="{DynamicResource ThemeMenuBackground}"
+               BorderBrush="{DynamicResource ThemeBorder}"
+               BorderThickness="2"
+               Padding="8"
+               FocusVisualStyle="{x:Null}"
+               AutomationProperties.Name="Home Screen">
+        <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding}" />
+          </Style>
+        </ListBox.ItemContainerStyle>
+      </ListBox>
+    </Grid>
+
+    <notes:NotesScreenView x:Name="NotesScreen" Visibility="Collapsed" />
+
+    <settings:SettingsScreenView x:Name="SettingsScreen" Visibility="Collapsed" />
+
+    <datetime:DateTimeScreenView x:Name="DateTimeScreen" Visibility="Collapsed" />
+
+    <calculator:CalculatorScreenView x:Name="CalculatorScreen" Visibility="Collapsed" />
+
+    <contacts:ContactsScreenView x:Name="ContactsScreen" Visibility="Collapsed" />
+
+    <mediaplayer:MediaPlayerScreenView x:Name="MediaPlayerScreen" Visibility="Collapsed" />
+
+    <midiplayer:MidiPlayerScreenView x:Name="MidiPlayerScreen" Visibility="Collapsed" />
+
+    <sysmonitor:SystemMonitorScreenView x:Name="SystemMonitorScreen" Visibility="Collapsed" />
+
+    <calendar:CalendarScreenView x:Name="CalendarScreen" Visibility="Collapsed" />
+
+    <applauncher:AppLauncherScreenView x:Name="AppLauncherScreen" Visibility="Collapsed" />
+
+    <files:FilesScreenView x:Name="FilesScreen" Visibility="Collapsed" />
+
+    <browser:BrowserScreenView x:Name="BrowserScreen" Visibility="Collapsed" />
+
+    <voicerecorder:VoiceRecorderScreenView x:Name="VoiceRecorderScreen" Visibility="Collapsed" />
+
+    <chat:ChatScreenView x:Name="ChatScreen" Visibility="Collapsed" />
+
+    <mail:MailScreenView x:Name="MailScreen" Visibility="Collapsed" />
+
+    <Border Grid.Row="1"
+            x:Name="StatusRegion"
+            Margin="0,20,0,0"
+            BorderBrush="{DynamicResource ThemeStatusBorder}"
+            BorderThickness="1"
+            Padding="10"
+            Background="{DynamicResource ThemeStatusBackground}"
+            Focusable="True"
+            KeyboardNavigation.IsTabStop="True"
+            AutomationProperties.Name="Status Region">
+      <TextBlock x:Name="StatusText"
+                 Text="Ready"
+                 FontSize="18"
+                 Foreground="{DynamicResource ThemeForeground}"
+                 AutomationProperties.LiveSetting="Polite" />
+    </Border>
+  </Grid>
+</Window>

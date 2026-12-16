@@ -1,0 +1,59 @@
+using System;
+using System.Windows.Input;
+using System.Windows.Threading;
+
+namespace AccessNote;
+
+internal sealed class FilesApplet : IApplet
+{
+    private readonly ShellViewAdapter _shellView;
+    private readonly FilesModule _module;
+    private readonly FilesScreenView _screenView;
+    private readonly Action<string> _announceHint;
+    private readonly Dispatcher _dispatcher;
+
+    public FilesApplet(
+        ShellViewAdapter shellView,
+        FilesModule module,
+        FilesScreenView screenView,
+        Action<string> announceHint,
+        Dispatcher dispatcher)
+    {
+        _shellView = shellView ?? throw new ArgumentNullException(nameof(shellView));
+        _module = module ?? throw new ArgumentNullException(nameof(module));
+        _screenView = screenView ?? throw new ArgumentNullException(nameof(screenView));
+        _announceHint = announceHint ?? throw new ArgumentNullException(nameof(announceHint));
+        _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
+    }
+
+    public AppletDescriptor Descriptor { get; } = new(
+        id: AppletId.Files,
+        label: "Access Files",
+        screenHintText: "Access Files.",
+        helpText: "Access Files. Up and Down move through folders and files, Enter opens the selected folder or file, Backspace goes up one folder, Control F searches this folder and its subfolders, F6 switches between search box and list, F5 refreshes, Control B announces battery status, Escape clears search or returns to the main menu.");
+
+    public void Enter()
+    {
+        _shellView.ShowAppletScreen(AppletId.Files);
+        _module.Enter(
+            _screenView.CurrentFolderTextControl,
+            _screenView.FilesListControl,
+            _screenView.SearchBoxControl,
+            _announceHint);
+    }
+
+    public void RestoreFocus()
+    {
+        _dispatcher.BeginInvoke(_module.RestoreFocus, DispatcherPriority.Input);
+    }
+
+    public bool CanLeave()
+    {
+        return _module.CanLeave();
+    }
+
+    public bool HandleInput(KeyEventArgs e, Key key, ModifierKeys modifiers)
+    {
+        return _module.HandleInput(key, modifiers);
+    }
+}

@@ -1,0 +1,46 @@
+<UserControl x:Class="AccessNote.VoiceRecorderScreenView"
+             x:ClassModifier="public"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <TextBlock Grid.Row="0"
+               Text="Access Voice Recorder"
+               FontSize="36"
+               FontWeight="Bold"
+               Foreground="{DynamicResource ThemeHeaderForeground}"
+               Margin="0,0,0,8"
+               AutomationProperties.Name="Access Voice Recorder Header" />
+
+    <TextBlock x:Name="StatusText"
+               Grid.Row="1"
+               FontSize="20"
+               Foreground="{DynamicResource ThemeForeground}"
+               Margin="0,0,0,12"
+               AutomationProperties.Name="Recorder status" />
+
+    <ListBox x:Name="RecordingsList"
+             Grid.Row="2"
+             FontSize="24"
+             Foreground="{DynamicResource ThemeForeground}"
+             Background="{DynamicResource ThemeMenuBackground}"
+             BorderBrush="{DynamicResource ThemeBorder}"
+             BorderThickness="2"
+             Padding="8"
+             FocusVisualStyle="{x:Null}"
+             AutomationProperties.Name="Recordings list">
+      <ListBox.ItemContainerStyle>
+        <Style TargetType="ListBoxItem">
+          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+          <Setter Property="Padding" Value="12" />
+          <Setter Property="AutomationProperties.Name" Value="{Binding}" />
+        </Style>
+      </ListBox.ItemContainerStyle>
+    </ListBox>
+  </Grid>
+</UserControl>

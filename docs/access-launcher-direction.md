@@ -1,0 +1,125 @@
+# Access Launcher — Kenneth's software direction
+
+Software only. Hardware / physical specifications are out of scope here.
+
+Access Launcher is the menu software for Braillemer, Kenneth's braille
+note taker concept running Windows 11 with NVDA. It bypasses the Windows
+Start menu. On startup NVDA should say: "Welcome to Braillemer. Access
+Launcher." Then the main menu opens.
+
+This is not related to HumanWare's BrailleNote Evolve menu structure.
+
+## Main menu (12 items, in order)
+
+1. Access Notes
+2. Access Files
+3. Access Browser
+4. Access Chat
+5. Access Calendar
+6. Access Calculator
+7. Access Mail
+8. Access Voice Recorder
+9. Access Media Player
+10. Braille Display Mode
+11. Settings
+12. Power and Exit
+
+LibreOffice is included as a bonus for advanced note taking and spell
+check (may need a separate spell-check module if not built in).
+
+## Settings
+
+- Speech Settings (built-in Windows speech only)
+- Braille (braille input/output: typing, dot firmness, keyboard echo)
+- Wi-Fi
+- Bluetooth (connect / re-pair devices)
+- Airplane Mode
+- Software Update (updates the device software, not Windows itself;
+  Windows updates stay in Windows Settings)
+- Control Panel (opens other settings, including Windows Settings)
+- About Device (dialog with the device software version)
+
+## Power and Exit
+
+- Shut Down (dot 8)
+- Lock (dot 8)
+- Exit to Windows (dot 8)
+
+## Notes
+
+- Access Notes: notepad-style note taking.
+
+## Files
+
+- Access Files: an easy-to-understand file manager for navigating the
+  device file system. Battery status should be checkable.
+
+## Other notes from Kenneth
+
+- YouTube via the YouTube Web App installed from Edge: Tab (dots 4-5
+  chord) to the install button, dot 8 to install.
+- Name idea credit: Blake Thompson.
+
+## Status in this codebase (2026-12-16)
+
+- Title changed from Access Note to Access Launcher.
+- Main menu rebuilt to the 12 items above, in order.
+- Working applets behind: Access Notes, Access Files, Access Browser,
+  Access Calendar,
+  Access Calculator, Access Mail, Access Media Player, Settings.
+- No placeholders left; Braille Display Mode is locked (below).
+- Power and Exit uses the existing exit-options flow.
+- Extras removed from the menu for now (code kept): Contacts,
+  MIDI Player, System Monitor, Date & Time, App Launcher.
+- Braille Display Mode is locked for now. It will require PC Braille
+  key input; how to handle that is not decided yet.
+- Braille settings (typing, dot firmness, keyboard echo) are marked
+  unavailable for now and cannot be changed.
+
+- Access Files v1 (2026-12-16): starts in the user folder, folders
+  first then files, Enter opens, Backspace goes up (then to drives),
+  F5 refreshes, Control B announces battery status. Control F
+  searches the current folder and subfolders by name (first 200
+  matches), F6 switches search box/list, Escape clears search.
+  No delete, rename, or copy yet.
+
+- Access Browser v1 (2026-12-16): quick sites (YouTube, Google,
+  Wikipedia, BARD, Bookshare, NFB Newsline) plus Control L address /
+  search box. Typed site names open directly; other words become a
+  Google search. Pages open in the default Windows browser (Edge on
+  Braillemer); no embedded browser yet.
+
+- Settings redone to Kenneth's list (2026-12-16): Speech Settings,
+  Braille (unavailable), Wi-Fi, Bluetooth, Airplane Mode, Software
+  Update, Control Panel, About Device. Wi-Fi/Bluetooth/Airplane/
+  Speech open the matching Windows Settings page. Software Update
+  is marked unavailable for now (Access Launcher updates, not
+  Windows). Control Panel opens Windows Settings and classic
+  Control Panel, and holds the existing app options (start screen,
+  sounds, theme, Notes options, reset). About Device shows version,
+  device name, and Windows version.
+
+- Access Voice Recorder v1 (2026-12-16): R starts/stops recording,
+  Space plays/stops the selected recording, Delete twice deletes,
+  F5 refreshes. WAV files in Documents, Access Launcher Recordings.
+
+- Access Chat v1 (2026-12-16): quick chat services (Discord,
+  WhatsApp Web, Messenger, GroupMe, Telegram Web) plus Control L
+  box for pasting a chat or invite link. Chats open in the default
+  Windows browser; no built-in chat client yet.
+
+- Access Mail v1 (2026-12-16): compose new email plus Gmail,
+  Outlook, Yahoo Mail, iCloud Mail, and Proton Mail. Control L
+  box: typing an email address starts a message to that person;
+  typing words searches Gmail. Mail sites open in the default
+  Windows web browser; no built-in mail client yet.
+- Power and Exit menu fixed (2026-12-16): Shut Down, Lock, Exit
+  to Windows, Cancel, in Kenneth's order. Items are plain text and
+  focus follows selection so NVDA reads the selected item.
+- Software Update available (2026-12-16), version 0.2.0: checks
+  GitHub Releases (BeyondSight22/access-launcher) at startup and from
+  Settings, Software Update. When a newer release with a .zip
+  asset exists, Kenneth is prompted; on Yes it downloads, swaps
+  files after closing, and relaunches. Publishing a release with
+  a higher version tag (for example v0.3.0) and the zip is what
+  makes an update appear.
