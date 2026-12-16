@@ -30,7 +30,7 @@ internal sealed class FilesApplet : IApplet
         id: AppletId.Files,
         label: "Access Files",
         screenHintText: "Access Files.",
-        helpText: "Access Files. Up and Down move through folders and files, Enter opens the selected folder or file, Backspace goes up one folder, Control N opens the Access Notes folder, Control F searches this folder and its subfolders, F6 switches between search box and list, F5 refreshes, Delete twice moves to the Recycle Bin, F2 renames, Control C copies, Control X cuts, Control V pastes here, Control Shift N creates a new folder, Control B announces battery status, Escape clears search or returns to the main menu.");
+        helpText: "Access Files. Up and Down move through folders and files, Enter opens the selected folder or file, Backspace goes up one folder, Control N opens the Access Notes folder, Control D opens the Access Documents folder, Control F searches this folder and its subfolders, F6 switches between search box and list, F5 refreshes, Delete twice moves to the Recycle Bin, F2 renames, Control C copies, Control X cuts, Control V pastes here, Control Shift N creates a new folder, Control B announces battery status, Escape clears search or returns to the main menu.");
 
     public void Enter()
     {

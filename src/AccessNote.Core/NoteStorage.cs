@@ -45,6 +45,10 @@ public sealed class NoteStorage : INoteStorage
     public IReadOnlyList<NoteDocument> LoadNotes()
     {
         Directory.CreateDirectory(_notesFolder);
+        // The Word Processor's folder sits beside Access Notes;
+        // create it at startup too so both are visible in Documents.
+        var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        Directory.CreateDirectory(Path.Combine(documents, "Access Documents"));
         MigrateFromDatabaseIfNeeded();
 
         var notes = new List<NoteDocument>();

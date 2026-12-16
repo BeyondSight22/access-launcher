@@ -74,6 +74,16 @@ internal sealed class FilesModule
             _pendingDeletePath = null;
         }
 
+        if (key == Key.D && modifiers.HasFlag(ModifierKeys.Control))
+        {
+            var documentsFolder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                "Access Documents");
+            Directory.CreateDirectory(documentsFolder);
+            ShowFolder(documentsFolder);
+            return true;
+        }
+
         if (key == Key.N && modifiers.HasFlag(ModifierKeys.Control) &&
             modifiers.HasFlag(ModifierKeys.Shift))
         {
