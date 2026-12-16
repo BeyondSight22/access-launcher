@@ -49,6 +49,7 @@ internal sealed class MainWindowShellInputs
     public required FrameworkElement StatusRegion { get; init; }
     public required TextBlock StatusText { get; init; }
     public required Func<bool> ShouldAnnounceStatusMessages { get; init; }
+    public Func<AppSettings?>? SpeechSettings { get; init; }
 }
 
 internal sealed class MainWindowNotesInputs

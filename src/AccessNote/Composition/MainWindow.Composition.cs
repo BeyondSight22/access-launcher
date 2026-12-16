@@ -41,6 +41,7 @@ public partial class MainWindow
                 StatusRegion = StatusRegion,
                 StatusText = StatusText,
                 ShouldAnnounceStatusMessages = () => _settingsSession.Current.AnnounceStatusMessages,
+                SpeechSettings = () => _settingsSession.Current,
             },
             Notes = new MainWindowNotesInputs
             {

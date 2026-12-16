@@ -8,7 +8,8 @@ internal static class ShellFeatureFactory
     {
         return new StatusAnnouncer(
             shell.StatusText,
-            shell.ShouldAnnounceStatusMessages);
+            shell.ShouldAnnounceStatusMessages,
+            shell.SpeechSettings);
     }
 
     public static ShellViewAdapter CreateShellView(

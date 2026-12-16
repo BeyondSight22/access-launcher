@@ -2,6 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace AccessNote;
 
@@ -35,9 +39,9 @@ internal static class SettingsOptionCatalog
         {
             0 => GetSpeechOptions(draft),
             1 => GetBrailleUnavailableOptions(),
-            2 => [OpenWindowsSettingsOption("Open Wi-Fi settings", "ms-settings:network-wifi")],
-            3 => [OpenWindowsSettingsOption("Open Bluetooth settings", "ms-settings:bluetooth")],
-            4 => [OpenWindowsSettingsOption("Open airplane mode settings", "ms-settings:network-airplanemode")],
+            2 => GetWifiOptions(),
+            3 => GetBluetoothOptions(),
+            4 => GetAirplaneModeOptions(),
             5 => GetSoftwareUpdateOptions(),
             6 => GetControlPanelOptions(draft, resetToDefaults, availableThemeNames ?? DefaultThemeNames),
             7 => GetAboutDeviceOptions(),
@@ -59,7 +63,11 @@ internal static class SettingsOptionCatalog
                left.AnnounceStatusMessages == right.AnnounceStatusMessages &&
                left.AnnounceHintsOnScreenOpen == right.AnnounceHintsOnScreenOpen &&
                left.SoundsEnabled == right.SoundsEnabled &&
-               string.Equals(left.ThemeName, right.ThemeName, StringComparison.Ordinal);
+               string.Equals(left.ThemeName, right.ThemeName, StringComparison.Ordinal) &&
+               left.VoiceGuidanceEnabled == right.VoiceGuidanceEnabled &&
+               string.Equals(left.SpeechVoice, right.SpeechVoice, StringComparison.Ordinal) &&
+               left.SpeechRate == right.SpeechRate &&
+               left.SpeechVolume == right.SpeechVolume;
     }
 
     private static IEnumerable<SettingsOptionEntry> GetControlPanelAppOptions(AppSettings draft, IReadOnlyList<string> themeNames)
@@ -160,10 +168,200 @@ internal static class SettingsOptionCatalog
 
     private static IEnumerable<SettingsOptionEntry> GetSpeechOptions(AppSettings draft)
     {
-        // Built-in Windows speech lives in Windows Settings; Access
-        // Launcher announcement toggles live here too.
-        return new[] { OpenWindowsSettingsOption("Open Windows speech settings", "ms-settings:speech") }
-            .Concat(GetSpeechAnnouncementOptions(draft));
+        // Speech settings live here in Access Launcher, using
+        // built-in Windows speech. No Windows Settings trip.
+        var voices = SpeechService.GetVoiceNames();
+        var options = new List<SettingsOptionEntry>
+        {
+            new()
+            {
+                Label = "Voice guidance",
+                Hint = "When on, built-in Windows speech speaks everything Access Launcher announces, without a screen reader. Save settings to apply.",
+                GetValue = () => draft.VoiceGuidanceEnabled ? "On" : "Off",
+                ChangeBy = _ => draft.VoiceGuidanceEnabled = !draft.VoiceGuidanceEnabled
+            },
+            new()
+            {
+                Label = "Speech voice",
+                Hint = "Left and Right to choose the Windows voice. It speaks a sample as you change it.",
+                GetValue = () => string.IsNullOrWhiteSpace(draft.SpeechVoice)
+                    ? "Default voice"
+                    : draft.SpeechVoice,
+                ChangeBy = delta =>
+                {
+                    if (voices.Count == 0)
+                    {
+                        return;
+                    }
+
+                    var index = -1;
+                    for (var i = 0; i < voices.Count; i++)
+                    {
+                        if (string.Equals(voices[i], draft.SpeechVoice, StringComparison.OrdinalIgnoreCase))
+                        {
+                            index = i;
+                            break;
+                        }
+                    }
+
+                    index = ((index + delta) % voices.Count + voices.Count) % voices.Count;
+                    draft.SpeechVoice = voices[index];
+                    SpeechService.Speak(
+                        $"Voice guidance. {draft.SpeechVoice}.",
+                        draft.SpeechVoice, draft.SpeechRate, draft.SpeechVolume);
+                }
+            },
+            new()
+            {
+                Label = "Speech rate",
+                Hint = "Left slower, Right faster. It speaks a sample as you change it.",
+                GetValue = () => draft.SpeechRate.ToString(),
+                ChangeBy = delta =>
+                {
+                    draft.SpeechRate = Math.Clamp(draft.SpeechRate + delta, -10, 10);
+                    SpeechService.Speak(
+                        $"Speech rate {draft.SpeechRate}.",
+                        draft.SpeechVoice, draft.SpeechRate, draft.SpeechVolume);
+                }
+            },
+            new()
+            {
+                Label = "Speech volume",
+                Hint = "Left quieter, Right louder. It speaks a sample as you change it.",
+                GetValue = () => $"{draft.SpeechVolume} percent",
+                ChangeBy = delta =>
+                {
+                    draft.SpeechVolume = Math.Clamp(draft.SpeechVolume + delta * 10, 0, 100);
+                    SpeechService.Speak(
+                        $"Speech volume {draft.SpeechVolume} percent.",
+                        draft.SpeechVoice, draft.SpeechRate, draft.SpeechVolume);
+                }
+            },
+            new()
+            {
+                Label = "Test speech",
+                Hint = "Press Enter to hear the greeting in the chosen voice.",
+                GetValue = () => "Press Enter to test",
+                ChangeBy = _ => SpeechService.Speak(
+                    "Welcome to Braillemer. Access Launcher.",
+                    draft.SpeechVoice, draft.SpeechRate, draft.SpeechVolume)
+            }
+        };
+        options.AddRange(GetSpeechAnnouncementOptions(draft));
+        return options;
+    }
+
+    private static IEnumerable<SettingsOptionEntry> GetWifiOptions()
+    {
+        var options = new List<SettingsOptionEntry>
+        {
+            ReadOnlyOption("Wi-Fi status", SystemSettings.WifiStatus()),
+            new()
+            {
+                Label = "Disconnect from Wi-Fi",
+                Hint = "Press Enter to disconnect.",
+                GetValue = () => "Press Enter",
+                ChangeBy = _ => ShowResult("Wi-Fi", SystemSettings.WifiDisconnect())
+            }
+        };
+
+        var networks = SystemSettings.WifiNetworks();
+        if (networks.Count == 0)
+        {
+            options.Add(ReadOnlyOption("Available networks", "None found. Check Wi-Fi is on."));
+        }
+
+        foreach (var network in networks)
+        {
+            var captured = network;
+            options.Add(new SettingsOptionEntry
+            {
+                Label = captured.Connected
+                    ? $"{captured.Name}, connected"
+                    : captured.Name,
+                Hint = "Press Enter to connect. You will be asked for a password if one is needed.",
+                GetValue = () => string.IsNullOrWhiteSpace(captured.Signal)
+                    ? "Press Enter to connect"
+                    : $"Signal {captured.Signal}. Press Enter to connect",
+                ChangeBy = _ =>
+                {
+                    var result = SystemSettings.WifiConnect(captured.Name, null);
+                    if (result.StartsWith("Could not", StringComparison.Ordinal))
+                    {
+                        var password = ShowPasswordDialog(captured.Name);
+                        if (password is null)
+                        {
+                            return;
+                        }
+
+                        result = SystemSettings.WifiConnect(captured.Name, password);
+                    }
+
+                    ShowResult("Wi-Fi", result);
+                }
+            });
+        }
+
+        return options;
+    }
+
+    private static IEnumerable<SettingsOptionEntry> GetBluetoothOptions()
+    {
+        var devices = SystemSettings.BluetoothDevices();
+        var options = new List<SettingsOptionEntry>
+        {
+            ReadOnlyOption(
+                "Bluetooth devices",
+                devices.Count == 0 ? "None found" : $"{devices.Count} found")
+        };
+        options.AddRange(devices.Select(device => ReadOnlyOption(device, "Paired or nearby")));
+        return options;
+    }
+
+    private static IEnumerable<SettingsOptionEntry> GetAirplaneModeOptions()
+    {
+        return
+        [
+            ReadOnlyOption("Airplane mode", SystemSettings.AirplaneModeStatus()),
+            ReadOnlyOption(
+                "About airplane mode",
+                "Windows controls the radios. Turn airplane mode on or off with the keyboard radio key, or in Control Panel, Windows Settings.")
+        ];
+    }
+
+    private static void ShowResult(string title, string message)
+    {
+        MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private static string? ShowPasswordDialog(string networkName)
+    {
+        var box = new PasswordBox { FontSize = 18, Margin = new Thickness(12) };
+        AutomationProperties.SetName(box, $"Password for {networkName}");
+        var dialog = new Window
+        {
+            Title = $"Wi-Fi password for {networkName}",
+            Width = 440,
+            Height = 140,
+            Content = box,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Owner = Application.Current?.MainWindow
+        };
+        string? result = null;
+        box.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter)
+            {
+                result = box.Password;
+                dialog.DialogResult = true;
+            }
+            else if (e.Key == Key.Escape)
+            {
+                dialog.DialogResult = false;
+            }
+        };
+        dialog.Loaded += (_, _) => box.Focus();
+        return dialog.ShowDialog() == true ? result : null;
     }
 
     private static IEnumerable<SettingsOptionEntry> GetSoftwareUpdateOptions()

@@ -39,6 +39,16 @@ public sealed class AppSettings
 
     public string ThemeName { get; set; } = "Dark";
 
+    // Voice guidance: built-in Windows speech speaks everything
+    // Access Launcher announces, for use without a screen reader.
+    public bool VoiceGuidanceEnabled { get; set; }
+
+    public string SpeechVoice { get; set; } = string.Empty;
+
+    public int SpeechRate { get; set; }
+
+    public int SpeechVolume { get; set; } = 100;
+
     public AppSettings Clone()
     {
         return new AppSettings
@@ -50,7 +60,11 @@ public sealed class AppSettings
             AnnounceStatusMessages = AnnounceStatusMessages,
             AnnounceHintsOnScreenOpen = AnnounceHintsOnScreenOpen,
             SoundsEnabled = SoundsEnabled,
-            ThemeName = ThemeName
+            ThemeName = ThemeName,
+            VoiceGuidanceEnabled = VoiceGuidanceEnabled,
+            SpeechVoice = SpeechVoice,
+            SpeechRate = SpeechRate,
+            SpeechVolume = SpeechVolume
         };
     }
 
@@ -65,6 +79,10 @@ public sealed class AppSettings
         AnnounceHintsOnScreenOpen = source.AnnounceHintsOnScreenOpen;
         SoundsEnabled = source.SoundsEnabled;
         ThemeName = source.ThemeName;
+        VoiceGuidanceEnabled = source.VoiceGuidanceEnabled;
+        SpeechVoice = source.SpeechVoice;
+        SpeechRate = source.SpeechRate;
+        SpeechVolume = source.SpeechVolume;
     }
 
     public static AppSettings CreateDefault()
@@ -78,7 +96,11 @@ public sealed class AppSettings
             AnnounceStatusMessages = true,
             AnnounceHintsOnScreenOpen = true,
             SoundsEnabled = true,
-            ThemeName = "Dark"
+            ThemeName = "Dark",
+            VoiceGuidanceEnabled = false,
+            SpeechVoice = string.Empty,
+            SpeechRate = 0,
+            SpeechVolume = 100
         };
     }
 }
