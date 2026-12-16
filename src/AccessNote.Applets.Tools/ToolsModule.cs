@@ -11,8 +11,8 @@ using System.Windows.Input;
 namespace AccessNote;
 
 // Tools submenu on the main menu. First tool: Word Processor.
-// Documents live in Documents\Access Documents as RTF files
-// (they open in Word and LibreOffice). Formatting, find and
+// Documents live in Documents\Access Documents as .docx files
+// (RTF and text files there open too). Formatting, find and
 // replace, word count, and the F7 spell checker live here;
 // Access Notes is plain notes again.
 internal sealed class ToolsModule
@@ -245,6 +245,7 @@ internal sealed class ToolsModule
             _documentPaths.AddRange(Directory
                 .EnumerateFiles(DocumentsFolder)
                 .Where(path =>
+                    path.EndsWith(".docx", StringComparison.OrdinalIgnoreCase) ||
                     path.EndsWith(".rtf", StringComparison.OrdinalIgnoreCase) ||
                     path.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase));
@@ -290,11 +291,18 @@ internal sealed class ToolsModule
         var path = _documentPaths[index];
         try
         {
-            var range = new TextRange(_editor.Document.ContentStart, _editor.Document.ContentEnd);
-            using var stream = File.OpenRead(path);
-            range.Load(stream, path.EndsWith(".rtf", StringComparison.OrdinalIgnoreCase)
-                ? DataFormats.Rtf
-                : DataFormats.Text);
+            if (path.EndsWith(".docx", StringComparison.OrdinalIgnoreCase))
+            {
+                _editor.Document = DocxConverter.Load(path);
+            }
+            else
+            {
+                var range = new TextRange(_editor.Document.ContentStart, _editor.Document.ContentEnd);
+                using var stream = File.OpenRead(path);
+                range.Load(stream, path.EndsWith(".rtf", StringComparison.OrdinalIgnoreCase)
+                    ? DataFormats.Rtf
+                    : DataFormats.Text);
+            }
             _currentPath = path;
             _currentName = Path.GetFileNameWithoutExtension(path);
             _dirty = false;
@@ -334,17 +342,24 @@ internal sealed class ToolsModule
             }
 
             Directory.CreateDirectory(DocumentsFolder);
-            _currentPath = Path.Combine(DocumentsFolder, name + ".rtf");
+            _currentPath = Path.Combine(DocumentsFolder, name + ".docx");
             _currentName = name;
         }
 
         try
         {
-            var range = new TextRange(_editor.Document.ContentStart, _editor.Document.ContentEnd);
-            using var stream = File.Create(_currentPath);
-            range.Save(stream, _currentPath.EndsWith(".rtf", StringComparison.OrdinalIgnoreCase)
-                ? DataFormats.Rtf
-                : DataFormats.Text);
+            if (_currentPath.EndsWith(".docx", StringComparison.OrdinalIgnoreCase))
+            {
+                DocxConverter.Save(_editor.Document, _currentPath);
+            }
+            else
+            {
+                var range = new TextRange(_editor.Document.ContentStart, _editor.Document.ContentEnd);
+                using var stream = File.Create(_currentPath);
+                range.Save(stream, _currentPath.EndsWith(".rtf", StringComparison.OrdinalIgnoreCase)
+                    ? DataFormats.Rtf
+                    : DataFormats.Text);
+            }
             _dirty = false;
             RefreshDocuments();
             _announce($"Saved {_currentName}.");
