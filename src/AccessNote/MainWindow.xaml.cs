@@ -37,6 +37,7 @@ public partial class MainWindow : Window
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        VoiceGuidanceListSpeaker.Attach(this, () => _settingsSession.Current);
         _startupFlowCoordinator.HandleLoaded();
 
         // Notify about Access Launcher updates at startup; the

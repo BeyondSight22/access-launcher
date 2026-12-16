@@ -8,6 +8,8 @@ namespace AccessNote;
 public static class SpeechService
 {
     private static dynamic? _voice;
+    private static string _lastMessage = string.Empty;
+    private static DateTime _lastSpokenAt = DateTime.MinValue;
 
     private static dynamic? Voice
     {
@@ -55,6 +57,16 @@ public static class SpeechService
 
     public static void Speak(string message, string voiceName, int rate, int volume)
     {
+        // The same item can arrive twice (announcement plus list
+        // selection); speak it once.
+        if (string.Equals(message, _lastMessage, StringComparison.Ordinal) &&
+            DateTime.UtcNow - _lastSpokenAt < TimeSpan.FromMilliseconds(900))
+        {
+            return;
+        }
+
+        _lastMessage = message;
+        _lastSpokenAt = DateTime.UtcNow;
         try
         {
             if (Voice is not { } voice)

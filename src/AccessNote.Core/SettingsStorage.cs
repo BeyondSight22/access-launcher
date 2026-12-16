@@ -22,6 +22,10 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string AnnounceHintsOnScreenOpenKey = "announce_hints_on_screen_open";
     private const string SoundsEnabledKey = "sounds_enabled";
     private const string ThemeNameKey = "theme_name";
+    private const string VoiceGuidanceEnabledKey = "voice_guidance_enabled";
+    private const string SpeechVoiceKey = "speech_voice";
+    private const string SpeechRateKey = "speech_rate";
+    private const string SpeechVolumeKey = "speech_volume";
 
     private readonly string _databasePath;
 
@@ -100,6 +104,29 @@ public sealed class SettingsStorage : ISettingsStorage
             settings.ThemeName = themeNameValue;
         }
 
+        if (values.TryGetValue(VoiceGuidanceEnabledKey, out var voiceGuidanceValue) &&
+            bool.TryParse(voiceGuidanceValue, out var voiceGuidance))
+        {
+            settings.VoiceGuidanceEnabled = voiceGuidance;
+        }
+
+        if (values.TryGetValue(SpeechVoiceKey, out var speechVoiceValue))
+        {
+            settings.SpeechVoice = speechVoiceValue;
+        }
+
+        if (values.TryGetValue(SpeechRateKey, out var speechRateValue) &&
+            int.TryParse(speechRateValue, out var speechRate))
+        {
+            settings.SpeechRate = speechRate;
+        }
+
+        if (values.TryGetValue(SpeechVolumeKey, out var speechVolumeValue) &&
+            int.TryParse(speechVolumeValue, out var speechVolume))
+        {
+            settings.SpeechVolume = speechVolume;
+        }
+
         return settings;
     }
 
@@ -120,6 +147,10 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, AnnounceHintsOnScreenOpenKey, settings.AnnounceHintsOnScreenOpen.ToString());
         UpsertSetting(connection, transaction, SoundsEnabledKey, settings.SoundsEnabled.ToString());
         UpsertSetting(connection, transaction, ThemeNameKey, settings.ThemeName);
+        UpsertSetting(connection, transaction, VoiceGuidanceEnabledKey, settings.VoiceGuidanceEnabled.ToString());
+        UpsertSetting(connection, transaction, SpeechVoiceKey, settings.SpeechVoice);
+        UpsertSetting(connection, transaction, SpeechRateKey, settings.SpeechRate.ToString());
+        UpsertSetting(connection, transaction, SpeechVolumeKey, settings.SpeechVolume.ToString());
 
         transaction.Commit();
     }
