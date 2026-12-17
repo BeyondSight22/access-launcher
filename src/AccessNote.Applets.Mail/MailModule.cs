@@ -25,6 +25,7 @@ internal sealed class MailModule
     private List<MailMessageSummary> _messages = [];
     private bool _busy;
     private bool _confirmingDelete;
+    private bool _viewMode = true;
 
     public MailModule(Func<bool>? menuMode = null)
     {
@@ -71,6 +72,56 @@ internal sealed class MailModule
             }
 
             return false;
+        }
+
+        // View mode: reading a message, arrows read line by
+        // line and typing cannot change anything. V toggles
+        // between view mode and edit mode.
+        if (_bodyBox?.IsKeyboardFocusWithin == true && key == Key.V &&
+            modifiers.HasFlag(ModifierKeys.Control))
+        {
+            _viewMode = !_viewMode;
+            _announce(_viewMode
+                ? "View mode. Arrows read line by line."
+                : "Edit mode. You can change this local copy; the email itself is untouched.");
+            return true;
+        }
+
+        if (_viewMode && _bodyBox?.IsKeyboardFocusWithin == true &&
+            modifiers == ModifierKeys.None)
+        {
+            switch (key)
+            {
+                case Key.Down:
+                    MoveViewLine(1);
+                    return true;
+                case Key.Up:
+                    MoveViewLine(-1);
+                    return true;
+                case Key.Home:
+                    MoveViewLine(int.MinValue);
+                    return true;
+                case Key.End:
+                    MoveViewLine(int.MaxValue);
+                    return true;
+                case Key.PageDown:
+                    MoveViewLine(10);
+                    return true;
+                case Key.PageUp:
+                    MoveViewLine(-10);
+                    return true;
+            }
+
+            // In view mode, plain typing does nothing, except
+            // Classic action letters still work.
+            var classicAction = _menuMode() &&
+                key is Key.R or Key.C or Key.F or Key.S;
+            if (!classicAction &&
+                (key >= Key.A && key <= Key.Z || key == Key.Space ||
+                 key == Key.Back || key == Key.Delete))
+            {
+                return true;
+            }
         }
 
         var classic = _menuMode() && modifiers == ModifierKeys.None;
@@ -123,6 +174,24 @@ internal sealed class MailModule
         }
 
         return false;
+    }
+
+    private void MoveViewLine(int delta)
+    {
+        if (_bodyBox is null || _bodyBox.LineCount == 0)
+        {
+            return;
+        }
+
+        var current = _bodyBox.GetLineIndexFromCharacterIndex(_bodyBox.CaretIndex);
+        var target = delta == int.MinValue ? 0
+            : delta == int.MaxValue ? _bodyBox.LineCount - 1
+            : Math.Clamp(current + delta, 0, _bodyBox.LineCount - 1);
+        var start = _bodyBox.GetCharacterIndexFromLineIndex(target);
+        _bodyBox.CaretIndex = start;
+        _bodyBox.ScrollToLine(target);
+        var line = _bodyBox.GetLineText(target).Trim();
+        _announce(string.IsNullOrWhiteSpace(line) ? "Blank line." : line);
     }
 
     private void CycleFocus()
@@ -232,6 +301,7 @@ internal sealed class MailModule
         try
         {
             var (from, subject, body) = await _service.ReadMessageAsync(_messages[index].Id);
+            _viewMode = true;
             if (_bodyBox is not null)
             {
                 _bodyBox.Text = $"From: {from}\r\nSubject: {subject}\r\n\r\n{body}";
@@ -241,7 +311,7 @@ internal sealed class MailModule
             }
 
             _announce($"Message from {from}. Subject: {subject}. Message text focused. " +
-                      "Use the arrow keys to read it line by line, F6 back to messages.");
+                      "View mode: use the arrow keys to read it line by line, Control V for edit mode, F6 back to messages.");
         }
         catch (Exception ex)
         {
