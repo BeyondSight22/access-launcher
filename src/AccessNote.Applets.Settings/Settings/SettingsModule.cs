@@ -15,6 +15,7 @@ internal sealed class SettingsModule
     private readonly SettingsFocusCoordinator _focus;
     private readonly SettingsActionsCoordinator _actions;
     private readonly SettingsFlowCoordinator _flow;
+    private readonly SettingsSession _session;
 
     public SettingsModule(
         ISettingsDialogService dialogs,
@@ -34,6 +35,7 @@ internal sealed class SettingsModule
         Action<string> announce,
         Action applyTheme)
     {
+        _session = session;
         var controller = new SettingsInteractionController(categories.Count);
         _view = new SettingsViewAdapter(
             categoryList,
@@ -124,6 +126,33 @@ internal sealed class SettingsModule
 
     public bool HandleInput(KeyEventArgs e)
     {
+        // Menu mode letter commands for the categories:
+        // G General, S Speech, B Braille, W Wi-Fi, T Bluetooth,
+        // A Airplane Mode, U Software Update, C Control Panel,
+        // D About Device. A letter opens that category's options.
+        if (string.Equals(_session.Current.InterfaceMode, "Menu", StringComparison.OrdinalIgnoreCase) &&
+            Keyboard.Modifiers == ModifierKeys.None)
+        {
+            var index = e.Key switch
+            {
+                Key.G => 0,
+                Key.S => 1,
+                Key.B => 2,
+                Key.W => 3,
+                Key.T => 4,
+                Key.A => 5,
+                Key.U => 6,
+                Key.C => 7,
+                Key.D => 8,
+                _ => -1
+            };
+            if (index >= 0 && _state.TryJumpToCategory(index))
+            {
+                _focus.FocusOptions();
+                return true;
+            }
+        }
+
         return _flow.HandleInput(e);
     }
 

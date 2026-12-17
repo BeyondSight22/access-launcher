@@ -97,6 +97,22 @@ internal sealed class SettingsViewStateCoordinator
         return true;
     }
 
+    // Menu mode: a letter jumps straight into a category's
+    // options, like the old note takers.
+    public bool TryJumpToCategory(int index)
+    {
+        if (!_controller.IsFocusRegion(SettingsFocusRegion.Categories) ||
+            index < 0 || index >= _categories.Count)
+        {
+            return false;
+        }
+
+        SetCategoryIndex(index, announceSelection: false);
+        _optionAnnouncer.AnnounceCategory(_categories[_controller.CategoryIndex]);
+        _controller.PromoteCategoriesToOptions();
+        return true;
+    }
+
     public bool TryMoveOptionSelection(int delta)
     {
         if (!_controller.IsFocusRegion(SettingsFocusRegion.Options))
