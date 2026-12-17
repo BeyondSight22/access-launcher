@@ -235,12 +235,13 @@ internal sealed class MailModule
             if (_bodyBox is not null)
             {
                 _bodyBox.Text = $"From: {from}\r\nSubject: {subject}\r\n\r\n{body}";
-                _bodyBox.CaretIndex = 0;
                 _bodyBox.Focus();
+                _bodyBox.CaretIndex = 0;
+                _bodyBox.ScrollToHome();
             }
 
             _announce($"Message from {from}. Subject: {subject}. Message text focused. " +
-                      "Arrow through it, F6 back to messages.");
+                      "Use the arrow keys to read it line by line, F6 back to messages.");
         }
         catch (Exception ex)
         {

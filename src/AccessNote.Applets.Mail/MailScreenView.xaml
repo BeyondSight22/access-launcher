@@ -24,7 +24,7 @@
                AutomationProperties.Name="Messages" />
     </Grid>
     <TextBox x:Name="BodyBox" Grid.Row="3" FontSize="18" Margin="0,8,0,0"
-             IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
+             IsReadOnly="False" TextWrapping="Wrap" AcceptsReturn="True"
              VerticalScrollBarVisibility="Auto"
              AutomationProperties.Name="Message text" />
   </Grid>
