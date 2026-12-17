@@ -136,6 +136,10 @@ internal static class UpdateService
                 "} catch {",
                 "  \"$(Get-Date) Update failed: $_\" | Out-File -FilePath $log -Append",
                 "}",
+                // Let the relaunched app take keyboard focus even
+                // though this helper is not the foreground process.
+                "Add-Type -Namespace Win32 -Name Foreground -MemberDefinition '[DllImport(\"user32.dll\")] public static extern bool AllowSetForegroundWindow(int dwProcessId);'",
+                "[Win32.Foreground]::AllowSetForegroundWindow(-1) | Out-Null",
                 $"Start-Process -FilePath {Quote(currentExe)}",
                 "");
             await File.WriteAllTextAsync(scriptPath, script).ConfigureAwait(true);

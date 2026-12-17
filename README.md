@@ -1,184 +1,90 @@
 # Access Launcher
 
-Access Launcher is a keyboard-driven, accessibility-first Windows desktop application built with WPF and .NET 8. Designed for use with screen readers such as NVDA, it provides a suite of productivity applets accessible entirely through keyboard navigation.
+Access Launcher is Kenneth's (BeyondSight22) Braillemer software: a
+keyboard-driven, accessibility-first Windows launcher built with WPF
+and .NET 8, designed for use with a screen reader such as NVDA, or
+with its own built-in voice guidance for people who do not use a
+screen reader.
 
-Access Launcher is Kenneth's (BeyondSight22) Braillemer software direction, built on the Access Note codebase originally from github.com/Boo15mario/access-note. Main menu: Access Notes, Access Files, Access Browser, Access Chat, Access Calendar, Access Calculator, Access Mail, Access Voice Recorder, Access Media Player, Braille Display Mode (locked for now), Settings, Power and Exit. Updates are checked against releases of this repository and installed only after a prompt.
+It is built on the Access Note codebase originally from
+github.com/Boo15mario/access-note, with thanks. That project is
+unchanged; all Access Launcher work happens here. The Braillemer
+name idea is credited to Blake Thompson.
 
-## Features
+On startup, NVDA says: "Welcome to Braillemer. Access Launcher."
 
-- **Fully keyboard-driven** — no mouse required
-- **Screen reader optimized** — tested with NVDA, uses UIA LiveRegion announcements
-- **Fullscreen shell** with a navigable home screen
-- **9 built-in applets** covering notes, media, utilities, and more
-- **Theming support** with configurable settings
-- **SQLite-backed storage** for notes, contacts, calendar events, and settings
+## Main menu
 
-## Applets
+1. Access Notes — plain notepad-style notes, saved as text files in
+   Documents\Access Notes
+2. Access Files — an easy-to-understand file manager with search,
+   delete, rename, copy, cut, paste, new folder, and battery status
+   (Control B). Pressing Enter on a .docx file opens it in the Word
+   Processor instead of Microsoft Word
+3. Access Browser — web pages load inside Access Launcher
+4. Access Chat — quick links to Discord, WhatsApp Web, Messenger,
+   GroupMe, and Telegram Web
+5. Access Calendar — events stored in Documents\Access Calendar
+6. Access Calculator — type an expression, press Enter
+7. Access Mail — mail services inside Access Launcher
+8. Access Voice Recorder — recordings in
+   Documents\Access Launcher Recordings
+9. Access Media Player — music and recordings, with seek, volume,
+   and track announcements
+10. Tools — the Word Processor: .docx documents in
+    Documents\Access Documents, formatting, find and replace, word
+    count, and an F7 spell checker. Control O opens a document from
+    anywhere
+11. Braille Display Mode — locked for now
+12. Settings — General (screen reader choice), Speech, Braille,
+    Wi-Fi, Bluetooth, Airplane Mode, Software Update, Control
+    Panel, and About Device. Braille and other screen settings open
+    in the chosen screen reader's settings
+13. Power and Exit — Shut Down, Lock, Exit to Windows
 
-| Applet | Description |
-|--------|-------------|
-| **Notes** | Create, edit, search, and manage text notes with a multi-line editor |
-| **Settings** | Configure application options across General, Notes, Accessibility, and Advanced categories |
-| **Media Center > Media Player** | Play audio files and streams with playlist management |
-| **Media Center > MIDI Player** | Play MIDI files with tempo control and optional SoundFont support |
-| **Utilities > App Launcher** | Launch favorite applications or browse the filesystem |
-| **Utilities > Calendar** | Navigate a monthly calendar and manage events |
-| **Utilities > Contacts** | Store and manage contacts with vCard import/export |
-| **Utilities > Date & Time** | View the current date and time |
-| **Utilities > Calculator** | Basic and scientific calculator with expression history |
-| **Utilities > System Monitor** | View CPU, memory, and disk usage |
+## Voice guidance
 
-## Prerequisites
+People without NVDA, or who prefer not to use a screen reader, can
+turn on voice guidance in Settings, Speech Settings. It uses the
+built-in Windows speech to speak menus, lists with their position,
+announcements, and dialogs. When web content needs reading, it
+starts NVDA if it is not running, and prompts to turn NVDA speech
+on if it is off. Voice guidance is off by default so it does not
+talk over a screen reader.
 
-- Windows 10 or 11
-- .NET 8 SDK (or newer)
+## Updates
 
-## Build & Run
+Access Launcher checks this repository's releases at startup and
+from Settings, Software Update. It prompts before installing, then
+downloads, installs, and relaunches itself. No separate download is
+needed.
+
+## Install
+
+Download the setup zip from the latest release, run the installer,
+and press Enter on Install. It installs per-user, without admin
+rights, to %LocalAppData%\Programs\Access Launcher, with Start Menu
+and desktop shortcuts. The installer is not code-signed, so Windows
+SmartScreen may warn.
+
+## Data
+
+Notes, documents, calendar events, and recordings live as ordinary
+files in the local Documents folder in your user profile, not in
+OneDrive. Settings are stored locally.
+
+## Build
+
+Requires Windows and the .NET 8 SDK.
 
 ```powershell
-# Build
 dotnet build src/AccessNote/AccessNote.csproj
-
-# Run
 dotnet run --project src/AccessNote/AccessNote.csproj
-
-# Run tests
 dotnet test tests/AccessNote.Tests/AccessNote.Tests.csproj
 ```
 
-## Data Storage
+## Credit
 
-- SQLite database: `%LOCALAPPDATA%\AccessNote\access-note.db`
-- Settings, notes, contacts, calendar events, and favorites are all persisted here.
-
-## Keyboard Shortcuts
-
-### Global
-
-| Key | Action |
-|-----|--------|
-| Escape | Return to home screen (from any applet) |
-| F1 | Announce help text for current screen |
-| Alt+F4 | Exit application |
-
-### Home Screen
-
-| Key | Action |
-|-----|--------|
-| Up / Down | Navigate menu items |
-| Home / End | Jump to first / last item |
-| Enter | Open selected item |
-
-### Notes
-
-| Key | Action |
-|-----|--------|
-| Ctrl+N | Create new note |
-| Ctrl+S | Save active note |
-| Ctrl+L | Focus notes list |
-| Ctrl+E | Focus editor |
-| Ctrl+F | Focus search box |
-| F2 | Rename note |
-| F6 | Cycle focus (list, editor, search) |
-| Delete | Delete selected note |
-
-### Settings
-
-| Key | Action |
-|-----|--------|
-| Up / Down | Navigate categories and options |
-| Left / Right | Change option values |
-| Tab | Switch between regions |
-| Ctrl+S | Save settings |
-
-### Media Player
-
-| Key | Action |
-|-----|--------|
-| Space | Play / Pause |
-| S | Stop |
-| N | Next track |
-| P | Previous track |
-| T | Announce track info (title, position, remaining time) |
-| + | Volume up |
-| - | Volume down |
-| M | Toggle mute |
-| Left / Right | Seek backward / forward 5 seconds |
-| O | Open audio file(s) |
-| U | Add stream URL |
-
-### MIDI Player
-
-| Key | Action |
-|-----|--------|
-| Space | Play / Pause |
-| S | Stop |
-| O | Open MIDI file |
-| + | Increase tempo (+10 BPM) |
-| - | Decrease tempo (-10 BPM) |
-| F3 | Load SoundFont |
-
-### App Launcher
-
-| Key | Action |
-|-----|--------|
-| Tab | Toggle mode (Favorites / Browse) |
-| Enter | Launch application or open directory |
-| Ctrl+N | Add favorite (Favorites mode) |
-| F2 | Rename favorite (Favorites mode) |
-| Delete | Remove favorite (Favorites mode) |
-| Backspace | Navigate up directory (Browse mode) |
-
-### Calendar
-
-| Key | Action |
-|-----|--------|
-| Left / Right | Previous / next day |
-| Up / Down | Previous / next week |
-| Page Up / Page Down | Previous / next month |
-| Enter | View events for selected date |
-| Ctrl+N | Create new event |
-| Delete | Delete selected event |
-| F6 | Toggle focus between calendar grid and events list |
-
-### Contacts
-
-| Key | Action |
-|-----|--------|
-| Ctrl+N | New contact |
-| Ctrl+S | Save contact |
-| Ctrl+I | Import contacts (vCard) |
-| Ctrl+E | Export contacts (vCard) |
-| Ctrl+F | Focus search box |
-| F6 | Cycle focus (list, form, buttons) |
-| Delete | Delete selected contact |
-
-### Calculator
-
-| Key | Action |
-|-----|--------|
-| 0-9, +, -, *, /, . | Enter numbers and operators |
-| Enter | Evaluate expression |
-| Backspace | Delete last character |
-| Escape | Clear expression |
-| Ctrl+M | Toggle mode (Basic / Scientific) |
-| Up / Down | Navigate expression history |
-
-Scientific mode adds: S (sin), C (cos), T (tan), L (log), N (ln), P (pow).
-
-### Date & Time
-
-| Key | Action |
-|-----|--------|
-| Any key | Return to home screen |
-
-### System Monitor
-
-| Key | Action |
-|-----|--------|
-| Up / Down | Navigate sections (CPU, Memory, Disks) |
-| F5 | Refresh display |
-
-## License
-
-All rights reserved.
+Built on Access Note by Boo15mario
+(github.com/Boo15mario/access-note). Braillemer name idea by Blake
+Thompson.

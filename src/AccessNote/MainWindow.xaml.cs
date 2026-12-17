@@ -39,6 +39,15 @@ public partial class MainWindow : Window
     {
         VoiceGuidanceListSpeaker.Attach(this, () => _settingsSession.Current);
         _startupFlowCoordinator.HandleLoaded();
+        BringToFront();
+
+        // After an update the app is relaunched by a helper
+        // script and Windows may leave it behind other windows
+        // without keyboard focus. Claim focus again once the
+        // window is fully shown.
+        Dispatcher.BeginInvoke(
+            System.Windows.Threading.DispatcherPriority.ApplicationIdle,
+            new Action(BringToFront));
 
         // Notify about Access Launcher updates at startup; the
         // user is prompted before anything is installed.
@@ -54,6 +63,20 @@ public partial class MainWindow : Window
             _ = UpdateService.CheckAsync(manual: false);
         };
         updateTimer.Start();
+    }
+
+    private void BringToFront()
+    {
+        if (WindowState == WindowState.Minimized)
+        {
+            WindowState = WindowState.Normal;
+        }
+
+        Topmost = true;
+        Activate();
+        Focus();
+        Topmost = false;
+        Activate();
     }
 
     private void OnClosing(object? sender, CancelEventArgs e)
