@@ -51,6 +51,10 @@ public sealed class AppSettings
 
     public string ScreenReader { get; set; } = "NVDA";
 
+    // "Modern" (lists and panes) or "Menu" (old note taker style:
+    // one menu at a time, letter commands, prompts).
+    public string InterfaceMode { get; set; } = "Modern";
+
     public AppSettings Clone()
     {
         return new AppSettings
@@ -67,7 +71,8 @@ public sealed class AppSettings
             SpeechVoice = SpeechVoice,
             SpeechRate = SpeechRate,
             SpeechVolume = SpeechVolume,
-            ScreenReader = ScreenReader
+            ScreenReader = ScreenReader,
+            InterfaceMode = InterfaceMode
         };
     }
 
@@ -87,6 +92,7 @@ public sealed class AppSettings
         SpeechRate = source.SpeechRate;
         SpeechVolume = source.SpeechVolume;
         ScreenReader = source.ScreenReader;
+        InterfaceMode = source.InterfaceMode;
     }
 
     public static AppSettings CreateDefault()
@@ -105,7 +111,8 @@ public sealed class AppSettings
             SpeechVoice = string.Empty,
             SpeechRate = 0,
             SpeechVolume = 100,
-            ScreenReader = "NVDA"
+            ScreenReader = "NVDA",
+            InterfaceMode = "Modern"
         };
     }
 }

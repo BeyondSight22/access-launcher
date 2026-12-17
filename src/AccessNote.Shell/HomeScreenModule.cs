@@ -11,6 +11,7 @@ internal sealed class HomeScreenModule
     private readonly Action<AppletId> _openApplet;
     private readonly Action _showExitPrompt;
     private readonly Action<string> _announce;
+    private readonly Func<bool> _menuMode;
 
     private IReadOnlyList<HomeScreenEntry> _activeEntries;
     private bool _inSubmenu;
@@ -21,13 +22,15 @@ internal sealed class HomeScreenModule
         IReadOnlyList<HomeScreenEntry> entries,
         Action<AppletId> openApplet,
         Action showExitPrompt,
-        Action<string> announce)
+        Action<string> announce,
+        Func<bool>? menuMode = null)
     {
         _shellView = shellView ?? throw new ArgumentNullException(nameof(shellView));
         _rootEntries = entries ?? throw new ArgumentNullException(nameof(entries));
         _openApplet = openApplet ?? throw new ArgumentNullException(nameof(openApplet));
         _showExitPrompt = showExitPrompt ?? throw new ArgumentNullException(nameof(showExitPrompt));
         _announce = announce ?? throw new ArgumentNullException(nameof(announce));
+        _menuMode = menuMode ?? (() => false);
         _activeEntries = _rootEntries;
     }
 
@@ -42,7 +45,9 @@ internal sealed class HomeScreenModule
 
         if (shouldAnnounce && _shellView.HomeScreenSelectedIndex >= 0)
         {
-            _announce($"Home screen. {_activeEntries[_shellView.HomeScreenSelectedIndex].Label} selected.");
+            _announce(_menuMode()
+                ? $"Main menu. {_activeEntries[_shellView.HomeScreenSelectedIndex].Label} selected. Press a letter to open an item."
+                : $"Home screen. {_activeEntries[_shellView.HomeScreenSelectedIndex].Label} selected.");
         }
     }
 
@@ -57,6 +62,19 @@ internal sealed class HomeScreenModule
         if (_shellView.HomeScreenSelectedIndex < 0)
         {
             SetSelection(0, shouldAnnounce: false);
+        }
+
+        // Menu mode, like the old note takers: a letter opens
+        // its item directly. N Notes, F Files, B Browser,
+        // C Chat, L Calendar, K Calculator, M Mail, V Voice
+        // Recorder, P Media Player, T Tools, R Braille Display
+        // Mode, S Settings, E Power and Exit.
+        if (_menuMode() && MenuLetterIndex(key) is { } letterIndex &&
+            letterIndex < _activeEntries.Count)
+        {
+            SetSelection(letterIndex, shouldAnnounce: false);
+            ActivateSelection();
+            return true;
         }
 
         if (!InputCommandRouter.TryGetHomeScreenCommand(key, out var command))
@@ -92,6 +110,41 @@ internal sealed class HomeScreenModule
             default:
                 return false;
         }
+    }
+
+    private int? MenuLetterIndex(Key key)
+    {
+        var label = key switch
+        {
+            Key.N => "Access Notes",
+            Key.F => "Access Files",
+            Key.B => "Access Browser",
+            Key.C => "Access Chat",
+            Key.L => "Access Calendar",
+            Key.K => "Access Calculator",
+            Key.M => "Access Mail",
+            Key.V => "Access Voice Recorder",
+            Key.P => "Access Media Player",
+            Key.T => "Tools",
+            Key.R => "Braille Display Mode",
+            Key.S => "Settings",
+            Key.E => "Power and Exit",
+            _ => null
+        };
+        if (label is null)
+        {
+            return null;
+        }
+
+        for (var i = 0; i < _activeEntries.Count; i++)
+        {
+            if (string.Equals(_activeEntries[i].Label, label, StringComparison.OrdinalIgnoreCase))
+            {
+                return i;
+            }
+        }
+
+        return null;
     }
 
     private void SetSelection(int index, bool shouldAnnounce = true)

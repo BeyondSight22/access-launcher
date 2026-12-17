@@ -131,7 +131,10 @@ internal static class MainWindowCompositionRoot
 
         var mainMenuEntries = HomeScreenEntryBuilder.Build(appletRegistry);
         var helpTextProvider = new HelpTextProvider(appletRegistry);
-        var mainMenuModule = ShellFeatureFactory.CreateHomeScreenModule(shellView, mainMenuEntries, menuActions, statusAnnouncer);
+        var mainMenuModule = ShellFeatureFactory.CreateHomeScreenModule(
+            shellView, mainMenuEntries, menuActions, statusAnnouncer,
+            menuMode: () => string.Equals(
+                core.SettingsSession.Current.InterfaceMode, "Menu", StringComparison.OrdinalIgnoreCase));
         var screenRouter = FlowFeatureFactory.CreateScreenRouter(
             mainMenuModule,
             appletRegistry,

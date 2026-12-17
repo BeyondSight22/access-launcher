@@ -32,13 +32,15 @@ internal static class ShellFeatureFactory
         ShellViewAdapter shellView,
         IReadOnlyList<HomeScreenEntry> mainMenuEntries,
         MainWindowMenuActionsInputs menuActions,
-        StatusAnnouncer statusAnnouncer)
+        StatusAnnouncer statusAnnouncer,
+        Func<bool>? menuMode = null)
     {
         return new HomeScreenModule(
             shellView,
             mainMenuEntries,
             openApplet: menuActions.OpenApplet,
             showExitPrompt: menuActions.ShowExitPrompt,
-            announce: statusAnnouncer.Announce);
+            announce: statusAnnouncer.Announce,
+            menuMode: menuMode);
     }
 }

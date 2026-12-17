@@ -70,7 +70,8 @@ internal static class SettingsOptionCatalog
                string.Equals(left.SpeechVoice, right.SpeechVoice, StringComparison.Ordinal) &&
                left.SpeechRate == right.SpeechRate &&
                left.SpeechVolume == right.SpeechVolume &&
-               string.Equals(left.ScreenReader, right.ScreenReader, StringComparison.Ordinal);
+               string.Equals(left.ScreenReader, right.ScreenReader, StringComparison.Ordinal) &&
+               string.Equals(left.InterfaceMode, right.InterfaceMode, StringComparison.Ordinal);
     }
 
     private static IEnumerable<SettingsOptionEntry> GetControlPanelAppOptions(AppSettings draft, IReadOnlyList<string> themeNames)
@@ -467,6 +468,14 @@ internal static class SettingsOptionCatalog
                 GetValue = () => draft.ScreenReader,
                 ChangeBy = delta =>
                     draft.ScreenReader = CycleString(ScreenReaderSettings.Choices, draft.ScreenReader, delta)
+            },
+            new SettingsOptionEntry
+            {
+                Label = "Interface mode",
+                Hint = "Left and Right to choose Modern, like now, or Menu, like the old note takers: one menu at a time with letter commands. Save settings to apply.",
+                GetValue = () => draft.InterfaceMode,
+                ChangeBy = delta =>
+                    draft.InterfaceMode = CycleString(["Modern", "Menu"], draft.InterfaceMode, delta)
             },
             new SettingsOptionEntry
             {
