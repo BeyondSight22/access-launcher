@@ -23,10 +23,12 @@ namespace AccessNote;
 internal sealed class FilesModule
 {
     private readonly Action<AppletId>? _openApplet;
+    private readonly Func<bool> _menuMode;
 
-    public FilesModule(Action<AppletId>? openApplet = null)
+    public FilesModule(Action<AppletId>? openApplet = null, Func<bool>? menuMode = null)
     {
         _openApplet = openApplet;
+        _menuMode = menuMode ?? (() => false);
     }
 
     private readonly ObservableCollection<string> _displayItems = new();
@@ -76,7 +78,7 @@ internal sealed class FilesModule
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
-        if (key != Key.Delete)
+        if (key != Key.Delete && !(_menuMode() && key == Key.D && modifiers == ModifierKeys.None))
         {
             _pendingDeletePath = null;
         }
@@ -143,6 +145,44 @@ internal sealed class FilesModule
 
             // Let typing, Backspace, and arrows edit the search text.
             return false;
+        }
+
+        // Classic mode letter actions from the file list, like
+        // the old note takers: S search, R rename, D delete
+        // (press twice), N new folder, C copy, X cut, V paste,
+        // B battery, U up one folder.
+        if (_menuMode() && modifiers == ModifierKeys.None)
+        {
+            switch (key)
+            {
+                case Key.S:
+                    FocusSearchBox();
+                    return true;
+                case Key.R:
+                    RenameSelected();
+                    return true;
+                case Key.D:
+                    DeleteSelected();
+                    return true;
+                case Key.N:
+                    CreateFolderHere();
+                    return true;
+                case Key.C:
+                    CopySelected(cut: false);
+                    return true;
+                case Key.X:
+                    CopySelected(cut: true);
+                    return true;
+                case Key.V:
+                    PasteHere();
+                    return true;
+                case Key.B:
+                    _announce?.Invoke(BatteryStatus.Describe());
+                    return true;
+                case Key.U:
+                    GoUp();
+                    return true;
+            }
         }
 
         if (key == Key.Escape && _showingSearchResults)
