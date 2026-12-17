@@ -24,6 +24,13 @@ internal sealed class ToolsModule
     private RichTextBox? _editor;
     private Action<string> _announce = _ => { };
     private bool _inWordProcessor;
+    private bool _inWordProcessorMenu;
+    private readonly Func<bool> _menuMode;
+
+    public ToolsModule(Func<bool>? menuMode = null)
+    {
+        _menuMode = menuMode ?? (() => false);
+    }
     private string? _currentPath;
     private string _currentName = "Untitled document";
     private bool _dirty;
@@ -52,7 +59,7 @@ internal sealed class ToolsModule
         if (PendingDocument.Path is { } pending)
         {
             PendingDocument.Path = null;
-            OpenWordProcessor();
+            OpenWordProcessor(showMenu: false);
             OpenDocumentPath(pending);
             return;
         }
@@ -76,9 +83,14 @@ internal sealed class ToolsModule
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
+        if (_inWordProcessorMenu)
+        {
+            return HandleWordProcessorMenuInput(key);
+        }
+
         if (!_inWordProcessor)
         {
-            if (key == Key.Enter)
+            if (key == Key.Enter || (_menuMode() && key == Key.W))
             {
                 OpenWordProcessor();
                 return true;
@@ -92,7 +104,11 @@ internal sealed class ToolsModule
 
         if (key == Key.Escape)
         {
-            if (_documentsList?.IsKeyboardFocused == true)
+            if (_menuMode())
+            {
+                ShowWordProcessorMenu();
+            }
+            else if (_documentsList?.IsKeyboardFocused == true)
             {
                 ShowToolsList();
             }
@@ -197,6 +213,7 @@ internal sealed class ToolsModule
     private void ShowToolsList()
     {
         _inWordProcessor = false;
+        _inWordProcessorMenu = false;
         if (_header is not null)
         {
             _header.Text = "Tools";
@@ -218,8 +235,15 @@ internal sealed class ToolsModule
         _announce("Tools. Word Processor selected. Press Enter to open it.");
     }
 
-    private void OpenWordProcessor()
+    private void OpenWordProcessor(bool showMenu = true)
     {
+        if (showMenu && _menuMode())
+        {
+            ShowWordProcessorMenu();
+            return;
+        }
+
+        _inWordProcessorMenu = false;
         _inWordProcessor = true;
         if (_header is not null)
         {
@@ -246,6 +270,104 @@ internal sealed class ToolsModule
         _announce(
             $"Word Processor. {_currentName}. Control N new document, Control S save, " +
             "F6 switches between documents and editor, F7 spell checker.");
+    }
+
+    // Menu mode: the Word Processor asks what to do, like the
+    // old note takers, instead of expecting shortcut keys.
+    private static readonly string[] WordProcessorMenuItems =
+    [
+        "Write a new document",
+        "Open a document",
+        "Continue current document",
+        "Spell check current document",
+        "Save current document",
+        "Word count"
+    ];
+
+    private void ShowWordProcessorMenu()
+    {
+        _inWordProcessor = false;
+        _inWordProcessorMenu = true;
+        if (_header is not null)
+        {
+            _header.Text = "Word Processor";
+        }
+
+        if (_wordPanel is not null)
+        {
+            _wordPanel.Visibility = Visibility.Collapsed;
+        }
+
+        if (_toolsList is not null)
+        {
+            _toolsList.Visibility = Visibility.Visible;
+            _toolsList.ItemsSource = WordProcessorMenuItems;
+            _toolsList.SelectedIndex = 0;
+            _toolsList.Focus();
+        }
+
+        _announce(
+            "Word Processor menu. Write a new document selected. " +
+            "Arrow to choose, Enter to select, or press W write, O open, " +
+            "C continue, K spell check, A save, D word count. " +
+            "Escape for Tools.");
+    }
+
+    private bool HandleWordProcessorMenuInput(Key key)
+    {
+        var index = key switch
+        {
+            Key.W => 0,
+            Key.O => 1,
+            Key.C => 2,
+            Key.K => 3,
+            Key.A => 4,
+            Key.D => 5,
+            Key.Enter => _toolsList?.SelectedIndex ?? 0,
+            Key.Escape => -2,
+            _ => -1
+        };
+        if (index == -1)
+        {
+            return false;
+        }
+
+        if (index == -2)
+        {
+            ShowToolsList();
+            return true;
+        }
+
+        switch (index)
+        {
+            case 0:
+                OpenWordProcessor(showMenu: false);
+                NewDocument();
+                break;
+            case 1:
+                OpenWordProcessor(showMenu: false);
+                _documentsList?.Focus();
+                _announce("Documents list. Arrow to a document and press Enter to open it. Escape for the Word Processor menu.");
+                break;
+            case 2:
+                OpenWordProcessor(showMenu: false);
+                _editor?.Focus();
+                break;
+            case 3:
+                OpenWordProcessor(showMenu: false);
+                CheckSpelling();
+                break;
+            case 4:
+                OpenWordProcessor(showMenu: false);
+                SaveDocument();
+                break;
+            case 5:
+                OpenWordProcessor(showMenu: false);
+                AnnounceWordCount();
+                break;
+        }
+
+        return true;
     }
 
     private void RefreshDocuments()

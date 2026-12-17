@@ -74,7 +74,10 @@ internal static class MainWindowCompositionRoot
             new VoiceRecorderAppletRegistration(screenView: inputs.VoiceRecorder.ScreenView),
             new ChatAppletRegistration(screenView: inputs.Chat.ScreenView),
             new MailAppletRegistration(screenView: inputs.Mail.ScreenView),
-            new ToolsAppletRegistration(screenView: inputs.Tools.ScreenView),
+            new ToolsAppletRegistration(
+                screenView: inputs.Tools.ScreenView,
+                menuMode: () => string.Equals(
+                    core.SettingsSession.Current.InterfaceMode, "Menu", StringComparison.OrdinalIgnoreCase)),
             new ContactsAppletRegistration(
                 screenView: inputs.Contacts.ScreenView,
                 storage: new ContactStorage(core.DatabasePath),
