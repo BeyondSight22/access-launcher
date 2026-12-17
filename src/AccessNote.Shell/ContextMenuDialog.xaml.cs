@@ -42,6 +42,29 @@ internal partial class ContextMenuDialog : Window
         }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
+    // Focus must follow selection, or NVDA keeps reading the
+    // first item while arrows move the selection underneath.
+    private void FocusSelectedItem()
+    {
+        var index = MenuItemsList.SelectedIndex;
+        if (index < 0)
+        {
+            return;
+        }
+
+        MenuItemsList.ScrollIntoView(MenuItemsList.Items[index]);
+        MenuItemsList.UpdateLayout();
+        if (MenuItemsList.ItemContainerGenerator.ContainerFromIndex(index)
+            is System.Windows.Controls.ListBoxItem item)
+        {
+            item.Focus();
+        }
+        else
+        {
+            MenuItemsList.Focus();
+        }
+    }
+
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         switch (e.Key)
@@ -60,6 +83,7 @@ internal partial class ContextMenuDialog : Window
                 if (MenuItemsList.SelectedIndex > 0)
                 {
                     MenuItemsList.SelectedIndex--;
+                    FocusSelectedItem();
                     e.Handled = true;
                 }
                 return;
@@ -68,17 +92,20 @@ internal partial class ContextMenuDialog : Window
                 if (MenuItemsList.SelectedIndex < MenuItemsList.Items.Count - 1)
                 {
                     MenuItemsList.SelectedIndex++;
+                    FocusSelectedItem();
                     e.Handled = true;
                 }
                 return;
 
             case Key.Home:
                 MenuItemsList.SelectedIndex = 0;
+                FocusSelectedItem();
                 e.Handled = true;
                 return;
 
             case Key.End:
                 MenuItemsList.SelectedIndex = MenuItemsList.Items.Count - 1;
+                FocusSelectedItem();
                 e.Handled = true;
                 return;
         }
