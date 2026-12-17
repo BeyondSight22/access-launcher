@@ -98,13 +98,13 @@ internal sealed class MailModule
             return true;
         }
 
-        if (key == Key.Enter && _foldersList?.IsKeyboardFocused == true)
+        if (key == Key.Enter && _foldersList?.IsKeyboardFocusWithin == true)
         {
             _ = LoadMessagesAsync();
             return true;
         }
 
-        if (key == Key.Enter && _messagesList?.IsKeyboardFocused == true)
+        if (key == Key.Enter && _bodyBox?.IsKeyboardFocusWithin != true)
         {
             _ = ReadSelectedAsync();
             return true;
@@ -127,12 +127,12 @@ internal sealed class MailModule
 
     private void CycleFocus()
     {
-        if (_foldersList?.IsKeyboardFocused == true)
+        if (_foldersList?.IsKeyboardFocusWithin == true)
         {
             _messagesList?.Focus();
             _announce("Messages.");
         }
-        else if (_messagesList?.IsKeyboardFocused == true)
+        else if (_messagesList?.IsKeyboardFocusWithin == true)
         {
             _bodyBox?.Focus();
             _announce("Message text.");
