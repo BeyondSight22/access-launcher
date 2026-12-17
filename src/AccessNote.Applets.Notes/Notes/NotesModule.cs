@@ -198,7 +198,7 @@ internal sealed class NotesModule
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
-        // Menu mode letter commands from the notes list, like
+        // Classic mode letter commands from the notes list, like
         // the old note takers: N new note, E edit selected,
         // D delete, R rename, S search.
         if (_menuMode() && modifiers == ModifierKeys.None && _focus.IsFocusInListRegion())

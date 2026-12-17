@@ -67,7 +67,7 @@ internal sealed class HomeScreenModule
             SetSelection(0, shouldAnnounce: false);
         }
 
-        // Menu mode, like the old note takers: a letter opens
+        // Classic mode, like the old note takers: a letter opens
         // its item directly. N Notes, F Files, B Browser,
         // C Chat, L Calendar, K Calculator, M Mail, V Voice
         // Recorder, P Media Player, T Tools, R Braille Display

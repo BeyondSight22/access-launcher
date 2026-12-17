@@ -272,7 +272,7 @@ internal sealed class ToolsModule
             "F6 switches between documents and editor, F7 spell checker.");
     }
 
-    // Menu mode: the Word Processor asks what to do, like the
+    // Classic mode: the Word Processor asks what to do, like the
     // old note takers, instead of expecting shortcut keys.
     private static readonly string[] WordProcessorMenuItems =
     [

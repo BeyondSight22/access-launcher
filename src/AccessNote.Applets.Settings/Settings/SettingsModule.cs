@@ -126,11 +126,11 @@ internal sealed class SettingsModule
 
     public bool HandleInput(KeyEventArgs e)
     {
-        // Menu mode letter commands for the categories:
+        // Classic mode letter commands for the categories:
         // G General, S Speech, B Braille, W Wi-Fi, T Bluetooth,
         // A Airplane Mode, U Software Update, C Control Panel,
         // D About Device. A letter opens that category's options.
-        if (string.Equals(_session.Current.InterfaceMode, "Menu", StringComparison.OrdinalIgnoreCase) &&
+        if (_session.Current.IsClassicMode &&
             Keyboard.Modifiers == ModifierKeys.None)
         {
             var index = e.Key switch

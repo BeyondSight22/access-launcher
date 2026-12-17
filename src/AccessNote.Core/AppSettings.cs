@@ -51,9 +51,15 @@ public sealed class AppSettings
 
     public string ScreenReader { get; set; } = "NVDA";
 
-    // "Modern" (lists and panes) or "Menu" (old note taker style:
+    // "Modern" (lists and panes) or "Classic" (old note taker style:
     // one menu at a time, letter commands, prompts).
     public string InterfaceMode { get; set; } = "Modern";
+
+    // Classic was first called Menu mode; accept the old saved
+    // value so nobody's setting is lost in the rename.
+    public bool IsClassicMode =>
+        string.Equals(InterfaceMode, "Classic", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(InterfaceMode, "Menu", StringComparison.OrdinalIgnoreCase);
 
     public AppSettings Clone()
     {

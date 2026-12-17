@@ -97,7 +97,7 @@ internal sealed class SettingsViewStateCoordinator
         return true;
     }
 
-    // Menu mode: a letter jumps straight into a category's
+    // Classic mode: a letter jumps straight into a category's
     // options, like the old note takers.
     public bool TryJumpToCategory(int index)
     {

@@ -76,8 +76,7 @@ internal static class MainWindowCompositionRoot
             new MailAppletRegistration(screenView: inputs.Mail.ScreenView),
             new ToolsAppletRegistration(
                 screenView: inputs.Tools.ScreenView,
-                menuMode: () => string.Equals(
-                    core.SettingsSession.Current.InterfaceMode, "Menu", StringComparison.OrdinalIgnoreCase)),
+                menuMode: () => core.SettingsSession.Current.IsClassicMode),
             new ContactsAppletRegistration(
                 screenView: inputs.Contacts.ScreenView,
                 storage: new ContactStorage(core.DatabasePath),
@@ -136,8 +135,7 @@ internal static class MainWindowCompositionRoot
         var helpTextProvider = new HelpTextProvider(appletRegistry);
         var mainMenuModule = ShellFeatureFactory.CreateHomeScreenModule(
             shellView, mainMenuEntries, menuActions, statusAnnouncer,
-            menuMode: () => string.Equals(
-                core.SettingsSession.Current.InterfaceMode, "Menu", StringComparison.OrdinalIgnoreCase));
+            menuMode: () => core.SettingsSession.Current.IsClassicMode);
         var screenRouter = FlowFeatureFactory.CreateScreenRouter(
             mainMenuModule,
             appletRegistry,

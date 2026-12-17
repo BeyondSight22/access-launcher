@@ -472,10 +472,10 @@ internal static class SettingsOptionCatalog
             new SettingsOptionEntry
             {
                 Label = "Interface mode",
-                Hint = "Left and Right to choose Modern, like now, or Menu, like the old note takers: one menu at a time with letter commands. Save settings to apply.",
-                GetValue = () => draft.InterfaceMode,
+                Hint = "Left and Right to choose Modern, like now, or Classic, like the old note takers: one menu at a time with letter commands. Save settings to apply.",
+                GetValue = () => draft.IsClassicMode ? "Classic" : "Modern",
                 ChangeBy = delta =>
-                    draft.InterfaceMode = CycleString(["Modern", "Menu"], draft.InterfaceMode, delta)
+                    draft.InterfaceMode = CycleString(["Modern", "Classic"], draft.InterfaceMode, delta)
             },
             new SettingsOptionEntry
             {
