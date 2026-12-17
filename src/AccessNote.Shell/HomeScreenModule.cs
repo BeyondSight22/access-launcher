@@ -45,9 +45,12 @@ internal sealed class HomeScreenModule
 
         if (shouldAnnounce && _shellView.HomeScreenSelectedIndex >= 0)
         {
+            // The selected item itself is read by the screen
+            // reader (and by voice guidance); announcing it here
+            // too made every item read twice.
             _announce(_menuMode()
-                ? $"Main menu. {_activeEntries[_shellView.HomeScreenSelectedIndex].Label} selected. Press a letter to open an item."
-                : $"Home screen. {_activeEntries[_shellView.HomeScreenSelectedIndex].Label} selected.");
+                ? "Main menu. Press a letter to open an item."
+                : "Home screen.");
         }
     }
 
@@ -155,10 +158,10 @@ internal sealed class HomeScreenModule
             return;
         }
 
-        if (shouldAnnounce)
-        {
-            _announce(_activeEntries[selectedIndex].Label);
-        }
+        // No announcement on arrow movement: the screen reader
+        // reads the newly selected item, and voice guidance
+        // speaks it with its position. Announcing here as well
+        // read every item twice.
     }
 
     private void ActivateSelection()
@@ -205,7 +208,7 @@ internal sealed class HomeScreenModule
         _shellView.UpdateHomeScreenItems(_activeEntries);
         _shellView.ShowHomeScreenScreen();
         SetSelection(0, shouldAnnounce: false);
-        _announce($"{submenuEntry.Label}. {_activeEntries[0].Label} selected.");
+        _announce($"{submenuEntry.Label}.");
     }
 
     private void ReturnToRootMenu()
@@ -222,6 +225,6 @@ internal sealed class HomeScreenModule
         }
 
         SetSelection(rootIndex, shouldAnnounce: false);
-        _announce($"Home screen. {_rootEntries[rootIndex].Label} selected.");
+        _announce(_menuMode() ? "Main menu." : "Home screen.");
     }
 }

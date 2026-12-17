@@ -232,7 +232,7 @@ internal sealed class ToolsModule
             _toolsList.Focus();
         }
 
-        _announce("Tools. Word Processor selected. Press Enter to open it.");
+        _announce("Tools. Press Enter to open the Word Processor.");
     }
 
     private void OpenWordProcessor(bool showMenu = true)
@@ -307,7 +307,7 @@ internal sealed class ToolsModule
         }
 
         _announce(
-            "Word Processor menu. Write a new document selected. " +
+            "Word Processor menu. " +
             "Arrow to choose, Enter to select, or press W write, O open, " +
             "C continue, K spell check, A save, D word count. " +
             "Escape for Tools.");
