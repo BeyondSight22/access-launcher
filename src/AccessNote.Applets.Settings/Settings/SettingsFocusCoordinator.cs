@@ -52,7 +52,8 @@ internal sealed class SettingsFocusCoordinator
         }
 
         _view.FocusCategoryIndex(_controller.CategoryIndex);
-        _announce($"Settings category. {_categories[_controller.CategoryIndex]}.");
+        // The focused category is read by the screen reader;
+        // announcing "Settings category" every time was noise.
     }
 
     public void FocusOptions()

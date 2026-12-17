@@ -26,7 +26,7 @@ internal sealed class SettingsApplet : IApplet
     public AppletDescriptor Descriptor { get; } = new(
         id: AppletId.Settings,
         label: "Settings",
-        screenHintText: "Settings. Use category list, options list, and actions.",
+        screenHintText: "Settings menu. The categories are General, Speech Settings, Braille, Wi-Fi, Bluetooth, Airplane Mode, Software Update, Control Panel, and About Device. Arrow through the categories, Tab to the options, Left and Right change an option, Control S saves.",
         helpText: "Settings. Up and Down navigate, Left and Right change options, Tab changes region, Control S saves, Escape returns to home screen.");
 
     public void Enter()

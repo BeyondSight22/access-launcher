@@ -14,7 +14,7 @@ namespace AccessLauncherSetup;
 public partial class MainWindow : Window
 {
     private const string AppName = "Access Launcher";
-    private const string AppVersion = "0.13.2";
+    private const string AppVersion = "0.13.3";
 
     public MainWindow()
     {
