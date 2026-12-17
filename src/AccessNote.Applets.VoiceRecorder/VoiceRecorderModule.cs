@@ -94,7 +94,7 @@ internal sealed class VoiceRecorderModule
             return true;
         }
 
-        if (key == Key.Space || key == Key.Enter)
+        if (key == Key.Space || key == Key.Enter || key == Key.P)
         {
             TogglePlayback();
             return true;

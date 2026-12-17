@@ -68,7 +68,7 @@ internal static class MainWindowCompositionRoot
                 owner: core.Owner),
             new CalendarAppletRegistration(
                 screenView: inputs.Calendar.ScreenView,
-                module: new CalendarModule(new CalendarEventStorage(core.DatabasePath))),
+                module: new CalendarModule(new CalendarEventStorage(core.DatabasePath), menuMode: () => core.SettingsSession.Current.IsClassicMode)),
             new FilesAppletRegistration(
                 screenView: inputs.Files.ScreenView,
                 openApplet: menuActions.OpenApplet,

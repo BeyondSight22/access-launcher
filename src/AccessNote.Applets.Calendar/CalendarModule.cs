@@ -13,6 +13,7 @@ namespace AccessNote;
 internal sealed class CalendarModule
 {
     private readonly ICalendarEventStorage _storage;
+    private readonly Func<bool> _menuMode;
     private TextBlock? _monthHeader;
     private ListBox? _daysList;
     private TextBlock? _selectedDateText;
@@ -23,9 +24,10 @@ internal sealed class CalendarModule
     private List<CalendarEvent> _dayEvents = new();
     private bool _confirmingDelete;
 
-    public CalendarModule(ICalendarEventStorage storage)
+    public CalendarModule(ICalendarEventStorage storage, Func<bool>? menuMode = null)
     {
         _storage = storage ?? throw new ArgumentNullException(nameof(storage));
+        _menuMode = menuMode ?? (() => false);
     }
 
     public void Enter(
@@ -45,7 +47,9 @@ internal sealed class CalendarModule
         _selectedDate = DateTime.Today;
         Rebuild(announce: false);
         FocusDay();
-        _announce($"Access Calendar. {DescribeSelectedDay()}");
+        _announce(_menuMode()
+            ? $"Access Calendar menu. {DescribeSelectedDay()} Arrows move by day and week, A adds an event, T announces today, Enter hears the day's events. Escape for the main menu."
+            : $"Access Calendar. {DescribeSelectedDay()}");
     }
 
     public void RestoreFocus() => FocusDay();
@@ -57,6 +61,20 @@ internal sealed class CalendarModule
         if (modifiers.HasFlag(ModifierKeys.Control) && key == Key.N)
         {
             AddEvent();
+            return true;
+        }
+
+        // Classic mode letters: A add event, D delete event.
+        if (_menuMode() && modifiers == ModifierKeys.None && key == Key.A)
+        {
+            AddEvent();
+            return true;
+        }
+
+        if (_menuMode() && modifiers == ModifierKeys.None && key == Key.D &&
+            _eventsList?.IsKeyboardFocused == true)
+        {
+            DeleteSelectedEvent();
             return true;
         }
 

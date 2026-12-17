@@ -69,6 +69,32 @@ internal partial class ExitOptionsDialog : Window
                 SelectCurrentItem();
                 return;
 
+            // Letter commands, Classic style: S Shut Down,
+            // L Lock, E Exit to Windows, C Cancel.
+            case Key.S:
+                e.Handled = true;
+                SelectAndFocus(0);
+                SelectCurrentItem();
+                return;
+
+            case Key.L:
+                e.Handled = true;
+                SelectAndFocus(1);
+                SelectCurrentItem();
+                return;
+
+            case Key.E:
+                e.Handled = true;
+                SelectAndFocus(2);
+                SelectCurrentItem();
+                return;
+
+            case Key.C:
+                e.Handled = true;
+                SelectAndFocus(3);
+                SelectCurrentItem();
+                return;
+
             case Key.Up:
                 e.Handled = true;
                 if (OptionsList.SelectedIndex > 0)
