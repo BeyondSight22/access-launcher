@@ -13,10 +13,10 @@
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
     <TextBlock Grid.Row="0"
-               Text="Install Access Launcher 0.12.2"
+               Text="Install Access Launcher 0.12.3"
                FontSize="26"
                FontWeight="Bold"
-               AutomationProperties.Name="Install Access Launcher version 0.12.2" />
+               AutomationProperties.Name="Install Access Launcher version 0.12.3" />
     <TextBlock x:Name="StatusText"
                Grid.Row="1"
                Margin="0,16,0,16"

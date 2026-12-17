@@ -43,11 +43,24 @@ public partial class MainWindow : Window
 
         // After an update the app is relaunched by a helper
         // script and Windows may leave it behind other windows
-        // without keyboard focus. Claim focus again once the
-        // window is fully shown.
-        Dispatcher.BeginInvoke(
-            System.Windows.Threading.DispatcherPriority.ApplicationIdle,
-            new Action(BringToFront));
+        // without keyboard focus. Keep claiming focus for a few
+        // seconds until this window is the active one.
+        foreach (var delay in new[] { 0.5, 1.5, 3.0 })
+        {
+            var timer = new System.Windows.Threading.DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(delay)
+            };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                if (!IsActive)
+                {
+                    BringToFront();
+                }
+            };
+            timer.Start();
+        }
 
         // Notify about Access Launcher updates at startup; the
         // user is prompted before anything is installed.
@@ -77,7 +90,60 @@ public partial class MainWindow : Window
         Focus();
         Topmost = false;
         Activate();
+
+        // Windows blocks a background process from taking the
+        // foreground. Attaching to the foreground window's input
+        // thread first is the reliable way through, which matters
+        // when the update helper relaunches the app.
+        try
+        {
+            var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            var foreground = GetForegroundWindow();
+            var foregroundThread = GetWindowThreadProcessId(foreground, IntPtr.Zero);
+            var currentThread = GetCurrentThreadId();
+            if (foregroundThread != currentThread)
+            {
+                AttachThreadInput(currentThread, foregroundThread, true);
+                BringWindowToTop(handle);
+                SetForegroundWindow(handle);
+                SetActiveWindow(handle);
+                SetFocus(handle);
+                AttachThreadInput(currentThread, foregroundThread, false);
+            }
+            else
+            {
+                SetForegroundWindow(handle);
+            }
+        }
+        catch
+        {
+            // Focus claiming is best effort.
+        }
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr handle, IntPtr processId);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool AttachThreadInput(uint attach, uint attachTo, bool attachFlag);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool BringWindowToTop(IntPtr handle);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr handle);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr SetActiveWindow(IntPtr handle);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr SetFocus(IntPtr handle);
 
     private void OnClosing(object? sender, CancelEventArgs e)
     {
