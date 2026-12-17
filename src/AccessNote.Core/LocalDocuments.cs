@@ -3,45 +3,67 @@ using System.IO;
 
 namespace AccessNote;
 
-// Kenneth wants Access Launcher's folders in the local Documents
-// folder inside his user folder, not the OneDrive-redirected
-// Documents that Windows reports as MyDocuments.
+// Kenneth wants Access Launcher's folders together inside a
+// "BrailleMER files" folder in the local Documents folder in his
+// user folder, not scattered through Documents and not in the
+// OneDrive-redirected Documents Windows reports as MyDocuments.
 public static class LocalDocuments
 {
     public static string Folder =>
         Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            "Documents");
+            "Documents",
+            "BrailleMER files");
 
-    // One-time move: copy anything from the old (possibly
-    // OneDrive) location that is not already in the local folder.
+    // Move a launcher folder into BrailleMER files from wherever
+    // it lived before: directly in local Documents, or in the
+    // OneDrive-redirected Documents. Files already in the new
+    // home are kept; moved files leave the old folder, and the
+    // old folder is removed once empty.
     public static void MigrateFolder(string folderName)
     {
         try
         {
-            var oldFolder = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                folderName);
             var newFolder = Path.Combine(Folder, folderName);
             Directory.CreateDirectory(newFolder);
-            if (!Directory.Exists(oldFolder) ||
-                string.Equals(oldFolder, newFolder, StringComparison.OrdinalIgnoreCase))
-            {
-                return;
-            }
 
-            foreach (var file in Directory.EnumerateFiles(oldFolder))
+            var sources = new[]
             {
-                var destination = Path.Combine(newFolder, Path.GetFileName(file));
-                if (!File.Exists(destination))
+                Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                    "Documents", folderName),
+                Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    folderName)
+            };
+
+            foreach (var oldFolder in sources)
+            {
+                if (!Directory.Exists(oldFolder) ||
+                    string.Equals(oldFolder, newFolder, StringComparison.OrdinalIgnoreCase))
                 {
-                    File.Copy(file, destination);
+                    continue;
+                }
+
+                foreach (var file in Directory.EnumerateFiles(oldFolder))
+                {
+                    var destination = Path.Combine(newFolder, Path.GetFileName(file));
+                    if (!File.Exists(destination))
+                    {
+                        File.Move(file, destination);
+                    }
+                }
+
+                // Remove the old folder once it holds nothing.
+                if (Directory.GetFileSystemEntries(oldFolder).Length == 0)
+                {
+                    Directory.Delete(oldFolder);
                 }
             }
         }
         catch
         {
-            // Migration is best-effort; the local folder still works.
+            // Migration is best-effort; the new folder still works.
         }
     }
 }
