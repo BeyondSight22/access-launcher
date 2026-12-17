@@ -138,9 +138,10 @@ internal static class InputFeatureFactory
             ],
             AppletId.Mail =>
             [
-                new("Go to email box", Key.L, ctrl),
-                new("Back", Key.Left, ModifierKeys.Alt),
-                new("Reload", Key.F5, none)
+                new("Compose", Key.N, ctrl),
+                new("Reply", Key.R, ctrl),
+                new("Delete", Key.Delete, none),
+                new("Refresh", Key.F5, none)
             ],
             AppletId.VoiceRecorder =>
             [

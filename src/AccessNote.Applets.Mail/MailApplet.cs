@@ -30,16 +30,16 @@ internal sealed class MailApplet : IApplet
         id: AppletId.Mail,
         label: "Access Mail",
         screenHintText: "Access Mail.",
-        helpText: "Access Mail. Up and Down move through compose and mail services, Enter opens the selected choice, Control L types an email address to write to that person or words to search Gmail, F6 cycles email box, services list, and mail page, Alt Left goes back, Alt Right goes forward, F5 reloads, Control Home returns to the services list, Control T announces the page title, Escape returns to the main menu. Mail opens here in Access Mail, not in a separate browser.");
+        helpText: "Access Mail, a real mail client. F6 cycles folders, messages, and message text. Enter on a folder loads it, Enter on a message reads it. Control N compose, Control R reply, Delete twice deletes, F5 refresh. In Classic mode: C compose, R reply, D delete, F refresh, S account setup. Escape returns to the main menu.");
 
     public void Enter()
     {
         _shellView.ShowAppletScreen(AppletId.Mail);
         _module.Enter(
-            _screenView.AddressBoxControl,
-            _screenView.SitesListControl,
+            _screenView.FoldersListControl,
+            _screenView.MessagesListControl,
+            _screenView.BodyBoxControl,
             _screenView.StatusTextControl,
-            _screenView.WebViewControl,
             _announceHint);
     }
 

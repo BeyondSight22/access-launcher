@@ -1,298 +1,371 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Automation;
-using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Microsoft.Web.WebView2.Core;
-using Microsoft.Web.WebView2.Wpf;
 
 namespace AccessNote;
 
-// Access Mail: mail services load inside Access Launcher using
-// the Windows WebView2 (Edge) engine, sharing the browser's
-// sign-in data, so NVDA reads mail without opening a separate
-// browser app.
+// Access Mail: a real mail client. Folders, messages, reading,
+// replying, composing, deleting over IMAP and SMTP. No links to
+// mail services. Setup asks for email and app password once;
+// the password is stored encrypted by Windows.
 internal sealed class MailModule
 {
-    private static readonly IReadOnlyList<QuickSite> QuickSites =
-    [
-        new("Compose new email", "https://mail.google.com/mail/?view=cm&fs=1"),
-        new("Gmail", "https://mail.google.com"),
-        new("Outlook", "https://outlook.live.com/mail"),
-        new("Yahoo Mail", "https://mail.yahoo.com"),
-        new("iCloud Mail", "https://www.icloud.com/mail"),
-        new("Proton Mail", "https://mail.proton.me")
-    ];
-
-    private TextBox? _addressBox;
-    private ListBox? _sitesList;
+    private readonly Func<bool> _menuMode;
+    private ListBox? _foldersList;
+    private ListBox? _messagesList;
+    private TextBox? _bodyBox;
     private TextBlock? _statusText;
-    private WebView2? _webView;
     private Action<string> _announce = _ => { };
-    private bool _initialized;
-    private string? _pendingUrl;
+    private MailAccount? _account;
+    private MailService? _service;
+    private List<MailFolderInfo> _folders = [];
+    private List<MailMessageSummary> _messages = [];
+    private bool _busy;
+    private bool _confirmingDelete;
+
+    public MailModule(Func<bool>? menuMode = null)
+    {
+        _menuMode = menuMode ?? (() => false);
+    }
 
     public void Enter(
-        TextBox addressBox,
-        ListBox sitesList,
-        TextBlock statusText,
-        WebView2 webView,
-        Action<string> announce)
+        ListBox foldersList, ListBox messagesList, TextBox bodyBox,
+        TextBlock statusText, Action<string> announce)
     {
-        _addressBox = addressBox;
-        _sitesList = sitesList;
+        _foldersList = foldersList;
+        _messagesList = messagesList;
+        _bodyBox = bodyBox;
         _statusText = statusText;
-        _webView = webView;
         _announce = announce;
-        _sitesList.ItemsSource = QuickSites.Select(site => site.Name).ToList();
-        if (_sitesList.SelectedIndex < 0)
+        _account = MailAccount.Load();
+        if (_account is null || string.IsNullOrWhiteSpace(_account.Email))
         {
-            _sitesList.SelectedIndex = 0;
+            SetStatus("Access Mail setup. Press Enter to set up your mail account.");
+            _foldersList.ItemsSource = new[] { "Set up mail account" };
+            _foldersList.SelectedIndex = 0;
+            _foldersList.Focus();
+            _announce("Access Mail setup. Press Enter to set up your mail account. " +
+                      "You will need your email address and an app password.");
+            return;
         }
 
-        _ = EnsureInitializedAsync();
-        if (_webView.CoreWebView2 is not null)
-        {
-            _webView.Focus();
-            _announce($"Access Mail. {PageTitle()}");
-        }
-        else
-        {
-            _sitesList.Focus();
-            SetStatus("Access Mail. Choose a mail service and press Enter, or press Control L and type an email address.");
-        }
+        _service = new MailService(_account);
+        _ = LoadFoldersAsync();
     }
 
-    public void RestoreFocus()
-    {
-        if (_webView?.CoreWebView2 is not null)
-        {
-            _webView.Focus();
-        }
-        else
-        {
-            _sitesList?.Focus();
-        }
-    }
+    public void RestoreFocus() => _messagesList?.Focus();
 
     public bool CanLeave() => true;
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
-        if (key == Key.L && modifiers.HasFlag(ModifierKeys.Control))
+        if (_account is null)
         {
-            FocusAddressBox();
-            return true;
+            if (key == Key.Enter)
+            {
+                SetupAccount();
+                return true;
+            }
+
+            return false;
         }
 
+        var classic = _menuMode() && modifiers == ModifierKeys.None;
         if (key == Key.F6)
         {
             CycleFocus();
             return true;
         }
 
-        if (key == Key.Enter && _addressBox?.IsKeyboardFocused == true)
+        if (key == Key.F5 || (classic && key == Key.F))
         {
-            NavigateToAddressBox();
+            _ = LoadMessagesAsync();
             return true;
         }
 
-        if (key == Key.Enter && _sitesList?.IsKeyboardFocused == true)
+        if ((modifiers.HasFlag(ModifierKeys.Control) && key == Key.N) || (classic && key == Key.C))
         {
-            var index = _sitesList.SelectedIndex;
-            if (index >= 0 && index < QuickSites.Count)
-            {
-                Navigate(QuickSites[index].Url, QuickSites[index].Name);
-            }
-
+            Compose(null, null, null);
             return true;
         }
 
-        if (key == Key.Left && modifiers.HasFlag(ModifierKeys.Alt))
+        if ((modifiers.HasFlag(ModifierKeys.Control) && key == Key.R) || (classic && key == Key.R))
         {
-            if (_webView?.CoreWebView2?.CanGoBack == true)
-            {
-                _webView.GoBack();
-                SetStatus("Going back.");
-            }
-            else
-            {
-                SetStatus("No previous page.");
-            }
-
+            Reply();
             return true;
         }
 
-        if (key == Key.Right && modifiers.HasFlag(ModifierKeys.Alt))
+        if (key == Key.Enter && _foldersList?.IsKeyboardFocused == true)
         {
-            if (_webView?.CoreWebView2?.CanGoForward == true)
-            {
-                _webView.GoForward();
-                SetStatus("Going forward.");
-            }
-            else
-            {
-                SetStatus("No next page.");
-            }
-
+            _ = LoadMessagesAsync();
             return true;
         }
 
-        if (key == Key.F5 || (key == Key.R && modifiers.HasFlag(ModifierKeys.Control)))
+        if (key == Key.Enter && _messagesList?.IsKeyboardFocused == true)
         {
-            _webView?.Reload();
-            SetStatus("Reloading page.");
+            _ = ReadSelectedAsync();
             return true;
         }
 
-        if (key == Key.Home && modifiers.HasFlag(ModifierKeys.Control))
+        if (key == Key.Delete || (classic && key == Key.D))
         {
-            _sitesList?.Focus();
-            SetStatus("Mail services.");
+            _ = DeleteSelectedAsync();
             return true;
         }
 
-        if (key == Key.T && modifiers.HasFlag(ModifierKeys.Control))
+        if (classic && key == Key.S)
         {
-            SetStatus(PageTitle());
+            SetupAccount();
             return true;
         }
 
         return false;
     }
 
-    private async Task EnsureInitializedAsync()
+    private void CycleFocus()
     {
-        if (_initialized || _webView is null)
+        if (_foldersList?.IsKeyboardFocused == true)
+        {
+            _messagesList?.Focus();
+            _announce("Messages.");
+        }
+        else if (_messagesList?.IsKeyboardFocused == true)
+        {
+            _bodyBox?.Focus();
+            _announce("Message text.");
+        }
+        else
+        {
+            _foldersList?.Focus();
+            _announce("Folders.");
+        }
+    }
+
+    private async System.Threading.Tasks.Task LoadFoldersAsync()
+    {
+        if (_service is null || _busy)
         {
             return;
         }
 
-        _initialized = true;
+        _busy = true;
+        SetStatus($"Connecting to {_account!.Email}...");
         try
         {
-            var userDataFolder = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "AccessLauncher", "Browser");
-            var environment = await CoreWebView2Environment.CreateAsync(
-                userDataFolder: userDataFolder);
-            await _webView.EnsureCoreWebView2Async(environment);
-            var core = _webView.CoreWebView2;
-            core.NavigationStarting += (_, args) =>
-                SetStatus($"Loading {args.Uri}");
-            core.NavigationCompleted += (_, args) =>
+            _folders = await _service.GetFoldersAsync();
+            if (_foldersList is not null)
             {
-                SetStatus(args.IsSuccess
-                    ? $"Loaded. {PageTitle()}"
-                    : $"The page could not load. {args.WebErrorStatus}");
-                _webView.Focus();
-            };
-            core.NewWindowRequested += (_, args) =>
-            {
-                // Keep links inside Access Browser instead of
-                // opening a separate browser window.
-                args.Handled = true;
-                Navigate(args.Uri, null);
-            };
-
-            if (_pendingUrl is not null)
-            {
-                var url = _pendingUrl;
-                _pendingUrl = null;
-                core.Navigate(url);
+                _foldersList.ItemsSource = _folders.Select(f => f.Name).ToList();
+                _foldersList.SelectedIndex = 0;
             }
+
+            _busy = false;
+            await LoadMessagesAsync();
         }
         catch (Exception ex)
         {
-            _initialized = false;
-            SetStatus($"Access Mail could not start. The Microsoft Edge WebView2 runtime may be missing. {ex.Message}");
+            _busy = false;
+            SetStatus($"Could not connect. {ex.Message}");
+            _announce($"Could not connect to mail. {ex.Message} " +
+                      "Press S in Classic mode, or check your app password in setup.");
+            _foldersList?.Focus();
         }
     }
 
-    private void NavigateToAddressBox()
+    private async System.Threading.Tasks.Task LoadMessagesAsync()
     {
-        var input = _addressBox?.Text;
-        var url = MailAddressResolver.Resolve(input);
-        if (url is null)
-        {
-            SetStatus("Type an email address, or words to search Gmail, first.");
-            return;
-        }
-
-        var label = MailAddressResolver.IsEmailAddress(input)
-            ? $"New email to {input?.Trim()}"
-            : MailAddressResolver.IsSearch(input)
-                ? $"Searching Gmail for {input?.Trim()}"
-                : null;
-        Navigate(url, label);
-    }
-
-    private void Navigate(string url, string? label)
-    {
-        SetStatus(label is null ? $"Loading {url}" : $"Loading {label}.");
-        if (_webView?.CoreWebView2 is { } core)
-        {
-            core.Navigate(url);
-            _webView.Focus();
-        }
-        else
-        {
-            _pendingUrl = url;
-            _ = EnsureInitializedAsync();
-        }
-    }
-
-    private string PageTitle()
-    {
-        var title = _webView?.CoreWebView2?.DocumentTitle;
-        return string.IsNullOrWhiteSpace(title) ? "No page loaded yet." : title;
-    }
-
-    private void FocusAddressBox()
-    {
-        if (_addressBox is null)
+        if (_service is null || _busy || _folders.Count == 0)
         {
             return;
         }
 
-        _addressBox.Focus();
-        _addressBox.SelectAll();
+        var folder = _folders[Math.Max(0, _foldersList?.SelectedIndex ?? 0)];
+        _busy = true;
+        SetStatus($"Loading {folder.Name}...");
+        try
+        {
+            _messages = await _service.GetMessagesAsync(folder.FullName);
+            if (_messagesList is not null)
+            {
+                _messagesList.ItemsSource = _messages
+                    .Select(m => $"{(m.Seen ? "" : "Unread. ")}{m.From}. {m.Subject}. {m.Date}")
+                    .ToList();
+                _messagesList.SelectedIndex = _messages.Count > 0 ? 0 : -1;
+                _messagesList.Focus();
+            }
+
+            var unread = _messages.Count(m => !m.Seen);
+            var prompt = _menuMode()
+                ? " C compose, R reply, D delete, F refresh, Enter read, F6 folders and message text."
+                : " Control N compose, Control R reply, Delete deletes, F5 refresh, Enter read.";
+            SetStatus($"{folder.Name}. {_messages.Count} messages, {unread} unread.");
+            _announce($"{folder.Name}. {_messages.Count} messages, {unread} unread.{prompt}");
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"Could not load messages. {ex.Message}");
+            _announce($"Could not load messages. {ex.Message}");
+        }
+        finally
+        {
+            _busy = false;
+        }
     }
 
-    private void CycleFocus()
+    private async System.Threading.Tasks.Task ReadSelectedAsync()
     {
-        if (_addressBox?.IsKeyboardFocused == true)
+        if (_service is null || _busy)
         {
-            _sitesList?.Focus();
+            return;
         }
-        else if (_sitesList?.IsKeyboardFocused == true)
+
+        var index = _messagesList?.SelectedIndex ?? -1;
+        if (index < 0 || index >= _messages.Count)
         {
-            _webView?.Focus();
+            return;
         }
-        else
+
+        _busy = true;
+        try
         {
-            FocusAddressBox();
+            var (from, subject, body) = await _service.ReadMessageAsync(_messages[index].Id);
+            if (_bodyBox is not null)
+            {
+                _bodyBox.Text = $"From: {from}\r\nSubject: {subject}\r\n\r\n{body}";
+                _bodyBox.CaretIndex = 0;
+                _bodyBox.Focus();
+            }
+
+            _announce($"Message from {from}. Subject: {subject}. Message text focused. " +
+                      "Arrow through it, F6 back to messages.");
+        }
+        catch (Exception ex)
+        {
+            _announce($"Could not read that message. {ex.Message}");
+        }
+        finally
+        {
+            _busy = false;
         }
     }
 
-    private void SetStatus(string message)
+    private async System.Threading.Tasks.Task DeleteSelectedAsync()
+    {
+        if (_service is null || _busy)
+        {
+            return;
+        }
+
+        var index = _messagesList?.SelectedIndex ?? -1;
+        if (index < 0 || index >= _messages.Count)
+        {
+            return;
+        }
+
+        if (!_confirmingDelete)
+        {
+            _confirmingDelete = true;
+            _announce($"Delete message from {_messages[index].From}, {_messages[index].Subject}? " +
+                      "Press Delete again to confirm.");
+            return;
+        }
+
+        _confirmingDelete = false;
+        _busy = true;
+        try
+        {
+            await _service.DeleteMessageAsync(_messages[index].Id);
+            _announce("Message deleted.");
+            _busy = false;
+            await LoadMessagesAsync();
+        }
+        catch (Exception ex)
+        {
+            _busy = false;
+            _announce($"Could not delete. {ex.Message}");
+        }
+    }
+
+    private void Reply()
+    {
+        var index = _messagesList?.SelectedIndex ?? -1;
+        if (index < 0 || index >= _messages.Count)
+        {
+            _announce("Select a message first, then reply.");
+            return;
+        }
+
+        var message = _messages[index];
+        Compose(message.From, "Re: " + message.Subject, null);
+    }
+
+    private void Compose(string? to, string? subject, string? body)
+    {
+        var dialog = new MailComposeDialog(to ?? "", subject ?? "", body ?? "");
+        if (dialog.ShowDialog() != true)
+        {
+            _announce("Compose cancelled.");
+            _messagesList?.Focus();
+            return;
+        }
+
+        _ = SendAsync(dialog.To, dialog.Subject, dialog.Body);
+    }
+
+    private async System.Threading.Tasks.Task SendAsync(string to, string subject, string body)
+    {
+        if (_service is null)
+        {
+            return;
+        }
+
+        SetStatus($"Sending to {to}...");
+        try
+        {
+            await _service.SendAsync(to, subject, body);
+            SetStatus($"Message sent to {to}.");
+            _announce($"Message sent to {to}.");
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"Could not send. {ex.Message}");
+            _announce($"Could not send the message. {ex.Message}");
+        }
+
+        _messagesList?.Focus();
+    }
+
+    private void SetupAccount()
+    {
+        var dialog = new MailSetupDialog(_account?.Email ?? "");
+        if (dialog.ShowDialog() != true)
+        {
+            _announce("Setup cancelled.");
+            return;
+        }
+
+        var (imap, smtp) = MailAccount.PresetFor(dialog.Email);
+        _account = new MailAccount
+        {
+            Email = dialog.Email.Trim(),
+            ImapHost = string.IsNullOrWhiteSpace(dialog.ImapHost) ? imap : dialog.ImapHost.Trim(),
+            SmtpHost = string.IsNullOrWhiteSpace(dialog.SmtpHost) ? smtp : dialog.SmtpHost.Trim(),
+            Password = dialog.Password
+        };
+        _account.Save();
+        _service = new MailService(_account);
+        _announce("Mail account saved. Connecting.");
+        _ = LoadFoldersAsync();
+    }
+
+    private void SetStatus(string text)
     {
         if (_statusText is not null)
         {
-            _statusText.Text = message;
-            AutomationProperties.SetName(_statusText, message);
-            var peer = FrameworkElementAutomationPeer.FromElement(_statusText)
-                       ?? FrameworkElementAutomationPeer.CreatePeerForElement(_statusText);
-            peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+            _statusText.Text = text;
         }
-
-        _announce(message);
     }
 }
-
-internal sealed record QuickSite(string Name, string Url);

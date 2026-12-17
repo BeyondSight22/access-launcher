@@ -1,5 +1,4 @@
 using System.Windows.Controls;
-using Microsoft.Web.WebView2.Wpf;
 
 namespace AccessNote;
 
@@ -10,8 +9,8 @@ public partial class MailScreenView : UserControl
         InitializeComponent();
     }
 
-    internal TextBox AddressBoxControl => AddressBox;
-    internal ListBox SitesListControl => SitesList;
+    internal ListBox FoldersListControl => FoldersList;
+    internal ListBox MessagesListControl => MessagesList;
+    internal TextBox BodyBoxControl => BodyBox;
     internal TextBlock StatusTextControl => StatusText;
-    internal WebView2 WebViewControl => WebView;
 }
