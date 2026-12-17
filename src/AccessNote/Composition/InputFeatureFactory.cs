@@ -1,3 +1,7 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows.Input;
+
 namespace AccessNote;
 
 internal static class InputFeatureFactory
@@ -20,45 +24,147 @@ internal static class InputFeatureFactory
             showContextMenu: () =>
             {
                 var appletId = screenRouter.ActiveAppletId;
-                var appletName = appletId.HasValue ? appletId.Value.ToString() : "Home Screen";
+                var appletName = appletId.HasValue ? FriendlyName(appletId.Value) : "Main Menu";
                 var helpText = navigationController.GetHelpText();
 
-                var menuItems = new List<string> { "Help", "Back to Home Screen", "Exit" };
-
-                // If not on Settings, add Settings option
-                if (!appletId.HasValue || appletId.Value != AppletId.Settings)
+                // Every applet gets a context menu (Shift+F10 or
+                // the Applications key) with its own actions,
+                // plus Help, Settings, Back to Main Menu, Exit.
+                var actions = AppletActions(appletId);
+                var menuItems = actions.Select(action => action.Label).ToList();
+                menuItems.Add("Help");
+                if (appletId != AppletId.Settings)
                 {
-                    menuItems.Insert(0, "Settings");
+                    menuItems.Add("Settings");
                 }
+
+                menuItems.Add("Back to Main Menu");
+                menuItems.Add("Power and Exit");
 
                 var selected = dialogService.ShowContextMenuDialog(appletName, menuItems, cmd => { });
                 if (string.IsNullOrEmpty(selected)) return;
 
+                var action = actions.FirstOrDefault(a => a.Label == selected);
+                if (action.Label is not null)
+                {
+                    screenRouter.RestoreFocusForActiveScreen();
+                    screenRouter.SendKey(action.Key, action.Modifiers);
+                    return;
+                }
+
                 switch (selected)
                 {
                     case "Settings":
-                        if (appletId.HasValue && appletId.Value != AppletId.Settings)
-                        {
-                            navigationController.OpenSettingsForCategory(appletName);
-                            statusAnnouncer.Announce($"Settings. {appletName} options.");
-                        }
-                        else
-                        {
-                            navigationController.ShowHomeScreen(3, shouldAnnounce: true);
-                            statusAnnouncer.Announce("Settings.");
-                        }
+                        screenRouter.OpenApplet(AppletId.Settings);
                         break;
                     case "Help":
                         statusAnnouncer.Announce(helpText);
                         break;
-                    case "Back to Home Screen":
+                    case "Back to Main Menu":
                         navigationController.ShowHomeScreen(0, shouldAnnounce: true);
-                        statusAnnouncer.Announce("Home screen.");
                         break;
-                    case "Exit":
+                    case "Power and Exit":
                         navigationController.ShowExitPrompt();
                         break;
                 }
             });
+    }
+    private record struct ContextAction(string Label, Key Key, ModifierKeys Modifiers);
+
+    private static string FriendlyName(AppletId id) => id switch
+    {
+        AppletId.Notes => "Access Notes",
+        AppletId.Files => "Access Files",
+        AppletId.Browser => "Access Browser",
+        AppletId.Chat => "Access Chat",
+        AppletId.Calendar => "Access Calendar",
+        AppletId.Calculator => "Access Calculator",
+        AppletId.Mail => "Access Mail",
+        AppletId.VoiceRecorder => "Access Voice Recorder",
+        AppletId.MediaPlayer => "Access Media Player",
+        AppletId.Tools => "Tools",
+        AppletId.Settings => "Settings",
+        _ => id.ToString()
+    };
+
+    private static List<ContextAction> AppletActions(AppletId? id)
+    {
+        const ModifierKeys ctrl = ModifierKeys.Control;
+        const ModifierKeys none = ModifierKeys.None;
+        return id switch
+        {
+            AppletId.Notes =>
+            [
+                new("New note", Key.N, ctrl),
+                new("Save note", Key.S, ctrl),
+                new("Search notes", Key.F, ctrl),
+                new("Rename note", Key.F2, none),
+                new("Delete note", Key.Delete, none)
+            ],
+            AppletId.Files =>
+            [
+                new("Search this folder", Key.F, ctrl),
+                new("New folder", Key.N, ctrl | ModifierKeys.Shift),
+                new("Rename", Key.F2, none),
+                new("Copy", Key.C, ctrl),
+                new("Cut", Key.X, ctrl),
+                new("Paste", Key.V, ctrl),
+                new("Delete", Key.Delete, none),
+                new("Battery status", Key.B, ctrl),
+                new("Refresh", Key.F5, none)
+            ],
+            AppletId.Browser =>
+            [
+                new("Go to address box", Key.L, ctrl),
+                new("Back", Key.Left, ModifierKeys.Alt),
+                new("Forward", Key.Right, ModifierKeys.Alt),
+                new("Reload page", Key.F5, none),
+                new("Page title", Key.T, ctrl),
+                new("Quick sites", Key.Home, ctrl)
+            ],
+            AppletId.Chat =>
+            [
+                new("Paste a chat link", Key.L, ctrl)
+            ],
+            AppletId.Calendar =>
+            [
+                new("Add event", Key.N, ctrl),
+                new("Go to today", Key.Home, none),
+                new("Announce today", Key.T, none)
+            ],
+            AppletId.Calculator =>
+            [
+                new("Clear", Key.L, ctrl)
+            ],
+            AppletId.Mail =>
+            [
+                new("Go to email box", Key.L, ctrl),
+                new("Back", Key.Left, ModifierKeys.Alt),
+                new("Reload", Key.F5, none)
+            ],
+            AppletId.VoiceRecorder =>
+            [
+                new("Record or stop", Key.R, none),
+                new("Refresh recordings", Key.F5, none)
+            ],
+            AppletId.MediaPlayer =>
+            [
+                new("Play or pause", Key.Space, none),
+                new("Next track", Key.N, none),
+                new("Previous track", Key.P, none),
+                new("Stop", Key.S, none),
+                new("Open audio file", Key.O, none),
+                new("Track information", Key.T, none)
+            ],
+            AppletId.Tools =>
+            [
+                new("New document", Key.N, ctrl),
+                new("Open document", Key.O, ctrl),
+                new("Save document", Key.S, ctrl),
+                new("Spell checker", Key.F7, none),
+                new("Word count", Key.W, ctrl | ModifierKeys.Shift)
+            ],
+            _ => []
+        };
     }
 }

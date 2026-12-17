@@ -18,6 +18,13 @@ namespace AccessNote;
 // opening Chrome or Edge as a separate app.
 internal sealed class BrowserModule
 {
+    private readonly Func<bool> _menuMode;
+
+    public BrowserModule(Func<bool>? menuMode = null)
+    {
+        _menuMode = menuMode ?? (() => false);
+    }
+
     private static readonly IReadOnlyList<QuickSite> QuickSites =
     [
         new("YouTube", "https://www.youtube.com"),
@@ -160,6 +167,33 @@ internal sealed class BrowserModule
         {
             SetStatus(PageTitle());
             return true;
+        }
+
+        // Classic mode quick-site letters: Y YouTube, G Google,
+        // W Wikipedia, A BARD, K Bookshare, N NFB Newsline.
+        if (_menuMode() && modifiers == ModifierKeys.None &&
+            _addressBox?.IsKeyboardFocused != true)
+        {
+            var index = key switch
+            {
+                Key.Y => 0,
+                Key.G => 1,
+                Key.W => 2,
+                Key.A => 3,
+                Key.K => 4,
+                Key.N => 5,
+                _ => -1
+            };
+            if (index >= 0 && index < QuickSites.Count)
+            {
+                if (_sitesList is not null)
+                {
+                    _sitesList.SelectedIndex = index;
+                }
+
+                Navigate(QuickSites[index].Url, QuickSites[index].Name);
+                return true;
+            }
         }
 
         return false;

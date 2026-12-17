@@ -185,6 +185,17 @@ internal sealed class FilesModule
             }
         }
 
+        // First-letter navigation: press a letter to jump to
+        // the next file or folder starting with it. Pressing
+        // again cycles through matches. In Classic mode the
+        // action letters above take precedence; every other
+        // letter navigates.
+        if (modifiers == ModifierKeys.None && key >= Key.A && key <= Key.Z)
+        {
+            JumpToLetter((char)('A' + (key - Key.A)));
+            return true;
+        }
+
         if (key == Key.Escape && _showingSearchResults)
         {
             ClearSearch();
@@ -249,6 +260,35 @@ internal sealed class FilesModule
     }
 
 
+
+    private void JumpToLetter(char letter)
+    {
+        if (_entries.Count == 0)
+        {
+            return;
+        }
+
+        var start = (_filesList?.SelectedIndex ?? -1) + 1;
+        for (var offset = 0; offset < _entries.Count; offset++)
+        {
+            var index = (start + offset) % _entries.Count;
+            if (_entries[index].Name.StartsWith(
+                    letter.ToString(), StringComparison.OrdinalIgnoreCase))
+            {
+                if (_filesList is not null)
+                {
+                    _filesList.SelectedIndex = index;
+                    _filesList.ScrollIntoView(_displayItems[index]);
+                    _filesList.Focus();
+                }
+
+                _announce?.Invoke(_displayItems[index]);
+                return;
+            }
+        }
+
+        _announce?.Invoke($"No file or folder starting with {letter}.");
+    }
 
     private void CreateFolderHere()
     {

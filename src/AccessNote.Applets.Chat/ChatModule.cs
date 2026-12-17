@@ -14,6 +14,13 @@ namespace AccessNote;
 // No built-in chat client yet.
 internal sealed class ChatModule
 {
+    private readonly Func<bool> _menuMode;
+
+    public ChatModule(Func<bool>? menuMode = null)
+    {
+        _menuMode = menuMode ?? (() => false);
+    }
+
     private static readonly IReadOnlyList<QuickSite> QuickSites =
     [
         new("Discord", "https://discord.com/app"),
@@ -100,6 +107,31 @@ internal sealed class ChatModule
         {
             OpenSelectedSite();
             return true;
+        }
+
+        // Classic mode service letters: D Discord, W WhatsApp,
+        // M Messenger, G GroupMe, T Telegram.
+        if (_menuMode() && modifiers == ModifierKeys.None)
+        {
+            var index = key switch
+            {
+                Key.D => 0,
+                Key.W => 1,
+                Key.M => 2,
+                Key.G => 3,
+                Key.T => 4,
+                _ => -1
+            };
+            if (index >= 0 && index < QuickSites.Count)
+            {
+                if (_sitesList is not null)
+                {
+                    _sitesList.SelectedIndex = index;
+                }
+
+                OpenSelectedSite();
+                return true;
+            }
         }
 
         return false;

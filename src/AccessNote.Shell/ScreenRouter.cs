@@ -53,6 +53,19 @@ internal sealed class ScreenRouter
         _activeApplet?.RestoreFocus();
     }
 
+    // Sends a key to the active applet, for context menu actions.
+    public bool SendKey(Key key, ModifierKeys modifiers)
+    {
+        if (_activeApplet == null)
+        {
+            return false;
+        }
+
+        // Applets act on key and modifiers; the event args are
+        // only a carrier, so a null carrier is safe here.
+        return _activeApplet.HandleInput(null!, key, modifiers);
+    }
+
     public bool HandleInputForActiveApplet(KeyEventArgs e, Key key, ModifierKeys modifiers)
     {
         if (_activeApplet == null)
