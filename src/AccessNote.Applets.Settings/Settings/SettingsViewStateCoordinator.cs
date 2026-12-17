@@ -64,9 +64,14 @@ internal sealed class SettingsViewStateCoordinator
 
         _controller.SetCategoryIndexFromUi(selectedIndex);
         RebuildOptions(announceSelection: _controller.IsFocusRegion(SettingsFocusRegion.Options));
-        // No category announcement while arrowing: the screen
-        // reader reads the category name itself. The list is
-        // explained once when Settings opens.
+        if (_controller.IsFocusRegion(SettingsFocusRegion.Categories))
+        {
+            // Just the name. The categories were explained once
+            // when Settings opened; "Settings category" before
+            // every name was noise, but NVDA does not read the
+            // item on its own here, so the name is announced.
+            _optionAnnouncer.AnnounceCategory(_categories[_controller.CategoryIndex]);
+        }
     }
 
     public void HandleOptionSelectionChangedFromUi(int selectedIndex)
@@ -88,6 +93,7 @@ internal sealed class SettingsViewStateCoordinator
         }
 
         SetCategoryIndex(_controller.CategoryIndex + delta, announceSelection: false);
+        _optionAnnouncer.AnnounceCategory(_categories[_controller.CategoryIndex]);
         return true;
     }
 

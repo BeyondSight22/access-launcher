@@ -16,7 +16,7 @@ internal sealed class SettingsOptionAnnouncer
 
     public void AnnounceCategory(string categoryName)
     {
-        _announce($"Settings category. {categoryName}.");
+        _announce(categoryName);
     }
 
     public void AnnounceReadOnlyOption()
