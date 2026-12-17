@@ -49,6 +49,14 @@ internal sealed class ToolsModule
         _announce = announce;
         _editor.TextChanged -= OnEditorTextChanged;
         _editor.TextChanged += OnEditorTextChanged;
+        if (PendingDocument.Path is { } pending)
+        {
+            PendingDocument.Path = null;
+            OpenWordProcessor();
+            OpenDocumentPath(pending);
+            return;
+        }
+
         ShowToolsList();
     }
 
@@ -132,6 +140,9 @@ internal sealed class ToolsModule
         {
             case Key.N:
                 NewDocument();
+                return true;
+            case Key.O:
+                OpenDocumentDialog();
                 return true;
             case Key.S:
                 SaveDocument();
@@ -279,6 +290,27 @@ internal sealed class ToolsModule
         _announce("New document. Type, then press Control S to save it with a name.");
     }
 
+    private void OpenDocumentDialog()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Open document",
+            Filter = "Documents (*.docx;*.rtf;*.txt)|*.docx;*.rtf;*.txt|All files (*.*)|*.*",
+            InitialDirectory = Directory.Exists(DocumentsFolder)
+                ? DocumentsFolder
+                : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
+        };
+        if (dialog.ShowDialog() == true)
+        {
+            OpenDocumentPath(dialog.FileName);
+        }
+        else
+        {
+            _announce("Open cancelled.");
+            _editor?.Focus();
+        }
+    }
+
     private void OpenSelectedDocument()
     {
         var index = _documentsList?.SelectedIndex ?? -1;
@@ -288,7 +320,16 @@ internal sealed class ToolsModule
             return;
         }
 
-        var path = _documentPaths[index];
+        OpenDocumentPath(_documentPaths[index]);
+    }
+
+    private void OpenDocumentPath(string path)
+    {
+        if (_editor is null)
+        {
+            return;
+        }
+
         try
         {
             if (path.EndsWith(".docx", StringComparison.OrdinalIgnoreCase))

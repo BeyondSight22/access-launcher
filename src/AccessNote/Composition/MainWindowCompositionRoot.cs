@@ -69,7 +69,7 @@ internal static class MainWindowCompositionRoot
             new CalendarAppletRegistration(
                 screenView: inputs.Calendar.ScreenView,
                 module: new CalendarModule(new CalendarEventStorage(core.DatabasePath))),
-            new FilesAppletRegistration(screenView: inputs.Files.ScreenView),
+            new FilesAppletRegistration(screenView: inputs.Files.ScreenView, openApplet: menuActions.OpenApplet),
             new BrowserAppletRegistration(screenView: inputs.Browser.ScreenView),
             new VoiceRecorderAppletRegistration(screenView: inputs.VoiceRecorder.ScreenView),
             new ChatAppletRegistration(screenView: inputs.Chat.ScreenView),

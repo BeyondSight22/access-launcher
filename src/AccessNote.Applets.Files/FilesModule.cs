@@ -22,6 +22,13 @@ namespace AccessNote;
 // search results and returns to the folder.
 internal sealed class FilesModule
 {
+    private readonly Action<AppletId>? _openApplet;
+
+    public FilesModule(Action<AppletId>? openApplet = null)
+    {
+        _openApplet = openApplet;
+    }
+
     private readonly ObservableCollection<string> _displayItems = new();
     private readonly List<FileEntry> _entries = new();
 
@@ -550,6 +557,17 @@ internal sealed class FilesModule
         if (entry.IsFolder)
         {
             ShowFolder(entry.FullPath);
+            return;
+        }
+
+        // Documents open in the Word Processor, not Microsoft Word.
+        if (_openApplet is not null &&
+            (entry.FullPath.EndsWith(".docx", StringComparison.OrdinalIgnoreCase) ||
+             entry.FullPath.EndsWith(".rtf", StringComparison.OrdinalIgnoreCase)))
+        {
+            PendingDocument.Path = entry.FullPath;
+            _announce?.Invoke($"Opening {entry.Name} in the Word Processor.");
+            _openApplet(AppletId.Tools);
             return;
         }
 
