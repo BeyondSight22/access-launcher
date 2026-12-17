@@ -7,6 +7,11 @@ note taker concept running Windows 11 with NVDA. It bypasses the Windows
 Start menu. On startup NVDA should say: "Welcome to Braillemer. Access
 Launcher." Then the main menu opens.
 
+Status, plainly: the BrailleMER is far from a first physical
+prototype. Work here is the software direction only. A first
+physical prototype will most likely see a release sometime
+in 2028. (Kenneth, 2026-12-17.)
+
 This is not related to HumanWare's BrailleNote Evolve menu structure.
 
 ## Main menu (12 items, in order)

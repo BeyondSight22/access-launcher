@@ -13,10 +13,15 @@ name idea is credited to Blake Thompson.
 
 On startup, NVDA says: "Welcome to Braillemer. Access Launcher."
 
+To be plain about the BrailleMER itself: it is far from a first
+physical prototype. This repository is the software direction only.
+A first physical prototype will most likely see a release sometime
+in 2028.
+
 ## Main menu
 
 1. Access Notes — plain notepad-style notes, saved as text files in
-   Documents\Access Notes
+   Documents\BrailleMER files\Access Notes
 2. Access Files — an easy-to-understand file manager with search,
    delete, rename, copy, cut, paste, new folder, and battery status
    (Control B). Pressing Enter on a .docx file opens it in the Word
@@ -24,15 +29,17 @@ On startup, NVDA says: "Welcome to Braillemer. Access Launcher."
 3. Access Browser — web pages load inside Access Launcher
 4. Access Chat — quick links to Discord, WhatsApp Web, Messenger,
    GroupMe, and Telegram Web
-5. Access Calendar — events stored in Documents\Access Calendar
+5. Access Calendar — events stored in Documents\BrailleMER files\Access Calendar
 6. Access Calculator — type an expression, press Enter
-7. Access Mail — mail services inside Access Launcher
+7. Access Mail — a real mail client inside Access Launcher: folders,
+   messages read in view mode with the arrow keys, compose, reply,
+   delete, and refresh over IMAP and SMTP
 8. Access Voice Recorder — recordings in
-   Documents\Access Launcher Recordings
+   Documents\BrailleMER files\Access Launcher Recordings
 9. Access Media Player — music and recordings, with seek, volume,
    and track announcements
 10. Tools — the Word Processor: .docx documents in
-    Documents\Access Documents, formatting, find and replace, word
+    Documents\BrailleMER files\Access Documents, formatting, find and replace, word
     count, and an F7 spell checker. Control O opens a document from
     anywhere
 11. Braille Display Mode — locked for now
