@@ -29,6 +29,8 @@ internal static class NotesFeatureFactory
             getStatusText: notes.GetStatusText,
             showHomeScreen: () => navigation.ShowHomeScreen(0, true),
             handlePersistError: errorNotifier.ShowNotesSaveError,
-            announce: statusAnnouncer.Announce);
+            announce: statusAnnouncer.Announce,
+            menuMode: () => string.Equals(
+                core.SettingsSession.Current.InterfaceMode, "Menu", StringComparison.OrdinalIgnoreCase));
     }
 }

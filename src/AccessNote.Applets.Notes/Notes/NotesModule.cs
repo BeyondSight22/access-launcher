@@ -21,6 +21,7 @@ internal sealed class NotesModule
     private readonly Action<string> _announce;
     private readonly Action<Exception> _handlePersistError;
     private readonly Dispatcher _dispatcher;
+    private readonly Func<bool> _menuMode;
 
     public NotesModule(
         INotesDialogService dialogs,
@@ -39,8 +40,10 @@ internal sealed class NotesModule
         Func<string> getStatusText,
         Action showHomeScreen,
         Action<Exception> handlePersistError,
-        Action<string> announce)
+        Action<string> announce,
+        Func<bool>? menuMode = null)
     {
+        _menuMode = menuMode ?? (() => false);
         _session = session ?? throw new ArgumentNullException(nameof(session));
         _preferredSelection = preferredSelection ?? throw new ArgumentNullException(nameof(preferredSelection));
         _announce = announce ?? throw new ArgumentNullException(nameof(announce));
@@ -120,6 +123,20 @@ internal sealed class NotesModule
         _session.EnsureActiveNoteIsValid(_preferredSelection);
         _state.SelectActiveNoteInList();
         _state.LoadEditorFromActiveNote();
+        if (_menuMode())
+        {
+            _dispatcher.BeginInvoke(
+                () =>
+                {
+                    _focus.FocusNotesList();
+                    _announce(
+                        "Access Notes menu. Arrow through your notes, Enter or E to edit, " +
+                        "N new note, D delete, R rename, S search. Escape for the main menu.");
+                },
+                DispatcherPriority.Input);
+            return;
+        }
+
         _dispatcher.BeginInvoke(
             () =>
             {
@@ -181,6 +198,31 @@ internal sealed class NotesModule
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
+        // Menu mode letter commands from the notes list, like
+        // the old note takers: N new note, E edit selected,
+        // D delete, R rename, S search.
+        if (_menuMode() && modifiers == ModifierKeys.None && _focus.IsFocusInListRegion())
+        {
+            switch (key)
+            {
+                case Key.N:
+                    _actions.CreateNewNote();
+                    return true;
+                case Key.E:
+                    _focus.FocusEditor();
+                    return true;
+                case Key.D:
+                    _actions.DeleteActiveNote();
+                    return true;
+                case Key.R:
+                    _actions.RenameActiveNote();
+                    return true;
+                case Key.S:
+                    _focus.FocusSearchBox();
+                    return true;
+            }
+        }
+
         return _flow.HandleInput(key, modifiers, _focus.IsFocusInListRegion());
     }
 
