@@ -321,9 +321,9 @@ internal static class SettingsOptionCatalog
                 GetValue = () => "Press Enter to scan",
                 ChangeBy = _ =>
                 {
-                    var result = BluetoothPairing.PairNewDeviceAsync()
-                        .GetAwaiter().GetResult();
-                    ShowResult("Bluetooth", result);
+                    // Never block the UI thread on Bluetooth:
+                    // that freezes the whole launcher.
+                    var pairing = PairBluetoothAsync();
                 }
             },
             ReadOnlyOption(
@@ -338,16 +338,37 @@ internal static class SettingsOptionCatalog
                 Label = captured,
                 Hint = "Press Enter to remove this device pairing.",
                 GetValue = () => "Paired or nearby. Enter removes pairing",
-                ChangeBy = _ =>
-                {
-                    var result = BluetoothPairing.UnpairAsync(captured)
-                        .GetAwaiter().GetResult();
-                    ShowResult("Bluetooth", result);
-                }
+                ChangeBy = _ => { var unpairing = UnpairBluetoothAsync(captured); }
             });
         }
 
         return options;
+    }
+
+    private static async System.Threading.Tasks.Task PairBluetoothAsync()
+    {
+        try
+        {
+            var result = await BluetoothPairing.PairNewDeviceAsync();
+            ShowResult("Bluetooth", result);
+        }
+        catch (Exception ex)
+        {
+            ShowResult("Bluetooth", $"Bluetooth scan failed. {ex.Message}");
+        }
+    }
+
+    private static async System.Threading.Tasks.Task UnpairBluetoothAsync(string name)
+    {
+        try
+        {
+            var result = await BluetoothPairing.UnpairAsync(name);
+            ShowResult("Bluetooth", result);
+        }
+        catch (Exception ex)
+        {
+            ShowResult("Bluetooth", $"Removing the pairing failed. {ex.Message}");
+        }
     }
 
     private static IEnumerable<SettingsOptionEntry> GetAirplaneModeOptions()
