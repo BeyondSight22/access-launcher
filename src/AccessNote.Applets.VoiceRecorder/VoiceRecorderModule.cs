@@ -9,7 +9,7 @@ using NAudio.Wave;
 
 namespace AccessNote;
 
-// Access Voice Recorder v1.
+// Voice Recorder v1.
 // R starts and stops recording. Space or Enter plays or stops the
 // selected recording. Delete twice deletes. F5 refreshes.
 // Recordings are WAV files in Documents, Access Launcher Recordings.

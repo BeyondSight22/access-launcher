@@ -6,7 +6,7 @@ using Microsoft.Win32;
 namespace AccessNote;
 
 // Kenneth's idea: when voice guidance is on and web content needs
-// reading (Access Browser, Access Mail), start NVDA if it is not
+// reading (Browser, Mail), start NVDA if it is not
 // already running, so the page can be read properly.
 internal static class NvdaLauncher
 {

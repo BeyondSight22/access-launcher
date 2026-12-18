@@ -130,7 +130,7 @@ internal sealed class NotesModule
                 {
                     _focus.FocusNotesList();
                     _announce(
-                        "Access Notes menu. Arrow through your notes, Enter or E to edit, " +
+                        "Notes menu. Arrow through your notes, Enter or E to edit, " +
                         "N new note, D delete, R rename, S search. Escape for the main menu.");
                 },
                 DispatcherPriority.Input);

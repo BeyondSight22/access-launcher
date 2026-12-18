@@ -7,7 +7,7 @@ using System.Windows.Input;
 
 namespace AccessNote;
 
-// Access Mail: a real mail client. Folders, messages, reading,
+// Mail: a real mail client. Folders, messages, reading,
 // replying, composing, deleting over IMAP and SMTP. No links to
 // mail services. Setup asks for email and app password once;
 // the password is stored encrypted by Windows.
@@ -44,11 +44,11 @@ internal sealed class MailModule
         _account = MailAccount.Load();
         if (_account is null || string.IsNullOrWhiteSpace(_account.Email))
         {
-            SetStatus("Access Mail setup. Press Enter to set up your mail account.");
+            SetStatus("Mail setup. Press Enter to set up your mail account.");
             _foldersList.ItemsSource = new[] { "Set up mail account" };
             _foldersList.SelectedIndex = 0;
             _foldersList.Focus();
-            _announce("Access Mail setup. Press Enter to set up your mail account. " +
+            _announce("Mail setup. Press Enter to set up your mail account. " +
                       "You will need your email address and an app password.");
             return;
         }

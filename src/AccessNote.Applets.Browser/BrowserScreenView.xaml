@@ -16,12 +16,12 @@
     </Grid.ColumnDefinitions>
 
     <TextBlock Grid.Row="0" Grid.ColumnSpan="2"
-               Text="Access Browser"
+               Text="Browser"
                FontSize="36"
                FontWeight="Bold"
                Foreground="{DynamicResource ThemeHeaderForeground}"
                Margin="0,0,0,10"
-               AutomationProperties.Name="Access Browser Header" />
+               AutomationProperties.Name="Browser Header" />
 
     <TextBox x:Name="AddressBox"
              Grid.Row="1" Grid.ColumnSpan="2"
@@ -53,7 +53,7 @@
              Padding="8"
              Margin="0,0,10,0"
              FocusVisualStyle="{x:Null}"
-             AutomationProperties.Name="Quick sites list. Enter opens the selected site here in Access Browser.">
+             AutomationProperties.Name="Quick sites list. Enter opens the selected site here in Browser.">
       <ListBox.ItemContainerStyle>
         <Style TargetType="ListBoxItem">
           <Setter Property="HorizontalContentAlignment" Value="Stretch" />

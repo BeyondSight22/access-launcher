@@ -8,11 +8,11 @@ internal static class VoiceRecorderAnnouncementText
     {
         if (count == 0)
         {
-            return "Access Voice Recorder. No recordings yet. Press R to start recording.";
+            return "Voice Recorder. No recordings yet. Press R to start recording.";
         }
 
         var recordings = count == 1 ? "1 recording" : $"{count} recordings";
-        return $"Access Voice Recorder. {recordings}. {firstItem} selected. Press R to record, Space to play.";
+        return $"Voice Recorder. {recordings}. {firstItem} selected. Press R to record, Space to play.";
     }
 
     public static string RecordingStarted()

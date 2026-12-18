@@ -28,9 +28,9 @@ internal sealed class BrowserApplet : IApplet
 
     public AppletDescriptor Descriptor { get; } = new(
         id: AppletId.Browser,
-        label: "Access Browser",
-        screenHintText: "Access Browser.",
-        helpText: "Access Browser. Pages load inside Access Launcher. Up and Down move through quick sites, Enter opens the selected site here, Control L types an address or search words, F6 cycles address box, quick sites, and page, Alt Left goes back, Alt Right goes forward, F5 reloads, Control Home goes to quick sites, Control T announces the page title, Escape returns to the main menu.");
+        label: "Browser",
+        screenHintText: "Browser.",
+        helpText: "Browser. Pages load inside Access Launcher. Up and Down move through quick sites, Enter opens the selected site here, Control L types an address or search words, F6 cycles address box, quick sites, and page, Alt Left goes back, Alt Right goes forward, F5 reloads, Control Home goes to quick sites, Control T announces the page title, Escape returns to the main menu.");
 
     public void Enter()
     {

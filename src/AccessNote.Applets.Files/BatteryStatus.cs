@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace AccessNote;
 
 // Reads Windows battery state through GetSystemPowerStatus so Kenneth
-// can check battery from Access Files, as his direction asks.
+// can check battery from Files, as his direction asks.
 internal static class BatteryStatus
 {
     public static string Describe()

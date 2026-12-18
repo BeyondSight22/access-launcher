@@ -5,8 +5,8 @@ internal static class ChatAnnouncementText
     public static string Opened(int siteCount, string? firstSite)
     {
         return firstSite == null
-            ? "Access Chat. Press Control L to paste a chat link."
-            : $"Access Chat. {siteCount} chat services. {firstSite} selected. Control L to paste a chat link.";
+            ? "Chat. Press Control L to paste a chat link."
+            : $"Chat. {siteCount} chat services. {firstSite} selected. Control L to paste a chat link.";
     }
 
     public static string AddressPrompt()

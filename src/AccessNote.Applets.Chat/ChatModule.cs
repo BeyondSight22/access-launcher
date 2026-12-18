@@ -8,7 +8,7 @@ using System.Windows.Input;
 
 namespace AccessNote;
 
-// Access Chat v1: quick chat services plus a box for pasting a
+// Chat v1: quick chat services plus a box for pasting a
 // chat or invite link. Chats open in the default Windows web
 // browser (Edge on Braillemer), where NVDA already reads them.
 // No built-in chat client yet.

@@ -6,7 +6,7 @@
           Background="{DynamicResource ThemeEditorBackground}"
           BorderBrush="{DynamicResource ThemeStatusBorder}"
           BorderThickness="1"
-          AutomationProperties.Name="Access Calculator Region">
+          AutomationProperties.Name="Calculator Region">
     <Grid>
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
@@ -16,20 +16,20 @@
         <RowDefinition Height="*" />
       </Grid.RowDefinitions>
 
-      <TextBlock Text="Access Calculator"
+      <TextBlock Text="Calculator"
                  FontSize="36"
                  FontWeight="Bold"
                  Foreground="{DynamicResource ThemeHeaderForeground}"
                  Margin="0,0,0,14"
-                 AutomationProperties.Name="Access Calculator Header" />
+                 AutomationProperties.Name="Calculator Header" />
 
       <TextBlock x:Name="ModeText"
                  Grid.Row="1"
-                 Text="Access Calculator"
+                 Text="Calculator"
                  FontSize="20"
                  Foreground="{DynamicResource ThemeForeground}"
                  Margin="0,0,0,8"
-                 AutomationProperties.Name="Access Calculator" />
+                 AutomationProperties.Name="Calculator" />
 
       <TextBox x:Name="ExpressionBox"
                Grid.Row="2"

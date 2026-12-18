@@ -73,15 +73,15 @@ internal static class InputFeatureFactory
 
     private static string FriendlyName(AppletId id) => id switch
     {
-        AppletId.Notes => "Access Notes",
-        AppletId.Files => "Access Files",
-        AppletId.Browser => "Access Browser",
-        AppletId.Chat => "Access Chat",
-        AppletId.Calendar => "Access Calendar",
-        AppletId.Calculator => "Access Calculator",
-        AppletId.Mail => "Access Mail",
-        AppletId.VoiceRecorder => "Access Voice Recorder",
-        AppletId.MediaPlayer => "Access Media Player",
+        AppletId.Notes => "Notes",
+        AppletId.Files => "Files",
+        AppletId.Browser => "Browser",
+        AppletId.Chat => "Chat",
+        AppletId.Calendar => "Calendar",
+        AppletId.Calculator => "Calculator",
+        AppletId.Mail => "Mail",
+        AppletId.VoiceRecorder => "Voice Recorder",
+        AppletId.MediaPlayer => "Media Player",
         AppletId.Tools => "Tools",
         AppletId.Settings => "Settings",
         _ => id.ToString()

@@ -7,8 +7,8 @@ using Microsoft.Data.Sqlite;
 
 namespace AccessNote;
 
-// Access Calendar storage, rewritten for Kenneth: events live in a
-// plain text file in Documents\Access Calendar, one event per line:
+// Calendar storage, rewritten for Kenneth: events live in a
+// plain text file in Documents\Calendar, one event per line:
 // 2026-12-25 | 6:00 PM | Christmas dinner | description
 // The old SQLite database is read once to migrate existing events.
 public sealed class CalendarEventStorage : ICalendarEventStorage

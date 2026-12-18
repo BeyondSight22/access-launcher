@@ -8,7 +8,7 @@ using System.Windows.Input;
 
 namespace AccessNote;
 
-// Access Calendar, rewritten for Kenneth: a list of days for the
+// Calendar, rewritten for Kenneth: a list of days for the
 // month, events for the selected day, everything announced.
 internal sealed class CalendarModule
 {
@@ -48,8 +48,8 @@ internal sealed class CalendarModule
         Rebuild(announce: false);
         FocusDay();
         _announce(_menuMode()
-            ? $"Access Calendar menu. {DescribeSelectedDay()} Arrows move by day and week, A adds an event, T announces today, Enter hears the day's events. Escape for the main menu."
-            : $"Access Calendar. {DescribeSelectedDay()}");
+            ? $"Calendar menu. {DescribeSelectedDay()} Arrows move by day and week, A adds an event, T announces today, Enter hears the day's events. Escape for the main menu."
+            : $"Calendar. {DescribeSelectedDay()}");
     }
 
     public void RestoreFocus() => FocusDay();

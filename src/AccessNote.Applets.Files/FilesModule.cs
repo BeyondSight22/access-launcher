@@ -12,7 +12,7 @@ using System.Windows.Input;
 
 namespace AccessNote;
 
-// Access Files v1: an easy-to-understand file manager.
+// Files v1: an easy-to-understand file manager.
 // Up and Down move through folders first, then files.
 // Enter opens a folder, or opens a file in its default app.
 // Backspace goes up one folder, then to the list of drives.
@@ -102,7 +102,7 @@ internal sealed class FilesModule
 
         if (key == Key.N && modifiers.HasFlag(ModifierKeys.Control))
         {
-            // Jump straight to the Access Notes folder.
+            // Jump straight to the Notes folder.
             var notesFolder = NoteStorage.GetDefaultNotesFolder();
             Directory.CreateDirectory(notesFolder);
             ShowFolder(notesFolder);
@@ -475,7 +475,7 @@ internal sealed class FilesModule
         }
         catch
         {
-            // Internal clipboard still works for paste in Access Files.
+            // Internal clipboard still works for paste in Files.
         }
 
         _announce?.Invoke(cut

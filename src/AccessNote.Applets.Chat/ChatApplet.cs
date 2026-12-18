@@ -28,9 +28,9 @@ internal sealed class ChatApplet : IApplet
 
     public AppletDescriptor Descriptor { get; } = new(
         id: AppletId.Chat,
-        label: "Access Chat",
-        screenHintText: "Access Chat.",
-        helpText: "Access Chat. Up and Down move through quick sites, Enter opens the selected site, Control L types an address or search words, F6 switches between address box and list, Escape returns to the main menu. Pages open in your web chat.");
+        label: "Chat",
+        screenHintText: "Chat.",
+        helpText: "Chat. Up and Down move through quick sites, Enter opens the selected site, Control L types an address or search words, F6 switches between address box and list, Escape returns to the main menu. Pages open in your web chat.");
 
     public void Enter()
     {

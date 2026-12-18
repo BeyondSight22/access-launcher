@@ -28,9 +28,9 @@ internal sealed class VoiceRecorderApplet : IApplet
 
     public AppletDescriptor Descriptor { get; } = new(
         id: AppletId.VoiceRecorder,
-        label: "Access Voice Recorder",
-        screenHintText: "Access Voice Recorder.",
-        helpText: "Access Voice Recorder. R starts and stops recording, Up and Down move through recordings, Space plays or stops the selected recording, Delete twice deletes it, F5 refreshes, Escape stops recording or playback, or returns to the main menu.");
+        label: "Voice Recorder",
+        screenHintText: "Voice Recorder.",
+        helpText: "Voice Recorder. R starts and stops recording, Up and Down move through recordings, Space plays or stops the selected recording, Delete twice deletes it, F5 refreshes, Escape stops recording or playback, or returns to the main menu.");
 
     public void Enter()
     {

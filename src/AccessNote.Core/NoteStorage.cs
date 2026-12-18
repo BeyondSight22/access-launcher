@@ -7,9 +7,9 @@ using Microsoft.Data.Sqlite;
 
 namespace AccessNote;
 
-// Access Notes storage, rewritten for Kenneth: each note is a plain
-// .txt file in Documents\Access Notes, so notes show up in the
-// Access Files applet and can be opened anywhere. The old SQLite
+// Notes storage, rewritten for Kenneth: each note is a plain
+// .txt file in Documents\Notes, so notes show up in the
+// Files applet and can be opened anywhere. The old SQLite
 // database is only read once, to migrate existing notes into files.
 public sealed class NoteStorage : INoteStorage
 {

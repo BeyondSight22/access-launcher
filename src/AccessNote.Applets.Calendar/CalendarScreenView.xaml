@@ -14,7 +14,7 @@
                FontWeight="Bold"
                Foreground="{DynamicResource ThemeHeaderForeground}"
                Margin="0,0,0,14"
-               AutomationProperties.Name="Access Calendar Header" />
+               AutomationProperties.Name="Calendar Header" />
 
     <Grid Grid.Row="1">
       <Grid.ColumnDefinitions>
@@ -29,7 +29,7 @@
               Background="{DynamicResource ThemeEditorBackground}"
               BorderBrush="{DynamicResource ThemeStatusBorder}"
               BorderThickness="1"
-              AutomationProperties.Name="Access Calendar days region">
+              AutomationProperties.Name="Calendar days region">
         <Grid>
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />

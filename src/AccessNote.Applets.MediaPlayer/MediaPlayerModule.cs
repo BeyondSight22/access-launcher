@@ -11,7 +11,7 @@ using NAudio.Wave;
 
 namespace AccessNote;
 
-// Access Media Player, rewritten for Kenneth: plays audio from the
+// Media Player, rewritten for Kenneth: plays audio from the
 // Music folder and Access Launcher Recordings, plus files opened
 // with O. Everything is announced.
 internal sealed class MediaPlayerModule

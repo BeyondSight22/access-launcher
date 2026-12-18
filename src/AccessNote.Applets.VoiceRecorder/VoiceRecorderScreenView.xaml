@@ -10,12 +10,12 @@
     </Grid.RowDefinitions>
 
     <TextBlock Grid.Row="0"
-               Text="Access Voice Recorder"
+               Text="Voice Recorder"
                FontSize="36"
                FontWeight="Bold"
                Foreground="{DynamicResource ThemeHeaderForeground}"
                Margin="0,0,0,8"
-               AutomationProperties.Name="Access Voice Recorder Header" />
+               AutomationProperties.Name="Voice Recorder Header" />
 
     <TextBlock x:Name="StatusText"
                Grid.Row="1"

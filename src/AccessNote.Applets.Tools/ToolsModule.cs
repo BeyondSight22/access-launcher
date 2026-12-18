@@ -14,7 +14,7 @@ namespace AccessNote;
 // Documents live in Documents\Access Documents as .docx files
 // (RTF and text files there open too). Formatting, find and
 // replace, word count, and the F7 spell checker live here;
-// Access Notes is plain notes again.
+// Notes is plain notes again.
 internal sealed class ToolsModule
 {
     private TextBlock? _header;
@@ -701,7 +701,7 @@ internal sealed class ToolsModule
         _editor.Focus();
     }
 
-    // F7 spell checker, moved here from Access Notes: finds the
+    // F7 spell checker, moved here from Notes: finds the
     // next misspelled word from the caret and offers suggestions.
     private void CheckSpelling()
     {

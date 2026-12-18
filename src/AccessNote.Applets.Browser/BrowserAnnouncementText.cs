@@ -5,8 +5,8 @@ internal static class BrowserAnnouncementText
     public static string Opened(int siteCount, string? firstSite)
     {
         return firstSite == null
-            ? "Access Browser. Type an address or search words, then press Enter."
-            : $"Access Browser. {siteCount} quick sites. {firstSite} selected. Control L to type an address or search.";
+            ? "Browser. Type an address or search words, then press Enter."
+            : $"Browser. {siteCount} quick sites. {firstSite} selected. Control L to type an address or search.";
     }
 
     public static string AddressPrompt()

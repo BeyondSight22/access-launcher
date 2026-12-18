@@ -3,7 +3,7 @@ using System.Globalization;
 
 namespace AccessNote;
 
-// Access Calculator expression parser, rewritten for Kenneth.
+// Calculator expression parser, rewritten for Kenneth.
 // Supports + - * / % ^ parentheses, sqrt(), pi, and ans (the last
 // answer). Percent means "percent of": 200+10% is not special, but
 // 50% alone is 0.5 and 200*10% is 20.

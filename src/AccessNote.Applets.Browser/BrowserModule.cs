@@ -13,7 +13,7 @@ using Microsoft.Web.WebView2.Wpf;
 
 namespace AccessNote;
 
-// Access Browser: pages load inside Access Launcher using the
+// Browser: pages load inside Access Launcher using the
 // Windows WebView2 (Edge) engine, so NVDA reads the page without
 // opening Chrome or Edge as a separate app.
 internal sealed class BrowserModule
@@ -65,12 +65,12 @@ internal sealed class BrowserModule
         if (_webView.CoreWebView2 is not null)
         {
             _webView.Focus();
-            _announce($"Access Browser. {PageTitle()}");
+            _announce($"Browser. {PageTitle()}");
         }
         else
         {
             _sitesList.Focus();
-            SetStatus("Access Browser. Choose a quick site and press Enter, or press Control L and type an address.");
+            SetStatus("Browser. Choose a quick site and press Enter, or press Control L and type an address.");
         }
     }
 
@@ -239,7 +239,7 @@ internal sealed class BrowserModule
             };
             core.NewWindowRequested += (_, args) =>
             {
-                // Keep links inside Access Browser instead of
+                // Keep links inside Browser instead of
                 // opening a separate browser window.
                 args.Handled = true;
                 Navigate(args.Uri, null);
@@ -255,7 +255,7 @@ internal sealed class BrowserModule
         catch (Exception ex)
         {
             _initialized = false;
-            SetStatus($"Access Browser could not start. The Microsoft Edge WebView2 runtime may be missing. {ex.Message}");
+            SetStatus($"Browser could not start. The Microsoft Edge WebView2 runtime may be missing. {ex.Message}");
         }
     }
 

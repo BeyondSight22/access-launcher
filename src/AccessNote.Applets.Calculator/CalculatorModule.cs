@@ -7,7 +7,7 @@ using System.Windows.Input;
 
 namespace AccessNote;
 
-// Access Calculator, rewritten for Kenneth: type an expression,
+// Calculator, rewritten for Kenneth: type an expression,
 // Enter evaluates and announces the answer, history below.
 internal sealed class CalculatorModule
 {
@@ -24,8 +24,8 @@ internal sealed class CalculatorModule
         _expressionBox = expressionBox;
         _resultText = resultText;
         _historyList = historyList;
-        _modeText.Text = "Access Calculator";
-        AutomationProperties.SetName(_modeText, "Access Calculator");
+        _modeText.Text = "Calculator";
+        AutomationProperties.SetName(_modeText, "Calculator");
         _historyList.ItemsSource = _history;
         SetResult("Type an expression, then press Enter. For example, 12 times 8, written 12*8.");
         _expressionBox.Focus();

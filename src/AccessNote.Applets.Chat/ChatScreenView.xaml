@@ -10,12 +10,12 @@
     </Grid.RowDefinitions>
 
     <TextBlock Grid.Row="0"
-               Text="Access Chat"
+               Text="Chat"
                FontSize="36"
                FontWeight="Bold"
                Foreground="{DynamicResource ThemeHeaderForeground}"
                Margin="0,0,0,14"
-               AutomationProperties.Name="Access Chat Header" />
+               AutomationProperties.Name="Chat Header" />
 
     <TextBox x:Name="AddressBox"
              Grid.Row="1"
