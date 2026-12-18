@@ -16,7 +16,7 @@ internal static class ChatAnnouncementText
 
     public static string OpeningSite(string siteName)
     {
-        return $"Opening {siteName} in your web chat.";
+        return $"Opening {siteName} here in Chat.";
     }
 
     public static string Searching(string query)

@@ -30,7 +30,7 @@ internal sealed class ChatApplet : IApplet
         id: AppletId.Chat,
         label: "Chat",
         screenHintText: "Chat.",
-        helpText: "Chat. Up and Down move through quick sites, Enter opens the selected site, Control L types an address or search words, F6 switches between address box and list, Escape returns to the main menu. Pages open in your web chat.");
+        helpText: "Chat. Services load inside Access Launcher. Up and Down move through services, Enter opens the selected service here, Control L pastes a chat or invite link, F6 cycles link box, services, and chat page, Alt Left and Right go back and forward, F5 reloads, Control Home returns to services, Escape returns to the main menu.");
 
     public void Enter()
     {
@@ -38,6 +38,8 @@ internal sealed class ChatApplet : IApplet
         _module.Enter(
             _screenView.AddressBoxControl,
             _screenView.SitesListControl,
+            _screenView.StatusTextControl,
+            _screenView.WebViewControl,
             _announceHint);
     }
 
