@@ -27,9 +27,11 @@ in 2028.
    (Control B). Pressing Enter on a .docx file opens it in the Word
    Processor instead of Microsoft Word
 3. Browser — web pages load inside Access Launcher
-4. Chat — its own conversations and messages, stored on the
-   device in Documents\BrailleMER files\Chat; no links into
-   other chat apps, network to be added later
+4. Chat — bridge to Ability Corner Network Message Central by
+   hand-off: detects, launches, or downloads the Network's own
+   Windows app; sign-in stays in the Network app. Local
+   conversations live below the bridge in
+   Documents\BrailleMER files\Chat
 5. Calendar — events stored in Documents\BrailleMER files\Access Calendar
 6. Calculator — type an expression, press Enter
 7. Mail — a real mail client inside Access Launcher: folders,

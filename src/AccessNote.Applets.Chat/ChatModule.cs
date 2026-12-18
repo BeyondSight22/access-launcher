@@ -29,6 +29,11 @@ internal sealed class ChatModule
     private TextBlock? _statusText;
     private Action<string> _announce = _ => { };
     private List<string> _conversations = new();
+    private static readonly string[] BridgeItems =
+    [
+        "Open Ability Corner Network",
+        "Download Ability Corner Network"
+    ];
     private string? _openConversation;
     private bool _confirmingDelete;
     private bool _viewMode = true;
@@ -50,9 +55,10 @@ internal sealed class ChatModule
         Directory.CreateDirectory(ChatFolder);
         LoadConversations();
         _conversationsList.Focus();
-        SetStatus(_conversations.Count == 0
-            ? "Chat. No conversations yet. Press Control N, or N in Classic mode, to start one."
-            : $"Chat. {_conversations.Count} conversation{(_conversations.Count == 1 ? "" : "s")}. {_conversations[0]} selected. Enter opens it.");
+        var installed = NetworkBridge.IsInstalled();
+        SetStatus(installed
+            ? "Chat. Enter on Open Ability Corner Network to go to Message Central in the Network app. Local conversations are below it."
+            : "Chat. Ability Corner Network is not installed yet. Enter on Download Ability Corner Network to get it, then open it from here. Local conversations are below.");
     }
 
     public void RestoreFocus() => _conversationsList?.Focus();
@@ -144,21 +150,39 @@ internal sealed class ChatModule
             .ToList();
         if (_conversationsList is not null)
         {
-            _conversationsList.ItemsSource = _conversations;
-            var index = select is null ? 0 : _conversations.IndexOf(select);
-            _conversationsList.SelectedIndex =
-                _conversations.Count == 0 ? -1 : Math.Max(0, index);
+            var display = BridgeItems.Concat(_conversations).ToList();
+            _conversationsList.ItemsSource = display;
+            var index = select is null ? 0 : BridgeItems.Length + _conversations.IndexOf(select);
+            _conversationsList.SelectedIndex = Math.Max(0, index);
         }
     }
 
     private string? SelectedConversation()
     {
-        var index = _conversationsList?.SelectedIndex ?? -1;
+        var index = (_conversationsList?.SelectedIndex ?? -1) - BridgeItems.Length;
         return index >= 0 && index < _conversations.Count ? _conversations[index] : null;
     }
 
+    private int SelectedBridgeItem() =>
+        (_conversationsList?.SelectedIndex ?? -1) is var i && i >= 0 && i < BridgeItems.Length
+            ? i
+            : -1;
+
     private void OpenSelected()
     {
+        var bridge = SelectedBridgeItem();
+        if (bridge == 0)
+        {
+            SetStatus(NetworkBridge.OpenNetworkApp());
+            return;
+        }
+
+        if (bridge == 1)
+        {
+            SetStatus(NetworkBridge.OpenDownload());
+            return;
+        }
+
         var name = SelectedConversation();
         if (name is null)
         {
@@ -267,6 +291,12 @@ internal sealed class ChatModule
 
     private void DeleteSelected()
     {
+        if (SelectedBridgeItem() >= 0)
+        {
+            SetStatus("That is the Ability Corner Network bridge. It cannot be deleted.");
+            return;
+        }
+
         var name = SelectedConversation();
         if (name is null)
         {
