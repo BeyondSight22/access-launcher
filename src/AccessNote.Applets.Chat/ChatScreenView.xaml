@@ -1,14 +1,13 @@
 <UserControl x:Class="AccessNote.ChatScreenView"
              x:ClassModifier="public"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Grid>
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="280" />
@@ -23,19 +22,8 @@
                Margin="0,0,0,10"
                AutomationProperties.Name="Chat Header" />
 
-    <TextBox x:Name="AddressBox"
-             Grid.Row="1" Grid.ColumnSpan="2"
-             FontSize="22"
-             Foreground="{DynamicResource ThemeForeground}"
-             Background="{DynamicResource ThemeEditorBackground}"
-             BorderBrush="{DynamicResource ThemeBorder}"
-             BorderThickness="1"
-             Padding="8"
-             Margin="0,0,0,8"
-             AutomationProperties.Name="Chat link box. Paste a chat or invite link, then press Enter." />
-
     <TextBlock x:Name="StatusText"
-               Grid.Row="2" Grid.ColumnSpan="2"
+               Grid.Row="1" Grid.ColumnSpan="2"
                FontSize="18"
                Foreground="{DynamicResource ThemeForeground}"
                Margin="0,0,0,8"
@@ -43,8 +31,8 @@
                AutomationProperties.Name="Chat status"
                AutomationProperties.LiveSetting="Assertive" />
 
-    <ListBox x:Name="SitesList"
-             Grid.Row="3" Grid.Column="0"
+    <ListBox x:Name="ConversationsList"
+             Grid.Row="2" Grid.Column="0"
              FontSize="22"
              Foreground="{DynamicResource ThemeForeground}"
              Background="{DynamicResource ThemeMenuBackground}"
@@ -53,7 +41,7 @@
              Padding="8"
              Margin="0,0,10,0"
              FocusVisualStyle="{x:Null}"
-             AutomationProperties.Name="Chat services list. Enter opens the selected service here in Chat.">
+             AutomationProperties.Name="Conversations list. Enter opens the selected conversation.">
       <ListBox.ItemContainerStyle>
         <Style TargetType="ListBoxItem">
           <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -63,8 +51,29 @@
       </ListBox.ItemContainerStyle>
     </ListBox>
 
-    <wv2:WebView2 x:Name="WebView"
-                  Grid.Row="3" Grid.Column="1"
-                  AutomationProperties.Name="Chat page" />
+    <TextBox x:Name="MessagesBox"
+             Grid.Row="2" Grid.Column="1"
+             FontSize="20"
+             Foreground="{DynamicResource ThemeForeground}"
+             Background="{DynamicResource ThemeEditorBackground}"
+             BorderBrush="{DynamicResource ThemeBorder}"
+             BorderThickness="1"
+             Padding="8"
+             IsReadOnly="False"
+             AcceptsReturn="True"
+             TextWrapping="Wrap"
+             VerticalScrollBarVisibility="Auto"
+             AutomationProperties.Name="Messages. Arrow keys read line by line." />
+
+    <TextBox x:Name="ComposeBox"
+             Grid.Row="3" Grid.ColumnSpan="2"
+             FontSize="22"
+             Foreground="{DynamicResource ThemeForeground}"
+             Background="{DynamicResource ThemeEditorBackground}"
+             BorderBrush="{DynamicResource ThemeBorder}"
+             BorderThickness="1"
+             Padding="8"
+             Margin="0,8,0,0"
+             AutomationProperties.Name="Message box. Type a message and press Enter to add it." />
   </Grid>
 </UserControl>

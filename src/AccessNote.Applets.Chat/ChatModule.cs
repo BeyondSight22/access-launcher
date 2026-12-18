@@ -2,21 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Microsoft.Web.WebView2.Core;
-using Microsoft.Web.WebView2.Wpf;
 
 namespace AccessNote;
 
-// Chat: services load inside Access Launcher using the Windows
-// WebView2 (Edge) engine, the same way Browser does, so NVDA
-// reads the chat page without opening a separate browser app.
-// Sign-ins persist in Chat's own profile folder.
+// Chat is its own thing: conversations and messages stored on
+// the device in Documents\BrailleMER files\Chat, one text file
+// per conversation. No links into other chat apps. A network
+// can be added later; the UI and storage stay.
 internal sealed class ChatModule
 {
     private readonly Func<bool> _menuMode;
@@ -26,75 +23,46 @@ internal sealed class ChatModule
         _menuMode = menuMode ?? (() => false);
     }
 
-    private static readonly IReadOnlyList<ChatService> Services =
-    [
-        new("Discord", "https://discord.com/app"),
-        new("WhatsApp Web", "https://web.whatsapp.com"),
-        new("Messenger", "https://www.messenger.com"),
-        new("GroupMe", "https://web.groupme.com"),
-        new("Telegram Web", "https://web.telegram.org")
-    ];
-
-    private TextBox? _addressBox;
-    private ListBox? _sitesList;
+    private ListBox? _conversationsList;
+    private TextBox? _messagesBox;
+    private TextBox? _composeBox;
     private TextBlock? _statusText;
-    private WebView2? _webView;
     private Action<string> _announce = _ => { };
-    private bool _initialized;
-    private string? _pendingUrl;
+    private List<string> _conversations = new();
+    private string? _openConversation;
+    private bool _confirmingDelete;
+    private bool _viewMode = true;
+
+    private static string ChatFolder => Path.Combine(LocalDocuments.Folder, "Chat");
 
     public void Enter(
-        TextBox addressBox,
-        ListBox sitesList,
+        ListBox conversationsList,
+        TextBox messagesBox,
+        TextBox composeBox,
         TextBlock statusText,
-        WebView2 webView,
         Action<string> announce)
     {
-        _addressBox = addressBox;
-        _sitesList = sitesList;
+        _conversationsList = conversationsList;
+        _messagesBox = messagesBox;
+        _composeBox = composeBox;
         _statusText = statusText;
-        _webView = webView;
         _announce = announce;
-        _sitesList.ItemsSource = Services.Select(service => service.Name).ToList();
-        if (_sitesList.SelectedIndex < 0)
-        {
-            _sitesList.SelectedIndex = 0;
-        }
-
-        _ = EnsureInitializedAsync();
-        if (_webView.CoreWebView2 is not null)
-        {
-            _webView.Focus();
-            _announce($"Chat. {PageTitle()}");
-        }
-        else
-        {
-            _sitesList.Focus();
-            SetStatus(ChatAnnouncementText.Opened(Services.Count, Services[0].Name));
-        }
+        Directory.CreateDirectory(ChatFolder);
+        LoadConversations();
+        _conversationsList.Focus();
+        SetStatus(_conversations.Count == 0
+            ? "Chat. No conversations yet. Press Control N, or N in Classic mode, to start one."
+            : $"Chat. {_conversations.Count} conversation{(_conversations.Count == 1 ? "" : "s")}. {_conversations[0]} selected. Enter opens it.");
     }
 
-    public void RestoreFocus()
-    {
-        if (_webView?.CoreWebView2 is not null)
-        {
-            _webView.Focus();
-        }
-        else
-        {
-            _sitesList?.Focus();
-        }
-    }
+    public void RestoreFocus() => _conversationsList?.Focus();
 
     public bool CanLeave() => true;
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
-        if (key == Key.L && modifiers.HasFlag(ModifierKeys.Control))
-        {
-            FocusAddressBox();
-            return true;
-        }
+        var classic = _menuMode() && modifiers == ModifierKeys.None &&
+                      _composeBox?.IsKeyboardFocused != true;
 
         if (key == Key.F6)
         {
@@ -102,92 +70,62 @@ internal sealed class ChatModule
             return true;
         }
 
-        if (key == Key.Enter && _addressBox?.IsKeyboardFocused == true)
+        if ((key == Key.N && modifiers.HasFlag(ModifierKeys.Control)) ||
+            (classic && key == Key.N && _conversationsList?.IsKeyboardFocusWithin == true))
         {
-            NavigateToAddressBox();
+            NewConversation();
             return true;
         }
 
-        if (key == Key.Enter && _sitesList?.IsKeyboardFocusWithin == true)
+        if (_composeBox?.IsKeyboardFocused == true && key == Key.Enter)
         {
-            var index = _sitesList.SelectedIndex;
-            if (index >= 0 && index < Services.Count)
+            AddMessage();
+            return true;
+        }
+
+        if (key == Key.Enter && _conversationsList?.IsKeyboardFocusWithin == true)
+        {
+            OpenSelected();
+            return true;
+        }
+
+        if ((key == Key.Delete && _conversationsList?.IsKeyboardFocusWithin == true) ||
+            (classic && key == Key.D && _conversationsList?.IsKeyboardFocusWithin == true))
+        {
+            DeleteSelected();
+            return true;
+        }
+
+        _confirmingDelete = false;
+
+        // View mode in the messages box: arrows read line by
+        // line, typing changes nothing. Control V toggles.
+        if (_messagesBox?.IsKeyboardFocusWithin == true &&
+            key == Key.V && modifiers.HasFlag(ModifierKeys.Control))
+        {
+            _viewMode = !_viewMode;
+            _announce(_viewMode
+                ? "View mode. Arrows read line by line."
+                : "Edit mode. Changes here are not saved to the conversation file.");
+            return true;
+        }
+
+        if (_viewMode && _messagesBox?.IsKeyboardFocusWithin == true &&
+            modifiers == ModifierKeys.None)
+        {
+            switch (key)
             {
-                Navigate(Services[index].Url, Services[index].Name);
+                case Key.Down: MoveViewLine(1); return true;
+                case Key.Up: MoveViewLine(-1); return true;
+                case Key.Home: MoveViewLine(int.MinValue); return true;
+                case Key.End: MoveViewLine(int.MaxValue); return true;
+                case Key.PageDown: MoveViewLine(10); return true;
+                case Key.PageUp: MoveViewLine(-10); return true;
             }
 
-            return true;
-        }
-
-        if (key == Key.Left && modifiers.HasFlag(ModifierKeys.Alt))
-        {
-            if (_webView?.CoreWebView2?.CanGoBack == true)
+            if (key >= Key.A && key <= Key.Z || key == Key.Space ||
+                key == Key.Back || key == Key.Delete)
             {
-                _webView.GoBack();
-                SetStatus("Going back.");
-            }
-            else
-            {
-                SetStatus("No previous page.");
-            }
-
-            return true;
-        }
-
-        if (key == Key.Right && modifiers.HasFlag(ModifierKeys.Alt))
-        {
-            if (_webView?.CoreWebView2?.CanGoForward == true)
-            {
-                _webView.GoForward();
-                SetStatus("Going forward.");
-            }
-            else
-            {
-                SetStatus("No next page.");
-            }
-
-            return true;
-        }
-
-        if (key == Key.F5 || (key == Key.R && modifiers.HasFlag(ModifierKeys.Control)))
-        {
-            _webView?.Reload();
-            SetStatus("Reloading page.");
-            return true;
-        }
-
-        if (key == Key.Home && modifiers.HasFlag(ModifierKeys.Control))
-        {
-            _sitesList?.Focus();
-            SetStatus("Chat services.");
-            return true;
-        }
-
-        if (key == Key.T && modifiers.HasFlag(ModifierKeys.Control))
-        {
-            SetStatus(PageTitle());
-            return true;
-        }
-
-        // Classic mode service letters: D Discord, W WhatsApp,
-        // M Messenger, G GroupMe, T Telegram. Only from the
-        // services list, so typing in a chat is never hijacked.
-        if (_menuMode() && modifiers == ModifierKeys.None &&
-            _sitesList?.IsKeyboardFocusWithin == true)
-        {
-            var index = key switch
-            {
-                Key.D => 0,
-                Key.W => 1,
-                Key.M => 2,
-                Key.G => 3,
-                Key.T => 4,
-                _ => -1
-            };
-            if (index >= 0 && index < Services.Count)
-            {
-                _sitesList.SelectedIndex = index;
-                Navigate(Services[index].Url, Services[index].Name);
                 return true;
             }
         }
@@ -195,125 +133,257 @@ internal sealed class ChatModule
         return false;
     }
 
-    private async Task EnsureInitializedAsync()
+    private void LoadConversations(string? select = null)
     {
-        if (_initialized || _webView is null)
+        Directory.CreateDirectory(ChatFolder);
+        _conversations = Directory.EnumerateFiles(ChatFolder, "*.txt")
+            .OrderByDescending(File.GetLastWriteTimeUtc)
+            .Select(Path.GetFileNameWithoutExtension)
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Select(name => name!)
+            .ToList();
+        if (_conversationsList is not null)
+        {
+            _conversationsList.ItemsSource = _conversations;
+            var index = select is null ? 0 : _conversations.IndexOf(select);
+            _conversationsList.SelectedIndex =
+                _conversations.Count == 0 ? -1 : Math.Max(0, index);
+        }
+    }
+
+    private string? SelectedConversation()
+    {
+        var index = _conversationsList?.SelectedIndex ?? -1;
+        return index >= 0 && index < _conversations.Count ? _conversations[index] : null;
+    }
+
+    private void OpenSelected()
+    {
+        var name = SelectedConversation();
+        if (name is null)
+        {
+            SetStatus("No conversation selected. Press Control N to start one.");
+            return;
+        }
+
+        _openConversation = name;
+        _viewMode = true;
+        ShowMessages();
+        _messagesBox?.Focus();
+        if (_messagesBox is not null)
+        {
+            _messagesBox.CaretIndex = _messagesBox.Text.Length;
+            _messagesBox.ScrollToEnd();
+        }
+
+        var count = MessageLines(name).Count;
+        SetStatus($"{name}. {count} message{(count == 1 ? "" : "s")}. View mode: arrows read line by line, F6 to the message box to add one.");
+    }
+
+    private List<string> MessageLines(string name)
+    {
+        var path = Path.Combine(ChatFolder, name + ".txt");
+        return File.Exists(path)
+            ? File.ReadAllLines(path).Where(line => line.Trim().Length > 0).ToList()
+            : new List<string>();
+    }
+
+    private void ShowMessages()
+    {
+        if (_messagesBox is null || _openConversation is null)
         {
             return;
         }
 
-        _initialized = true;
+        var lines = MessageLines(_openConversation)
+            .Select(FormatLine)
+            .ToList();
+        _messagesBox.Text = lines.Count == 0
+            ? "No messages yet."
+            : string.Join("\r\n", lines);
+    }
+
+    private static string FormatLine(string line)
+    {
+        var parts = line.Split('|', 3);
+        return parts.Length == 3
+            ? $"{parts[1]}, {parts[0]}: {parts[2]}"
+            : line;
+    }
+
+    private void AddMessage()
+    {
+        var text = _composeBox?.Text.Trim() ?? string.Empty;
+        if (text.Length == 0)
+        {
+            SetStatus("Type a message first, then press Enter.");
+            return;
+        }
+
+        _openConversation ??= SelectedConversation();
+        if (_openConversation is null)
+        {
+            SetStatus("Start a conversation first with Control N.");
+            return;
+        }
+
+        var stamp = DateTime.Now.ToString("MMM d, h:mm tt");
+        var path = Path.Combine(ChatFolder, _openConversation + ".txt");
+        File.AppendAllText(path, $"{stamp}|Kenneth|{text.Replace("|", "/")}\r\n");
+        if (_composeBox is not null)
+        {
+            _composeBox.Text = string.Empty;
+        }
+
+        ShowMessages();
+        LoadConversations(_openConversation);
+        SetStatus($"Added to {_openConversation}: {text}");
+        _composeBox?.Focus();
+    }
+
+    private void NewConversation()
+    {
+        var name = PromptForName();
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            SetStatus("New conversation cancelled.");
+            _conversationsList?.Focus();
+            return;
+        }
+
+        name = Sanitize(name.Trim());
+        var path = Path.Combine(ChatFolder, name + ".txt");
+        if (!File.Exists(path))
+        {
+            File.WriteAllText(path, string.Empty);
+        }
+
+        _openConversation = name;
+        LoadConversations(name);
+        ShowMessages();
+        SetStatus($"Conversation {name} started. Type in the message box and press Enter to add a message.");
+        _composeBox?.Focus();
+    }
+
+    private void DeleteSelected()
+    {
+        var name = SelectedConversation();
+        if (name is null)
+        {
+            return;
+        }
+
+        if (!_confirmingDelete)
+        {
+            _confirmingDelete = true;
+            SetStatus($"Press Delete again to delete the conversation {name} and all its messages.");
+            return;
+        }
+
+        _confirmingDelete = false;
         try
         {
-            var userDataFolder = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "AccessLauncher", "Chat");
-            var environment = await CoreWebView2Environment.CreateAsync(
-                userDataFolder: userDataFolder);
-            await _webView.EnsureCoreWebView2Async(environment);
-            var core = _webView.CoreWebView2;
-            core.NavigationStarting += (_, args) =>
-                SetStatus($"Loading {args.Uri}");
-            core.NavigationCompleted += (_, args) =>
-            {
-                if (_addressBox is not null)
-                {
-                    _addressBox.Text = core.Source;
-                }
+            File.Delete(Path.Combine(ChatFolder, name + ".txt"));
+        }
+        catch
+        {
+            // Best effort; list reload shows the truth.
+        }
 
-                SetStatus(args.IsSuccess
-                    ? $"Loaded. {PageTitle()}"
-                    : $"The page could not load. {args.WebErrorStatus}");
-                _webView.Focus();
-            };
-            core.DocumentTitleChanged += (_, _) =>
+        if (_openConversation == name)
+        {
+            _openConversation = null;
+            if (_messagesBox is not null)
             {
-                if (_addressBox is not null)
-                {
-                    _addressBox.Text = core.Source;
-                }
-            };
-            core.NewWindowRequested += (_, args) =>
-            {
-                // Keep links inside Chat instead of opening a
-                // separate browser window.
-                args.Handled = true;
-                Navigate(args.Uri, null);
-            };
-
-            if (_pendingUrl is not null)
-            {
-                var url = _pendingUrl;
-                _pendingUrl = null;
-                core.Navigate(url);
+                _messagesBox.Text = string.Empty;
             }
         }
-        catch (Exception ex)
-        {
-            _initialized = false;
-            SetStatus($"Chat could not start. The Microsoft Edge WebView2 runtime may be missing. {ex.Message}");
-        }
+
+        LoadConversations();
+        SetStatus($"Deleted conversation {name}.");
+        _conversationsList?.Focus();
     }
 
-    private void NavigateToAddressBox()
+    private static string Sanitize(string name)
     {
-        var input = _addressBox?.Text;
-        var url = ChatAddressResolver.Resolve(input);
-        if (url is null)
+        foreach (var invalid in Path.GetInvalidFileNameChars())
         {
-            SetStatus(ChatAnnouncementText.AddressPrompt());
+            name = name.Replace(invalid, '-');
+        }
+
+        return name.Length == 0 ? "Conversation" : name;
+    }
+
+    private string? PromptForName()
+    {
+        var dialog = new Window
+        {
+            Title = "New Conversation",
+            Width = 520,
+            Height = 220,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen
+        };
+        var panel = new StackPanel { Margin = new Thickness(16) };
+        panel.Children.Add(new TextBlock
+        {
+            Text = "Name the conversation, for example a person or a topic, then press Enter.",
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 0, 0, 10)
+        });
+        var box = new TextBox { FontSize = 20 };
+        AutomationProperties.SetName(box, "Conversation name");
+        panel.Children.Add(box);
+        var button = new Button
+        {
+            Content = "Start conversation",
+            Margin = new Thickness(0, 12, 0, 0),
+            IsDefault = true
+        };
+        panel.Children.Add(button);
+        dialog.Content = panel;
+        string? result = null;
+        button.Click += (_, _) =>
+        {
+            result = box.Text;
+            dialog.DialogResult = true;
+        };
+        dialog.Loaded += (_, _) => box.Focus();
+        return dialog.ShowDialog() == true ? result : null;
+    }
+
+    private void MoveViewLine(int delta)
+    {
+        if (_messagesBox is null || _messagesBox.LineCount == 0)
+        {
             return;
         }
 
-        Navigate(url, ChatAddressResolver.IsSearch(input) ? $"Searching for {input?.Trim()}" : null);
-    }
-
-    private void Navigate(string url, string? label)
-    {
-        SetStatus(label is null ? $"Loading {url}" : ChatAnnouncementText.OpeningSite(label));
-        if (_webView?.CoreWebView2 is { } core)
-        {
-            core.Navigate(url);
-            _webView.Focus();
-        }
-        else
-        {
-            _pendingUrl = url;
-            _ = EnsureInitializedAsync();
-        }
-    }
-
-    private string PageTitle()
-    {
-        var title = _webView?.CoreWebView2?.DocumentTitle;
-        return string.IsNullOrWhiteSpace(title) ? "No chat loaded yet." : title;
-    }
-
-    private void FocusAddressBox()
-    {
-        if (_addressBox is null)
-        {
-            return;
-        }
-
-        _addressBox.Focus();
-        _addressBox.SelectAll();
-        _announce(ChatAnnouncementText.AddressPrompt());
+        var current = _messagesBox.GetLineIndexFromCharacterIndex(_messagesBox.CaretIndex);
+        var target = delta == int.MinValue ? 0
+            : delta == int.MaxValue ? _messagesBox.LineCount - 1
+            : Math.Clamp(current + delta, 0, _messagesBox.LineCount - 1);
+        _messagesBox.CaretIndex = _messagesBox.GetCharacterIndexFromLineIndex(target);
+        _messagesBox.ScrollToLine(target);
+        var line = _messagesBox.GetLineText(target).Trim();
+        _announce(string.IsNullOrWhiteSpace(line) ? "Blank line." : line);
     }
 
     private void CycleFocus()
     {
-        if (_addressBox?.IsKeyboardFocused == true)
+        if (_conversationsList?.IsKeyboardFocusWithin == true)
         {
-            _sitesList?.Focus();
+            _messagesBox?.Focus();
+            _announce("Messages.");
         }
-        else if (_sitesList?.IsKeyboardFocusWithin == true)
+        else if (_messagesBox?.IsKeyboardFocusWithin == true)
         {
-            _webView?.Focus();
+            _composeBox?.Focus();
+            _announce("Message box. Type and press Enter to add a message.");
         }
         else
         {
-            FocusAddressBox();
+            _conversationsList?.Focus();
+            _announce("Conversations.");
         }
     }
 
@@ -330,6 +400,4 @@ internal sealed class ChatModule
 
         _announce(message);
     }
-
-    private sealed record ChatService(string Name, string Url);
 }

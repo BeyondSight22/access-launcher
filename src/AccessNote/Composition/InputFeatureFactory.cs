@@ -124,7 +124,8 @@ internal static class InputFeatureFactory
             ],
             AppletId.Chat =>
             [
-                new("Paste a chat link", Key.L, ctrl)
+                new("New conversation", Key.N, ctrl),
+                new("Delete conversation", Key.Delete, none)
             ],
             AppletId.Calendar =>
             [

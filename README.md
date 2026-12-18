@@ -27,8 +27,9 @@ in 2028.
    (Control B). Pressing Enter on a .docx file opens it in the Word
    Processor instead of Microsoft Word
 3. Browser — web pages load inside Access Launcher
-4. Chat — Discord, WhatsApp Web, Messenger, GroupMe, and
-   Telegram Web load inside Access Launcher
+4. Chat — its own conversations and messages, stored on the
+   device in Documents\BrailleMER files\Chat; no links into
+   other chat apps, network to be added later
 5. Calendar — events stored in Documents\BrailleMER files\Access Calendar
 6. Calculator — type an expression, press Enter
 7. Mail — a real mail client inside Access Launcher: folders,

@@ -146,7 +146,7 @@ internal static class MainWindowCompositionRoot
             {
                 // Kenneth's idea: with voice guidance on, start
                 // NVDA for web content if it is not already running.
-                if (appletId is AppletId.Browser or AppletId.Chat or AppletId.Mail &&
+                if (appletId is AppletId.Browser or AppletId.Mail &&
                     core.SettingsSession.Current.VoiceGuidanceEnabled &&
                     NvdaLauncher.EnsureRunning() is { } message)
                 {

@@ -30,16 +30,16 @@ internal sealed class ChatApplet : IApplet
         id: AppletId.Chat,
         label: "Chat",
         screenHintText: "Chat.",
-        helpText: "Chat. Services load inside Access Launcher. Up and Down move through services, Enter opens the selected service here, Control L pastes a chat or invite link, F6 cycles link box, services, and chat page, Alt Left and Right go back and forward, F5 reloads, Control Home returns to services, Escape returns to the main menu.");
+        helpText: "Chat. Your own conversations, stored on this device. Enter opens a conversation, arrows read messages in view mode, F6 cycles conversations, messages, and message box, type in the message box and press Enter to add a message, Control N starts a conversation, Delete twice removes one, Escape returns to the main menu.");
 
     public void Enter()
     {
         _shellView.ShowAppletScreen(AppletId.Chat);
         _module.Enter(
-            _screenView.AddressBoxControl,
-            _screenView.SitesListControl,
+            _screenView.ConversationsListControl,
+            _screenView.MessagesBoxControl,
+            _screenView.ComposeBoxControl,
             _screenView.StatusTextControl,
-            _screenView.WebViewControl,
             _announceHint);
     }
 

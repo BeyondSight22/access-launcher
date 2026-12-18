@@ -1,5 +1,4 @@
 using System.Windows.Controls;
-using Microsoft.Web.WebView2.Wpf;
 
 namespace AccessNote;
 
@@ -10,8 +9,8 @@ public partial class ChatScreenView : UserControl
         InitializeComponent();
     }
 
-    internal TextBox AddressBoxControl => AddressBox;
-    internal ListBox SitesListControl => SitesList;
+    internal ListBox ConversationsListControl => ConversationsList;
+    internal TextBox MessagesBoxControl => MessagesBox;
+    internal TextBox ComposeBoxControl => ComposeBox;
     internal TextBlock StatusTextControl => StatusText;
-    internal WebView2 WebViewControl => WebView;
 }
