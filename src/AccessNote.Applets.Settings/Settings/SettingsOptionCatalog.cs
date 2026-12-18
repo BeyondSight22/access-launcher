@@ -314,11 +314,39 @@ internal static class SettingsOptionCatalog
         var devices = SystemSettings.BluetoothDevices();
         var options = new List<SettingsOptionEntry>
         {
+            new()
+            {
+                Label = "Pair a new Bluetooth device",
+                Hint = "Put the device in pairing mode first. Press Enter to scan, then arrow to the device and press Enter to pair.",
+                GetValue = () => "Press Enter to scan",
+                ChangeBy = _ =>
+                {
+                    var result = BluetoothPairing.PairNewDeviceAsync()
+                        .GetAwaiter().GetResult();
+                    ShowResult("Bluetooth", result);
+                }
+            },
             ReadOnlyOption(
                 "Bluetooth devices",
-                devices.Count == 0 ? "None found" : $"{devices.Count} found")
+                devices.Count == 0 ? "None found" : $"{devices.Count} found. Enter on a device removes its pairing.")
         };
-        options.AddRange(devices.Select(device => ReadOnlyOption(device, "Paired or nearby")));
+        foreach (var device in devices)
+        {
+            var captured = device;
+            options.Add(new SettingsOptionEntry
+            {
+                Label = captured,
+                Hint = "Press Enter to remove this device pairing.",
+                GetValue = () => "Paired or nearby. Enter removes pairing",
+                ChangeBy = _ =>
+                {
+                    var result = BluetoothPairing.UnpairAsync(captured)
+                        .GetAwaiter().GetResult();
+                    ShowResult("Bluetooth", result);
+                }
+            });
+        }
+
         return options;
     }
 
