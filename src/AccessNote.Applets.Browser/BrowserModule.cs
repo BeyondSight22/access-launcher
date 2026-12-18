@@ -42,6 +42,13 @@ internal sealed class BrowserModule
     private Action<string> _announce = _ => { };
     private bool _initialized;
     private string? _pendingUrl;
+    private string _listMode = "Quick sites";
+    private List<(string Title, string Url)> _listEntries = new();
+
+    private static string BrowserFolder =>
+        Path.Combine(LocalDocuments.Folder, "Browser");
+    private static string BookmarksPath => Path.Combine(BrowserFolder, "bookmarks.txt");
+    private static string HistoryPath => Path.Combine(BrowserFolder, "history.txt");
 
     public void Enter(
         TextBox addressBox,
@@ -55,11 +62,7 @@ internal sealed class BrowserModule
         _statusText = statusText;
         _webView = webView;
         _announce = announce;
-        _sitesList.ItemsSource = QuickSites.Select(site => site.Name).ToList();
-        if (_sitesList.SelectedIndex < 0)
-        {
-            _sitesList.SelectedIndex = 0;
-        }
+        ShowQuickSites();
 
         _ = EnsureInitializedAsync();
         if (_webView.CoreWebView2 is not null)
@@ -108,14 +111,39 @@ internal sealed class BrowserModule
             return true;
         }
 
-        if (key == Key.Enter && _sitesList?.IsKeyboardFocused == true)
+        if (key == Key.Enter && _sitesList?.IsKeyboardFocusWithin == true)
         {
             var index = _sitesList.SelectedIndex;
-            if (index >= 0 && index < QuickSites.Count)
+            if (index >= 0 && index < _listEntries.Count)
             {
-                Navigate(QuickSites[index].Url, QuickSites[index].Name);
+                Navigate(_listEntries[index].Url, _listEntries[index].Title);
             }
 
+            return true;
+        }
+
+        if (key == Key.D && modifiers.HasFlag(ModifierKeys.Control))
+        {
+            AddBookmark();
+            return true;
+        }
+
+        if (key == Key.B && modifiers.HasFlag(ModifierKeys.Control))
+        {
+            ShowBookmarks();
+            return true;
+        }
+
+        if (key == Key.H && modifiers.HasFlag(ModifierKeys.Control))
+        {
+            ShowHistory();
+            return true;
+        }
+
+        if (key == Key.Delete && _sitesList?.IsKeyboardFocusWithin == true &&
+            _listMode != "Quick sites")
+        {
+            DeleteListEntry();
             return true;
         }
 
@@ -158,6 +186,7 @@ internal sealed class BrowserModule
 
         if (key == Key.Home && modifiers.HasFlag(ModifierKeys.Control))
         {
+            ShowQuickSites();
             _sitesList?.Focus();
             SetStatus("Quick sites.");
             return true;
@@ -186,6 +215,7 @@ internal sealed class BrowserModule
             };
             if (index >= 0 && index < QuickSites.Count)
             {
+                ShowQuickSites();
                 if (_sitesList is not null)
                 {
                     _sitesList.SelectedIndex = index;
@@ -225,6 +255,11 @@ internal sealed class BrowserModule
                     _addressBox.Text = core.Source;
                 }
 
+                if (args.IsSuccess)
+                {
+                    RecordHistory(PageTitle(), core.Source);
+                }
+
                 SetStatus(args.IsSuccess
                     ? $"Loaded. {PageTitle()}"
                     : $"The page could not load. {args.WebErrorStatus}");
@@ -257,6 +292,128 @@ internal sealed class BrowserModule
             _initialized = false;
             SetStatus($"Browser could not start. The Microsoft Edge WebView2 runtime may be missing. {ex.Message}");
         }
+    }
+
+    private void ShowQuickSites()
+    {
+        _listMode = "Quick sites";
+        _listEntries = QuickSites.Select(site => (site.Name, site.Url)).ToList();
+        RefreshList();
+    }
+
+    private void ShowBookmarks()
+    {
+        _listMode = "Bookmarks";
+        _listEntries = ReadEntries(BookmarksPath);
+        RefreshList();
+        _sitesList?.Focus();
+        SetStatus(_listEntries.Count == 0
+            ? "Bookmarks. None yet. Press Control D on a page to bookmark it."
+            : $"Bookmarks. {_listEntries.Count} saved. Enter opens, Delete removes.");
+    }
+
+    private void ShowHistory()
+    {
+        _listMode = "History";
+        _listEntries = ReadEntries(HistoryPath);
+        RefreshList();
+        _sitesList?.Focus();
+        SetStatus(_listEntries.Count == 0
+            ? "History. Nothing yet."
+            : $"History. {_listEntries.Count} pages, newest first. Enter opens, Delete removes.");
+    }
+
+    private void RefreshList()
+    {
+        if (_sitesList is null)
+        {
+            return;
+        }
+
+        _sitesList.ItemsSource = _listEntries.Select(entry => entry.Title).ToList();
+        _sitesList.SelectedIndex = _listEntries.Count > 0 ? 0 : -1;
+    }
+
+    private static List<(string Title, string Url)> ReadEntries(string path)
+    {
+        try
+        {
+            if (!File.Exists(path))
+            {
+                return new List<(string, string)>();
+            }
+
+            return File.ReadAllLines(path)
+                .Select(line => line.Split('|', 2))
+                .Where(parts => parts.Length == 2 && parts[1].Trim().Length > 0)
+                .Select(parts => (parts[0], parts[1]))
+                .ToList();
+        }
+        catch
+        {
+            return new List<(string, string)>();
+        }
+    }
+
+    private static void WriteEntries(string path, List<(string Title, string Url)> entries)
+    {
+        Directory.CreateDirectory(BrowserFolder);
+        File.WriteAllLines(path, entries.Select(e => $"{e.Title.Replace("|", "/")}|{e.Url}"));
+    }
+
+    private void AddBookmark()
+    {
+        var url = _webView?.CoreWebView2?.Source;
+        if (string.IsNullOrWhiteSpace(url) || url == "about:blank")
+        {
+            SetStatus("Open a page first, then press Control D to bookmark it.");
+            return;
+        }
+
+        var title = PageTitle();
+        var bookmarks = ReadEntries(BookmarksPath);
+        if (bookmarks.Any(b => b.Url == url))
+        {
+            SetStatus($"Already bookmarked: {title}");
+            return;
+        }
+
+        bookmarks.Insert(0, (title, url));
+        WriteEntries(BookmarksPath, bookmarks);
+        SetStatus($"Bookmarked: {title}. Control B opens your bookmarks.");
+    }
+
+    private void RecordHistory(string title, string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url) || url == "about:blank")
+        {
+            return;
+        }
+
+        var history = ReadEntries(HistoryPath);
+        history.RemoveAll(entry => entry.Url == url);
+        history.Insert(0, (title, url));
+        WriteEntries(HistoryPath, history.Take(100).ToList());
+    }
+
+    private void DeleteListEntry()
+    {
+        var index = _sitesList?.SelectedIndex ?? -1;
+        if (index < 0 || index >= _listEntries.Count)
+        {
+            return;
+        }
+
+        var removed = _listEntries[index];
+        _listEntries.RemoveAt(index);
+        WriteEntries(_listMode == "Bookmarks" ? BookmarksPath : HistoryPath, _listEntries);
+        RefreshList();
+        if (_sitesList is not null && _listEntries.Count > 0)
+        {
+            _sitesList.SelectedIndex = Math.Min(index, _listEntries.Count - 1);
+        }
+
+        SetStatus($"Removed from {_listMode.ToLowerInvariant()}: {removed.Title}");
     }
 
     private void NavigateToAddressBox()

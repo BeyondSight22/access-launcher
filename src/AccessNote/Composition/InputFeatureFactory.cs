@@ -120,7 +120,10 @@ internal static class InputFeatureFactory
                 new("Forward", Key.Right, ModifierKeys.Alt),
                 new("Reload page", Key.F5, none),
                 new("Page title", Key.T, ctrl),
-                new("Quick sites", Key.Home, ctrl)
+                new("Quick sites", Key.Home, ctrl),
+                new("Bookmark this page", Key.D, ctrl),
+                new("Bookmarks", Key.B, ctrl),
+                new("History", Key.H, ctrl)
             ],
             AppletId.Chat =>
             [
