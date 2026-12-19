@@ -31,12 +31,31 @@ internal sealed class CalculatorModule
         _modeText.Text = "Calculator";
         AutomationProperties.SetName(_modeText, "Calculator");
         _historyList.ItemsSource = _history;
-        SetResult("Type an expression, then press Enter. For example, 12 times 8, written 12*8.");
-        _expressionBox.Focus();
-        _expressionBox.SelectAll();
+        SetResult("Calculator. Type an expression, then press Enter. For example, 12 times 8, written 12*8.");
+        FocusExpression();
     }
 
-    public void RestoreFocus() => _expressionBox?.Focus();
+    public void RestoreFocus() => FocusExpression();
+
+    // Focus after the screen is shown; focusing during Enter,
+    // before the screen is visible, left NVDA focus elsewhere
+    // and typing went nowhere.
+    private void FocusExpression()
+    {
+        if (_expressionBox is null)
+        {
+            return;
+        }
+
+        _expressionBox.Dispatcher.BeginInvoke(
+            () =>
+            {
+                _expressionBox.Focus();
+                _expressionBox.SelectAll();
+                System.Windows.Input.Keyboard.Focus(_expressionBox);
+            },
+            System.Windows.Threading.DispatcherPriority.Input);
+    }
 
     public bool CanLeave() => true;
 
