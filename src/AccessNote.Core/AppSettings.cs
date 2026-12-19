@@ -55,6 +55,10 @@ public sealed class AppSettings
     // one menu at a time, letter commands, prompts).
     public string InterfaceMode { get; set; } = "Modern";
 
+    // How often Access Launcher automatically checks for its own
+    // updates and prompts: "Hourly", "Daily", or "Weekly".
+    public string UpdateCheckInterval { get; set; } = "Daily";
+
     // Classic was first called Menu mode; accept the old saved
     // value so nobody's setting is lost in the rename.
     public bool IsClassicMode =>
@@ -78,7 +82,8 @@ public sealed class AppSettings
             SpeechRate = SpeechRate,
             SpeechVolume = SpeechVolume,
             ScreenReader = ScreenReader,
-            InterfaceMode = InterfaceMode
+            InterfaceMode = InterfaceMode,
+            UpdateCheckInterval = UpdateCheckInterval
         };
     }
 
@@ -99,6 +104,7 @@ public sealed class AppSettings
         SpeechVolume = source.SpeechVolume;
         ScreenReader = source.ScreenReader;
         InterfaceMode = source.InterfaceMode;
+        UpdateCheckInterval = source.UpdateCheckInterval;
     }
 
     public static AppSettings CreateDefault()
@@ -118,7 +124,8 @@ public sealed class AppSettings
             SpeechRate = 0,
             SpeechVolume = 100,
             ScreenReader = "NVDA",
-            InterfaceMode = "Modern"
+            InterfaceMode = "Modern",
+            UpdateCheckInterval = "Daily"
         };
     }
 }

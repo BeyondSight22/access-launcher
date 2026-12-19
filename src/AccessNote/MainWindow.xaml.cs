@@ -76,6 +76,60 @@ public partial class MainWindow : Window
             _ = UpdateService.CheckAsync(manual: false);
         };
         updateTimer.Start();
+
+        // Automatic update checks on Kenneth's chosen schedule
+        // (Settings, Software Update: Hourly, Daily, or Weekly),
+        // not just at startup. A light timer wakes every ten
+        // minutes and checks whether the chosen interval has
+        // passed since the last automatic check; the prompt
+        // itself is the same one startup uses.
+        var periodicTimer = new System.Windows.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromMinutes(10)
+        };
+        periodicTimer.Tick += (_, _) =>
+        {
+            var interval = _settingsSession.Current.UpdateCheckInterval switch
+            {
+                "Hourly" => TimeSpan.FromHours(1),
+                "Weekly" => TimeSpan.FromDays(7),
+                _ => TimeSpan.FromDays(1)
+            };
+            var stampPath = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "AccessLauncher", "last-update-check.txt");
+            var last = DateTime.MinValue;
+            try
+            {
+                if (System.IO.File.Exists(stampPath))
+                {
+                    DateTime.TryParse(System.IO.File.ReadAllText(stampPath), out last);
+                }
+            }
+            catch
+            {
+                // Unreadable stamp counts as due.
+            }
+
+            if (DateTime.Now - last < interval)
+            {
+                return;
+            }
+
+            try
+            {
+                System.IO.Directory.CreateDirectory(
+                    System.IO.Path.GetDirectoryName(stampPath)!);
+                System.IO.File.WriteAllText(stampPath, DateTime.Now.ToString("o"));
+            }
+            catch
+            {
+                // Stamp is best effort; the check still runs.
+            }
+
+            _ = UpdateService.CheckAsync(manual: false);
+        };
+        periodicTimer.Start();
     }
 
     private void BringToFront()

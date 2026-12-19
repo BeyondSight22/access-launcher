@@ -44,7 +44,7 @@ internal static class SettingsOptionCatalog
             3 => GetWifiOptions(),
             4 => GetBluetoothOptions(),
             5 => GetAirplaneModeOptions(),
-            6 => GetSoftwareUpdateOptions(),
+            6 => GetSoftwareUpdateOptions(draft),
             7 => GetControlPanelOptions(draft, resetToDefaults, availableThemeNames ?? DefaultThemeNames),
             8 => GetAboutDeviceOptions(),
             _ => Enumerable.Empty<SettingsOptionEntry>()
@@ -71,7 +71,8 @@ internal static class SettingsOptionCatalog
                left.SpeechRate == right.SpeechRate &&
                left.SpeechVolume == right.SpeechVolume &&
                string.Equals(left.ScreenReader, right.ScreenReader, StringComparison.Ordinal) &&
-               string.Equals(left.InterfaceMode, right.InterfaceMode, StringComparison.Ordinal);
+               string.Equals(left.InterfaceMode, right.InterfaceMode, StringComparison.Ordinal) &&
+               string.Equals(left.UpdateCheckInterval, right.UpdateCheckInterval, StringComparison.Ordinal);
     }
 
     private static IEnumerable<SettingsOptionEntry> GetControlPanelAppOptions(AppSettings draft, IReadOnlyList<string> themeNames)
@@ -417,7 +418,7 @@ internal static class SettingsOptionCatalog
         return dialog.ShowDialog() == true ? result : null;
     }
 
-    private static IEnumerable<SettingsOptionEntry> GetSoftwareUpdateOptions()
+    private static IEnumerable<SettingsOptionEntry> GetSoftwareUpdateOptions(AppSettings draft)
     {
         // Updates for Access Launcher itself, not Windows. Windows
         // updates are reached through Control Panel, then Windows
@@ -430,6 +431,14 @@ internal static class SettingsOptionCatalog
                 Hint = "Press Enter to check now. You will be prompted before an update is installed. Windows updates are in Control Panel, then Windows Settings.",
                 GetValue = () => $"Version {UpdateChecker.CurrentVersion}. Press Enter to check",
                 ChangeBy = delta => { _ = UpdateService.CheckAsync(manual: true); }
+            },
+            new SettingsOptionEntry
+            {
+                Label = "Automatic update check",
+                Hint = "Left and Right choose how often Access Launcher checks for updates on its own and prompts you: every hour, every day, or every week. It also checks at startup.",
+                GetValue = () => draft.UpdateCheckInterval,
+                ChangeBy = delta => draft.UpdateCheckInterval =
+                    CycleString(["Hourly", "Daily", "Weekly"], draft.UpdateCheckInterval, delta)
             }
         ];
     }

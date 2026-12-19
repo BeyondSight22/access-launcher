@@ -28,6 +28,7 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string SpeechVolumeKey = "speech_volume";
     private const string ScreenReaderKey = "screen_reader";
     private const string InterfaceModeKey = "interface_mode";
+    private const string UpdateCheckIntervalKey = "update_check_interval";
 
     private readonly string _databasePath;
 
@@ -141,6 +142,12 @@ public sealed class SettingsStorage : ISettingsStorage
             settings.InterfaceMode = interfaceModeValue;
         }
 
+        if (values.TryGetValue(UpdateCheckIntervalKey, out var updateIntervalValue) &&
+            !string.IsNullOrWhiteSpace(updateIntervalValue))
+        {
+            settings.UpdateCheckInterval = updateIntervalValue;
+        }
+
         return settings;
     }
 
@@ -167,6 +174,7 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, SpeechVolumeKey, settings.SpeechVolume.ToString());
         UpsertSetting(connection, transaction, ScreenReaderKey, settings.ScreenReader);
         UpsertSetting(connection, transaction, InterfaceModeKey, settings.InterfaceMode);
+        UpsertSetting(connection, transaction, UpdateCheckIntervalKey, settings.UpdateCheckInterval);
 
         transaction.Commit();
     }
