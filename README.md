@@ -6,10 +6,15 @@ and .NET 8, designed for use with a screen reader such as NVDA, or
 with its own built-in voice guidance for people who do not use a
 screen reader.
 
-It is built on the Access Note codebase originally from
-github.com/Boo15mario/access-note, with thanks. That project is
-unchanged; all Access Launcher work happens here. The Braillemer
-name idea is credited to Blake Thompson.
+Credit, in plain writing: Access Launcher began from Access Note,
+a project by Boo15mario (github.com/Boo15mario/access-note).
+Boo15mario created that original project and gets full credit for
+it. That project is unchanged and left alone. Everything in this
+repository beyond that starting point — the Access Launcher name,
+menu, applets, Classic mode, Mail, Chat bridge, Braille Practice
+Mode, installer, and self-update — is Kenneth's (BeyondSight22)
+own work, built here. The Braillemer name idea is credited to
+Blake Thompson.
 
 On startup, NVDA says: "Welcome to Braillemer. Access Launcher.
 Editor selected."
@@ -19,7 +24,7 @@ physical prototype. This repository is the software direction only.
 A first physical prototype will most likely see a release sometime
 in 2028.
 
-"You may not copy or distribute this project. You may fork the project, but you cannot make a one to one copy of the project. You may not allow this project to be purchased by anyone."
+"You may not copy or distribute this project. You may fork the project, but you cannot make a one to one copy of the project. You may not allow this project to be purchased by anyone. You may build this project from source, but you may not modify or change it without permission from me."
 
 ## Home screen
 
@@ -99,13 +104,14 @@ not in OneDrive. Settings are stored locally.
 Requires Windows and the .NET 8 SDK.
 
 ```powershell
-dotnet build src/AccessNote/AccessNote.csproj
-dotnet run --project src/AccessNote/AccessNote.csproj
-dotnet test tests/AccessNote.Tests/AccessNote.Tests.csproj
+dotnet build src/AccessLauncher/AccessLauncher.csproj
+dotnet run --project src/AccessLauncher/AccessLauncher.csproj
+dotnet test tests/AccessLauncher.Tests/AccessLauncher.Tests.csproj
 ```
 
 ## Credit
 
-Built on Access Note by Boo15mario
-(github.com/Boo15mario/access-note). Braillemer name idea by Blake
-Thompson.
+Access Note, the original project this began from, was created by
+Boo15mario: github.com/Boo15mario/access-note. Thank you.
+Access Launcher, and all work in this repository, is by Kenneth
+(BeyondSight22). Braillemer name idea by Blake Thompson.

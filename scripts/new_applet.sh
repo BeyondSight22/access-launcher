@@ -5,7 +5,7 @@ usage() {
   cat <<'USAGE'
 Usage: scripts/new_applet.sh [--wire] <AppletName>
 
-Creates src/AccessNote.Applets.<AppletName>/ from templates/applet/*.template.
+Creates src/AccessLauncher.Applets.<AppletName>/ from templates/applet/*.template.
 AppletName must be PascalCase letters/digits (e.g. Utilities, Timer2).
 
 Options:
@@ -42,7 +42,7 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 TEMPLATE_DIR="$REPO_ROOT/templates/applet"
-TARGET_DIR="$REPO_ROOT/src/AccessNote.Applets.$APPLET_NAME"
+TARGET_DIR="$REPO_ROOT/src/AccessLauncher.Applets.$APPLET_NAME"
 
 if [[ ! -d "$TEMPLATE_DIR" ]]; then
   echo "error: template directory not found: $TEMPLATE_DIR" >&2
@@ -86,7 +86,7 @@ if [[ "$WIRE" == true ]]; then
   echo "Wiring into solution..."
 
   # 1) Add AppletId enum member
-  APPLET_CONTRACTS="$REPO_ROOT/src/AccessNote.Shell/AppletContracts.cs"
+  APPLET_CONTRACTS="$REPO_ROOT/src/AccessLauncher.Shell/AppletContracts.cs"
   if grep -q "^    $APPLET_NAME," "$APPLET_CONTRACTS" 2>/dev/null; then
     echo "skip: AppletId.$APPLET_NAME already exists"
   else
@@ -103,8 +103,8 @@ if [[ "$WIRE" == true ]]; then
   fi
 
   # 2) Add project reference to host csproj
-  HOST_CSPROJ="$REPO_ROOT/src/AccessNote/AccessNote.csproj"
-  APPLET_PROJ_REF="AccessNote.Applets.$APPLET_NAME"
+  HOST_CSPROJ="$REPO_ROOT/src/AccessLauncher/AccessLauncher.csproj"
+  APPLET_PROJ_REF="AccessLauncher.Applets.$APPLET_NAME"
   if grep -q "$APPLET_PROJ_REF" "$HOST_CSPROJ" 2>/dev/null; then
     echo "skip: project reference $APPLET_PROJ_REF already exists"
   else
@@ -113,7 +113,7 @@ if [[ "$WIRE" == true ]]; then
   fi
 
   # 3) Copy architecture test stub
-  TEST_DIR="$REPO_ROOT/tests/AccessNote.Tests"
+  TEST_DIR="$REPO_ROOT/tests/AccessLauncher.Tests"
   TEST_FILE="$TEST_DIR/${APPLET_NAME}ArchitectureTests.cs"
   TEST_TEMPLATE="$TEMPLATE_DIR/{{APPLET_NAME}}ArchitectureTests.cs.template"
   if [[ -e "$TEST_FILE" ]]; then
@@ -124,7 +124,7 @@ if [[ "$WIRE" == true ]]; then
   fi
 
   # 4) Add TODO in composition root
-  COMP_ROOT="$REPO_ROOT/src/AccessNote/Composition/MainWindowCompositionRoot.cs"
+  COMP_ROOT="$REPO_ROOT/src/AccessLauncher/Composition/MainWindowCompositionRoot.cs"
   if grep -q "$APPLET_PROJ_REF" "$COMP_ROOT" 2>/dev/null; then
     echo "skip: composition root already references $APPLET_NAME"
   else
@@ -135,15 +135,15 @@ if [[ "$WIRE" == true ]]; then
   echo
   echo "Done. Remaining manual step:"
   echo "1) Implement ${APPLET_NAME}AppletRegistration and add it to the appletRegistrations array"
-  echo "   in src/AccessNote/Composition/MainWindowCompositionRoot.cs."
+  echo "   in src/AccessLauncher/Composition/MainWindowCompositionRoot.cs."
   echo "2) Run tests:"
 else
   echo
   echo "Done. Next steps:"
-  echo "1) Add enum member in src/AccessNote.Shell/AppletContracts.cs (AppletId)."
+  echo "1) Add enum member in src/AccessLauncher.Shell/AppletContracts.cs (AppletId)."
   echo "2) Register applet in composition (MainWindowCompositionRoot / factories)."
-  echo "3) Add project reference in src/AccessNote/AccessNote.csproj."
-  echo "4) Copy architecture test from templates to tests/AccessNote.Tests/."
+  echo "3) Add project reference in src/AccessLauncher/AccessLauncher.csproj."
+  echo "4) Copy architecture test from templates to tests/AccessLauncher.Tests/."
   echo "5) Run tests:"
 fi
-echo "   \"/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe\" -NoProfile -ExecutionPolicy Bypass -Command \"& 'C:\\Program Files\\dotnet\\dotnet.exe' test 'F:\\git\\access-note\\tests\\AccessNote.Tests\\AccessNote.Tests.csproj'\""
+echo "   \"/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe\" -NoProfile -ExecutionPolicy Bypass -Command \"& 'C:\\Program Files\\dotnet\\dotnet.exe' test 'F:\\git\\access-note\\tests\\AccessLauncher.Tests\\AccessLauncher.Tests.csproj'\""

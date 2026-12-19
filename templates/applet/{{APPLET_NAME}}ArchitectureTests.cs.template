@@ -1,6 +1,6 @@
 using System.Linq;
 
-namespace AccessNote.Tests;
+namespace AccessLauncher.Tests;
 
 public class {{APPLET_NAME}}ArchitectureTests
 {
@@ -13,8 +13,8 @@ public class {{APPLET_NAME}}ArchitectureTests
             .Select(reference => reference.Name)
             .ToArray();
 
-        Assert.Contains("AccessNote.Core", references);
-        Assert.Contains("AccessNote.Shell", references);
-        Assert.DoesNotContain("AccessNote", references);
+        Assert.Contains("AccessLauncher.Core", references);
+        Assert.Contains("AccessLauncher.Shell", references);
+        Assert.DoesNotContain("AccessLauncher", references);
     }
 }

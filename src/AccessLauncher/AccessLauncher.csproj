@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.19.0</Version>
+    <AssemblyVersion>0.19.0.0</AssemblyVersion>
+    <FileVersion>0.19.0.0</FileVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AccessLauncher.Core\AccessLauncher.Core.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Shell\AccessLauncher.Shell.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.Notes\AccessLauncher.Applets.Notes.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.Settings\AccessLauncher.Applets.Settings.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.DateTime\AccessLauncher.Applets.DateTime.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.Calculator\AccessLauncher.Applets.Calculator.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.Braille\AccessLauncher.Applets.Braille.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.SystemMonitor\AccessLauncher.Applets.SystemMonitor.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.Calendar\AccessLauncher.Applets.Calendar.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.Contacts\AccessLauncher.Applets.Contacts.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.MediaPlayer\AccessLauncher.Applets.MediaPlayer.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.MidiPlayer\AccessLauncher.Applets.MidiPlayer.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.AppLauncher\AccessLauncher.Applets.AppLauncher.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.Files\AccessLauncher.Applets.Files.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.Browser\AccessLauncher.Applets.Browser.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.VoiceRecorder\AccessLauncher.Applets.VoiceRecorder.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.Chat\AccessLauncher.Applets.Chat.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.Mail\AccessLauncher.Applets.Mail.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Applets.Tools\AccessLauncher.Applets.Tools.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\sounds\*.wav" Link="sounds\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+</Project>

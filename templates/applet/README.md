@@ -23,23 +23,23 @@ scripts/new_applet.sh Utilities
 
 Then complete these manual steps:
 
-1. Add enum member to `AppletId` in `src/AccessNote.Shell/AppletContracts.cs`.
-2. Add project reference in `src/AccessNote/AccessNote.csproj`.
+1. Add enum member to `AppletId` in `src/AccessLauncher.Shell/AppletContracts.cs`.
+2. Add project reference in `src/AccessLauncher/AccessLauncher.csproj`.
 3. Register applet in composition (`MainWindowCompositionRoot` / factories).
-4. Copy architecture test from templates to `tests/AccessNote.Tests/`.
+4. Copy architecture test from templates to `tests/AccessLauncher.Tests/`.
 
 ## Required Boundary Rules
 - Applet projects may reference only:
-  - `AccessNote.Core`
-  - `AccessNote.Shell`
-- Applet projects must not reference `AccessNote` host project.
-- Host `AccessNote` may reference applet projects.
+  - `AccessLauncher.Core`
+  - `AccessLauncher.Shell`
+- Applet projects must not reference `AccessLauncher` host project.
+- Host `AccessLauncher` may reference applet projects.
 
 ## Verification
 Run:
 
 ```powershell
-& 'C:\Program Files\dotnet\dotnet.exe' test 'F:\git\access-note\tests\AccessNote.Tests\AccessNote.Tests.csproj'
+& 'C:\Program Files\dotnet\dotnet.exe' test 'F:\git\access-note\tests\AccessLauncher.Tests\AccessLauncher.Tests.csproj'
 ```
 
 New applet changes are complete only when dependency tests and applet tests pass.

@@ -1,6 +1,6 @@
 using System;
 
-namespace AccessNote;
+namespace AccessLauncher;
 
 internal sealed class {{APPLET_NAME}}Applet : IApplet
 {

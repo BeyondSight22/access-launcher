@@ -1,0 +1,79 @@
+<UserControl x:Class="AccessLauncher.ChatScreenView"
+             x:ClassModifier="public"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="280" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <TextBlock Grid.Row="0" Grid.ColumnSpan="2"
+               Text="Chat"
+               FontSize="36"
+               FontWeight="Bold"
+               Foreground="{DynamicResource ThemeHeaderForeground}"
+               Margin="0,0,0,10"
+               AutomationProperties.Name="Chat Header" />
+
+    <TextBlock x:Name="StatusText"
+               Grid.Row="1" Grid.ColumnSpan="2"
+               FontSize="18"
+               Foreground="{DynamicResource ThemeForeground}"
+               Margin="0,0,0,8"
+               TextWrapping="Wrap"
+               AutomationProperties.Name="Chat status"
+               AutomationProperties.LiveSetting="Assertive" />
+
+    <ListBox x:Name="ConversationsList"
+             Grid.Row="2" Grid.Column="0"
+             FontSize="22"
+             Foreground="{DynamicResource ThemeForeground}"
+             Background="{DynamicResource ThemeMenuBackground}"
+             BorderBrush="{DynamicResource ThemeBorder}"
+             BorderThickness="2"
+             Padding="8"
+             Margin="0,0,10,0"
+             FocusVisualStyle="{x:Null}"
+             AutomationProperties.Name="Conversations list. Enter opens the selected conversation.">
+      <ListBox.ItemContainerStyle>
+        <Style TargetType="ListBoxItem">
+          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+          <Setter Property="Padding" Value="12" />
+          <Setter Property="AutomationProperties.Name" Value="{Binding}" />
+        </Style>
+      </ListBox.ItemContainerStyle>
+    </ListBox>
+
+    <TextBox x:Name="MessagesBox"
+             Grid.Row="2" Grid.Column="1"
+             FontSize="20"
+             Foreground="{DynamicResource ThemeForeground}"
+             Background="{DynamicResource ThemeEditorBackground}"
+             BorderBrush="{DynamicResource ThemeBorder}"
+             BorderThickness="1"
+             Padding="8"
+             IsReadOnly="False"
+             AcceptsReturn="True"
+             TextWrapping="Wrap"
+             VerticalScrollBarVisibility="Auto"
+             AutomationProperties.Name="Messages. Arrow keys read line by line." />
+
+    <TextBox x:Name="ComposeBox"
+             Grid.Row="3" Grid.ColumnSpan="2"
+             FontSize="22"
+             Foreground="{DynamicResource ThemeForeground}"
+             Background="{DynamicResource ThemeEditorBackground}"
+             BorderBrush="{DynamicResource ThemeBorder}"
+             BorderThickness="1"
+             Padding="8"
+             Margin="0,8,0,0"
+             AutomationProperties.Name="Message box. Type a message and press Enter to add it." />
+  </Grid>
+</UserControl>

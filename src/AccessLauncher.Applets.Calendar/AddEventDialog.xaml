@@ -1,0 +1,40 @@
+<Window x:Class="AccessLauncher.AddEventDialog"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Add Event"
+        Width="480"
+        Height="380"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        PreviewKeyDown="OnPreviewKeyDown"
+        Loaded="OnLoaded">
+  <Grid Margin="20">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <TextBlock x:Name="HeaderText" Grid.Row="0" FontSize="22" FontWeight="Bold"
+               Foreground="{DynamicResource ThemeHeaderForeground}" Margin="0,0,0,14" TextWrapping="Wrap" />
+    <TextBlock Grid.Row="1" Text="Event title" FontSize="18"
+               Foreground="{DynamicResource ThemeForeground}" />
+    <TextBox x:Name="TitleBox" Grid.Row="2" FontSize="20" Padding="8" Margin="0,4,0,12"
+             AutomationProperties.Name="Event title" />
+    <TextBlock Grid.Row="3" Text="Time, optional, like 6:00 PM" FontSize="18"
+               Foreground="{DynamicResource ThemeForeground}" />
+    <TextBox x:Name="TimeBox" Grid.Row="4" FontSize="20" Padding="8" Margin="0,4,0,12"
+             AutomationProperties.Name="Event time, optional, like 6:00 PM" />
+    <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button x:Name="SaveButton" Content="Save event" FontSize="20" Padding="20,8" Margin="0,0,12,0"
+              Click="OnSaveClick" AutomationProperties.Name="Save event" />
+      <Button Content="Cancel" FontSize="20" Padding="20,8"
+              Click="OnCancelClick" AutomationProperties.Name="Cancel adding event" />
+    </StackPanel>
+  </Grid>
+</Window>
