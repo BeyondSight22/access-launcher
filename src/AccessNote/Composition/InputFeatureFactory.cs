@@ -73,7 +73,7 @@ internal static class InputFeatureFactory
 
     private static string FriendlyName(AppletId id) => id switch
     {
-        AppletId.Notes => "Notes",
+        AppletId.Notes => "Editor",
         AppletId.Files => "Files",
         AppletId.Browser => "Browser",
         AppletId.Chat => "Chat",

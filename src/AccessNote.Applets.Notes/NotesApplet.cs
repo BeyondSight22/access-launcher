@@ -28,9 +28,9 @@ internal sealed class NotesApplet : IApplet
 
     public AppletDescriptor Descriptor { get; } = new(
         id: AppletId.Notes,
-        label: "Notes",
-        screenHintText: "Notes.",
-        helpText: "Notes. Notes are text files in Documents, BrailleMER files, Access Notes. Control N new note, Control S save, F6 cycle focus, Escape to return to the main menu.",
+        label: "Editor",
+        screenHintText: "Editor.",
+        helpText: "Editor. Notes are text files in Documents, BrailleMER files, Access Notes. Control N new note, Control S save, F6 cycle focus, Escape to return to the home screen.",
         startScreenOption: StartScreenOption.Notes);
 
     public void Enter()

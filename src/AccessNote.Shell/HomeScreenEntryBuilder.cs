@@ -13,7 +13,7 @@ internal static class HomeScreenEntryBuilder
     {
         var entries = new List<HomeScreenEntry>
         {
-            AppletOrPlaceholder(appletRegistry, AppletId.Notes, "Notes"),
+            AppletOrPlaceholder(appletRegistry, AppletId.Notes, "Editor"),
             AppletOrPlaceholder(appletRegistry, AppletId.Files, "Files"),
             AppletOrPlaceholder(appletRegistry, AppletId.Browser, "Browser"),
             AppletOrPlaceholder(appletRegistry, AppletId.Chat, "Chat"),
