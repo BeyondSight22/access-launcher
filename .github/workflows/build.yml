@@ -16,4 +16,10 @@ jobs:
       - name: Build Access Launcher
         run: dotnet build src/AccessLauncher/AccessLauncher.csproj -c Release
       - name: Run tests
-        run: dotnet test tests/AccessLauncher.Tests/AccessLauncher.Tests.csproj -c Release
+        run: dotnet test tests/AccessLauncher.Tests/AccessLauncher.Tests.csproj -c Release --logger "trx;LogFileName=results.trx"
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "**/*.trx"
