@@ -37,7 +37,7 @@ public sealed class NoteStorage : INoteStorage
     public static string GetDefaultNotesFolder()
     {
         var documents = LocalDocuments.Folder;
-        return Path.Combine(documents, "Access Notes");
+        return Path.Combine(documents, "Editor");
     }
 
     public string NotesFolder => _notesFolder;
@@ -45,6 +45,29 @@ public sealed class NoteStorage : INoteStorage
     public IReadOnlyList<NoteDocument> LoadNotes()
     {
         Directory.CreateDirectory(_notesFolder);
+        // Editor rewrite: notes used to live in Access Notes.
+        // Bring those .txt files into the Editor folder once,
+        // keeping anything already there.
+        try
+        {
+            var oldFolder = Path.Combine(LocalDocuments.Folder, "Access Notes");
+            if (Directory.Exists(oldFolder) &&
+                !string.Equals(oldFolder, _notesFolder, StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (var file in Directory.EnumerateFiles(oldFolder, "*.txt"))
+                {
+                    var destination = Path.Combine(_notesFolder, Path.GetFileName(file));
+                    if (!File.Exists(destination))
+                    {
+                        File.Copy(file, destination);
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Migration is best effort; Editor still opens.
+        }
         // Access Launcher folders live in the local Documents
         // folder in Kenneth's user folder. Create them at startup
         // and copy anything left in the old OneDrive location.
@@ -73,6 +96,29 @@ public sealed class NoteStorage : INoteStorage
     public void SaveNotes(IEnumerable<NoteDocument> notes)
     {
         Directory.CreateDirectory(_notesFolder);
+        // Editor rewrite: notes used to live in Access Notes.
+        // Bring those .txt files into the Editor folder once,
+        // keeping anything already there.
+        try
+        {
+            var oldFolder = Path.Combine(LocalDocuments.Folder, "Access Notes");
+            if (Directory.Exists(oldFolder) &&
+                !string.Equals(oldFolder, _notesFolder, StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (var file in Directory.EnumerateFiles(oldFolder, "*.txt"))
+                {
+                    var destination = Path.Combine(_notesFolder, Path.GetFileName(file));
+                    if (!File.Exists(destination))
+                    {
+                        File.Copy(file, destination);
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Migration is best effort; Editor still opens.
+        }
 
         var keptFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var note in notes)

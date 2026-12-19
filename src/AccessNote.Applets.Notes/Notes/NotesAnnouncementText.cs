@@ -10,8 +10,8 @@ internal static class NotesAnnouncementText
     public static string FocusNotesList(int noteCount)
     {
         return noteCount == 0
-            ? "Notes list. No notes."
-            : $"Notes list. {noteCount} note(s).";
+            ? "Editor. No documents."
+            : $"Editor. {noteCount} document(s).";
     }
 
     public static string FocusEditor()
@@ -29,15 +29,15 @@ internal static class NotesAnnouncementText
     public static string NoteCreated(string noteTitle)
     {
         return string.IsNullOrWhiteSpace(noteTitle)
-            ? "Note created."
-            : $"Note created. {noteTitle}.";
+            ? "Document created."
+            : $"Document created. {noteTitle}.";
     }
 
     public static string NoteSaved(string noteTitle)
     {
         return string.IsNullOrWhiteSpace(noteTitle)
-            ? "Note saved."
-            : $"Note saved. {noteTitle}.";
+            ? "Document saved."
+            : $"Document saved. {noteTitle}.";
     }
 
     public static string NoteRenamed(string newTitle)

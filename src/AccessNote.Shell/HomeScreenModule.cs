@@ -119,7 +119,7 @@ internal sealed class HomeScreenModule
     {
         var label = key switch
         {
-            Key.N => "Editor",
+            Key.E => "Editor",
             Key.F => "Files",
             Key.B => "Browser",
             Key.C => "Chat",
@@ -131,7 +131,7 @@ internal sealed class HomeScreenModule
             Key.T => "Tools",
             Key.R => "Braille Display Mode",
             Key.S => "Settings",
-            Key.E => "Power and Exit",
+            Key.X => "Power and Exit",
             _ => null
         };
         if (label is null)
