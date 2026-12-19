@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Automation;
@@ -16,14 +17,17 @@ internal sealed class CalculatorModule
     private TextBlock? _resultText;
     private ListBox? _historyList;
     private readonly List<string> _history = new();
+    private Action<string> _announce = _ => { };
     private double _lastAnswer;
 
-    public void Enter(TextBlock modeText, TextBox expressionBox, TextBlock resultText, ListBox historyList)
+    public void Enter(TextBlock modeText, TextBox expressionBox, TextBlock resultText, ListBox historyList,
+        Action<string>? announce = null)
     {
         _modeText = modeText;
         _expressionBox = expressionBox;
         _resultText = resultText;
         _historyList = historyList;
+        _announce = announce ?? (_ => { });
         _modeText.Text = "Calculator";
         AutomationProperties.SetName(_modeText, "Calculator");
         _historyList.ItemsSource = _history;
@@ -134,5 +138,8 @@ internal sealed class CalculatorModule
         var peer = FrameworkElementAutomationPeer.FromElement(_resultText)
                    ?? FrameworkElementAutomationPeer.CreatePeerForElement(_resultText);
         peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        // NVDA did not speak the result live region, so also
+        // announce through the app announcer, like other applets.
+        _announce(message);
     }
 }
