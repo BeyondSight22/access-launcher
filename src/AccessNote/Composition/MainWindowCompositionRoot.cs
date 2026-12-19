@@ -98,6 +98,7 @@ internal static class MainWindowCompositionRoot
         {
             ShellView = shellView,
             AnnounceHint = settingsState.AnnounceHint,
+            Announce = statusAnnouncer.AnnounceAlways,
             Dispatcher = core.Dispatcher,
         };
 

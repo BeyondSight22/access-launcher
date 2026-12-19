@@ -42,13 +42,13 @@ internal sealed class CalculatorModule
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
-        if (key == Key.Enter && _expressionBox?.IsKeyboardFocused == true)
+        if (key == Key.Enter && _expressionBox?.IsKeyboardFocusWithin == true)
         {
             Evaluate();
             return true;
         }
 
-        if (key == Key.Enter && _historyList?.IsKeyboardFocused == true)
+        if (key == Key.Enter && _historyList?.IsKeyboardFocusWithin == true)
         {
             // Reuse the selected history expression.
             if (_historyList.SelectedItem is string entry)
@@ -67,7 +67,7 @@ internal sealed class CalculatorModule
 
         if (key == Key.F6)
         {
-            if (_historyList?.IsKeyboardFocused == true)
+            if (_historyList?.IsKeyboardFocusWithin == true)
             {
                 _expressionBox?.Focus();
             }

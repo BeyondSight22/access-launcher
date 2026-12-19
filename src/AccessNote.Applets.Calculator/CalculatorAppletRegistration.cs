@@ -19,7 +19,7 @@ internal sealed class CalculatorAppletRegistration : IAppletRegistration
             shellView: context.ShellView,
             module: new CalculatorModule(),
             screenView: _screenView,
-            announceHint: context.AnnounceHint,
+            announceHint: context.Announce ?? context.AnnounceHint,
             dispatcher: context.Dispatcher);
     }
 }

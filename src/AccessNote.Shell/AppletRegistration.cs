@@ -13,6 +13,9 @@ public sealed class AppletRegistrationContext
 {
     public required ShellViewAdapter ShellView { get; init; }
     public required Action<string> AnnounceHint { get; init; }
+    // Unconditional announcement, for results the user asked
+    // for, not hints. Falls back to AnnounceHint when unset.
+    public Action<string>? Announce { get; init; }
     public required Dispatcher Dispatcher { get; init; }
 }
 
