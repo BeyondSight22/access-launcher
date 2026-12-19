@@ -60,6 +60,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self._polling = False
         self._capital = False
         self._number = False
+        self._idle_polls = 0
 
     def script_toggle(self, gesture):
         if not self.enabled:
@@ -91,7 +92,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self._dots.add(DOT_KEYS[key])
         if not self._polling:
             self._polling = True
-            wx.CallLater(30, self._poll)
+            wx.CallLater(10, self._poll)
 
     def _poll(self):
         # Keep collecting while any dot key is held; emit the
@@ -100,7 +101,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         for k in held:
             self._dots.add(DOT_KEYS[k])
         if held:
-            wx.CallLater(30, self._poll)
+            wx.CallLater(10, self._poll)
             return
         self._polling = False
         dots = "".join(str(d) for d in sorted(self._dots))
