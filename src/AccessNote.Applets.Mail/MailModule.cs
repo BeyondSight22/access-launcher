@@ -115,7 +115,7 @@ internal sealed class MailModule
             // In view mode, plain typing does nothing, except
             // Classic action letters still work.
             var classicAction = _menuMode() &&
-                key is Key.R or Key.C or Key.F or Key.S or Key.A or Key.Q;
+                key is Key.R or Key.C or Key.F or Key.S or Key.A or Key.E;
             if (!classicAction &&
                 (key >= Key.A && key <= Key.Z || key == Key.Space ||
                  key == Key.Back || key == Key.Delete))
@@ -131,7 +131,7 @@ internal sealed class MailModule
             return true;
         }
 
-        if (key == Key.F5 || (classic && key == Key.F))
+        if (key == Key.F5 || (classic && key == Key.E))
         {
             _ = LoadMessagesAsync();
             return true;
@@ -174,7 +174,7 @@ internal sealed class MailModule
         }
 
         if ((modifiers.HasFlag(ModifierKeys.Control) && key == Key.F) ||
-            (classic && key == Key.Q))
+            (classic && key == Key.F))
         {
             SearchMail();
             return true;
@@ -282,7 +282,7 @@ internal sealed class MailModule
 
             var unread = _messages.Count(m => !m.Seen);
             var prompt = _menuMode()
-                ? " C compose, R reply, A save attachments, Q search, D delete, F refresh, Enter read, F6 folders and message text."
+                ? " C compose, R reply, A save attachments, F search, D delete, E refresh, Enter read, F6 folders and message text."
                 : " Control N compose, Control R reply, Control A save attachments, Control F search, Delete deletes, F5 refresh, Enter read.";
             SetStatus($"{folder.Name}. {_messages.Count} messages, {unread} unread.");
             _announce($"{folder.Name}. {_messages.Count} messages, {unread} unread.{prompt}");
