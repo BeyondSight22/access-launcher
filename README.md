@@ -11,17 +11,21 @@ github.com/Boo15mario/access-note, with thanks. That project is
 unchanged; all Access Launcher work happens here. The Braillemer
 name idea is credited to Blake Thompson.
 
-On startup, NVDA says: "Welcome to Braillemer. Access Launcher."
+On startup, NVDA says: "Welcome to Braillemer. Access Launcher.
+Editor selected."
 
 To be plain about the BrailleMER itself: it is far from a first
 physical prototype. This repository is the software direction only.
 A first physical prototype will most likely see a release sometime
 in 2028.
 
-## Main menu
+## Home screen
 
-1. Notes — plain notepad-style notes, saved as text files in
-   Documents\BrailleMER files\Access Notes
+1. Editor — plain text (.txt) files in
+   Documents\BrailleMER files\Editor. In Classic mode, E opens
+   Editor from the home screen; inside Editor, N is new file, E is
+   edit, D is delete, R is rename, and S is search. Spell check
+   lives in the Word Processor only
 2. Files — an easy-to-understand file manager with search,
    delete, rename, copy, cut, paste, new folder, and battery status
    (Control B). Pressing Enter on a .docx file opens it in the Word
@@ -36,7 +40,9 @@ in 2028.
 6. Calculator — type an expression, press Enter
 7. Mail — a real mail client inside Access Launcher: folders,
    messages read in view mode with the arrow keys, compose, reply,
-   delete, and refresh over IMAP and SMTP
+   delete, and refresh over IMAP and SMTP, with attachments
+   (Control A saves or attaches) and server search of the current
+   folder (Control F; Classic F, with E for refresh)
 8. Voice Recorder — recordings in
    Documents\BrailleMER files\Access Launcher Recordings
 9. Media Player — music and recordings, with seek, volume,
@@ -50,7 +56,8 @@ in 2028.
     Wi-Fi, Bluetooth, Airplane Mode, Software Update, Control
     Panel, and About Device. Braille and other screen settings open
     in the chosen screen reader's settings
-13. Power and Exit — Shut Down, Lock, Exit to Windows
+13. Power and Exit — Shut Down, Lock, Exit to Windows. In Classic
+    mode, X opens Power and Exit from the home screen
 
 ## Voice guidance
 
@@ -65,9 +72,11 @@ talk over a screen reader.
 ## Updates
 
 Access Launcher checks this repository's releases at startup and
-from Settings, Software Update. It prompts before installing, then
-downloads, installs, and relaunches itself. No separate download is
-needed.
+from Settings, Software Update. An Automatic update check setting
+there (Hourly, Daily, or Weekly; Daily by default) also checks
+while the app runs, so the prompt can come up without a restart.
+It prompts before installing, then downloads, installs, and
+relaunches itself. No separate download is needed.
 
 ## Install
 
@@ -79,9 +88,9 @@ SmartScreen may warn.
 
 ## Data
 
-Notes, documents, calendar events, and recordings live as ordinary
-files in the local Documents folder in your user profile, not in
-OneDrive. Settings are stored locally.
+Editor files, documents, calendar events, and recordings live as
+ordinary files in the local Documents folder in your user profile,
+not in OneDrive. Settings are stored locally.
 
 ## Build
 

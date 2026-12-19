@@ -9,12 +9,12 @@
     </Grid.RowDefinitions>
 
     <TextBlock Grid.Row="0"
-               Text="Notes"
+               Text="Editor"
                FontSize="36"
                FontWeight="Bold"
                Foreground="{DynamicResource ThemeHeaderForeground}"
                Margin="0,0,0,14"
-               AutomationProperties.Name="Notes Header" />
+               AutomationProperties.Name="Editor Header" />
 
     <Grid Grid.Row="1">
       <Grid.ColumnDefinitions>
@@ -28,7 +28,7 @@
               Background="{DynamicResource ThemeEditorBackground}"
               BorderBrush="{DynamicResource ThemeStatusBorder}"
               BorderThickness="1"
-              AutomationProperties.Name="Notes Viewer Region">
+              AutomationProperties.Name="Editor Region">
         <Grid>
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -49,7 +49,7 @@
                    FontSize="20"
                    Margin="0,0,0,12"
                    TextChanged="OnNoteSearchTextChanged"
-                   AutomationProperties.Name="Notes search box" />
+                   AutomationProperties.Name="Editor search box" />
 
           <ListBox x:Name="NotesList"
                    Grid.Row="2"
@@ -60,7 +60,7 @@
                    BorderThickness="1"
                    FocusVisualStyle="{x:Null}"
                    SelectionChanged="OnNotesSelectionChanged"
-                   AutomationProperties.Name="Notes Viewer">
+                   AutomationProperties.Name="Editor">
             <ListBox.ItemContainerStyle>
               <Style TargetType="ListBoxItem">
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -109,7 +109,7 @@
                    SpellCheck.IsEnabled="False"
                    Language="en-US"
                    TextChanged="OnEditorTextChanged"
-                   AutomationProperties.Name="Note editor" />
+                   AutomationProperties.Name="File editor" />
         </Grid>
       </Border>
     </Grid>
