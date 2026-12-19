@@ -1,0 +1,19 @@
+name: Windows build and test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build Access Launcher
+        run: dotnet build src/AccessLauncher/AccessLauncher.csproj -c Release
+      - name: Run tests
+        run: dotnet test tests/AccessLauncher.Tests/AccessLauncher.Tests.csproj -c Release
