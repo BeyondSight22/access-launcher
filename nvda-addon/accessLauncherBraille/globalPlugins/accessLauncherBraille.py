@@ -8,7 +8,6 @@ import ctypes
 import api
 import globalPluginHandler
 import keyboardHandler
-import scriptHandler
 import ui
 import wx
 
@@ -52,7 +51,7 @@ def _key_down(vk):
 
 
 class GlobalPlugin(globalPluginHandler.GlobalPlugin):
-    scriptCategory = "Access Launcher Braille"
+    __gestures = {"kb:NVDA+alt+b": "toggle"}
 
     def __init__(self):
         super().__init__()
@@ -62,9 +61,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self._capital = False
         self._number = False
 
-    @scriptHandler.script(
-        description="Toggle Access Launcher braille input",
-        gesture="kb:NVDA+alt+b")
     def script_toggle(self, gesture):
         if not self.enabled:
             try:
