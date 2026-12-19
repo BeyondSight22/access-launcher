@@ -210,3 +210,58 @@ internal sealed class MailComposeDialog : Window
         return box;
     }
 }
+
+internal sealed class MailSearchDialog : Window
+{
+    private readonly TextBox _queryBox;
+
+    public string Query => _queryBox.Text;
+
+    public MailSearchDialog()
+    {
+        Title = "Search Mail";
+        Width = 480;
+        Height = 240;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+
+        var panel = new StackPanel { Margin = new Thickness(20) };
+        panel.Children.Add(new TextBlock
+        {
+            Text = "Search this folder by sender, subject, or message text.",
+            TextWrapping = TextWrapping.Wrap,
+            FontSize = 15,
+            Margin = new Thickness(0, 0, 0, 12)
+        });
+        panel.Children.Add(new TextBlock { Text = "Search for", FontSize = 16 });
+        _queryBox = new TextBox
+        {
+            FontSize = 18,
+            Margin = new Thickness(0, 0, 0, 12)
+        };
+        AutomationProperties.SetName(_queryBox, "Search for");
+        panel.Children.Add(_queryBox);
+        var search = new Button
+        {
+            Content = "Search",
+            FontSize = 18,
+            Padding = new Thickness(12, 6, 12, 6)
+        };
+        search.Click += (_, _) => { DialogResult = true; Close(); };
+        panel.Children.Add(search);
+        Content = panel;
+        Loaded += (_, _) => _queryBox.Focus();
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape)
+            {
+                DialogResult = false;
+                Close();
+            }
+            else if (e.Key == Key.Enter)
+            {
+                DialogResult = true;
+                Close();
+            }
+        };
+    }
+}

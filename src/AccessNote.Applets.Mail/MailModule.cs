@@ -115,7 +115,7 @@ internal sealed class MailModule
             // In view mode, plain typing does nothing, except
             // Classic action letters still work.
             var classicAction = _menuMode() &&
-                key is Key.R or Key.C or Key.F or Key.S or Key.A;
+                key is Key.R or Key.C or Key.F or Key.S or Key.A or Key.Q;
             if (!classicAction &&
                 (key >= Key.A && key <= Key.Z || key == Key.Space ||
                  key == Key.Back || key == Key.Delete))
@@ -170,6 +170,13 @@ internal sealed class MailModule
         if (classic && key == Key.S)
         {
             SetupAccount();
+            return true;
+        }
+
+        if ((modifiers.HasFlag(ModifierKeys.Control) && key == Key.F) ||
+            (classic && key == Key.Q))
+        {
+            SearchMail();
             return true;
         }
 
@@ -275,8 +282,8 @@ internal sealed class MailModule
 
             var unread = _messages.Count(m => !m.Seen);
             var prompt = _menuMode()
-                ? " C compose, R reply, A save attachments, D delete, F refresh, Enter read, F6 folders and message text."
-                : " Control N compose, Control R reply, Control A save attachments, Delete deletes, F5 refresh, Enter read.";
+                ? " C compose, R reply, A save attachments, Q search, D delete, F refresh, Enter read, F6 folders and message text."
+                : " Control N compose, Control R reply, Control A save attachments, Control F search, Delete deletes, F5 refresh, Enter read.";
             SetStatus($"{folder.Name}. {_messages.Count} messages, {unread} unread.");
             _announce($"{folder.Name}. {_messages.Count} messages, {unread} unread.{prompt}");
         }
@@ -456,6 +463,59 @@ internal sealed class MailModule
         catch (Exception ex)
         {
             _announce($"Could not save attachments. {ex.Message}");
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void SearchMail()
+    {
+        var dialog = new MailSearchDialog();
+        if (dialog.ShowDialog() != true ||
+            string.IsNullOrWhiteSpace(dialog.Query))
+        {
+            _announce("Search cancelled.");
+            _messagesList?.Focus();
+            return;
+        }
+
+        _ = SearchAsync(dialog.Query.Trim());
+    }
+
+    private async System.Threading.Tasks.Task SearchAsync(string query)
+    {
+        if (_service is null || _busy || _folders.Count == 0)
+        {
+            return;
+        }
+
+        var folder = _folders[Math.Max(0, _foldersList?.SelectedIndex ?? 0)];
+        _busy = true;
+        SetStatus($"Searching {folder.Name} for {query}...");
+        _announce($"Searching {folder.Name} for {query}.");
+        try
+        {
+            _messages = await _service.SearchMessagesAsync(folder.FullName, query);
+            if (_messagesList is not null)
+            {
+                _messagesList.ItemsSource = _messages
+                    .Select(m => $"{(m.Seen ? "" : "Unread. ")}{m.From}. {m.Subject}. {m.Date}{(m.HasAttachments ? ". Has attachments" : "")}")
+                    .ToList();
+                _messagesList.SelectedIndex = _messages.Count > 0 ? 0 : -1;
+                _messagesList.Focus();
+            }
+
+            SetStatus($"Search {folder.Name} for {query}: {_messages.Count} messages.");
+            _announce(_messages.Count == 0
+                ? $"No messages in {folder.Name} match {query}. F5 shows the folder again."
+                : $"{_messages.Count} message{(_messages.Count == 1 ? "" : "s")} in {folder.Name} match {query}. Enter reads one, F5 shows the folder again.");
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"Search failed. {ex.Message}");
+            _announce($"Search failed. {ex.Message}");
         }
         finally
         {

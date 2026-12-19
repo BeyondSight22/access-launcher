@@ -146,6 +146,7 @@ internal static class InputFeatureFactory
                 new("Reply", Key.R, ctrl),
                 new("Delete", Key.Delete, none),
                 new("Save attachments", Key.A, ctrl),
+                new("Search this folder", Key.F, ctrl),
                 new("Refresh", Key.F5, none)
             ],
             AppletId.VoiceRecorder =>

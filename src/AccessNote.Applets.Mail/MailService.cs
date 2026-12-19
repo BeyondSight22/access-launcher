@@ -99,6 +99,40 @@ internal sealed class MailService
             .ToList();
     }
 
+    public async Task<List<MailMessageSummary>> SearchMessagesAsync(
+        string folderFullName, string query, int count = 50)
+    {
+        var client = await ConnectAsync();
+        _folder = await client.GetFolderAsync(folderFullName);
+        await _folder.OpenAsync(FolderAccess.ReadWrite);
+        var search = SearchQuery.SubjectContains(query)
+            .Or(SearchQuery.FromContains(query))
+            .Or(SearchQuery.BodyContains(query));
+        var ids = await _folder.SearchAsync(search);
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        var take = ids.Skip(Math.Max(0, ids.Count - count)).ToList();
+        var summaries = await _folder.FetchAsync(
+            take,
+            MessageSummaryItems.UniqueId | MessageSummaryItems.Envelope |
+            MessageSummaryItems.Flags | MessageSummaryItems.BodyStructure);
+        return summaries
+            .OrderByDescending(s => s.Envelope?.Date ?? DateTimeOffset.MinValue)
+            .Select(s => new MailMessageSummary(
+                s.UniqueId,
+                s.Envelope?.From?.FirstOrDefault()?.Name
+                    ?? s.Envelope?.From?.FirstOrDefault()?.ToString() ?? "Unknown sender",
+                string.IsNullOrWhiteSpace(s.Envelope?.Subject) ? "(no subject)" : s.Envelope.Subject,
+                (s.Envelope?.Date ?? DateTimeOffset.MinValue).LocalDateTime
+                    .ToString("MMM d, h:mm tt"),
+                s.Flags?.HasFlag(MessageFlags.Seen) ?? false,
+                HasAttachment(s.Body)))
+            .ToList();
+    }
+
     private static bool HasAttachment(BodyPart? part) => part switch
     {
         BodyPartMultipart multipart => multipart.BodyParts.Any(HasAttachment),
