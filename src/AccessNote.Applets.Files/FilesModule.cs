@@ -24,11 +24,16 @@ internal sealed class FilesModule
 {
     private readonly Action<AppletId>? _openApplet;
     private readonly Func<bool> _menuMode;
+    private readonly Func<string> _fileListLabels;
 
-    public FilesModule(Action<AppletId>? openApplet = null, Func<bool>? menuMode = null)
+    public FilesModule(
+        Action<AppletId>? openApplet = null,
+        Func<bool>? menuMode = null,
+        Func<string>? fileListLabels = null)
     {
         _openApplet = openApplet;
         _menuMode = menuMode ?? (() => false);
+        _fileListLabels = fileListLabels ?? (() => "Every item");
     }
 
     private readonly ObservableCollection<string> _displayItems = new();
@@ -869,9 +874,38 @@ internal sealed class FilesModule
         _entries.Clear();
         _entries.AddRange(entries);
         _displayItems.Clear();
+        var labels = _fileListLabels();
+        var folderLabeled = false;
+        var fileLabeled = false;
         foreach (var entry in entries)
         {
-            _displayItems.Add(entry.DisplayText);
+            // DisplayText carries "Folder: " / "File: " and, for
+            // files, the size. The label setting decides whether
+            // the word is spoken on every item, only on the
+            // first folder and first file, or never.
+            var text = entry.DisplayText;
+            var prefix = entry.IsFolder ? "Folder: " : "File: ";
+            var labeled = labels switch
+            {
+                "Never" => false,
+                "First of each kind" => entry.IsFolder ? !folderLabeled : !fileLabeled,
+                _ => true
+            };
+            if (entry.IsFolder)
+            {
+                folderLabeled = true;
+            }
+            else
+            {
+                fileLabeled = true;
+            }
+
+            if (!labeled && text.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                text = text[prefix.Length..];
+            }
+
+            _displayItems.Add(text);
         }
 
         if (_filesList != null)

@@ -59,6 +59,13 @@ public sealed class AppSettings
     // updates and prompts: "Hourly", "Daily", or "Weekly".
     public string UpdateCheckInterval { get; set; } = "Daily";
 
+    // How Files labels items: "Every item" (Folder: name /
+    // File: name on each), "First of each kind" (only the
+    // first folder and first file carry the label, marking
+    // where each group begins), or "Never" (plain names, like
+    // a normal file list).
+    public string FileListLabels { get; set; } = "Every item";
+
     // Classic was first called Menu mode; accept the old saved
     // value so nobody's setting is lost in the rename.
     public bool IsClassicMode =>
@@ -83,7 +90,8 @@ public sealed class AppSettings
             SpeechVolume = SpeechVolume,
             ScreenReader = ScreenReader,
             InterfaceMode = InterfaceMode,
-            UpdateCheckInterval = UpdateCheckInterval
+            UpdateCheckInterval = UpdateCheckInterval,
+            FileListLabels = FileListLabels
         };
     }
 
@@ -105,6 +113,7 @@ public sealed class AppSettings
         ScreenReader = source.ScreenReader;
         InterfaceMode = source.InterfaceMode;
         UpdateCheckInterval = source.UpdateCheckInterval;
+        FileListLabels = source.FileListLabels;
     }
 
     public static AppSettings CreateDefault()
@@ -125,7 +134,8 @@ public sealed class AppSettings
             SpeechVolume = 100,
             ScreenReader = "NVDA",
             InterfaceMode = "Modern",
-            UpdateCheckInterval = "Daily"
+            UpdateCheckInterval = "Daily",
+            FileListLabels = "Every item"
         };
     }
 }

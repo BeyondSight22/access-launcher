@@ -29,6 +29,7 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string ScreenReaderKey = "screen_reader";
     private const string InterfaceModeKey = "interface_mode";
     private const string UpdateCheckIntervalKey = "update_check_interval";
+    private const string FileListLabelsKey = "file_list_labels";
 
     private readonly string _databasePath;
 
@@ -148,6 +149,12 @@ public sealed class SettingsStorage : ISettingsStorage
             settings.UpdateCheckInterval = updateIntervalValue;
         }
 
+        if (values.TryGetValue(FileListLabelsKey, out var fileLabelsValue) &&
+            !string.IsNullOrWhiteSpace(fileLabelsValue))
+        {
+            settings.FileListLabels = fileLabelsValue;
+        }
+
         return settings;
     }
 
@@ -175,6 +182,7 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, ScreenReaderKey, settings.ScreenReader);
         UpsertSetting(connection, transaction, InterfaceModeKey, settings.InterfaceMode);
         UpsertSetting(connection, transaction, UpdateCheckIntervalKey, settings.UpdateCheckInterval);
+        UpsertSetting(connection, transaction, FileListLabelsKey, settings.FileListLabels);
 
         transaction.Commit();
     }

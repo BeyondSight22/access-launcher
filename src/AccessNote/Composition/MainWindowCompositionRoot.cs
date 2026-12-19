@@ -72,7 +72,8 @@ internal static class MainWindowCompositionRoot
             new FilesAppletRegistration(
                 screenView: inputs.Files.ScreenView,
                 openApplet: menuActions.OpenApplet,
-                menuMode: () => core.SettingsSession.Current.IsClassicMode),
+                menuMode: () => core.SettingsSession.Current.IsClassicMode,
+                fileListLabels: () => core.SettingsSession.Current.FileListLabels),
             new BrowserAppletRegistration(screenView: inputs.Browser.ScreenView, menuMode: () => core.SettingsSession.Current.IsClassicMode),
             new VoiceRecorderAppletRegistration(screenView: inputs.VoiceRecorder.ScreenView),
             new ChatAppletRegistration(screenView: inputs.Chat.ScreenView, menuMode: () => core.SettingsSession.Current.IsClassicMode),
