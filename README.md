@@ -19,10 +19,12 @@ physical prototype. This repository is the software direction only.
 A first physical prototype will most likely see a release sometime
 in 2028.
 
+"You may not copy or distribute this project. You may fork the project, but you cannot make a one to one copy of the project. You may not allow this project to be purchased by anyone."
+
 ## Home screen
 
 1. Editor — plain text (.txt) files in
-   Documents\BrailleMER files\Editor. In Classic mode, E opens
+   Documents\BrailleMER files\Editor files. In Classic mode, E opens
    Editor from the home screen; inside Editor, N is new file, E is
    edit, D is delete, R is rename, and S is search. Spell check
    lives in the Word Processor only
@@ -36,7 +38,7 @@ in 2028.
    Windows app; sign-in stays in the Network app. Local
    conversations live below the bridge in
    Documents\BrailleMER files\Chat
-5. Calendar — events stored in Documents\BrailleMER files\Access Calendar
+5. Calendar — events stored in Documents\BrailleMER files\Calendar data
 6. Calculator — type an expression, press Enter
 7. Mail — a real mail client inside Access Launcher: folders,
    messages read in view mode with the arrow keys, compose, reply,
@@ -44,7 +46,7 @@ in 2028.
    (Control A saves or attaches) and server search of the current
    folder (Control F; Classic F, with E for refresh)
 8. Voice Recorder — recordings in
-   Documents\BrailleMER files\Access Launcher Recordings
+   Documents\BrailleMER files\Recordings
 9. Media Player — music and recordings, with seek, volume,
    and track announcements
 10. Tools — the Word Processor: .docx documents in
