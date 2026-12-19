@@ -58,7 +58,7 @@ internal sealed class HomeScreenEntry
     }
 
     // A menu item Kenneth has asked to keep locked for now, such as
-    // Braille Display Mode until PC Braille key input is figured out.
+    // Braille Practice Mode until PC Braille key input is figured out.
     public static HomeScreenEntry Locked(string label)
     {
         return new HomeScreenEntry(

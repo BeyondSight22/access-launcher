@@ -83,7 +83,7 @@ internal static class InputFeatureFactory
         AppletId.VoiceRecorder => "Voice Recorder",
         AppletId.MediaPlayer => "Media Player",
         AppletId.Tools => "Tools",
-            AppletId.BrailleDisplayMode => "Braille Display Mode",
+            AppletId.BrailleDisplayMode => "Braille Practice Mode",
         AppletId.Settings => "Settings",
         _ => id.ToString()
     };

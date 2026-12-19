@@ -7,7 +7,7 @@ using System.Windows.Threading;
 
 namespace AccessNote;
 
-// Braille Display Mode, unlocked now that Kenneth has the NVDA
+// Braille Practice Mode, unlocked now that Kenneth has the NVDA
 // PC Keyboard Braille Input add-on installed. NVDA+0 toggles
 // braille input; the practice area is where braille typing
 // lands, and Control S saves it as an Editor file.
@@ -41,7 +41,7 @@ internal sealed class BrailleModule
         _announce = announce;
         _guideList.ItemsSource = Guide;
         _guideList.SelectedIndex = 0;
-        SetStatus("Braille Display Mode. Press NVDA plus Alt plus B to turn braille input on with the Access Launcher add-on, " +
+        SetStatus("Braille Practice Mode. Press NVDA plus Alt plus B to turn braille input on with the Access Launcher add-on, " +
                   "then type in the practice area. F D S and J K L are dots 1 to 6.");
         FocusPractice();
     }

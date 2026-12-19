@@ -25,7 +25,7 @@ This is not related to HumanWare's BrailleNote Evolve menu structure.
 7. Access Mail
 8. Access Voice Recorder
 9. Access Media Player
-10. Braille Display Mode
+10. Braille Practice Mode
 11. Settings
 12. Power and Exit
 
@@ -72,11 +72,11 @@ check (may need a separate spell-check module if not built in).
 - Working applets behind: Access Notes, Access Files, Access Browser,
   Access Calendar,
   Access Calculator, Access Mail, Access Media Player, Settings.
-- No placeholders left; Braille Display Mode is locked (below).
+- No placeholders left; Braille Practice Mode is locked (below).
 - Power and Exit uses the existing exit-options flow.
 - Extras removed from the menu for now (code kept): Contacts,
   MIDI Player, System Monitor, Date & Time, App Launcher.
-- Braille Display Mode is locked for now. It will require PC Braille
+- Braille Practice Mode is locked for now. It will require PC Braille
   key input; how to handle that is not decided yet.
 - Braille settings (typing, dot firmness, keyboard echo) are marked
   unavailable for now and cannot be changed.

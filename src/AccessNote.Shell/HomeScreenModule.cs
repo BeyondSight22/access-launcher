@@ -129,7 +129,7 @@ internal sealed class HomeScreenModule
             Key.V => "Voice Recorder",
             Key.P => "Media Player",
             Key.T => "Tools",
-            Key.R => "Braille Display Mode",
+            Key.R => "Braille Practice Mode",
             Key.S => "Settings",
             Key.X => "Power and Exit",
             _ => null

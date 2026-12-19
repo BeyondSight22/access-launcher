@@ -43,7 +43,7 @@ public sealed class HomeScreenEntryBuilderTests
                 "Access Voice Recorder",
                 "Access Media Player",
                 "Tools",
-                "Braille Display Mode",
+                "Braille Practice Mode",
                 "Settings",
                 "Power and Exit"
             },
@@ -61,15 +61,15 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(AppletId.Settings, entries[11].AppletId);
         Assert.Equal(HomeScreenEntryId.Exit, entries[12].Id);
 
-        // Braille Display Mode is the only placeholder left.
+        // Braille Practice Mode is the only placeholder left.
         foreach (var index in new[] { 9, 10 })
         {
             Assert.Equal(HomeScreenEntryId.Placeholder, entries[index].Id);
         }
 
-        // Braille Display Mode stays locked for now.
+        // Braille Practice Mode stays locked for now.
         Assert.Equal(
-            "Braille Display Mode is locked for now.",
+            "Braille Practice Mode is locked for now.",
             entries[10].AnnouncementText);
     }
 

@@ -53,7 +53,7 @@ in 2028.
     Documents\BrailleMER files\Access Documents, formatting, find and replace, word
     count, and an F7 spell checker. Control O opens a document from
     anywhere
-11. Braille Display Mode — locked for now
+11. Braille Practice Mode — locked for now
 12. Settings — General (screen reader choice), Speech, Braille,
     Wi-Fi, Bluetooth, Airplane Mode, Software Update, Control
     Panel, and About Device. Braille and other screen settings open

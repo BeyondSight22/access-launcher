@@ -28,9 +28,9 @@ internal sealed class BrailleApplet : IApplet
 
     public AppletDescriptor Descriptor { get; } = new(
         id: AppletId.BrailleDisplayMode,
-        label: "Braille Display Mode",
-        screenHintText: "Braille Display Mode.",
-        helpText: "Braille Display Mode. Press NVDA plus Alt plus B to turn the Access Launcher Braille Input add-on on or off, or NVDA plus 0 for PC Keyboard Braille Input. F D S and J K L are dots 1 to 6, A and semicolon are dots 7 and 8. Type in the practice area, Control S saves it as an Editor file, Control L clears, F6 switches to the key guide, Escape returns to the home screen.");
+        label: "Braille Practice Mode",
+        screenHintText: "Braille Practice Mode.",
+        helpText: "Braille Practice Mode. Press NVDA plus Alt plus B to turn the Access Launcher Braille Input add-on on or off, or NVDA plus 0 for PC Keyboard Braille Input. F D S and J K L are dots 1 to 6, A and semicolon are dots 7 and 8. Type in the practice area, Control S saves it as an Editor file, Control L clears, F6 switches to the key guide, Escape returns to the home screen.");
 
     public void Enter()
     {

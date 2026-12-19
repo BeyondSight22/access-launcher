@@ -23,7 +23,7 @@ internal static class HomeScreenEntryBuilder
             AppletOrPlaceholder(appletRegistry, AppletId.VoiceRecorder, "Voice Recorder"),
             AppletOrPlaceholder(appletRegistry, AppletId.MediaPlayer, "Media Player"),
             AppletOrPlaceholder(appletRegistry, AppletId.Tools, "Tools"),
-            AppletOrPlaceholder(appletRegistry, AppletId.BrailleDisplayMode, "Braille Display Mode"),
+            AppletOrPlaceholder(appletRegistry, AppletId.BrailleDisplayMode, "Braille Practice Mode"),
             AppletOrPlaceholder(appletRegistry, AppletId.Settings, "Settings"),
             HomeScreenEntry.Exit("Power and Exit")
         };
