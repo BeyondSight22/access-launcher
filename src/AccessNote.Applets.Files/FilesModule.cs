@@ -627,7 +627,7 @@ internal sealed class FilesModule
         [MarshalAs(UnmanagedType.LPWStr)] public string? LpszProgressTitle;
     }
 
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "SHFileOperationW")]
     private static extern int ShFileOperation(ref ShFileOpStruct fileOp);
 
     private void OpenSelected()
