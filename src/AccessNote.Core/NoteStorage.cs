@@ -37,7 +37,7 @@ public sealed class NoteStorage : INoteStorage
     public static string GetDefaultNotesFolder()
     {
         var documents = LocalDocuments.Folder;
-        return Path.Combine(documents, "Editor");
+        return Path.Combine(documents, "Editor files");
     }
 
     public string NotesFolder => _notesFolder;
@@ -50,10 +50,15 @@ public sealed class NoteStorage : INoteStorage
         // keeping anything already there.
         try
         {
-            var oldFolder = Path.Combine(LocalDocuments.Folder, "Access Notes");
-            if (Directory.Exists(oldFolder) &&
-                !string.Equals(oldFolder, _notesFolder, StringComparison.OrdinalIgnoreCase))
+            foreach (var oldName in new[] { "Access Notes", "Editor" })
             {
+                var oldFolder = Path.Combine(LocalDocuments.Folder, oldName);
+                if (!Directory.Exists(oldFolder) ||
+                    string.Equals(oldFolder, _notesFolder, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
                 foreach (var file in Directory.EnumerateFiles(oldFolder, "*.txt"))
                 {
                     var destination = Path.Combine(_notesFolder, Path.GetFileName(file));
@@ -101,10 +106,15 @@ public sealed class NoteStorage : INoteStorage
         // keeping anything already there.
         try
         {
-            var oldFolder = Path.Combine(LocalDocuments.Folder, "Access Notes");
-            if (Directory.Exists(oldFolder) &&
-                !string.Equals(oldFolder, _notesFolder, StringComparison.OrdinalIgnoreCase))
+            foreach (var oldName in new[] { "Access Notes", "Editor" })
             {
+                var oldFolder = Path.Combine(LocalDocuments.Folder, oldName);
+                if (!Directory.Exists(oldFolder) ||
+                    string.Equals(oldFolder, _notesFolder, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
                 foreach (var file in Directory.EnumerateFiles(oldFolder, "*.txt"))
                 {
                     var destination = Path.Combine(_notesFolder, Path.GetFileName(file));
