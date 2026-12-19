@@ -1,6 +1,6 @@
 # Access Launcher Braille Input: PC keyboard braille for testing
 # Access Launcher's Braille Display Mode.
-# NVDA+Shift+B toggles. F D S / J K L are dots 1-6,
+# NVDA+Alt+B toggles. F D S / J K L are dots 1-6,
 # A and semicolon are dots 7 and 8. Press a cell's dots
 # together and release to type it.
 import ctypes
@@ -63,7 +63,7 @@ class AppModule(appModuleHandler.AppModule):
 
     @scriptHandler.script(
         description="Toggle Access Launcher braille input",
-        gesture="kb:NVDA+shift+b")
+        gesture="kb:NVDA+alt+b")
     def script_toggle(self, gesture):
         self.enabled = not self.enabled
         self._dots.clear()
