@@ -21,7 +21,8 @@ public sealed class StartupFlowCoordinatorTests
                 "prepare_ui",
                 "play_startup_sound",
                 "show_main_menu",
-                "open_applet_notes"
+                "open_applet_notes",
+                "announce_main_menu_hint"
             },
             host.Calls);
     }

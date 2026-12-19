@@ -69,7 +69,7 @@ public class ArchitectureDependencyTests
         Assert.Contains("AccessLauncher", grants);
         Assert.Contains("AccessLauncher.Tests", grants);
         Assert.DoesNotContain("AccessLauncher.Applets.Notes", grants);
-        Assert.DoesNotContain("AccessLauncher.Applets.Settings", grants);
+        Assert.Contains("AccessLauncher.Applets.Settings", grants);
     }
 
     [Fact]
@@ -91,6 +91,7 @@ public class ArchitectureDependencyTests
             nameof(IApplet),
             nameof(IAppletRegistration),
             nameof(ShellViewAdapter),
+            nameof(SpeechService),
         };
 
         Assert.Equal(expectedPublicTypes, publicTypes);

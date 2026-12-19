@@ -50,7 +50,7 @@ public sealed class SettingsOptionAnnouncerTests
                 Assert.Equal(
                     new[]
                     {
-                        "Settings category. Advanced.",
+                        "Advanced",
                         "This option is read only.",
                     },
                     announced);
