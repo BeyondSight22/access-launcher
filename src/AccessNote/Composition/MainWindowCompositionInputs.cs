@@ -31,6 +31,7 @@ internal sealed class MainWindowCompositionInputs
     public required MainWindowChatInputs Chat { get; init; }
     public required MainWindowMailInputs Mail { get; init; }
     public required MainWindowToolsInputs Tools { get; init; }
+    public required MainWindowBrailleInputs Braille { get; init; }
 }
 
 internal sealed class MainWindowCoreInputs
@@ -169,4 +170,9 @@ internal sealed class MainWindowMailInputs
 internal sealed class MainWindowToolsInputs
 {
     public required ToolsScreenView ScreenView { get; init; }
+}
+
+internal sealed class MainWindowBrailleInputs
+{
+    public required BrailleScreenView ScreenView { get; init; }
 }

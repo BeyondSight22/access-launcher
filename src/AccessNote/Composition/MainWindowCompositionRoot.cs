@@ -81,6 +81,7 @@ internal static class MainWindowCompositionRoot
             new ToolsAppletRegistration(
                 screenView: inputs.Tools.ScreenView,
                 menuMode: () => core.SettingsSession.Current.IsClassicMode),
+            new BrailleAppletRegistration(screenView: inputs.Braille.ScreenView),
             new ContactsAppletRegistration(
                 screenView: inputs.Contacts.ScreenView,
                 storage: new ContactStorage(core.DatabasePath),

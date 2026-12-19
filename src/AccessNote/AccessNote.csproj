@@ -5,9 +5,9 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.17.8</Version>
-    <AssemblyVersion>0.17.8.0</AssemblyVersion>
-    <FileVersion>0.17.8.0</FileVersion>
+    <Version>0.18.0</Version>
+    <AssemblyVersion>0.18.0.0</AssemblyVersion>
+    <FileVersion>0.18.0.0</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\AccessNote.Core\AccessNote.Core.csproj" />
@@ -16,6 +16,7 @@
     <ProjectReference Include="..\AccessNote.Applets.Settings\AccessNote.Applets.Settings.csproj" />
     <ProjectReference Include="..\AccessNote.Applets.DateTime\AccessNote.Applets.DateTime.csproj" />
     <ProjectReference Include="..\AccessNote.Applets.Calculator\AccessNote.Applets.Calculator.csproj" />
+    <ProjectReference Include="..\AccessNote.Applets.Braille\AccessNote.Applets.Braille.csproj" />
     <ProjectReference Include="..\AccessNote.Applets.SystemMonitor\AccessNote.Applets.SystemMonitor.csproj" />
     <ProjectReference Include="..\AccessNote.Applets.Calendar\AccessNote.Applets.Calendar.csproj" />
     <ProjectReference Include="..\AccessNote.Applets.Contacts\AccessNote.Applets.Contacts.csproj" />

@@ -36,6 +36,7 @@ public partial class MainWindow
                     { AppletId.Chat, ChatScreen },
                     { AppletId.Mail, MailScreen },
                     { AppletId.Tools, ToolsScreen },
+                    { AppletId.BrailleDisplayMode, BrailleScreen },
                 },
                 HomeScreenList = HomeScreenList,
                 StatusRegion = StatusRegion,
@@ -141,6 +142,10 @@ public partial class MainWindow
             Tools = new MainWindowToolsInputs
             {
                 ScreenView = ToolsScreen,
+            },
+            Braille = new MainWindowBrailleInputs
+            {
+                ScreenView = BrailleScreen,
             },
         };
     }

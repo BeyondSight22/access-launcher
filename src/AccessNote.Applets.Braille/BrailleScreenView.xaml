@@ -1,0 +1,50 @@
+<UserControl x:Class="AccessNote.BrailleScreenView"
+             x:ClassModifier="public"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border Padding="12"
+          Background="{DynamicResource ThemeEditorBackground}"
+          BorderBrush="{DynamicResource ThemeStatusBorder}"
+          BorderThickness="1"
+          AutomationProperties.Name="Braille Display Mode Region">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <TextBlock Text="Braille Display Mode"
+                 FontSize="36" FontWeight="Bold"
+                 Foreground="{DynamicResource ThemeHeaderForeground}"
+                 Margin="0,0,0,14"
+                 AutomationProperties.Name="Braille Display Mode Header" />
+      <TextBlock x:Name="StatusText" Grid.Row="1" FontSize="20"
+                 TextWrapping="Wrap"
+                 Foreground="{DynamicResource ThemeForeground}"
+                 Margin="0,0,0,8"
+                 AutomationProperties.Name="Braille status"
+                 AutomationProperties.LiveSetting="Assertive" />
+      <TextBox x:Name="PracticeBox" Grid.Row="2" FontSize="24"
+               AcceptsReturn="True" TextWrapping="Wrap"
+               VerticalScrollBarVisibility="Auto"
+               Foreground="{DynamicResource ThemeForeground}"
+               Background="{DynamicResource ThemeEditorBackground}"
+               BorderBrush="{DynamicResource ThemeStatusBorder}"
+               BorderThickness="1" Padding="8" Margin="0,0,0,8"
+               AutomationProperties.Name="Braille practice area. Press NVDA plus 0 to turn braille input on or off, then type with the braille keys." />
+      <ListBox x:Name="GuideList" Grid.Row="3" FontSize="20" Height="180"
+               Foreground="{DynamicResource ThemeForeground}"
+               Background="{DynamicResource ThemeMenuBackground}"
+               BorderBrush="{DynamicResource ThemeBorder}"
+               BorderThickness="1" FocusVisualStyle="{x:Null}"
+               AutomationProperties.Name="Braille key guide. F6 switches between practice area and guide.">
+        <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem">
+            <Setter Property="AutomationProperties.Name" Value="{Binding}" />
+          </Style>
+        </ListBox.ItemContainerStyle>
+      </ListBox>
+    </Grid>
+  </Border>
+</UserControl>

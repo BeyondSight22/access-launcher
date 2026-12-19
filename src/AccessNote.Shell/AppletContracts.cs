@@ -20,7 +20,8 @@ public enum AppletId
     VoiceRecorder,
     Chat,
     Mail,
-    Tools
+    Tools,
+    BrailleDisplayMode
 }
 
 public enum AppletCategory

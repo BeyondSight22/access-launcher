@@ -48,6 +48,7 @@ public class CompositionRootTests
                             { AppletId.Chat, new UserControl() },
                             { AppletId.Mail, new UserControl() },
                             { AppletId.Tools, new UserControl() },
+                            { AppletId.BrailleDisplayMode, new UserControl() },
                         },
                         HomeScreenList = new ListBox(),
                         StatusRegion = new Border(),
@@ -111,6 +112,7 @@ public class CompositionRootTests
                     Chat = new MainWindowChatInputs { ScreenView = new ChatScreenView() },
                     Mail = new MainWindowMailInputs { ScreenView = new MailScreenView() },
                     Tools = new MainWindowToolsInputs { ScreenView = new ToolsScreenView() },
+                    Braille = new MainWindowBrailleInputs { ScreenView = new BrailleScreenView() },
                 };
 
                 var ex = Record.Exception(() => MainWindowCompositionRoot.Create(inputs));
