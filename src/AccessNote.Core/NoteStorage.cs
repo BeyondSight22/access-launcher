@@ -79,11 +79,14 @@ public sealed class NoteStorage : INoteStorage
         foreach (var folderName in new[]
                  {
                      "Access Notes", "Access Documents",
-                     "Access Calendar", "Access Launcher Recordings"
+                     "Calendar data", "Recordings"
                  })
         {
             LocalDocuments.MigrateFolder(folderName);
         }
+
+        LocalDocuments.RenameFolder("Access Calendar", "Calendar data");
+        LocalDocuments.RenameFolder("Access Launcher Recordings", "Recordings");
         MigrateFromDatabaseIfNeeded();
 
         var notes = new List<NoteDocument>();

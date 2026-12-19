@@ -12,7 +12,7 @@ namespace AccessNote;
 // Voice Recorder v1.
 // R starts and stops recording. Space or Enter plays or stops the
 // selected recording. Delete twice deletes. F5 refreshes.
-// Recordings are WAV files in Documents, Access Launcher Recordings.
+// Recordings are WAV files in Documents, BrailleMER files, Recordings.
 internal sealed class VoiceRecorderModule
 {
     private readonly ObservableCollection<string> _displayItems = new();
@@ -35,7 +35,7 @@ internal sealed class VoiceRecorderModule
     public VoiceRecorderModule()
         : this(Path.Combine(
             LocalDocuments.Folder,
-            "Access Launcher Recordings"))
+            "Recordings"))
     {
     }
 

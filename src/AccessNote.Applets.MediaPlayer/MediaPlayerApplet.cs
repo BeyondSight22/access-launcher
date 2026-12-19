@@ -30,7 +30,7 @@ internal sealed class MediaPlayerApplet : IApplet
         id: AppletId.MediaPlayer,
         label: "Media Player",
         screenHintText: "Media Player.",
-        helpText: "Media Player. Tracks come from your Music folder and Access Launcher Recordings. Enter or Space plays or pauses, N next, P previous, S stop, Left and Right seek 10 seconds, Plus and Minus volume, M mute, T track info, O open a file, F5 refresh playlist, Escape returns to the main menu.",
+        helpText: "Media Player. Tracks come from your Music folder and your Recordings folder. Enter or Space plays or pauses, N next, P previous, S stop, Left and Right seek 10 seconds, Plus and Minus volume, M mute, T track info, O open a file, F5 refresh playlist, Escape returns to the home screen.",
         category: AppletCategory.TopLevel);
 
     public void Enter()

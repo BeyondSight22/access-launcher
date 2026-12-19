@@ -12,7 +12,7 @@ using NAudio.Wave;
 namespace AccessNote;
 
 // Media Player, rewritten for Kenneth: plays audio from the
-// Music folder and Access Launcher Recordings, plus files opened
+// Music folder and Recordings, plus files opened
 // with O. Everything is announced.
 internal sealed class MediaPlayerModule
 {
@@ -138,7 +138,7 @@ internal sealed class MediaPlayerModule
         var music = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
         var recordings = Path.Combine(
             LocalDocuments.Folder,
-            "Access Launcher Recordings");
+            "Recordings");
         foreach (var folder in new[] { music, recordings })
         {
             if (!Directory.Exists(folder))

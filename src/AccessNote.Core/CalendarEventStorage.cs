@@ -30,7 +30,7 @@ public sealed class CalendarEventStorage : ICalendarEventStorage
     public static string GetDefaultCalendarFolder()
     {
         var documents = LocalDocuments.Folder;
-        return Path.Combine(documents, "Access Calendar");
+        return Path.Combine(documents, "Calendar data");
     }
 
     public IReadOnlyList<CalendarEvent> GetEventsForDate(DateTime date) =>
