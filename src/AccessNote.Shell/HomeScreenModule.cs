@@ -49,7 +49,7 @@ internal sealed class HomeScreenModule
             // reader (and by voice guidance); announcing it here
             // too made every item read twice.
             _announce(_menuMode()
-                ? "Main menu. Press a letter to open an item."
+                ? "Home screen. Press a letter to open an item."
                 : "Home screen.");
         }
     }
@@ -225,6 +225,6 @@ internal sealed class HomeScreenModule
         }
 
         SetSelection(rootIndex, shouldAnnounce: false);
-        _announce(_menuMode() ? "Main menu." : "Home screen.");
+        _announce("Home screen.");
     }
 }

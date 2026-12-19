@@ -24,12 +24,12 @@ internal static class InputFeatureFactory
             showContextMenu: () =>
             {
                 var appletId = screenRouter.ActiveAppletId;
-                var appletName = appletId.HasValue ? FriendlyName(appletId.Value) : "Main Menu";
+                var appletName = appletId.HasValue ? FriendlyName(appletId.Value) : "Home Screen";
                 var helpText = navigationController.GetHelpText();
 
                 // Every applet gets a context menu (Shift+F10 or
                 // the Applications key) with its own actions,
-                // plus Help, Settings, Back to Main Menu, Exit.
+                // plus Help, Settings, Back to Home Screen, Exit.
                 var actions = AppletActions(appletId);
                 var menuItems = actions.Select(action => action.Label).ToList();
                 menuItems.Add("Help");
@@ -38,7 +38,7 @@ internal static class InputFeatureFactory
                     menuItems.Add("Settings");
                 }
 
-                menuItems.Add("Back to Main Menu");
+                menuItems.Add("Back to Home Screen");
                 menuItems.Add("Power and Exit");
 
                 var selected = dialogService.ShowContextMenuDialog(appletName, menuItems, cmd => { });
@@ -60,7 +60,7 @@ internal static class InputFeatureFactory
                     case "Help":
                         statusAnnouncer.Announce(helpText);
                         break;
-                    case "Back to Main Menu":
+                    case "Back to Home Screen":
                         navigationController.ShowHomeScreen(0, shouldAnnounce: true);
                         break;
                     case "Power and Exit":
