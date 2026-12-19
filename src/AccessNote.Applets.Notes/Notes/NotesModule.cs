@@ -130,8 +130,8 @@ internal sealed class NotesModule
                 {
                     _focus.FocusNotesList();
                     _announce(
-                        "Editor. Arrow through your documents, Enter or E to edit, " +
-                        "N new document, D delete, R rename, S search. Escape for the home screen.");
+                        "Editor. Arrow through your files, Enter or E to edit, " +
+                        "N new file, D delete, R rename, S search. Escape for the home screen.");
                 },
                 DispatcherPriority.Input);
             return;

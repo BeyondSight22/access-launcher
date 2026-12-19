@@ -30,7 +30,7 @@ internal sealed class NotesApplet : IApplet
         id: AppletId.Notes,
         label: "Editor",
         screenHintText: "Editor.",
-        helpText: "Editor. Documents are plain text .txt files in Documents, BrailleMER files, Editor. Control N new document, Control S save, F2 rename, Delete deletes, Control F search, F6 cycle focus, Escape to return to the home screen. Spell check is in the Word Processor, under Tools.",
+        helpText: "Editor. Files are plain text .txt files in Documents, BrailleMER files, Editor. Control N new file, Control S save, F2 rename, Delete deletes, Control F search, F6 cycle focus, Escape to return to the home screen. Spell check is in the Word Processor, under Tools.",
         startScreenOption: StartScreenOption.Notes);
 
     public void Enter()
