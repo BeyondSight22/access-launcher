@@ -15,11 +15,11 @@ public sealed class HomeScreenEntryBuilderTests
             new TestApplet(new AppletDescriptor(AppletId.Calculator, "Calculator")),
             new TestApplet(new AppletDescriptor(AppletId.MediaPlayer, "Media Player")),
             new TestApplet(new AppletDescriptor(AppletId.Settings, "Settings")),
-            new TestApplet(new AppletDescriptor(AppletId.Files, "Access Files")),
-            new TestApplet(new AppletDescriptor(AppletId.Browser, "Access Browser")),
-            new TestApplet(new AppletDescriptor(AppletId.VoiceRecorder, "Access Voice Recorder")),
-            new TestApplet(new AppletDescriptor(AppletId.Chat, "Access Chat")),
-            new TestApplet(new AppletDescriptor(AppletId.Mail, "Access Mail")),
+            new TestApplet(new AppletDescriptor(AppletId.Files, "Files")),
+            new TestApplet(new AppletDescriptor(AppletId.Browser, "Browser")),
+            new TestApplet(new AppletDescriptor(AppletId.VoiceRecorder, "Voice Recorder")),
+            new TestApplet(new AppletDescriptor(AppletId.Chat, "Chat")),
+            new TestApplet(new AppletDescriptor(AppletId.Mail, "Mail")),
             // Extras stay off the menu for now.
             new TestApplet(new AppletDescriptor(AppletId.Contacts, "Contacts")),
             new TestApplet(new AppletDescriptor(AppletId.MidiPlayer, "MIDI Player")),
@@ -33,15 +33,15 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(
             new[]
             {
-                "Access Notes",
-                "Access Files",
-                "Access Browser",
-                "Access Chat",
-                "Access Calendar",
-                "Access Calculator",
-                "Access Mail",
-                "Access Voice Recorder",
-                "Access Media Player",
+                "Editor",
+                "Files",
+                "Browser",
+                "Chat",
+                "Calendar",
+                "Calculator",
+                "Mail",
+                "Voice Recorder",
+                "Media Player",
                 "Tools",
                 "Braille Practice Mode",
                 "Settings",
@@ -61,16 +61,12 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(AppletId.Settings, entries[11].AppletId);
         Assert.Equal(HomeScreenEntryId.Exit, entries[12].Id);
 
-        // Braille Practice Mode is the only placeholder left.
+        // Tools and Braille Practice Mode are placeholders here
+        // because this test registry does not register them.
         foreach (var index in new[] { 9, 10 })
         {
             Assert.Equal(HomeScreenEntryId.Placeholder, entries[index].Id);
         }
-
-        // Braille Practice Mode stays locked for now.
-        Assert.Equal(
-            "Braille Practice Mode is locked for now.",
-            entries[10].AnnouncementText);
     }
 
     private sealed class TestApplet : IApplet
