@@ -32,7 +32,7 @@
                Background="{DynamicResource ThemeEditorBackground}"
                BorderBrush="{DynamicResource ThemeStatusBorder}"
                BorderThickness="1" Padding="8" Margin="0,0,0,8"
-               AutomationProperties.Name="Braille practice area. Press NVDA plus 0 to turn braille input on or off, then type with the braille keys." />
+               AutomationProperties.Name="Braille practice area. Press NVDA plus Alt plus B with the Access Launcher Braille Input add-on, or NVDA plus 0 with PC Keyboard Braille Input, then type with the braille keys." />
       <ListBox x:Name="GuideList" Grid.Row="3" FontSize="20" Height="180"
                Foreground="{DynamicResource ThemeForeground}"
                Background="{DynamicResource ThemeMenuBackground}"

@@ -20,7 +20,7 @@ internal sealed class BrailleModule
 
     private static readonly string[] Guide =
     [
-        "Press NVDA plus 0 to turn braille input on or off.",
+        "Press NVDA plus Alt plus B with the Access Launcher Braille Input add-on, or NVDA plus 0 with PC Keyboard Braille Input.",
         "Two hands: F D S are dots 1 2 3. J K L are dots 4 5 6.",
         "A and semicolon are dots 7 and 8.",
         "The row above also works: R E W and U I O, with Q and P for dots 7 and 8.",
@@ -41,7 +41,7 @@ internal sealed class BrailleModule
         _announce = announce;
         _guideList.ItemsSource = Guide;
         _guideList.SelectedIndex = 0;
-        SetStatus("Braille Display Mode. Press NVDA plus 0 to turn braille input on, " +
+        SetStatus("Braille Display Mode. Press NVDA plus Alt plus B to turn braille input on with the Access Launcher add-on, " +
                   "then type in the practice area. F D S and J K L are dots 1 to 6.");
         FocusPractice();
     }
