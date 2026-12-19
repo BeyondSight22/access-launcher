@@ -11,7 +11,10 @@ using MimeKit;
 namespace AccessNote;
 
 internal sealed record MailMessageSummary(
-    UniqueId Id, string From, string Subject, string Date, bool Seen);
+    UniqueId Id, string From, string Subject, string Date, bool Seen,
+    bool HasAttachments);
+
+internal sealed record MailAttachmentInfo(string FileName, long Size);
 
 internal sealed record MailFolderInfo(string Name, string FullName);
 
@@ -81,7 +84,7 @@ internal sealed class MailService
         var summaries = await _folder.FetchAsync(
             start, total - 1,
             MessageSummaryItems.UniqueId | MessageSummaryItems.Envelope |
-            MessageSummaryItems.Flags);
+            MessageSummaryItems.Flags | MessageSummaryItems.BodyStructure);
         return summaries
             .OrderByDescending(s => s.Envelope?.Date ?? DateTimeOffset.MinValue)
             .Select(s => new MailMessageSummary(
@@ -91,11 +94,20 @@ internal sealed class MailService
                 string.IsNullOrWhiteSpace(s.Envelope?.Subject) ? "(no subject)" : s.Envelope.Subject,
                 (s.Envelope?.Date ?? DateTimeOffset.MinValue).LocalDateTime
                     .ToString("MMM d, h:mm tt"),
-                s.Flags?.HasFlag(MessageFlags.Seen) ?? false))
+                s.Flags?.HasFlag(MessageFlags.Seen) ?? false,
+                HasAttachment(s.Body)))
             .ToList();
     }
 
-    public async Task<(string From, string Subject, string Body)> ReadMessageAsync(UniqueId id)
+    private static bool HasAttachment(BodyPart? part) => part switch
+    {
+        BodyPartMultipart multipart => multipart.BodyParts.Any(HasAttachment),
+        BodyPartBasic basic => basic.IsAttachment,
+        _ => false
+    };
+
+    public async Task<(string From, string Subject, string Body,
+        List<MailAttachmentInfo> Attachments)> ReadMessageAsync(UniqueId id)
     {
         var client = await ConnectAsync();
         if (_folder is null || !_folder.IsOpen)
@@ -112,10 +124,57 @@ internal sealed class MailService
             body = StripHtml(message.HtmlBody ?? "");
         }
 
+        var attachments = message.Attachments
+            .OfType<MimePart>()
+            .Select(part => new MailAttachmentInfo(
+                part.FileName ?? "attachment",
+                part.Content?.Stream?.Length ?? 0))
+            .ToList();
         return (
             message.From.FirstOrDefault()?.ToString() ?? "Unknown sender",
             message.Subject ?? "(no subject)",
-            string.IsNullOrWhiteSpace(body) ? "(empty message)" : body.Trim());
+            string.IsNullOrWhiteSpace(body) ? "(empty message)" : body.Trim(),
+            attachments);
+    }
+
+    // Saves every attachment of a message into a folder,
+    // returning the saved file names. Existing files are kept
+    // by numbering the new copy.
+    public async Task<List<string>> SaveAttachmentsAsync(UniqueId id, string folder)
+    {
+        var client = await ConnectAsync();
+        if (_folder is null || !_folder.IsOpen)
+        {
+            _folder = client.Inbox;
+            await _folder.OpenAsync(FolderAccess.ReadWrite);
+        }
+
+        var message = await _folder.GetMessageAsync(id);
+        System.IO.Directory.CreateDirectory(folder);
+        var saved = new List<string>();
+        foreach (var part in message.Attachments.OfType<MimePart>())
+        {
+            var name = System.IO.Path.GetFileName(part.FileName ?? "attachment");
+            var path = System.IO.Path.Combine(folder, name);
+            var stem = System.IO.Path.GetFileNameWithoutExtension(name);
+            var ext = System.IO.Path.GetExtension(name);
+            var counter = 2;
+            while (System.IO.File.Exists(path))
+            {
+                path = System.IO.Path.Combine(folder, $"{stem} ({counter}){ext}");
+                counter++;
+            }
+
+            await using var stream = System.IO.File.Create(path);
+            if (part.Content is not null)
+            {
+                await part.Content.DecodeToAsync(stream);
+            }
+
+            saved.Add(System.IO.Path.GetFileName(path));
+        }
+
+        return saved;
     }
 
     public async Task DeleteMessageAsync(UniqueId id)
@@ -129,7 +188,8 @@ internal sealed class MailService
         await _folder.ExpungeAsync();
     }
 
-    public async Task SendAsync(string to, string subject, string body)
+    public async Task SendAsync(string to, string subject, string body,
+        IReadOnlyList<string>? attachmentPaths = null)
     {
         var message = new MimeMessage();
         message.From.Add(MailboxAddress.Parse(_account.Email));
@@ -139,7 +199,16 @@ internal sealed class MailService
         }
 
         message.Subject = subject;
-        message.Body = new TextPart("plain") { Text = body };
+        var builder = new BodyBuilder { TextBody = body };
+        if (attachmentPaths is not null)
+        {
+            foreach (var path in attachmentPaths)
+            {
+                builder.Attachments.Add(path);
+            }
+        }
+
+        message.Body = builder.ToMessageBody();
 
         using var smtp = new SmtpClient();
         await smtp.ConnectAsync(_account.SmtpHost, _account.SmtpPort,

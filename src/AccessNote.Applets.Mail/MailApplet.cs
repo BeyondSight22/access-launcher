@@ -30,7 +30,7 @@ internal sealed class MailApplet : IApplet
         id: AppletId.Mail,
         label: "Mail",
         screenHintText: "Mail.",
-        helpText: "Mail, a real mail client. F6 cycles folders, messages, and message text. Enter on a folder loads it, Enter on a message reads it. Control N compose, Control R reply, Delete twice deletes, F5 refresh. In Classic mode: C compose, R reply, D delete, F refresh, S account setup. Escape returns to the main menu.");
+        helpText: "Mail, a real mail client. F6 cycles folders, messages, and message text. Enter on a folder loads it, Enter on a message reads it. Control N compose, Control R reply, Control A save attachments, Delete twice deletes, F5 refresh. In Classic mode: C compose, R reply, A save attachments, D delete, F refresh, S account setup. In the compose window, Control A attaches files. Escape returns to the main menu.");
 
     public void Enter()
     {

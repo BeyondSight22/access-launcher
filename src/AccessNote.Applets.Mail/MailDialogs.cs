@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -85,6 +88,8 @@ internal sealed class MailComposeDialog : Window
     public string To => _toBox.Text;
     public string Subject => _subjectBox.Text;
     public string Body => _bodyBox.Text;
+    public List<string> AttachmentPaths { get; } = new();
+    private readonly TextBlock _attachmentsText;
 
     public MailComposeDialog(string to, string subject, string body)
     {
@@ -109,6 +114,25 @@ internal sealed class MailComposeDialog : Window
         };
         AutomationProperties.SetName(_bodyBox, "Message");
         panel.Children.Add(_bodyBox);
+        _attachmentsText = new TextBlock
+        {
+            Text = "No attachments. Press Control A or the Attach files button to add files.",
+            TextWrapping = TextWrapping.Wrap,
+            FontSize = 15,
+            Margin = new Thickness(0, 0, 0, 8)
+        };
+        AutomationProperties.SetName(_attachmentsText, "Attachments");
+        AutomationProperties.SetLiveSetting(_attachmentsText, AutomationLiveSetting.Assertive);
+        panel.Children.Add(_attachmentsText);
+        var attach = new Button
+        {
+            Content = "Attach files",
+            FontSize = 18,
+            Padding = new Thickness(12, 6, 12, 6),
+            Margin = new Thickness(0, 0, 0, 8)
+        };
+        attach.Click += (_, _) => PickAttachments();
+        panel.Children.Add(attach);
         var send = new Button { Content = "Send", FontSize = 18, Padding = new Thickness(12, 6, 12, 6) };
         send.Click += (_, _) => { DialogResult = true; Close(); };
         panel.Children.Add(send);
@@ -131,12 +155,45 @@ internal sealed class MailComposeDialog : Window
                 DialogResult = false;
                 Close();
             }
+            else if (e.Key == Key.A && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+            {
+                PickAttachments();
+                e.Handled = true;
+            }
             else if (e.Key == Key.S && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
             {
                 DialogResult = true;
                 Close();
             }
         };
+    }
+
+    private void PickAttachments()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Attach files",
+            Multiselect = true,
+            Filter = "All files (*.*)|*.*"
+        };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        foreach (var file in dialog.FileNames)
+        {
+            if (!AttachmentPaths.Contains(file))
+            {
+                AttachmentPaths.Add(file);
+            }
+        }
+
+        _attachmentsText.Text = AttachmentPaths.Count == 0
+            ? "No attachments."
+            : $"Attachments: {string.Join(", ", AttachmentPaths.Select(Path.GetFileName))}";
+        AutomationProperties.SetName(_attachmentsText, _attachmentsText.Text);
+        _bodyBox.Focus();
     }
 
     private static TextBox AddField(StackPanel panel, string label, string value)

@@ -115,7 +115,7 @@ internal sealed class MailModule
             // In view mode, plain typing does nothing, except
             // Classic action letters still work.
             var classicAction = _menuMode() &&
-                key is Key.R or Key.C or Key.F or Key.S;
+                key is Key.R or Key.C or Key.F or Key.S or Key.A;
             if (!classicAction &&
                 (key >= Key.A && key <= Key.Z || key == Key.Space ||
                  key == Key.Back || key == Key.Delete))
@@ -170,6 +170,13 @@ internal sealed class MailModule
         if (classic && key == Key.S)
         {
             SetupAccount();
+            return true;
+        }
+
+        if ((modifiers.HasFlag(ModifierKeys.Control) && key == Key.A) ||
+            (classic && key == Key.A))
+        {
+            _ = SaveAttachmentsAsync();
             return true;
         }
 
@@ -260,7 +267,7 @@ internal sealed class MailModule
             if (_messagesList is not null)
             {
                 _messagesList.ItemsSource = _messages
-                    .Select(m => $"{(m.Seen ? "" : "Unread. ")}{m.From}. {m.Subject}. {m.Date}")
+                    .Select(m => $"{(m.Seen ? "" : "Unread. ")}{m.From}. {m.Subject}. {m.Date}{(m.HasAttachments ? ". Has attachments" : "")}")
                     .ToList();
                 _messagesList.SelectedIndex = _messages.Count > 0 ? 0 : -1;
                 _messagesList.Focus();
@@ -268,8 +275,8 @@ internal sealed class MailModule
 
             var unread = _messages.Count(m => !m.Seen);
             var prompt = _menuMode()
-                ? " C compose, R reply, D delete, F refresh, Enter read, F6 folders and message text."
-                : " Control N compose, Control R reply, Delete deletes, F5 refresh, Enter read.";
+                ? " C compose, R reply, A save attachments, D delete, F refresh, Enter read, F6 folders and message text."
+                : " Control N compose, Control R reply, Control A save attachments, Delete deletes, F5 refresh, Enter read.";
             SetStatus($"{folder.Name}. {_messages.Count} messages, {unread} unread.");
             _announce($"{folder.Name}. {_messages.Count} messages, {unread} unread.{prompt}");
         }
@@ -300,17 +307,23 @@ internal sealed class MailModule
         _busy = true;
         try
         {
-            var (from, subject, body) = await _service.ReadMessageAsync(_messages[index].Id);
+            var (from, subject, body, attachments) = await _service.ReadMessageAsync(_messages[index].Id);
             _viewMode = true;
             if (_bodyBox is not null)
             {
-                _bodyBox.Text = $"From: {from}\r\nSubject: {subject}\r\n\r\n{body}";
+                var attachmentLine = attachments.Count == 0
+                    ? ""
+                    : $"\r\nAttachments: {string.Join(", ", attachments.Select(a => a.FileName))}. Press Control A, or A in Classic mode, to save them.";
+                _bodyBox.Text = $"From: {from}\r\nSubject: {subject}{attachmentLine}\r\n\r\n{body}";
                 _bodyBox.Focus();
                 _bodyBox.CaretIndex = 0;
                 _bodyBox.ScrollToHome();
             }
 
-            _announce($"Message from {from}. Subject: {subject}. Message text focused. " +
+            var attachmentNote = attachments.Count == 0
+                ? ""
+                : $" {attachments.Count} attachment{(attachments.Count == 1 ? "" : "s")}: {string.Join(", ", attachments.Select(a => a.FileName))}. Control A saves them.";
+            _announce($"Message from {from}. Subject: {subject}.{attachmentNote} Message text focused. " +
                       "View mode: use the arrow keys to read it line by line, Control V for edit mode, F6 back to messages.");
         }
         catch (Exception ex)
@@ -383,10 +396,11 @@ internal sealed class MailModule
             return;
         }
 
-        _ = SendAsync(dialog.To, dialog.Subject, dialog.Body);
+        _ = SendAsync(dialog.To, dialog.Subject, dialog.Body, dialog.AttachmentPaths);
     }
 
-    private async System.Threading.Tasks.Task SendAsync(string to, string subject, string body)
+    private async System.Threading.Tasks.Task SendAsync(string to, string subject, string body,
+        List<string>? attachmentPaths = null)
     {
         if (_service is null)
         {
@@ -396,7 +410,7 @@ internal sealed class MailModule
         SetStatus($"Sending to {to}...");
         try
         {
-            await _service.SendAsync(to, subject, body);
+            await _service.SendAsync(to, subject, body, attachmentPaths);
             SetStatus($"Message sent to {to}.");
             _announce($"Message sent to {to}.");
         }
@@ -407,6 +421,46 @@ internal sealed class MailModule
         }
 
         _messagesList?.Focus();
+    }
+
+    private async System.Threading.Tasks.Task SaveAttachmentsAsync()
+    {
+        if (_service is null || _busy)
+        {
+            return;
+        }
+
+        var index = _messagesList?.SelectedIndex ?? -1;
+        if (index < 0 || index >= _messages.Count)
+        {
+            _announce("Select a message first, then save its attachments.");
+            return;
+        }
+
+        if (!_messages[index].HasAttachments)
+        {
+            _announce("That message has no attachments.");
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var folder = System.IO.Path.Combine(
+                LocalDocuments.Folder, "Mail Attachments");
+            var saved = await _service.SaveAttachmentsAsync(_messages[index].Id, folder);
+            _announce(saved.Count == 0
+                ? "No attachments were saved."
+                : $"Saved {saved.Count} attachment{(saved.Count == 1 ? "" : "s")} to Documents, BrailleMER files, Mail Attachments: {string.Join(", ", saved)}");
+        }
+        catch (Exception ex)
+        {
+            _announce($"Could not save attachments. {ex.Message}");
+        }
+        finally
+        {
+            _busy = false;
+        }
     }
 
     private void SetupAccount()
