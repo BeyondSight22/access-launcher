@@ -68,6 +68,13 @@ public sealed class AppSettings
     // Media Player volume when it opens, percent.
     public int MediaStartingVolume { get; set; } = 100;
 
+    // Voice Recorder: "Standard" 44.1 kHz or "Voice" 16 kHz
+    // (smaller files), play the recording back when it stops,
+    // and confirm before deleting a recording.
+    public string RecorderQuality { get; set; } = "Standard";
+    public bool RecorderPlayAfter { get; set; }
+    public bool RecorderConfirmDelete { get; set; } = true;
+
     // Classic was first called Menu mode; accept the old saved
     // value so nobody's setting is lost in the rename.
     public bool IsClassicMode =>
@@ -93,7 +100,10 @@ public sealed class AppSettings
             InterfaceMode = InterfaceMode,
             UpdateCheckInterval = UpdateCheckInterval,
             FileListLabels = FileListLabels,
-            MediaStartingVolume = MediaStartingVolume
+            MediaStartingVolume = MediaStartingVolume,
+            RecorderQuality = RecorderQuality,
+            RecorderPlayAfter = RecorderPlayAfter,
+            RecorderConfirmDelete = RecorderConfirmDelete
         };
     }
 
@@ -116,6 +126,9 @@ public sealed class AppSettings
         UpdateCheckInterval = source.UpdateCheckInterval;
         FileListLabels = source.FileListLabels;
         MediaStartingVolume = source.MediaStartingVolume;
+        RecorderQuality = source.RecorderQuality;
+        RecorderPlayAfter = source.RecorderPlayAfter;
+        RecorderConfirmDelete = source.RecorderConfirmDelete;
     }
 
     public static AppSettings CreateDefault()
@@ -137,7 +150,10 @@ public sealed class AppSettings
             InterfaceMode = "Modern",
             UpdateCheckInterval = "Daily",
             FileListLabels = "Every item",
-            MediaStartingVolume = 100
+            MediaStartingVolume = 100,
+            RecorderQuality = "Standard",
+            RecorderPlayAfter = false,
+            RecorderConfirmDelete = true
         };
     }
 }

@@ -30,6 +30,9 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string UpdateCheckIntervalKey = "update_check_interval";
     private const string FileListLabelsKey = "file_list_labels";
     private const string MediaStartingVolumeKey = "media_starting_volume";
+    private const string RecorderQualityKey = "recorder_quality";
+    private const string RecorderPlayAfterKey = "recorder_play_after";
+    private const string RecorderConfirmDeleteKey = "recorder_confirm_delete";
 
     private readonly string _databasePath;
 
@@ -156,6 +159,22 @@ public sealed class SettingsStorage : ISettingsStorage
             settings.MediaStartingVolume = Math.Clamp(mediaVolume, 0, 100);
         }
 
+        if (values.TryGetValue(RecorderQualityKey, out var recorderQuality) &&
+            !string.IsNullOrWhiteSpace(recorderQuality))
+        {
+            settings.RecorderQuality = recorderQuality;
+        }
+        if (values.TryGetValue(RecorderPlayAfterKey, out var recorderPlayAfter) &&
+            bool.TryParse(recorderPlayAfter, out var playAfter))
+        {
+            settings.RecorderPlayAfter = playAfter;
+        }
+        if (values.TryGetValue(RecorderConfirmDeleteKey, out var recorderConfirm) &&
+            bool.TryParse(recorderConfirm, out var recorderConfirmValue))
+        {
+            settings.RecorderConfirmDelete = recorderConfirmValue;
+        }
+
         return settings;
     }
 
@@ -184,6 +203,9 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, UpdateCheckIntervalKey, settings.UpdateCheckInterval);
         UpsertSetting(connection, transaction, FileListLabelsKey, settings.FileListLabels);
         UpsertSetting(connection, transaction, MediaStartingVolumeKey, settings.MediaStartingVolume.ToString());
+        UpsertSetting(connection, transaction, RecorderQualityKey, settings.RecorderQuality);
+        UpsertSetting(connection, transaction, RecorderPlayAfterKey, settings.RecorderPlayAfter.ToString());
+        UpsertSetting(connection, transaction, RecorderConfirmDeleteKey, settings.RecorderConfirmDelete.ToString());
 
         transaction.Commit();
     }

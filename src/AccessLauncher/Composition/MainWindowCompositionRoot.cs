@@ -76,7 +76,10 @@ internal static class MainWindowCompositionRoot
                 fileListLabels: () => core.SettingsSession.Current.FileListLabels,
                 setFileListLabels: value => core.SettingsSession.UpdateAndSave(s => s.FileListLabels = value)),
             new BrowserAppletRegistration(screenView: inputs.Browser.ScreenView, menuMode: () => core.SettingsSession.Current.IsClassicMode),
-            new VoiceRecorderAppletRegistration(screenView: inputs.VoiceRecorder.ScreenView),
+            new VoiceRecorderAppletRegistration(
+                screenView: inputs.VoiceRecorder.ScreenView,
+                getSettings: () => core.SettingsSession.Current,
+                updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
             new ChatAppletRegistration(screenView: inputs.Chat.ScreenView, menuMode: () => core.SettingsSession.Current.IsClassicMode),
             new MailAppletRegistration(screenView: inputs.Mail.ScreenView, menuMode: () => core.SettingsSession.Current.IsClassicMode),
             new ToolsAppletRegistration(

@@ -73,7 +73,10 @@ internal static class SettingsOptionCatalog
                string.Equals(left.InterfaceMode, right.InterfaceMode, StringComparison.Ordinal) &&
                string.Equals(left.UpdateCheckInterval, right.UpdateCheckInterval, StringComparison.Ordinal) &&
                string.Equals(left.FileListLabels, right.FileListLabels, StringComparison.Ordinal) &&
-               left.MediaStartingVolume == right.MediaStartingVolume;
+               left.MediaStartingVolume == right.MediaStartingVolume &&
+               string.Equals(left.RecorderQuality, right.RecorderQuality, StringComparison.Ordinal) &&
+               left.RecorderPlayAfter == right.RecorderPlayAfter &&
+               left.RecorderConfirmDelete == right.RecorderConfirmDelete;
     }
 
     private static IEnumerable<SettingsOptionEntry> GetControlPanelAppOptions(AppSettings draft, IReadOnlyList<string> themeNames)

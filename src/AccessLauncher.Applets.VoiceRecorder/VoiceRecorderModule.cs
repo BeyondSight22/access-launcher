@@ -10,8 +10,9 @@ using NAudio.Wave;
 namespace AccessLauncher;
 
 // Voice Recorder v1.
-// R starts and stops recording. Space or Enter plays or stops the
-// selected recording. Delete twice deletes. F5 refreshes.
+// R starts and stops recording. Space, Enter, or P plays or stops
+// the selected recording. O opens Voice Recorder Settings
+// (Control comma too). Delete deletes. F5 refreshes.
 // Recordings are WAV files in Documents, BrailleMER files, Recordings.
 internal sealed class VoiceRecorderModule
 {
@@ -32,16 +33,26 @@ internal sealed class VoiceRecorderModule
     private AudioFileReader? _reader;
     private string? _pendingDeletePath;
 
-    public VoiceRecorderModule()
+    private readonly Func<AppSettings>? _getSettings;
+    private readonly Action<Action<AppSettings>>? _updateSettings;
+
+    public VoiceRecorderModule(
+        Func<AppSettings>? getSettings = null,
+        Action<Action<AppSettings>>? updateSettings = null)
         : this(Path.Combine(
             LocalDocuments.Folder,
-            "Recordings"))
+            "Recordings"), getSettings, updateSettings)
     {
     }
 
-    internal VoiceRecorderModule(string recordingsFolder)
+    internal VoiceRecorderModule(
+        string recordingsFolder,
+        Func<AppSettings>? getSettings = null,
+        Action<Action<AppSettings>>? updateSettings = null)
     {
         _recordingsFolder = recordingsFolder;
+        _getSettings = getSettings;
+        _updateSettings = updateSettings;
     }
 
     public bool IsRecording => _waveIn != null;
@@ -80,6 +91,13 @@ internal sealed class VoiceRecorderModule
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
+        if ((key == Key.OemComma && modifiers.HasFlag(ModifierKeys.Control)) ||
+            (key == Key.O && modifiers == ModifierKeys.None))
+        {
+            ShowRecorderSettings();
+            return true;
+        }
+
         if (key == Key.R && modifiers == ModifierKeys.None)
         {
             if (IsRecording)
@@ -146,7 +164,8 @@ internal sealed class VoiceRecorderModule
 
             _waveIn = new WaveInEvent
             {
-                WaveFormat = new WaveFormat(44100, 16, 1)
+                WaveFormat = new WaveFormat(
+                    _getSettings?.Invoke().RecorderQuality == "Voice" ? 16000 : 44100, 16, 1)
             };
             _writer = new WaveFileWriter(_currentRecordingPath, _waveIn.WaveFormat);
             _waveIn.DataAvailable += OnDataAvailable;
@@ -189,6 +208,10 @@ internal sealed class VoiceRecorderModule
             _announce?.Invoke(VoiceRecorderAnnouncementText.RecordingSaved(
                 Path.GetFileName(path),
                 duration));
+            if (_getSettings?.Invoke().RecorderPlayAfter == true)
+            {
+                TogglePlayback();
+            }
         }
     }
 
@@ -284,7 +307,8 @@ internal sealed class VoiceRecorderModule
         }
 
         var path = _recordingPaths[index];
-        if (!string.Equals(_pendingDeletePath, path, StringComparison.OrdinalIgnoreCase))
+        if ((_getSettings?.Invoke().RecorderConfirmDelete ?? true) &&
+            !string.Equals(_pendingDeletePath, path, StringComparison.OrdinalIgnoreCase))
         {
             _pendingDeletePath = path;
             _announce?.Invoke(VoiceRecorderAnnouncementText.ConfirmDelete(Path.GetFileName(path)));
@@ -354,5 +378,42 @@ internal sealed class VoiceRecorderModule
         {
             _statusText.Text = status;
         }
+    }
+
+    private void ShowRecorderSettings()
+    {
+        if (_getSettings == null || _updateSettings == null || _announce == null)
+        {
+            return;
+        }
+
+        AppletSettingsDialog.Show(
+            "Voice Recorder Settings",
+            new[]
+            {
+                new AppletSettingOption
+                {
+                    Label = "Recording quality",
+                    Choices = new[] { "Standard", "Voice" },
+                    GetValue = () => _getSettings().RecorderQuality,
+                    SetValue = value => _updateSettings(s => s.RecorderQuality = value)
+                },
+                new AppletSettingOption
+                {
+                    Label = "Play recording when it stops",
+                    Choices = new[] { "Off", "On" },
+                    GetValue = () => _getSettings().RecorderPlayAfter ? "On" : "Off",
+                    SetValue = value => _updateSettings(s => s.RecorderPlayAfter = value == "On")
+                },
+                new AppletSettingOption
+                {
+                    Label = "Confirm before deleting",
+                    Choices = new[] { "On", "Off" },
+                    GetValue = () => _getSettings().RecorderConfirmDelete ? "On" : "Off",
+                    SetValue = value => _updateSettings(s => s.RecorderConfirmDelete = value == "On")
+                }
+            },
+            _announce);
+        _recordingsList?.Focus();
     }
 }

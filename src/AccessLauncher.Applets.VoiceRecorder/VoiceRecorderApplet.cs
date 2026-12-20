@@ -30,7 +30,7 @@ internal sealed class VoiceRecorderApplet : IApplet
         id: AppletId.VoiceRecorder,
         label: "Voice Recorder",
         screenHintText: "Voice Recorder.",
-        helpText: "Voice Recorder. R starts and stops recording, Up and Down move through recordings, Space plays or stops the selected recording, Delete twice deletes it, F5 refreshes, Escape stops recording or playback, or returns to the main menu.");
+        helpText: "Voice Recorder. R starts and stops recording, Up and Down move through recordings, Space or P plays or stops the selected recording, O Voice Recorder Settings (Control comma too), Delete deletes it, F5 refreshes, Escape stops recording or playback, or returns to the main menu.");
 
     public void Enter()
     {
