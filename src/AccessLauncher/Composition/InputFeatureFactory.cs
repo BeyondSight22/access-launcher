@@ -161,7 +161,7 @@ internal static class InputFeatureFactory
                 new("Next track", Key.N, none),
                 new("Previous track", Key.P, none),
                 new("Stop", Key.S, none),
-                new("Open audio file", Key.O, none),
+                new("Play a file", Key.O, none),
                 new("Track information", Key.T, none)
             ],
             AppletId.Tools =>

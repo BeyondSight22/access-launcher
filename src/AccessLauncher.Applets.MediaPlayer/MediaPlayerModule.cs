@@ -322,7 +322,7 @@ internal sealed class MediaPlayerModule
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Open audio file",
+            Title = "Play a file",
             Filter = "Audio files|*.mp3;*.wav;*.wma;*.m4a;*.aac;*.flac;*.ogg|All files|*.*"
         };
         if (dialog.ShowDialog() == true)
