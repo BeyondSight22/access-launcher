@@ -82,6 +82,11 @@ public sealed class AppSettings
     public string BrowserStartPage { get; set; } = "Quick sites";
     public bool BrowserSaveHistory { get; set; } = true;
 
+    // Chat: show Ability Corner Network bridge items, and
+    // confirm before deleting a local conversation.
+    public bool ChatShowBridge { get; set; } = true;
+    public bool ChatConfirmDelete { get; set; } = true;
+
     // Classic was first called Menu mode; accept the old saved
     // value so nobody's setting is lost in the rename.
     public bool IsClassicMode =>
@@ -113,7 +118,9 @@ public sealed class AppSettings
             RecorderConfirmDelete = RecorderConfirmDelete,
             BrailleClearOnOpen = BrailleClearOnOpen,
             BrowserStartPage = BrowserStartPage,
-            BrowserSaveHistory = BrowserSaveHistory
+            BrowserSaveHistory = BrowserSaveHistory,
+            ChatShowBridge = ChatShowBridge,
+            ChatConfirmDelete = ChatConfirmDelete
         };
     }
 
@@ -142,6 +149,8 @@ public sealed class AppSettings
         BrailleClearOnOpen = source.BrailleClearOnOpen;
         BrowserStartPage = source.BrowserStartPage;
         BrowserSaveHistory = source.BrowserSaveHistory;
+        ChatShowBridge = source.ChatShowBridge;
+        ChatConfirmDelete = source.ChatConfirmDelete;
     }
 
     public static AppSettings CreateDefault()
@@ -169,7 +178,9 @@ public sealed class AppSettings
             RecorderConfirmDelete = true,
             BrailleClearOnOpen = false,
             BrowserStartPage = "Quick sites",
-            BrowserSaveHistory = true
+            BrowserSaveHistory = true,
+            ChatShowBridge = true,
+            ChatConfirmDelete = true
         };
     }
 }

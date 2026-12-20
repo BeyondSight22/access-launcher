@@ -30,7 +30,7 @@ internal sealed class ChatApplet : IApplet
         id: AppletId.Chat,
         label: "Chat",
         screenHintText: "Chat.",
-        helpText: "Chat. Enter on Open Ability Corner Network to go to Message Central in the Network app, signing in there; Access Launcher never handles your Network password. If the Network app is not installed, Enter on Download Ability Corner Network. Below the bridge are your local conversations: Enter opens one, arrows read messages in view mode, F6 cycles conversations, messages, and message box, Control N starts a local conversation, Delete twice removes one, Escape returns to the main menu.");
+        helpText: "Chat. Enter on Open Ability Corner Network to go to Message Central in the Network app, signing in there; Access Launcher never handles your Network password. If the Network app is not installed, Enter on Download Ability Corner Network. Below the bridge are your local conversations: Enter opens one, arrows read messages in view mode, F6 cycles conversations, messages, and message box, Control N starts a local conversation, Delete removes one, Control comma Chat Settings (Classic O), Escape returns to the main menu.");
 
     public void Enter()
     {

@@ -79,7 +79,9 @@ internal static class SettingsOptionCatalog
                left.RecorderConfirmDelete == right.RecorderConfirmDelete &&
                left.BrailleClearOnOpen == right.BrailleClearOnOpen &&
                string.Equals(left.BrowserStartPage, right.BrowserStartPage, StringComparison.Ordinal) &&
-               left.BrowserSaveHistory == right.BrowserSaveHistory;
+               left.BrowserSaveHistory == right.BrowserSaveHistory &&
+               left.ChatShowBridge == right.ChatShowBridge &&
+               left.ChatConfirmDelete == right.ChatConfirmDelete;
     }
 
     private static IEnumerable<SettingsOptionEntry> GetControlPanelAppOptions(AppSettings draft, IReadOnlyList<string> themeNames)

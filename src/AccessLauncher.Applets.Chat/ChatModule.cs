@@ -17,11 +17,21 @@ namespace AccessLauncher;
 internal sealed class ChatModule
 {
     private readonly Func<bool> _menuMode;
+    private readonly Func<AppSettings>? _getSettings;
+    private readonly Action<Action<AppSettings>>? _updateSettings;
 
-    public ChatModule(Func<bool>? menuMode = null)
+    public ChatModule(
+        Func<bool>? menuMode = null,
+        Func<AppSettings>? getSettings = null,
+        Action<Action<AppSettings>>? updateSettings = null)
     {
         _menuMode = menuMode ?? (() => false);
+        _getSettings = getSettings;
+        _updateSettings = updateSettings;
     }
+
+    private int BridgeCount =>
+        (_getSettings?.Invoke().ChatShowBridge ?? true) ? BridgeItems.Length : 0;
 
     private ListBox? _conversationsList;
     private TextBox? _messagesBox;
@@ -56,7 +66,9 @@ internal sealed class ChatModule
         LoadConversations();
         _conversationsList.Focus();
         var installed = NetworkBridge.IsInstalled();
-        SetStatus(installed
+        SetStatus(BridgeCount == 0
+            ? "Chat. Local conversations. Control N starts a new one."
+            : installed
             ? "Chat. Enter on Open Ability Corner Network to go to Message Central in the Network app. Local conversations are below it."
             : "Chat. Ability Corner Network is not installed yet. Enter on Download Ability Corner Network to get it, then open it from here. Local conversations are below.");
     }
@@ -69,6 +81,13 @@ internal sealed class ChatModule
     {
         var classic = _menuMode() && modifiers == ModifierKeys.None &&
                       _composeBox?.IsKeyboardFocused != true;
+
+        if ((key == Key.OemComma && modifiers.HasFlag(ModifierKeys.Control)) ||
+            (classic && key == Key.O && _conversationsList?.IsKeyboardFocusWithin == true))
+        {
+            ShowChatSettings();
+            return true;
+        }
 
         if (key == Key.F6)
         {
@@ -150,21 +169,21 @@ internal sealed class ChatModule
             .ToList();
         if (_conversationsList is not null)
         {
-            var display = BridgeItems.Concat(_conversations).ToList();
+            var display = BridgeItems.Take(BridgeCount).Concat(_conversations).ToList();
             _conversationsList.ItemsSource = display;
-            var index = select is null ? 0 : BridgeItems.Length + _conversations.IndexOf(select);
+            var index = select is null ? 0 : BridgeCount + _conversations.IndexOf(select);
             _conversationsList.SelectedIndex = Math.Max(0, index);
         }
     }
 
     private string? SelectedConversation()
     {
-        var index = (_conversationsList?.SelectedIndex ?? -1) - BridgeItems.Length;
+        var index = (_conversationsList?.SelectedIndex ?? -1) - BridgeCount;
         return index >= 0 && index < _conversations.Count ? _conversations[index] : null;
     }
 
     private int SelectedBridgeItem() =>
-        (_conversationsList?.SelectedIndex ?? -1) is var i && i >= 0 && i < BridgeItems.Length
+        (_conversationsList?.SelectedIndex ?? -1) is var i && i >= 0 && i < BridgeCount
             ? i
             : -1;
 
@@ -303,7 +322,7 @@ internal sealed class ChatModule
             return;
         }
 
-        if (!_confirmingDelete)
+        if ((_getSettings?.Invoke().ChatConfirmDelete ?? true) && !_confirmingDelete)
         {
             _confirmingDelete = true;
             SetStatus($"Press Delete again to delete the conversation {name} and all its messages.");
@@ -429,5 +448,36 @@ internal sealed class ChatModule
         }
 
         _announce(message);
+    }
+
+    private void ShowChatSettings()
+    {
+        if (_getSettings == null || _updateSettings == null)
+        {
+            return;
+        }
+
+        AppletSettingsDialog.Show(
+            "Chat Settings",
+            new[]
+            {
+                new AppletSettingOption
+                {
+                    Label = "Show Ability Corner Network bridge",
+                    Choices = new[] { "On", "Off" },
+                    GetValue = () => _getSettings().ChatShowBridge ? "On" : "Off",
+                    SetValue = value => _updateSettings(s => s.ChatShowBridge = value == "On")
+                },
+                new AppletSettingOption
+                {
+                    Label = "Confirm before deleting a conversation",
+                    Choices = new[] { "On", "Off" },
+                    GetValue = () => _getSettings().ChatConfirmDelete ? "On" : "Off",
+                    SetValue = value => _updateSettings(s => s.ChatConfirmDelete = value == "On")
+                }
+            },
+            _announce);
+        LoadConversations();
+        _conversationsList?.Focus();
     }
 }
