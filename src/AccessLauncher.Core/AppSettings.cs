@@ -75,6 +75,9 @@ public sealed class AppSettings
     public bool RecorderPlayAfter { get; set; }
     public bool RecorderConfirmDelete { get; set; } = true;
 
+    // Braille Practice Mode: clear the practice area on open.
+    public bool BrailleClearOnOpen { get; set; }
+
     // Classic was first called Menu mode; accept the old saved
     // value so nobody's setting is lost in the rename.
     public bool IsClassicMode =>
@@ -103,7 +106,8 @@ public sealed class AppSettings
             MediaStartingVolume = MediaStartingVolume,
             RecorderQuality = RecorderQuality,
             RecorderPlayAfter = RecorderPlayAfter,
-            RecorderConfirmDelete = RecorderConfirmDelete
+            RecorderConfirmDelete = RecorderConfirmDelete,
+            BrailleClearOnOpen = BrailleClearOnOpen
         };
     }
 
@@ -129,6 +133,7 @@ public sealed class AppSettings
         RecorderQuality = source.RecorderQuality;
         RecorderPlayAfter = source.RecorderPlayAfter;
         RecorderConfirmDelete = source.RecorderConfirmDelete;
+        BrailleClearOnOpen = source.BrailleClearOnOpen;
     }
 
     public static AppSettings CreateDefault()
@@ -153,7 +158,8 @@ public sealed class AppSettings
             MediaStartingVolume = 100,
             RecorderQuality = "Standard",
             RecorderPlayAfter = false,
-            RecorderConfirmDelete = true
+            RecorderConfirmDelete = true,
+            BrailleClearOnOpen = false
         };
     }
 }

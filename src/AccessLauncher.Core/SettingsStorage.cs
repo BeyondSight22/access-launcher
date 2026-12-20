@@ -33,6 +33,7 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string RecorderQualityKey = "recorder_quality";
     private const string RecorderPlayAfterKey = "recorder_play_after";
     private const string RecorderConfirmDeleteKey = "recorder_confirm_delete";
+    private const string BrailleClearOnOpenKey = "braille_clear_on_open";
 
     private readonly string _databasePath;
 
@@ -175,6 +176,12 @@ public sealed class SettingsStorage : ISettingsStorage
             settings.RecorderConfirmDelete = recorderConfirmValue;
         }
 
+        if (values.TryGetValue(BrailleClearOnOpenKey, out var brailleClear) &&
+            bool.TryParse(brailleClear, out var clearOnOpen))
+        {
+            settings.BrailleClearOnOpen = clearOnOpen;
+        }
+
         return settings;
     }
 
@@ -206,6 +213,7 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, RecorderQualityKey, settings.RecorderQuality);
         UpsertSetting(connection, transaction, RecorderPlayAfterKey, settings.RecorderPlayAfter.ToString());
         UpsertSetting(connection, transaction, RecorderConfirmDeleteKey, settings.RecorderConfirmDelete.ToString());
+        UpsertSetting(connection, transaction, BrailleClearOnOpenKey, settings.BrailleClearOnOpen.ToString());
 
         transaction.Commit();
     }

@@ -76,7 +76,8 @@ internal static class SettingsOptionCatalog
                left.MediaStartingVolume == right.MediaStartingVolume &&
                string.Equals(left.RecorderQuality, right.RecorderQuality, StringComparison.Ordinal) &&
                left.RecorderPlayAfter == right.RecorderPlayAfter &&
-               left.RecorderConfirmDelete == right.RecorderConfirmDelete;
+               left.RecorderConfirmDelete == right.RecorderConfirmDelete &&
+               left.BrailleClearOnOpen == right.BrailleClearOnOpen;
     }
 
     private static IEnumerable<SettingsOptionEntry> GetControlPanelAppOptions(AppSettings draft, IReadOnlyList<string> themeNames)
