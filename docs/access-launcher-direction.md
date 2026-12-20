@@ -162,3 +162,20 @@ check (may need a separate spell-check module if not built in).
   Access Launcher." now announced after a 1.2 second delay so
   NVDA finishes the window/focus announcement first; Kenneth
   reported no greeting in v0.6.0.
+
+## Roadmap notes (2026-12-19)
+
+- Every applet has its own settings (Control comma in Modern, O
+  for options in Classic from list screens). Settings on the home
+  screen stays device-wide.
+- Tools: Kenneth is planning to add more tools in the future.
+  Tools Settings currently holds the Word Processor's options;
+  each new tool gets its own settings the same way.
+- An AI helper inside Access Launcher was discussed and deferred
+  to a later date; Kenneth is sticking to offline tools for now.
+- Next: a Media Center (or Entertainment Center) submenu. Move
+  Media Player and Voice Recorder into it and add radio and
+  podcasts.
+- 1.0 target: Kenneth scheduled the 1.0 release for around
+  12:00 PM Central on Tuesday, January 19, 2027, about a month
+  out, after his own testing.
