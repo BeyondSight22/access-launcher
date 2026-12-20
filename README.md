@@ -58,13 +58,26 @@ in 2028.
     Documents\BrailleMER files\Access Documents, formatting, find and replace, word
     count, and an F7 spell checker. Control O opens a document from
     anywhere
-11. Braille Practice Mode — locked for now
+11. Braille Practice Mode — a practice area for braille input with
+    the Access Launcher Braille Input NVDA add-on (NVDA+Alt+B),
+    Perkins-style home row keys, F6 key guide, Control S saves the
+    practice text as an Editor file
 12. Settings — General (screen reader choice), Speech, Braille,
     Wi-Fi, Bluetooth, Airplane Mode, Software Update, Control
     Panel, and About Device. Braille and other screen settings open
     in the chosen screen reader's settings
 13. Power and Exit — Shut Down, Lock, Exit to Windows. In Classic
     mode, X opens Power and Exit from the home screen
+
+## Applet settings
+
+Every applet has its own settings, inside the applet: Control comma
+in Modern mode, O for options in Classic mode (from the applet's
+list screens, so typing screens keep the letter). Left and Right
+change an option, Control S saves, Escape cancels. Settings on the
+home screen is for device-wide things: screen reader, speech,
+Braille, Wi-Fi, Bluetooth, Airplane Mode, updates, Control Panel,
+and About Device.
 
 ## Voice guidance
 
