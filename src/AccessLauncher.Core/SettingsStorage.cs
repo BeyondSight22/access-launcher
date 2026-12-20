@@ -43,6 +43,8 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string CalculatorDecimalPlacesKey = "calculator_decimal_places";
     private const string MailMessagesPerFolderKey = "mail_messages_per_folder";
     private const string MailConfirmDeleteKey = "mail_confirm_delete";
+    private const string WordProcessorSaveFormatKey = "word_processor_save_format";
+    private const string WordProcessorWordCountOnSaveKey = "word_processor_word_count_on_save";
 
     private readonly string _databasePath;
 
@@ -241,6 +243,17 @@ public sealed class SettingsStorage : ISettingsStorage
             settings.MailConfirmDelete = mailConfirmDelete;
         }
 
+        if (values.TryGetValue(WordProcessorSaveFormatKey, out var wpFormat) &&
+            !string.IsNullOrWhiteSpace(wpFormat))
+        {
+            settings.WordProcessorSaveFormat = wpFormat;
+        }
+        if (values.TryGetValue(WordProcessorWordCountOnSaveKey, out var wpCount) &&
+            bool.TryParse(wpCount, out var countOnSave))
+        {
+            settings.WordProcessorWordCountOnSave = countOnSave;
+        }
+
         return settings;
     }
 
@@ -282,6 +295,8 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, CalculatorDecimalPlacesKey, settings.CalculatorDecimalPlaces);
         UpsertSetting(connection, transaction, MailMessagesPerFolderKey, settings.MailMessagesPerFolder.ToString());
         UpsertSetting(connection, transaction, MailConfirmDeleteKey, settings.MailConfirmDelete.ToString());
+        UpsertSetting(connection, transaction, WordProcessorSaveFormatKey, settings.WordProcessorSaveFormat);
+        UpsertSetting(connection, transaction, WordProcessorWordCountOnSaveKey, settings.WordProcessorWordCountOnSave.ToString());
 
         transaction.Commit();
     }

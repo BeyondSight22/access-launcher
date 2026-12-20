@@ -27,9 +27,17 @@ internal sealed class ToolsModule
     private bool _inWordProcessorMenu;
     private readonly Func<bool> _menuMode;
 
-    public ToolsModule(Func<bool>? menuMode = null)
+    private readonly Func<AppSettings>? _getSettings;
+    private readonly Action<Action<AppSettings>>? _updateSettings;
+
+    public ToolsModule(
+        Func<bool>? menuMode = null,
+        Func<AppSettings>? getSettings = null,
+        Action<Action<AppSettings>>? updateSettings = null)
     {
         _menuMode = menuMode ?? (() => false);
+        _getSettings = getSettings;
+        _updateSettings = updateSettings;
     }
     private string? _currentPath;
     private string _currentName = "Untitled document";
@@ -83,6 +91,14 @@ internal sealed class ToolsModule
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
+        if ((key == Key.OemComma && modifiers.HasFlag(ModifierKeys.Control)) ||
+            (!_inWordProcessor && !_inWordProcessorMenu && _menuMode() &&
+             key == Key.O && modifiers == ModifierKeys.None))
+        {
+            ShowToolsSettings();
+            return true;
+        }
+
         if (_inWordProcessorMenu)
         {
             return HandleWordProcessorMenuInput(key);
@@ -505,7 +521,7 @@ internal sealed class ToolsModule
             }
 
             Directory.CreateDirectory(DocumentsFolder);
-            _currentPath = Path.Combine(DocumentsFolder, name + ".docx");
+            _currentPath = Path.Combine(DocumentsFolder, name + "." + (_getSettings?.Invoke().WordProcessorSaveFormat ?? "docx"));
             _currentName = name;
         }
 
@@ -525,7 +541,17 @@ internal sealed class ToolsModule
             }
             _dirty = false;
             RefreshDocuments();
-            _announce($"Saved {_currentName}.");
+            if (_getSettings?.Invoke().WordProcessorWordCountOnSave == true)
+            {
+                var words = EditorText.Split(
+                    new[] { ' ', '\r', '\n', '\t' },
+                    StringSplitOptions.RemoveEmptyEntries).Length;
+                _announce($"Saved {_currentName}. {words} words.");
+            }
+            else
+            {
+                _announce($"Saved {_currentName}.");
+            }
         }
         catch
         {
@@ -893,5 +919,35 @@ internal sealed class ToolsModule
             list.Focus();
         };
         return dialog.ShowDialog() == true ? result : null;
+    }
+
+    private void ShowToolsSettings()
+    {
+        if (_getSettings == null || _updateSettings == null)
+        {
+            return;
+        }
+
+        AppletSettingsDialog.Show(
+            "Tools Settings",
+            new[]
+            {
+                new AppletSettingOption
+                {
+                    Label = "New documents save as",
+                    Choices = new[] { "docx", "rtf", "txt" },
+                    GetValue = () => _getSettings().WordProcessorSaveFormat,
+                    SetValue = value => _updateSettings(s => s.WordProcessorSaveFormat = value)
+                },
+                new AppletSettingOption
+                {
+                    Label = "Announce word count when saving",
+                    Choices = new[] { "Off", "On" },
+                    GetValue = () => _getSettings().WordProcessorWordCountOnSave ? "On" : "Off",
+                    SetValue = value => _updateSettings(s => s.WordProcessorWordCountOnSave = value == "On")
+                }
+            },
+            _announce);
+        RestoreFocus();
     }
 }

@@ -104,7 +104,9 @@ internal static class MainWindowCompositionRoot
                 updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
             new ToolsAppletRegistration(
                 screenView: inputs.Tools.ScreenView,
-                menuMode: () => core.SettingsSession.Current.IsClassicMode),
+                menuMode: () => core.SettingsSession.Current.IsClassicMode,
+                getSettings: () => core.SettingsSession.Current,
+                updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
             new BrailleAppletRegistration(
                 screenView: inputs.Braille.ScreenView,
                 getSettings: () => core.SettingsSession.Current,

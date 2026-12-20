@@ -98,6 +98,11 @@ public sealed class AppSettings
     public int MailMessagesPerFolder { get; set; } = 50;
     public bool MailConfirmDelete { get; set; } = true;
 
+    // Tools / Word Processor: new document format, and
+    // announce word count when saving.
+    public string WordProcessorSaveFormat { get; set; } = "docx";
+    public bool WordProcessorWordCountOnSave { get; set; }
+
     // Classic was first called Menu mode; accept the old saved
     // value so nobody's setting is lost in the rename.
     public bool IsClassicMode =>
@@ -136,7 +141,9 @@ public sealed class AppSettings
             CalendarConfirmDelete = CalendarConfirmDelete,
             CalculatorDecimalPlaces = CalculatorDecimalPlaces,
             MailMessagesPerFolder = MailMessagesPerFolder,
-            MailConfirmDelete = MailConfirmDelete
+            MailConfirmDelete = MailConfirmDelete,
+            WordProcessorSaveFormat = WordProcessorSaveFormat,
+            WordProcessorWordCountOnSave = WordProcessorWordCountOnSave
         };
     }
 
@@ -172,6 +179,8 @@ public sealed class AppSettings
         CalculatorDecimalPlaces = source.CalculatorDecimalPlaces;
         MailMessagesPerFolder = source.MailMessagesPerFolder;
         MailConfirmDelete = source.MailConfirmDelete;
+        WordProcessorSaveFormat = source.WordProcessorSaveFormat;
+        WordProcessorWordCountOnSave = source.WordProcessorWordCountOnSave;
     }
 
     public static AppSettings CreateDefault()
@@ -206,7 +215,9 @@ public sealed class AppSettings
             CalendarConfirmDelete = true,
             CalculatorDecimalPlaces = "Full",
             MailMessagesPerFolder = 50,
-            MailConfirmDelete = true
+            MailConfirmDelete = true,
+            WordProcessorSaveFormat = "docx",
+            WordProcessorWordCountOnSave = false
         };
     }
 }
