@@ -40,6 +40,7 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string ChatConfirmDeleteKey = "chat_confirm_delete";
     private const string CalendarAnnounceTodayKey = "calendar_announce_today";
     private const string CalendarConfirmDeleteKey = "calendar_confirm_delete";
+    private const string CalculatorDecimalPlacesKey = "calculator_decimal_places";
 
     private readonly string _databasePath;
 
@@ -221,6 +222,12 @@ public sealed class SettingsStorage : ISettingsStorage
             settings.CalendarConfirmDelete = calConfirmDelete;
         }
 
+        if (values.TryGetValue(CalculatorDecimalPlacesKey, out var calcPlaces) &&
+            !string.IsNullOrWhiteSpace(calcPlaces))
+        {
+            settings.CalculatorDecimalPlaces = calcPlaces;
+        }
+
         return settings;
     }
 
@@ -259,6 +266,7 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, ChatConfirmDeleteKey, settings.ChatConfirmDelete.ToString());
         UpsertSetting(connection, transaction, CalendarAnnounceTodayKey, settings.CalendarAnnounceToday.ToString());
         UpsertSetting(connection, transaction, CalendarConfirmDeleteKey, settings.CalendarConfirmDelete.ToString());
+        UpsertSetting(connection, transaction, CalculatorDecimalPlacesKey, settings.CalculatorDecimalPlaces);
 
         transaction.Commit();
     }

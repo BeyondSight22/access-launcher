@@ -83,7 +83,8 @@ internal static class SettingsOptionCatalog
                left.ChatShowBridge == right.ChatShowBridge &&
                left.ChatConfirmDelete == right.ChatConfirmDelete &&
                left.CalendarAnnounceToday == right.CalendarAnnounceToday &&
-               left.CalendarConfirmDelete == right.CalendarConfirmDelete;
+               left.CalendarConfirmDelete == right.CalendarConfirmDelete &&
+               string.Equals(left.CalculatorDecimalPlaces, right.CalculatorDecimalPlaces, StringComparison.Ordinal);
     }
 
     private static IEnumerable<SettingsOptionEntry> GetControlPanelAppOptions(AppSettings draft, IReadOnlyList<string> themeNames)

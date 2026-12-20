@@ -91,6 +91,9 @@ public sealed class AppSettings
     public bool CalendarAnnounceToday { get; set; } = true;
     public bool CalendarConfirmDelete { get; set; } = true;
 
+    // Calculator answer decimal places: Full, 2, 4, or 6.
+    public string CalculatorDecimalPlaces { get; set; } = "Full";
+
     // Classic was first called Menu mode; accept the old saved
     // value so nobody's setting is lost in the rename.
     public bool IsClassicMode =>
@@ -126,7 +129,8 @@ public sealed class AppSettings
             ChatShowBridge = ChatShowBridge,
             ChatConfirmDelete = ChatConfirmDelete,
             CalendarAnnounceToday = CalendarAnnounceToday,
-            CalendarConfirmDelete = CalendarConfirmDelete
+            CalendarConfirmDelete = CalendarConfirmDelete,
+            CalculatorDecimalPlaces = CalculatorDecimalPlaces
         };
     }
 
@@ -159,6 +163,7 @@ public sealed class AppSettings
         ChatConfirmDelete = source.ChatConfirmDelete;
         CalendarAnnounceToday = source.CalendarAnnounceToday;
         CalendarConfirmDelete = source.CalendarConfirmDelete;
+        CalculatorDecimalPlaces = source.CalculatorDecimalPlaces;
     }
 
     public static AppSettings CreateDefault()
@@ -190,7 +195,8 @@ public sealed class AppSettings
             ChatShowBridge = true,
             ChatConfirmDelete = true,
             CalendarAnnounceToday = true,
-            CalendarConfirmDelete = true
+            CalendarConfirmDelete = true,
+            CalculatorDecimalPlaces = "Full"
         };
     }
 }

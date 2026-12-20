@@ -12,6 +12,20 @@ namespace AccessLauncher;
 // Enter evaluates and announces the answer, history below.
 internal sealed class CalculatorModule
 {
+    private readonly Func<bool> _menuMode;
+    private readonly Func<AppSettings>? _getSettings;
+    private readonly Action<Action<AppSettings>>? _updateSettings;
+
+    public CalculatorModule(
+        Func<bool>? menuMode = null,
+        Func<AppSettings>? getSettings = null,
+        Action<Action<AppSettings>>? updateSettings = null)
+    {
+        _menuMode = menuMode ?? (() => false);
+        _getSettings = getSettings;
+        _updateSettings = updateSettings;
+    }
+
     private TextBlock? _modeText;
     private TextBox? _expressionBox;
     private TextBlock? _resultText;
@@ -61,6 +75,14 @@ internal sealed class CalculatorModule
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
+        if ((key == Key.OemComma && modifiers.HasFlag(ModifierKeys.Control)) ||
+            (_menuMode() && key == Key.O && modifiers == ModifierKeys.None &&
+             _historyList?.IsKeyboardFocusWithin == true))
+        {
+            ShowCalculatorSettings();
+            return true;
+        }
+
         if (key == Key.Enter && _expressionBox?.IsKeyboardFocusWithin == true)
         {
             Evaluate();
@@ -129,7 +151,12 @@ internal sealed class CalculatorModule
         if (ExpressionEvaluator.TryEvaluate(expression, _lastAnswer, out var value, out var error))
         {
             _lastAnswer = value;
-            var formatted = ExpressionEvaluator.Format(value);
+            var places = _getSettings?.Invoke().CalculatorDecimalPlaces;
+            var formatted = int.TryParse(places, out var decimalPlaces)
+                ? Math.Round(value, decimalPlaces).ToString(
+                    "0." + new string('#', decimalPlaces),
+                    System.Globalization.CultureInfo.CurrentCulture)
+                : ExpressionEvaluator.Format(value);
             _history.Insert(0, $"{expression} = {formatted}");
             _historyList?.Items.Refresh();
             SetResult($"{expression} equals {formatted}");
@@ -160,5 +187,28 @@ internal sealed class CalculatorModule
         // NVDA did not speak the result live region, so also
         // announce through the app announcer, like other applets.
         _announce(message);
+    }
+
+    private void ShowCalculatorSettings()
+    {
+        if (_getSettings == null || _updateSettings == null)
+        {
+            return;
+        }
+
+        AppletSettingsDialog.Show(
+            "Calculator Settings",
+            new[]
+            {
+                new AppletSettingOption
+                {
+                    Label = "Answer decimal places",
+                    Choices = new[] { "Full", "2", "4", "6" },
+                    GetValue = () => _getSettings().CalculatorDecimalPlaces,
+                    SetValue = value => _updateSettings(s => s.CalculatorDecimalPlaces = value)
+                }
+            },
+            _announce);
+        FocusExpression();
     }
 }
