@@ -30,6 +30,8 @@ internal static class NotesFeatureFactory
             showHomeScreen: () => navigation.ShowHomeScreen(0, true),
             handlePersistError: errorNotifier.ShowNotesSaveError,
             announce: statusAnnouncer.Announce,
-            menuMode: () => core.SettingsSession.Current.IsClassicMode);
+            menuMode: () => core.SettingsSession.Current.IsClassicMode,
+            getSettings: () => core.SettingsSession.Current,
+            updateSettings: change => core.SettingsSession.UpdateAndSave(change));
     }
 }

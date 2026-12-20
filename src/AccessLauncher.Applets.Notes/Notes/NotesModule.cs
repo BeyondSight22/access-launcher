@@ -22,6 +22,8 @@ internal sealed class NotesModule
     private readonly Action<Exception> _handlePersistError;
     private readonly Dispatcher _dispatcher;
     private readonly Func<bool> _menuMode;
+    private readonly Func<AppSettings>? _getSettings;
+    private readonly Action<Action<AppSettings>>? _updateSettings;
 
     public NotesModule(
         INotesDialogService dialogs,
@@ -41,9 +43,13 @@ internal sealed class NotesModule
         Action showHomeScreen,
         Action<Exception> handlePersistError,
         Action<string> announce,
-        Func<bool>? menuMode = null)
+        Func<bool>? menuMode = null,
+        Func<AppSettings>? getSettings = null,
+        Action<Action<AppSettings>>? updateSettings = null)
     {
         _menuMode = menuMode ?? (() => false);
+        _getSettings = getSettings;
+        _updateSettings = updateSettings;
         _session = session ?? throw new ArgumentNullException(nameof(session));
         _preferredSelection = preferredSelection ?? throw new ArgumentNullException(nameof(preferredSelection));
         _announce = announce ?? throw new ArgumentNullException(nameof(announce));
@@ -198,9 +204,15 @@ internal sealed class NotesModule
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
+        if (key == Key.OemComma && modifiers.HasFlag(ModifierKeys.Control))
+        {
+            ShowEditorSettings();
+            return true;
+        }
+
         // Classic mode letter commands from the notes list, like
         // the old note takers: N new note, E edit selected,
-        // D delete, R rename, S search.
+        // D delete, R rename, S search, O Editor settings.
         if (_menuMode() && modifiers == ModifierKeys.None && _focus.IsFocusInListRegion())
         {
             switch (key)
@@ -219,6 +231,9 @@ internal sealed class NotesModule
                     return true;
                 case Key.S:
                     _focus.FocusSearchBox();
+                    return true;
+                case Key.O:
+                    ShowEditorSettings();
                     return true;
             }
         }
@@ -246,5 +261,55 @@ internal sealed class NotesModule
 
         _handlePersistError(error);
         return false;
+    }
+
+    // Editor has its own settings: Control comma in Modern
+    // mode, O in Classic.
+    private void ShowEditorSettings()
+    {
+        if (_getSettings == null || _updateSettings == null)
+        {
+            return;
+        }
+
+        AppletSettingsDialog.Show(
+            "Editor Settings",
+            new[]
+            {
+                new AppletSettingOption
+                {
+                    Label = "Open Editor on",
+                    Choices = new[] { "List", "Editor" },
+                    GetValue = () => _getSettings().NotesInitialFocus == NotesInitialFocusOption.Editor ? "Editor" : "List",
+                    SetValue = value => _updateSettings(s => s.NotesInitialFocus =
+                        value == "Editor" ? NotesInitialFocusOption.Editor : NotesInitialFocusOption.List)
+                },
+                new AppletSettingOption
+                {
+                    Label = "Confirm before deleting a file",
+                    Choices = new[] { "On", "Off" },
+                    GetValue = () => _getSettings().ConfirmBeforeDeleteNote ? "On" : "Off",
+                    SetValue = value => _updateSettings(s => s.ConfirmBeforeDeleteNote = value == "On")
+                },
+                new AppletSettingOption
+                {
+                    Label = "File sort order",
+                    Choices = new[] { "Last modified (newest)", "Last modified (oldest)", "Title (A-Z)" },
+                    GetValue = () => _getSettings().NotesSortOrder switch
+                    {
+                        NotesSortOrderOption.LastModifiedOldest => "Last modified (oldest)",
+                        NotesSortOrderOption.TitleAscending => "Title (A-Z)",
+                        _ => "Last modified (newest)"
+                    },
+                    SetValue = value => _updateSettings(s => s.NotesSortOrder = value switch
+                    {
+                        "Last modified (oldest)" => NotesSortOrderOption.LastModifiedOldest,
+                        "Title (A-Z)" => NotesSortOrderOption.TitleAscending,
+                        _ => NotesSortOrderOption.LastModifiedNewest
+                    })
+                }
+            },
+            _announce);
+        _focus.RestoreNotesFocus();
     }
 }

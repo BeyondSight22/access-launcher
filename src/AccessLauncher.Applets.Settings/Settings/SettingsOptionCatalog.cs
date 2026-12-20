@@ -96,39 +96,6 @@ internal static class SettingsOptionCatalog
         ];
     }
 
-    private static IEnumerable<SettingsOptionEntry> GetNotesAppletOptions(AppSettings draft)
-    {
-        return
-        [
-            new SettingsOptionEntry
-            {
-                Label = "Auto focus in Notes",
-                Hint = "Choose whether Notes opens on list or editor.",
-                GetValue = () => draft.NotesInitialFocus == NotesInitialFocusOption.Editor ? "Editor" : "List",
-                ChangeBy = delta => draft.NotesInitialFocus = CycleEnum(draft.NotesInitialFocus, delta)
-            },
-            new SettingsOptionEntry
-            {
-                Label = "Confirm before deleting note",
-                Hint = "Toggle confirmation dialog for note deletion.",
-                GetValue = () => draft.ConfirmBeforeDeleteNote ? "On" : "Off",
-                ChangeBy = _ => draft.ConfirmBeforeDeleteNote = !draft.ConfirmBeforeDeleteNote
-            },
-            new SettingsOptionEntry
-            {
-                Label = "Notes sort order",
-                Hint = "Choose how notes are sorted in the list.",
-                GetValue = () => draft.NotesSortOrder switch
-                {
-                    NotesSortOrderOption.LastModifiedOldest => "Last modified (oldest)",
-                    NotesSortOrderOption.TitleAscending => "Title (A-Z)",
-                    _ => "Last modified (newest)"
-                },
-                ChangeBy = delta => draft.NotesSortOrder = CycleEnum(draft.NotesSortOrder, delta)
-            }
-        ];
-    }
-
     private static IEnumerable<SettingsOptionEntry> GetSpeechAnnouncementOptions(AppSettings draft)
     {
         return
@@ -447,7 +414,6 @@ internal static class SettingsOptionCatalog
                 OpenProgramOption("Open classic Control Panel", "control.exe")
             }
             .Concat(GetControlPanelAppOptions(draft, themeNames))
-            .Concat(GetNotesAppletOptions(draft))
             .Concat(GetAdvancedOptions(resetToDefaults));
     }
 
