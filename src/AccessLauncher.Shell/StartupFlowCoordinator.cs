@@ -6,7 +6,6 @@ internal interface IStartupHost
     void ApplyTheme();
     void LoadPersistedNotes();
     void PrepareShellUi();
-    void PlayStartupSound();
     StartScreenOption GetStartScreen();
     bool TryResolveStartApplet(StartScreenOption startScreen, out AppletId appletId);
     void ShowHomeScreen();
@@ -29,7 +28,6 @@ internal sealed class StartupFlowCoordinator
         _host.ApplyTheme();
         _host.LoadPersistedNotes();
         _host.PrepareShellUi();
-        _host.PlayStartupSound();
 
         _host.ShowHomeScreen();
         if (_host.TryResolveStartApplet(_host.GetStartScreen(), out var appletId))

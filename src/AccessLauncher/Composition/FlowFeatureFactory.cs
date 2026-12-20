@@ -26,7 +26,6 @@ internal static class FlowFeatureFactory
         AppletRegistry appletRegistry,
         ScreenRouter screenRouter,
         SettingsModule settingsModule,
-        ISoundService soundService,
         Action applyTheme)
     {
         var shellStartupBinder = new ShellStartupBinder(
@@ -44,7 +43,6 @@ internal static class FlowFeatureFactory
             applyTheme: applyTheme,
             loadPersistedNotes: startup.TryLoadPersistedNotes,
             prepareShellUi: shellStartupBinder.PrepareShellUi,
-            playStartupSound: soundService.PlayStartup,
             getStartScreen: startup.GetStartScreen,
             resolveStartApplet: appletRegistry.ResolveStartAppletId,
             showHomeScreen: () => screenRouter.ShowHomeScreen(0, shouldAnnounce: false),

@@ -64,7 +64,6 @@ internal static class SettingsOptionCatalog
                left.NotesSortOrder == right.NotesSortOrder &&
                left.AnnounceStatusMessages == right.AnnounceStatusMessages &&
                left.AnnounceHintsOnScreenOpen == right.AnnounceHintsOnScreenOpen &&
-               left.SoundsEnabled == right.SoundsEnabled &&
                string.Equals(left.ThemeName, right.ThemeName, StringComparison.Ordinal) &&
                left.VoiceGuidanceEnabled == right.VoiceGuidanceEnabled &&
                string.Equals(left.SpeechVoice, right.SpeechVoice, StringComparison.Ordinal) &&
@@ -86,13 +85,6 @@ internal static class SettingsOptionCatalog
                 Hint = "Left and Right to change startup destination.",
                 GetValue = () => draft.StartScreen == StartScreenOption.Notes ? "Notes" : "Home Screen",
                 ChangeBy = delta => draft.StartScreen = CycleEnum(draft.StartScreen, delta)
-            },
-            new SettingsOptionEntry
-            {
-                Label = "Sounds enabled",
-                Hint = "Toggle startup and volume change sounds.",
-                GetValue = () => draft.SoundsEnabled ? "On" : "Off",
-                ChangeBy = _ => draft.SoundsEnabled = !draft.SoundsEnabled
             },
             new SettingsOptionEntry
             {

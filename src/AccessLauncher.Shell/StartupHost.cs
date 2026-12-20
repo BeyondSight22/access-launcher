@@ -8,7 +8,6 @@ internal sealed class StartupHost : IStartupHost
     private readonly Action _applyTheme;
     private readonly Action _loadPersistedNotes;
     private readonly Action _prepareShellUi;
-    private readonly Action _playStartupSound;
     private readonly Func<StartScreenOption> _getStartScreen;
     private readonly Func<StartScreenOption, AppletId?> _resolveStartApplet;
     private readonly Action _showHomeScreen;
@@ -20,7 +19,6 @@ internal sealed class StartupHost : IStartupHost
         Action applyTheme,
         Action loadPersistedNotes,
         Action prepareShellUi,
-        Action playStartupSound,
         Func<StartScreenOption> getStartScreen,
         Func<StartScreenOption, AppletId?> resolveStartApplet,
         Action showHomeScreen,
@@ -31,7 +29,6 @@ internal sealed class StartupHost : IStartupHost
         _applyTheme = applyTheme;
         _loadPersistedNotes = loadPersistedNotes;
         _prepareShellUi = prepareShellUi;
-        _playStartupSound = playStartupSound;
         _getStartScreen = getStartScreen;
         _resolveStartApplet = resolveStartApplet;
         _showHomeScreen = showHomeScreen;
@@ -46,8 +43,6 @@ internal sealed class StartupHost : IStartupHost
     public void LoadPersistedNotes() => _loadPersistedNotes();
 
     public void PrepareShellUi() => _prepareShellUi();
-
-    public void PlayStartupSound() => _playStartupSound();
 
     public StartScreenOption GetStartScreen() => _getStartScreen();
 

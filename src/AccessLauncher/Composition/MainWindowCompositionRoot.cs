@@ -35,9 +35,6 @@ internal static class MainWindowCompositionRoot
             announce: statusAnnouncer.Announce,
             announceAlways: statusAnnouncer.AnnounceAlways);
         var notesModule = NotesFeatureFactory.CreateModule(core, shell, notes, navigation, statusAnnouncer, errorNotifier, notesDialogs, settingsState);
-        var soundService = new SoundService(
-            soundsDirectory: System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "sounds"),
-            isSoundEnabled: () => core.SettingsSession.Current.SoundsEnabled);
         var themesDirectory = System.IO.Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "AccessLauncher", "themes");
@@ -166,7 +163,6 @@ internal static class MainWindowCompositionRoot
             appletRegistry,
             screenRouter,
             settingsModule,
-            soundService,
             applyTheme);
         var exitFlowCoordinator = FlowFeatureFactory.CreateExitFlowCoordinator(exit, statusAnnouncer, screenRouter, shellDialogs);
         var shellNavigationController = new ShellNavigationController(

@@ -19,7 +19,6 @@ public sealed class StartupFlowCoordinatorTests
                 "apply_theme",
                 "load_notes",
                 "prepare_ui",
-                "play_startup_sound",
                 "show_main_menu",
                 "open_applet_notes",
                 "announce_main_menu_hint"
@@ -42,7 +41,6 @@ public sealed class StartupFlowCoordinatorTests
                 "apply_theme",
                 "load_notes",
                 "prepare_ui",
-                "play_startup_sound",
                 "show_main_menu",
                 "announce_main_menu_hint"
             },
@@ -80,10 +78,6 @@ public sealed class StartupFlowCoordinatorTests
             Calls.Add("prepare_ui");
         }
 
-        public void PlayStartupSound()
-        {
-            Calls.Add("play_startup_sound");
-        }
 
         public StartScreenOption GetStartScreen()
         {

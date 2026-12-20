@@ -35,7 +35,6 @@ public sealed class AppSettings
 
     public bool AnnounceHintsOnScreenOpen { get; set; }
 
-    public bool SoundsEnabled { get; set; }
 
     public string ThemeName { get; set; } = "Dark";
 
@@ -82,7 +81,6 @@ public sealed class AppSettings
             NotesSortOrder = NotesSortOrder,
             AnnounceStatusMessages = AnnounceStatusMessages,
             AnnounceHintsOnScreenOpen = AnnounceHintsOnScreenOpen,
-            SoundsEnabled = SoundsEnabled,
             ThemeName = ThemeName,
             VoiceGuidanceEnabled = VoiceGuidanceEnabled,
             SpeechVoice = SpeechVoice,
@@ -104,7 +102,6 @@ public sealed class AppSettings
         NotesSortOrder = source.NotesSortOrder;
         AnnounceStatusMessages = source.AnnounceStatusMessages;
         AnnounceHintsOnScreenOpen = source.AnnounceHintsOnScreenOpen;
-        SoundsEnabled = source.SoundsEnabled;
         ThemeName = source.ThemeName;
         VoiceGuidanceEnabled = source.VoiceGuidanceEnabled;
         SpeechVoice = source.SpeechVoice;
@@ -126,7 +123,6 @@ public sealed class AppSettings
             NotesSortOrder = NotesSortOrderOption.LastModifiedNewest,
             AnnounceStatusMessages = true,
             AnnounceHintsOnScreenOpen = true,
-            SoundsEnabled = true,
             ThemeName = "Dark",
             VoiceGuidanceEnabled = false,
             SpeechVoice = string.Empty,
