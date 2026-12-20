@@ -30,7 +30,7 @@ internal sealed class BrowserApplet : IApplet
         id: AppletId.Browser,
         label: "Browser",
         screenHintText: "Browser.",
-        helpText: "Browser. Pages load inside Access Launcher. Up and Down move through quick sites, Enter opens the selected site here, Control L types an address or search words, F6 cycles address box, quick sites, and page, Alt Left goes back, Alt Right goes forward, F5 reloads, Control Home goes to quick sites, Control D bookmarks the page, Control B opens bookmarks, Control H opens history, Delete removes a bookmark or history entry, Control T announces the page title, Escape returns to the main menu.");
+        helpText: "Browser. Pages load inside Access Launcher. Up and Down move through quick sites, Enter opens the selected site here, Control L types an address or search words, F6 cycles address box, quick sites, and page, Alt Left goes back, Alt Right goes forward, F5 reloads, Control Home goes to quick sites, Control D bookmarks the page, Control B opens bookmarks, Control H opens history, Delete removes a bookmark or history entry, Control T announces the page title, Control comma Browser Settings (Classic O), Escape returns to the main menu.");
 
     public void Enter()
     {

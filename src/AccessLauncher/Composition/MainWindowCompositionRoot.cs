@@ -75,7 +75,11 @@ internal static class MainWindowCompositionRoot
                 menuMode: () => core.SettingsSession.Current.IsClassicMode,
                 fileListLabels: () => core.SettingsSession.Current.FileListLabels,
                 setFileListLabels: value => core.SettingsSession.UpdateAndSave(s => s.FileListLabels = value)),
-            new BrowserAppletRegistration(screenView: inputs.Browser.ScreenView, menuMode: () => core.SettingsSession.Current.IsClassicMode),
+            new BrowserAppletRegistration(
+                screenView: inputs.Browser.ScreenView,
+                menuMode: () => core.SettingsSession.Current.IsClassicMode,
+                getSettings: () => core.SettingsSession.Current,
+                updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
             new VoiceRecorderAppletRegistration(
                 screenView: inputs.VoiceRecorder.ScreenView,
                 getSettings: () => core.SettingsSession.Current,

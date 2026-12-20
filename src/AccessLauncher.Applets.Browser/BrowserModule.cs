@@ -19,10 +19,17 @@ namespace AccessLauncher;
 internal sealed class BrowserModule
 {
     private readonly Func<bool> _menuMode;
+    private readonly Func<AppSettings>? _getSettings;
+    private readonly Action<Action<AppSettings>>? _updateSettings;
 
-    public BrowserModule(Func<bool>? menuMode = null)
+    public BrowserModule(
+        Func<bool>? menuMode = null,
+        Func<AppSettings>? getSettings = null,
+        Action<Action<AppSettings>>? updateSettings = null)
     {
         _menuMode = menuMode ?? (() => false);
+        _getSettings = getSettings;
+        _updateSettings = updateSettings;
     }
 
     private static readonly IReadOnlyList<QuickSite> QuickSites =
@@ -41,6 +48,7 @@ internal sealed class BrowserModule
     private WebView2? _webView;
     private Action<string> _announce = _ => { };
     private bool _initialized;
+    private bool _enteredOnce;
     private string? _pendingUrl;
     private string _listMode = "Quick sites";
     private List<(string Title, string Url)> _listEntries = new();
@@ -63,6 +71,16 @@ internal sealed class BrowserModule
         _webView = webView;
         _announce = announce;
         ShowQuickSites();
+        if (!_enteredOnce)
+        {
+            _enteredOnce = true;
+            var startPage = _getSettings?.Invoke().BrowserStartPage;
+            var startSite = QuickSites.FirstOrDefault(site => site.Name == startPage);
+            if (startSite is not null)
+            {
+                Navigate(startSite.Url, startSite.Name);
+            }
+        }
 
         _ = EnsureInitializedAsync();
         if (_webView.CoreWebView2 is not null)
@@ -93,6 +111,14 @@ internal sealed class BrowserModule
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
+        if ((key == Key.OemComma && modifiers.HasFlag(ModifierKeys.Control)) ||
+            (_menuMode() && key == Key.O && modifiers == ModifierKeys.None &&
+             _addressBox?.IsKeyboardFocused != true))
+        {
+            ShowBrowserSettings();
+            return true;
+        }
+
         if (key == Key.L && modifiers.HasFlag(ModifierKeys.Control))
         {
             FocusAddressBox();
@@ -255,7 +281,7 @@ internal sealed class BrowserModule
                     _addressBox.Text = core.Source;
                 }
 
-                if (args.IsSuccess)
+                if (args.IsSuccess && (_getSettings?.Invoke().BrowserSaveHistory ?? true))
                 {
                     RecordHistory(PageTitle(), core.Source);
                 }
@@ -489,6 +515,35 @@ internal sealed class BrowserModule
         }
 
         _announce(message);
+    }
+    private void ShowBrowserSettings()
+    {
+        if (_getSettings == null || _updateSettings == null)
+        {
+            return;
+        }
+
+        AppletSettingsDialog.Show(
+            "Browser Settings",
+            new[]
+            {
+                new AppletSettingOption
+                {
+                    Label = "Open Browser on",
+                    Choices = new[] { "Quick sites", "Google", "YouTube", "Wikipedia", "BARD" },
+                    GetValue = () => _getSettings().BrowserStartPage,
+                    SetValue = value => _updateSettings(s => s.BrowserStartPage = value)
+                },
+                new AppletSettingOption
+                {
+                    Label = "Save history",
+                    Choices = new[] { "On", "Off" },
+                    GetValue = () => _getSettings().BrowserSaveHistory ? "On" : "Off",
+                    SetValue = value => _updateSettings(s => s.BrowserSaveHistory = value == "On")
+                }
+            },
+            _announce);
+        RestoreFocus();
     }
 }
 

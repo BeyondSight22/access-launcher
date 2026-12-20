@@ -78,6 +78,10 @@ public sealed class AppSettings
     // Braille Practice Mode: clear the practice area on open.
     public bool BrailleClearOnOpen { get; set; }
 
+    // Browser: page to open on, and whether history is saved.
+    public string BrowserStartPage { get; set; } = "Quick sites";
+    public bool BrowserSaveHistory { get; set; } = true;
+
     // Classic was first called Menu mode; accept the old saved
     // value so nobody's setting is lost in the rename.
     public bool IsClassicMode =>
@@ -107,7 +111,9 @@ public sealed class AppSettings
             RecorderQuality = RecorderQuality,
             RecorderPlayAfter = RecorderPlayAfter,
             RecorderConfirmDelete = RecorderConfirmDelete,
-            BrailleClearOnOpen = BrailleClearOnOpen
+            BrailleClearOnOpen = BrailleClearOnOpen,
+            BrowserStartPage = BrowserStartPage,
+            BrowserSaveHistory = BrowserSaveHistory
         };
     }
 
@@ -134,6 +140,8 @@ public sealed class AppSettings
         RecorderPlayAfter = source.RecorderPlayAfter;
         RecorderConfirmDelete = source.RecorderConfirmDelete;
         BrailleClearOnOpen = source.BrailleClearOnOpen;
+        BrowserStartPage = source.BrowserStartPage;
+        BrowserSaveHistory = source.BrowserSaveHistory;
     }
 
     public static AppSettings CreateDefault()
@@ -159,7 +167,9 @@ public sealed class AppSettings
             RecorderQuality = "Standard",
             RecorderPlayAfter = false,
             RecorderConfirmDelete = true,
-            BrailleClearOnOpen = false
+            BrailleClearOnOpen = false,
+            BrowserStartPage = "Quick sites",
+            BrowserSaveHistory = true
         };
     }
 }
