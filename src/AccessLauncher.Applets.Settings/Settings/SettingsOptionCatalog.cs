@@ -72,7 +72,8 @@ internal static class SettingsOptionCatalog
                string.Equals(left.ScreenReader, right.ScreenReader, StringComparison.Ordinal) &&
                string.Equals(left.InterfaceMode, right.InterfaceMode, StringComparison.Ordinal) &&
                string.Equals(left.UpdateCheckInterval, right.UpdateCheckInterval, StringComparison.Ordinal) &&
-               string.Equals(left.FileListLabels, right.FileListLabels, StringComparison.Ordinal);
+               string.Equals(left.FileListLabels, right.FileListLabels, StringComparison.Ordinal) &&
+               left.MediaStartingVolume == right.MediaStartingVolume;
     }
 
     private static IEnumerable<SettingsOptionEntry> GetControlPanelAppOptions(AppSettings draft, IReadOnlyList<string> themeNames)

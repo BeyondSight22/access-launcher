@@ -13,7 +13,7 @@ namespace AccessLauncher;
 
 // Media Player, rewritten for Kenneth: plays audio from the
 // Music folder and Recordings, plus files opened
-// with O. Everything is announced.
+// with P. O opens Media Player Settings. Everything is announced.
 internal sealed class MediaPlayerModule
 {
     private static readonly string[] AudioExtensions =
@@ -35,8 +35,15 @@ internal sealed class MediaPlayerModule
     private bool _muted;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
 
-    public MediaPlayerModule()
+    private readonly Func<AppSettings>? _getSettings;
+    private readonly Action<Action<AppSettings>>? _updateSettings;
+
+    public MediaPlayerModule(
+        Func<AppSettings>? getSettings = null,
+        Action<Action<AppSettings>>? updateSettings = null)
     {
+        _getSettings = getSettings;
+        _updateSettings = updateSettings;
         _timer.Tick += (_, _) => UpdateProgress();
     }
 
@@ -56,6 +63,11 @@ internal sealed class MediaPlayerModule
         _stateText = stateText;
         _playlist = playlist;
         _announce = announce;
+        if (_getSettings != null)
+        {
+            _volume = Math.Clamp(_getSettings().MediaStartingVolume, 0, 100) / 100f;
+            ApplyVolume();
+        }
         RefreshPlaylist();
         UpdateVolumeText();
         _playlist.Focus();
@@ -82,6 +94,12 @@ internal sealed class MediaPlayerModule
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
+        if (key == Key.OemComma && modifiers.HasFlag(ModifierKeys.Control))
+        {
+            ShowMediaPlayerSettings();
+            return true;
+        }
+
         switch (key)
         {
             case Key.Space:
@@ -95,8 +113,11 @@ internal sealed class MediaPlayerModule
             case Key.N:
                 PlayIndex(_currentIndex + 1);
                 return true;
-            case Key.P:
+            case Key.L:
                 PlayIndex(_currentIndex - 1);
+                return true;
+            case Key.P:
+                OpenFile();
                 return true;
             case Key.Left:
                 Seek(-10);
@@ -121,7 +142,7 @@ internal sealed class MediaPlayerModule
                 AnnouncePosition();
                 return true;
             case Key.O:
-                OpenFile();
+                ShowMediaPlayerSettings();
                 return true;
             case Key.F5:
                 RefreshPlaylist();
@@ -366,4 +387,34 @@ internal sealed class MediaPlayerModule
         time.TotalHours >= 1
             ? $"{(int)time.TotalHours}:{time.Minutes:00}:{time.Seconds:00}"
             : $"{time.Minutes}:{time.Seconds:00}";
+
+    private void ShowMediaPlayerSettings()
+    {
+        if (_getSettings == null || _updateSettings == null)
+        {
+            return;
+        }
+
+        AppletSettingsDialog.Show(
+            "Media Player Settings",
+            new[]
+            {
+                new AppletSettingOption
+                {
+                    Label = "Starting volume",
+                    Choices = new[] { "25 percent", "50 percent", "75 percent", "100 percent" },
+                    GetValue = () => $"{_getSettings().MediaStartingVolume} percent",
+                    SetValue = value =>
+                    {
+                        var percent = int.Parse(value.Split(' ')[0]);
+                        _updateSettings(s => s.MediaStartingVolume = percent);
+                        _volume = percent / 100f;
+                        ApplyVolume();
+                        UpdateVolumeText();
+                    }
+                }
+            },
+            _announce);
+        _playlist?.Focus();
+    }
 }

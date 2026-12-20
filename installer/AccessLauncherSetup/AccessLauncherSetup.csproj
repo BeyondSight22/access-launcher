@@ -5,9 +5,9 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.19.4</Version>
-    <AssemblyVersion>0.19.4.0</AssemblyVersion>
-    <FileVersion>0.19.4.0</FileVersion>
+    <Version>0.19.5</Version>
+    <AssemblyVersion>0.19.5.0</AssemblyVersion>
+    <FileVersion>0.19.5.0</FileVersion>
     <AssemblyName>Access Launcher Setup</AssemblyName>
   </PropertyGroup>
   <ItemGroup>

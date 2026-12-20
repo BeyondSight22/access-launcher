@@ -56,7 +56,10 @@ internal static class MainWindowCompositionRoot
                 screenView: inputs.DateTime.ScreenView,
                 showHomeScreen: () => navigation.ShowHomeScreen(0, true)),
             new CalculatorAppletRegistration(screenView: inputs.Calculator.ScreenView),
-            new MediaPlayerAppletRegistration(screenView: inputs.MediaPlayer.ScreenView),
+            new MediaPlayerAppletRegistration(
+                screenView: inputs.MediaPlayer.ScreenView,
+                getSettings: () => core.SettingsSession.Current,
+                updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
             new MidiPlayerAppletRegistration(screenView: inputs.MidiPlayer.ScreenView),
             new SystemMonitorAppletRegistration(screenView: inputs.SystemMonitor.ScreenView),
             new AppLauncherAppletRegistration(

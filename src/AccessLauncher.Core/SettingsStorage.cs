@@ -29,6 +29,7 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string InterfaceModeKey = "interface_mode";
     private const string UpdateCheckIntervalKey = "update_check_interval";
     private const string FileListLabelsKey = "file_list_labels";
+    private const string MediaStartingVolumeKey = "media_starting_volume";
 
     private readonly string _databasePath;
 
@@ -149,6 +150,12 @@ public sealed class SettingsStorage : ISettingsStorage
             settings.FileListLabels = fileLabelsValue;
         }
 
+        if (values.TryGetValue(MediaStartingVolumeKey, out var mediaVolumeValue) &&
+            int.TryParse(mediaVolumeValue, out var mediaVolume))
+        {
+            settings.MediaStartingVolume = Math.Clamp(mediaVolume, 0, 100);
+        }
+
         return settings;
     }
 
@@ -176,6 +183,7 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, InterfaceModeKey, settings.InterfaceMode);
         UpsertSetting(connection, transaction, UpdateCheckIntervalKey, settings.UpdateCheckInterval);
         UpsertSetting(connection, transaction, FileListLabelsKey, settings.FileListLabels);
+        UpsertSetting(connection, transaction, MediaStartingVolumeKey, settings.MediaStartingVolume.ToString());
 
         transaction.Commit();
     }

@@ -65,6 +65,9 @@ public sealed class AppSettings
     // a normal file list).
     public string FileListLabels { get; set; } = "Every item";
 
+    // Media Player volume when it opens, percent.
+    public int MediaStartingVolume { get; set; } = 100;
+
     // Classic was first called Menu mode; accept the old saved
     // value so nobody's setting is lost in the rename.
     public bool IsClassicMode =>
@@ -89,7 +92,8 @@ public sealed class AppSettings
             ScreenReader = ScreenReader,
             InterfaceMode = InterfaceMode,
             UpdateCheckInterval = UpdateCheckInterval,
-            FileListLabels = FileListLabels
+            FileListLabels = FileListLabels,
+            MediaStartingVolume = MediaStartingVolume
         };
     }
 
@@ -111,6 +115,7 @@ public sealed class AppSettings
         InterfaceMode = source.InterfaceMode;
         UpdateCheckInterval = source.UpdateCheckInterval;
         FileListLabels = source.FileListLabels;
+        MediaStartingVolume = source.MediaStartingVolume;
     }
 
     public static AppSettings CreateDefault()
@@ -131,7 +136,8 @@ public sealed class AppSettings
             ScreenReader = "NVDA",
             InterfaceMode = "Modern",
             UpdateCheckInterval = "Daily",
-            FileListLabels = "Every item"
+            FileListLabels = "Every item",
+            MediaStartingVolume = 100
         };
     }
 }

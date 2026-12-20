@@ -159,9 +159,9 @@ internal static class InputFeatureFactory
             [
                 new("Play or pause", Key.Space, none),
                 new("Next track", Key.N, none),
-                new("Previous track", Key.P, none),
+                new("Previous track", Key.L, none),
                 new("Stop", Key.S, none),
-                new("Play a file", Key.O, none),
+                new("Play a file", Key.P, none),
                 new("Track information", Key.T, none)
             ],
             AppletId.Tools =>
