@@ -94,6 +94,10 @@ public sealed class AppSettings
     // Calculator answer decimal places: Full, 2, 4, or 6.
     public string CalculatorDecimalPlaces { get; set; } = "Full";
 
+    // Mail: messages loaded per folder, confirm delete.
+    public int MailMessagesPerFolder { get; set; } = 50;
+    public bool MailConfirmDelete { get; set; } = true;
+
     // Classic was first called Menu mode; accept the old saved
     // value so nobody's setting is lost in the rename.
     public bool IsClassicMode =>
@@ -130,7 +134,9 @@ public sealed class AppSettings
             ChatConfirmDelete = ChatConfirmDelete,
             CalendarAnnounceToday = CalendarAnnounceToday,
             CalendarConfirmDelete = CalendarConfirmDelete,
-            CalculatorDecimalPlaces = CalculatorDecimalPlaces
+            CalculatorDecimalPlaces = CalculatorDecimalPlaces,
+            MailMessagesPerFolder = MailMessagesPerFolder,
+            MailConfirmDelete = MailConfirmDelete
         };
     }
 
@@ -164,6 +170,8 @@ public sealed class AppSettings
         CalendarAnnounceToday = source.CalendarAnnounceToday;
         CalendarConfirmDelete = source.CalendarConfirmDelete;
         CalculatorDecimalPlaces = source.CalculatorDecimalPlaces;
+        MailMessagesPerFolder = source.MailMessagesPerFolder;
+        MailConfirmDelete = source.MailConfirmDelete;
     }
 
     public static AppSettings CreateDefault()
@@ -196,7 +204,9 @@ public sealed class AppSettings
             ChatConfirmDelete = true,
             CalendarAnnounceToday = true,
             CalendarConfirmDelete = true,
-            CalculatorDecimalPlaces = "Full"
+            CalculatorDecimalPlaces = "Full",
+            MailMessagesPerFolder = 50,
+            MailConfirmDelete = true
         };
     }
 }

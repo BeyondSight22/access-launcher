@@ -27,9 +27,17 @@ internal sealed class MailModule
     private bool _confirmingDelete;
     private bool _viewMode = true;
 
-    public MailModule(Func<bool>? menuMode = null)
+    private readonly Func<AppSettings>? _getSettings;
+    private readonly Action<Action<AppSettings>>? _updateSettings;
+
+    public MailModule(
+        Func<bool>? menuMode = null,
+        Func<AppSettings>? getSettings = null,
+        Action<Action<AppSettings>>? updateSettings = null)
     {
         _menuMode = menuMode ?? (() => false);
+        _getSettings = getSettings;
+        _updateSettings = updateSettings;
     }
 
     public void Enter(
@@ -63,6 +71,16 @@ internal sealed class MailModule
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
+        if ((key == Key.OemComma && modifiers.HasFlag(ModifierKeys.Control)) ||
+            (_menuMode() && key == Key.O && modifiers == ModifierKeys.None &&
+             (_foldersList?.IsKeyboardFocusWithin == true ||
+              _messagesList?.IsKeyboardFocusWithin == true ||
+              _bodyBox?.IsKeyboardFocusWithin == true)))
+        {
+            ShowMailSettings();
+            return true;
+        }
+
         if (_account is null)
         {
             if (key == Key.Enter)
@@ -115,7 +133,7 @@ internal sealed class MailModule
             // In view mode, plain typing does nothing, except
             // Classic action letters still work.
             var classicAction = _menuMode() &&
-                key is Key.R or Key.C or Key.F or Key.S or Key.A or Key.E;
+                key is Key.R or Key.C or Key.F or Key.S or Key.A or Key.E or Key.O;
             if (!classicAction &&
                 (key >= Key.A && key <= Key.Z || key == Key.Space ||
                  key == Key.Back || key == Key.Delete))
@@ -270,7 +288,7 @@ internal sealed class MailModule
         SetStatus($"Loading {folder.Name}...");
         try
         {
-            _messages = await _service.GetMessagesAsync(folder.FullName);
+            _messages = await _service.GetMessagesAsync(folder.FullName, _getSettings?.Invoke().MailMessagesPerFolder ?? 50);
             if (_messagesList is not null)
             {
                 _messagesList.ItemsSource = _messages
@@ -356,7 +374,7 @@ internal sealed class MailModule
             return;
         }
 
-        if (!_confirmingDelete)
+        if ((_getSettings?.Invoke().MailConfirmDelete ?? true) && !_confirmingDelete)
         {
             _confirmingDelete = true;
             _announce($"Delete message from {_messages[index].From}, {_messages[index].Subject}? " +
@@ -497,7 +515,7 @@ internal sealed class MailModule
         _announce($"Searching {folder.Name} for {query}.");
         try
         {
-            _messages = await _service.SearchMessagesAsync(folder.FullName, query);
+            _messages = await _service.SearchMessagesAsync(folder.FullName, query, _getSettings?.Invoke().MailMessagesPerFolder ?? 50);
             if (_messagesList is not null)
             {
                 _messagesList.ItemsSource = _messages
@@ -552,5 +570,35 @@ internal sealed class MailModule
         {
             _statusText.Text = text;
         }
+    }
+
+    private void ShowMailSettings()
+    {
+        if (_getSettings == null || _updateSettings == null)
+        {
+            return;
+        }
+
+        AppletSettingsDialog.Show(
+            "Mail Settings",
+            new[]
+            {
+                new AppletSettingOption
+                {
+                    Label = "Messages loaded per folder",
+                    Choices = new[] { "25", "50", "100" },
+                    GetValue = () => _getSettings().MailMessagesPerFolder.ToString(),
+                    SetValue = value => _updateSettings(s => s.MailMessagesPerFolder = int.Parse(value))
+                },
+                new AppletSettingOption
+                {
+                    Label = "Confirm before deleting a message",
+                    Choices = new[] { "On", "Off" },
+                    GetValue = () => _getSettings().MailConfirmDelete ? "On" : "Off",
+                    SetValue = value => _updateSettings(s => s.MailConfirmDelete = value == "On")
+                }
+            },
+            _announce);
+        _messagesList?.Focus();
     }
 }

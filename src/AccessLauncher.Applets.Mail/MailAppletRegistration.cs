@@ -6,11 +6,19 @@ internal sealed class MailAppletRegistration : IAppletRegistration
 {
     private readonly MailScreenView _screenView;
     private readonly Func<bool>? _menuMode;
+    private readonly Func<AppSettings>? _getSettings;
+    private readonly Action<Action<AppSettings>>? _updateSettings;
 
-    public MailAppletRegistration(MailScreenView screenView, Func<bool>? menuMode = null)
+    public MailAppletRegistration(
+        MailScreenView screenView,
+        Func<bool>? menuMode = null,
+        Func<AppSettings>? getSettings = null,
+        Action<Action<AppSettings>>? updateSettings = null)
     {
         _screenView = screenView ?? throw new ArgumentNullException(nameof(screenView));
         _menuMode = menuMode;
+        _getSettings = getSettings;
+        _updateSettings = updateSettings;
     }
 
     public IApplet Create(AppletRegistrationContext context)
@@ -19,7 +27,7 @@ internal sealed class MailAppletRegistration : IAppletRegistration
 
         return new MailApplet(
             shellView: context.ShellView,
-            module: new MailModule(_menuMode),
+            module: new MailModule(_menuMode, _getSettings, _updateSettings),
             screenView: _screenView,
             announceHint: context.AnnounceHint,
             dispatcher: context.Dispatcher);

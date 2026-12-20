@@ -41,6 +41,8 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string CalendarAnnounceTodayKey = "calendar_announce_today";
     private const string CalendarConfirmDeleteKey = "calendar_confirm_delete";
     private const string CalculatorDecimalPlacesKey = "calculator_decimal_places";
+    private const string MailMessagesPerFolderKey = "mail_messages_per_folder";
+    private const string MailConfirmDeleteKey = "mail_confirm_delete";
 
     private readonly string _databasePath;
 
@@ -228,6 +230,17 @@ public sealed class SettingsStorage : ISettingsStorage
             settings.CalculatorDecimalPlaces = calcPlaces;
         }
 
+        if (values.TryGetValue(MailMessagesPerFolderKey, out var mailCount) &&
+            int.TryParse(mailCount, out var messagesPerFolder))
+        {
+            settings.MailMessagesPerFolder = Math.Clamp(messagesPerFolder, 1, 500);
+        }
+        if (values.TryGetValue(MailConfirmDeleteKey, out var mailConfirm) &&
+            bool.TryParse(mailConfirm, out var mailConfirmDelete))
+        {
+            settings.MailConfirmDelete = mailConfirmDelete;
+        }
+
         return settings;
     }
 
@@ -267,6 +280,8 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, CalendarAnnounceTodayKey, settings.CalendarAnnounceToday.ToString());
         UpsertSetting(connection, transaction, CalendarConfirmDeleteKey, settings.CalendarConfirmDelete.ToString());
         UpsertSetting(connection, transaction, CalculatorDecimalPlacesKey, settings.CalculatorDecimalPlaces);
+        UpsertSetting(connection, transaction, MailMessagesPerFolderKey, settings.MailMessagesPerFolder.ToString());
+        UpsertSetting(connection, transaction, MailConfirmDeleteKey, settings.MailConfirmDelete.ToString());
 
         transaction.Commit();
     }

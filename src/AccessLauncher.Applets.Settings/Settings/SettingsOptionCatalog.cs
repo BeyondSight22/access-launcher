@@ -84,7 +84,9 @@ internal static class SettingsOptionCatalog
                left.ChatConfirmDelete == right.ChatConfirmDelete &&
                left.CalendarAnnounceToday == right.CalendarAnnounceToday &&
                left.CalendarConfirmDelete == right.CalendarConfirmDelete &&
-               string.Equals(left.CalculatorDecimalPlaces, right.CalculatorDecimalPlaces, StringComparison.Ordinal);
+               string.Equals(left.CalculatorDecimalPlaces, right.CalculatorDecimalPlaces, StringComparison.Ordinal) &&
+               left.MailMessagesPerFolder == right.MailMessagesPerFolder &&
+               left.MailConfirmDelete == right.MailConfirmDelete;
     }
 
     private static IEnumerable<SettingsOptionEntry> GetControlPanelAppOptions(AppSettings draft, IReadOnlyList<string> themeNames)
