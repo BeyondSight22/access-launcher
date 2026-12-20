@@ -38,6 +38,8 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string BrowserSaveHistoryKey = "browser_save_history";
     private const string ChatShowBridgeKey = "chat_show_bridge";
     private const string ChatConfirmDeleteKey = "chat_confirm_delete";
+    private const string CalendarAnnounceTodayKey = "calendar_announce_today";
+    private const string CalendarConfirmDeleteKey = "calendar_confirm_delete";
 
     private readonly string _databasePath;
 
@@ -208,6 +210,17 @@ public sealed class SettingsStorage : ISettingsStorage
             settings.ChatConfirmDelete = chatConfirmDelete;
         }
 
+        if (values.TryGetValue(CalendarAnnounceTodayKey, out var calToday) &&
+            bool.TryParse(calToday, out var announceToday))
+        {
+            settings.CalendarAnnounceToday = announceToday;
+        }
+        if (values.TryGetValue(CalendarConfirmDeleteKey, out var calConfirm) &&
+            bool.TryParse(calConfirm, out var calConfirmDelete))
+        {
+            settings.CalendarConfirmDelete = calConfirmDelete;
+        }
+
         return settings;
     }
 
@@ -244,6 +257,8 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, BrowserSaveHistoryKey, settings.BrowserSaveHistory.ToString());
         UpsertSetting(connection, transaction, ChatShowBridgeKey, settings.ChatShowBridge.ToString());
         UpsertSetting(connection, transaction, ChatConfirmDeleteKey, settings.ChatConfirmDelete.ToString());
+        UpsertSetting(connection, transaction, CalendarAnnounceTodayKey, settings.CalendarAnnounceToday.ToString());
+        UpsertSetting(connection, transaction, CalendarConfirmDeleteKey, settings.CalendarConfirmDelete.ToString());
 
         transaction.Commit();
     }

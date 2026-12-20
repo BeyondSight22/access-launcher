@@ -87,6 +87,10 @@ public sealed class AppSettings
     public bool ChatShowBridge { get; set; } = true;
     public bool ChatConfirmDelete { get; set; } = true;
 
+    // Calendar: announce today on open, confirm event delete.
+    public bool CalendarAnnounceToday { get; set; } = true;
+    public bool CalendarConfirmDelete { get; set; } = true;
+
     // Classic was first called Menu mode; accept the old saved
     // value so nobody's setting is lost in the rename.
     public bool IsClassicMode =>
@@ -120,7 +124,9 @@ public sealed class AppSettings
             BrowserStartPage = BrowserStartPage,
             BrowserSaveHistory = BrowserSaveHistory,
             ChatShowBridge = ChatShowBridge,
-            ChatConfirmDelete = ChatConfirmDelete
+            ChatConfirmDelete = ChatConfirmDelete,
+            CalendarAnnounceToday = CalendarAnnounceToday,
+            CalendarConfirmDelete = CalendarConfirmDelete
         };
     }
 
@@ -151,6 +157,8 @@ public sealed class AppSettings
         BrowserSaveHistory = source.BrowserSaveHistory;
         ChatShowBridge = source.ChatShowBridge;
         ChatConfirmDelete = source.ChatConfirmDelete;
+        CalendarAnnounceToday = source.CalendarAnnounceToday;
+        CalendarConfirmDelete = source.CalendarConfirmDelete;
     }
 
     public static AppSettings CreateDefault()
@@ -180,7 +188,9 @@ public sealed class AppSettings
             BrowserStartPage = "Quick sites",
             BrowserSaveHistory = true,
             ChatShowBridge = true,
-            ChatConfirmDelete = true
+            ChatConfirmDelete = true,
+            CalendarAnnounceToday = true,
+            CalendarConfirmDelete = true
         };
     }
 }

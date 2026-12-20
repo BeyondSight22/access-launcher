@@ -81,7 +81,9 @@ internal static class SettingsOptionCatalog
                string.Equals(left.BrowserStartPage, right.BrowserStartPage, StringComparison.Ordinal) &&
                left.BrowserSaveHistory == right.BrowserSaveHistory &&
                left.ChatShowBridge == right.ChatShowBridge &&
-               left.ChatConfirmDelete == right.ChatConfirmDelete;
+               left.ChatConfirmDelete == right.ChatConfirmDelete &&
+               left.CalendarAnnounceToday == right.CalendarAnnounceToday &&
+               left.CalendarConfirmDelete == right.CalendarConfirmDelete;
     }
 
     private static IEnumerable<SettingsOptionEntry> GetControlPanelAppOptions(AppSettings draft, IReadOnlyList<string> themeNames)

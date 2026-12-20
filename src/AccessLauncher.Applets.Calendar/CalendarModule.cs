@@ -24,10 +24,19 @@ internal sealed class CalendarModule
     private List<CalendarEvent> _dayEvents = new();
     private bool _confirmingDelete;
 
-    public CalendarModule(ICalendarEventStorage storage, Func<bool>? menuMode = null)
+    private readonly Func<AppSettings>? _getSettings;
+    private readonly Action<Action<AppSettings>>? _updateSettings;
+
+    public CalendarModule(
+        ICalendarEventStorage storage,
+        Func<bool>? menuMode = null,
+        Func<AppSettings>? getSettings = null,
+        Action<Action<AppSettings>>? updateSettings = null)
     {
         _storage = storage ?? throw new ArgumentNullException(nameof(storage));
         _menuMode = menuMode ?? (() => false);
+        _getSettings = getSettings;
+        _updateSettings = updateSettings;
     }
 
     public void Enter(
@@ -47,9 +56,12 @@ internal sealed class CalendarModule
         _selectedDate = DateTime.Today;
         Rebuild(announce: false);
         FocusDay();
+        var announceToday = _getSettings?.Invoke().CalendarAnnounceToday ?? true;
         _announce(_menuMode()
-            ? $"Calendar menu. {DescribeSelectedDay()} Arrows move by day and week, A adds an event, T announces today, Enter hears the day's events. Escape for the main menu."
-            : $"Calendar. {DescribeSelectedDay()}");
+            ? announceToday
+                ? $"Calendar menu. {DescribeSelectedDay()} Arrows move by day and week, A adds an event, T announces today, Enter hears the day's events. Escape for the main menu."
+                : "Calendar menu. Arrows move by day and week, A adds an event, T announces today, Enter hears the day's events. Escape for the main menu."
+            : announceToday ? $"Calendar. {DescribeSelectedDay()}" : "Calendar.");
     }
 
     public void RestoreFocus() => FocusDay();
@@ -58,6 +70,13 @@ internal sealed class CalendarModule
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
+        if ((key == Key.OemComma && modifiers.HasFlag(ModifierKeys.Control)) ||
+            (_menuMode() && modifiers == ModifierKeys.None && key == Key.O))
+        {
+            ShowCalendarSettings();
+            return true;
+        }
+
         if (modifiers.HasFlag(ModifierKeys.Control) && key == Key.N)
         {
             AddEvent();
@@ -285,7 +304,7 @@ internal sealed class CalendarModule
         }
 
         var target = _dayEvents[index];
-        if (!_confirmingDelete)
+        if ((_getSettings?.Invoke().CalendarConfirmDelete ?? true) && !_confirmingDelete)
         {
             _confirmingDelete = true;
             _announce($"Press Delete again to remove {target.DisplayText}.");
@@ -296,5 +315,35 @@ internal sealed class CalendarModule
         Rebuild(announce: false);
         FocusDay();
         _announce($"Removed {target.Title}. {DescribeSelectedDay()}");
+    }
+
+    private void ShowCalendarSettings()
+    {
+        if (_getSettings == null || _updateSettings == null)
+        {
+            return;
+        }
+
+        AppletSettingsDialog.Show(
+            "Calendar Settings",
+            new[]
+            {
+                new AppletSettingOption
+                {
+                    Label = "Announce today when opening",
+                    Choices = new[] { "On", "Off" },
+                    GetValue = () => _getSettings().CalendarAnnounceToday ? "On" : "Off",
+                    SetValue = value => _updateSettings(s => s.CalendarAnnounceToday = value == "On")
+                },
+                new AppletSettingOption
+                {
+                    Label = "Confirm before deleting an event",
+                    Choices = new[] { "On", "Off" },
+                    GetValue = () => _getSettings().CalendarConfirmDelete ? "On" : "Off",
+                    SetValue = value => _updateSettings(s => s.CalendarConfirmDelete = value == "On")
+                }
+            },
+            _announce);
+        FocusDay();
     }
 }
