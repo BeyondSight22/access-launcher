@@ -530,14 +530,6 @@ internal static class SettingsOptionCatalog
             },
             new SettingsOptionEntry
             {
-                Label = "File list labels",
-                Hint = "Left and Right choose how Files announces folders and files: Every item says Folder or File before each name, First of each kind labels only the first folder and the first file to mark where each group begins, Never gives plain names like a normal file list.",
-                GetValue = () => draft.FileListLabels,
-                ChangeBy = delta => draft.FileListLabels =
-                    CycleString(["Every item", "First of each kind", "Never"], draft.FileListLabels, delta)
-            },
-            new SettingsOptionEntry
-            {
                 Label = "Open screen reader settings",
                 Hint = "Press Enter to open the chosen screen reader's settings.",
                 GetValue = () => draft.ScreenReader,

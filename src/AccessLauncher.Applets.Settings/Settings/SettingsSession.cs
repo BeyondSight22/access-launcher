@@ -70,6 +70,24 @@ internal sealed class SettingsSession
         }
     }
 
+    // For an applet's own settings screen: change one thing
+    // and save right away, keeping draft and current in step.
+    public Exception? UpdateAndSave(Action<AppSettings> change)
+    {
+        try
+        {
+            change(Current);
+            _storage.SaveSettings(Current);
+            Draft = Current.Clone();
+            IsDirty = false;
+            return null;
+        }
+        catch (Exception ex)
+        {
+            return ex;
+        }
+    }
+
     public void ResetDraftToDefaults()
     {
         Draft = AppSettings.CreateDefault();

@@ -25,15 +25,18 @@ internal sealed class FilesModule
     private readonly Action<AppletId>? _openApplet;
     private readonly Func<bool> _menuMode;
     private readonly Func<string> _fileListLabels;
+    private readonly Action<string>? _setFileListLabels;
 
     public FilesModule(
         Action<AppletId>? openApplet = null,
         Func<bool>? menuMode = null,
-        Func<string>? fileListLabels = null)
+        Func<string>? fileListLabels = null,
+        Action<string>? setFileListLabels = null)
     {
         _openApplet = openApplet;
         _menuMode = menuMode ?? (() => false);
         _fileListLabels = fileListLabels ?? (() => "Every item");
+        _setFileListLabels = setFileListLabels;
     }
 
     private readonly ObservableCollection<string> _displayItems = new();
@@ -114,6 +117,12 @@ internal sealed class FilesModule
             return true;
         }
 
+        if (key == Key.OemComma && modifiers.HasFlag(ModifierKeys.Control))
+        {
+            ShowFilesSettings();
+            return true;
+        }
+
         if (key == Key.F && modifiers.HasFlag(ModifierKeys.Control))
         {
             FocusSearchBox();
@@ -155,7 +164,7 @@ internal sealed class FilesModule
         // Classic mode letter actions from the file list, like
         // the old note takers: S search, R rename, D delete
         // (press twice), N new folder, C copy, X cut, V paste,
-        // B battery, U up one folder.
+        // B battery, U up one folder, O Files settings.
         if (_menuMode() && modifiers == ModifierKeys.None)
         {
             switch (key)
@@ -186,6 +195,9 @@ internal sealed class FilesModule
                     return true;
                 case Key.U:
                     GoUp();
+                    return true;
+                case Key.O:
+                    ShowFilesSettings();
                     return true;
             }
         }
@@ -974,4 +986,76 @@ internal sealed class FilesModule
     }
 
     private sealed record FileEntry(string Name, string FullPath, bool IsFolder, string DisplayText);
+
+    // Files has its own settings, like every applet will:
+    // Control comma in Modern mode, O in Classic. Left and
+    // Right change an option, Control S saves, Escape cancels.
+    private void ShowFilesSettings()
+    {
+        var choices = new[] { "Every item", "First of each kind", "Never" };
+        var index = Math.Max(0, Array.IndexOf(choices, _fileListLabels()));
+
+        var window = new Window
+        {
+            Title = "Files Settings",
+            Width = 520,
+            Height = 260,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Owner = Application.Current?.MainWindow
+        };
+        var list = new ListBox();
+        AutomationProperties.SetName(list, "Files settings");
+        void Refresh()
+        {
+            list.ItemsSource = new[]
+            {
+                $"File list labels: {choices[index]}"
+            };
+            list.SelectedIndex = 0;
+        }
+        Refresh();
+        var panel = new StackPanel { Margin = new Thickness(12) };
+        panel.Children.Add(new TextBlock
+        {
+            Text = "Files Settings. Left and Right change an option. Control S saves. Escape cancels.",
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 0, 0, 8)
+        });
+        panel.Children.Add(list);
+        window.Content = panel;
+        window.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Left || e.Key == Key.Right)
+            {
+                index = (index + (e.Key == Key.Right ? 1 : choices.Length - 1)) % choices.Length;
+                Refresh();
+                _announce?.Invoke($"File list labels: {choices[index]}");
+                e.Handled = true;
+            }
+            else if (e.Key == Key.S && e.KeyboardDevice.Modifiers.HasFlag(ModifierKeys.Control))
+            {
+                _setFileListLabels?.Invoke(choices[index]);
+                window.Close();
+                _announce?.Invoke($"Files settings saved. File list labels: {choices[index]}.");
+                if (_currentFolder != null)
+                {
+                    ShowFolder(_currentFolder);
+                }
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Escape)
+            {
+                window.Close();
+                _announce?.Invoke("Files settings cancelled.");
+                e.Handled = true;
+            }
+        };
+        window.Loaded += (_, _) =>
+        {
+            list.Focus();
+            _announce?.Invoke($"Files Settings. File list labels: {choices[index]}. Left and Right change, Control S saves, Escape cancels.");
+        };
+        window.ShowDialog();
+        _filesList?.Focus();
+    }
 }
