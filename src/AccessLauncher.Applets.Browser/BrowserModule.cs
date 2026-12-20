@@ -76,7 +76,14 @@ internal sealed class BrowserModule
             _enteredOnce = true;
             var startPage = _getSettings?.Invoke().BrowserStartPage;
             var startSite = QuickSites.FirstOrDefault(site => site.Name == startPage);
-            if (startSite is not null)
+            if (startSite is not null && _webView?.CoreWebView2 is null)
+            {
+                // WebView2 is still starting; queue the start
+                // page so it loads instead of about:blank.
+                _pendingUrl = startSite.Url;
+                SetStatus($"Loading {startSite.Name}.");
+            }
+            else if (startSite is not null)
             {
                 Navigate(startSite.Url, startSite.Name);
             }
@@ -310,6 +317,7 @@ internal sealed class BrowserModule
             {
                 var url = _pendingUrl;
                 _pendingUrl = null;
+                _webView.Source = new Uri(url);
                 core.Navigate(url);
             }
         }
