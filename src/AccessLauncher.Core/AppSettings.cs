@@ -82,10 +82,6 @@ public sealed class AppSettings
     public string BrowserStartPage { get; set; } = "Quick sites";
     public bool BrowserSaveHistory { get; set; } = true;
 
-    // Chat: show Ability Corner Network bridge items, and
-    // confirm before deleting a local conversation.
-    public bool ChatShowBridge { get; set; } = true;
-    public bool ChatConfirmDelete { get; set; } = true;
 
     // Calendar: announce today on open, confirm event delete.
     public bool CalendarAnnounceToday { get; set; } = true;
@@ -135,8 +131,6 @@ public sealed class AppSettings
             BrailleClearOnOpen = BrailleClearOnOpen,
             BrowserStartPage = BrowserStartPage,
             BrowserSaveHistory = BrowserSaveHistory,
-            ChatShowBridge = ChatShowBridge,
-            ChatConfirmDelete = ChatConfirmDelete,
             CalendarAnnounceToday = CalendarAnnounceToday,
             CalendarConfirmDelete = CalendarConfirmDelete,
             CalculatorDecimalPlaces = CalculatorDecimalPlaces,
@@ -172,8 +166,6 @@ public sealed class AppSettings
         BrailleClearOnOpen = source.BrailleClearOnOpen;
         BrowserStartPage = source.BrowserStartPage;
         BrowserSaveHistory = source.BrowserSaveHistory;
-        ChatShowBridge = source.ChatShowBridge;
-        ChatConfirmDelete = source.ChatConfirmDelete;
         CalendarAnnounceToday = source.CalendarAnnounceToday;
         CalendarConfirmDelete = source.CalendarConfirmDelete;
         CalculatorDecimalPlaces = source.CalculatorDecimalPlaces;
@@ -209,8 +201,6 @@ public sealed class AppSettings
             BrailleClearOnOpen = false,
             BrowserStartPage = "Quick sites",
             BrowserSaveHistory = true,
-            ChatShowBridge = true,
-            ChatConfirmDelete = true,
             CalendarAnnounceToday = true,
             CalendarConfirmDelete = true,
             CalculatorDecimalPlaces = "Full",

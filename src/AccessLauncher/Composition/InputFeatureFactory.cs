@@ -76,7 +76,7 @@ internal static class InputFeatureFactory
         AppletId.Notes => "Editor",
         AppletId.Files => "Files",
         AppletId.Browser => "Browser",
-        AppletId.Chat => "Chat",
+        AppletId.Chat => "ACN chat bridge",
         AppletId.Calendar => "Calendar",
         AppletId.Calculator => "Calculator",
         AppletId.Mail => "Mail",
@@ -128,8 +128,8 @@ internal static class InputFeatureFactory
             ],
             AppletId.Chat =>
             [
-                new("New conversation", Key.N, ctrl),
-                new("Delete conversation", Key.Delete, none)
+                new("Open Ability Corner Network", Key.O, none),
+                new("Download Ability Corner Network", Key.D, none)
             ],
             AppletId.Calendar =>
             [

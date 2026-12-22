@@ -11,7 +11,7 @@ a project by Boo15mario (github.com/Boo15mario/access-note).
 Boo15mario created that original project and gets full credit for
 it. That project is unchanged and left alone. Everything in this
 repository beyond that starting point — the Access Launcher name,
-menu, applets, Classic mode, Mail, Chat bridge, Braille Practice
+menu, applets, Classic mode, Mail, ACN chat bridge, Braille Practice
 Mode, installer, and self-update — is Kenneth's (BeyondSight22)
 own work, built here. The Braillemer name idea is credited to
 Blake Thompson.
@@ -38,11 +38,11 @@ in 2028.
    (Control B). Pressing Enter on a .docx file opens it in the Word
    Processor instead of Microsoft Word
 3. Browser — web pages load inside Access Launcher
-4. Chat — bridge to Ability Corner Network Message Central by
-   hand-off: detects, launches, or downloads the Network's own
-   Windows app; sign-in stays in the Network app. Local
-   conversations live below the bridge in
-   Documents\BrailleMER files\Chat
+4. ACN chat bridge — strictly the bridge to Ability Corner
+   Network Message Central by hand-off: detects, launches, or
+   downloads the Network's own Windows app; sign-in stays in
+   the Network app, and Access Launcher never handles a
+   Network password. There is no local chat
 5. Calendar — events stored in Documents\BrailleMER files\Calendar data
 6. Calculator — type an expression, press Enter
 7. Mail — a real mail client inside Access Launcher: folders,

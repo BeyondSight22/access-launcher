@@ -19,7 +19,7 @@ This is not related to HumanWare's BrailleNote Evolve menu structure.
 1. Access Notes
 2. Access Files
 3. Access Browser
-4. Access Chat
+4. ACN chat bridge
 5. Access Calendar
 6. Access Calculator
 7. Access Mail
@@ -179,3 +179,11 @@ check (may need a separate spell-check module if not built in).
 - 1.0 target: Kenneth scheduled the 1.0 release for around
   12:00 PM Central on Tuesday, January 19, 2027, about a month
   out, after his own testing.
+
+- ACN chat bridge (2026-12-22, v0.20.5): Kenneth renamed Chat
+  to ACN chat bridge and removed the local chat feature. It is
+  strictly the Ability Corner Network hand-off: open or
+  download the Network's own Windows app, sign-in only there.
+  Classic C still opens it from the home screen; inside, Enter
+  activates, O opens the Network, D downloads it. Existing
+  local chat files on disk are left untouched.

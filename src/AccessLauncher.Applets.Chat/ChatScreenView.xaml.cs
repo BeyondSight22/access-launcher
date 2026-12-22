@@ -9,8 +9,6 @@ public partial class ChatScreenView : UserControl
         InitializeComponent();
     }
 
-    internal ListBox ConversationsListControl => ConversationsList;
-    internal TextBox MessagesBoxControl => MessagesBox;
-    internal TextBox ComposeBoxControl => ComposeBox;
+    internal ListBox BridgeListControl => BridgeList;
     internal TextBlock StatusTextControl => StatusText;
 }

@@ -80,8 +80,6 @@ internal static class SettingsOptionCatalog
                left.BrailleClearOnOpen == right.BrailleClearOnOpen &&
                string.Equals(left.BrowserStartPage, right.BrowserStartPage, StringComparison.Ordinal) &&
                left.BrowserSaveHistory == right.BrowserSaveHistory &&
-               left.ChatShowBridge == right.ChatShowBridge &&
-               left.ChatConfirmDelete == right.ChatConfirmDelete &&
                left.CalendarAnnounceToday == right.CalendarAnnounceToday &&
                left.CalendarConfirmDelete == right.CalendarConfirmDelete &&
                string.Equals(left.CalculatorDecimalPlaces, right.CalculatorDecimalPlaces, StringComparison.Ordinal) &&

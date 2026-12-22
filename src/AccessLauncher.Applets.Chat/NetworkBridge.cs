@@ -93,7 +93,7 @@ internal static class NetworkBridge
         try
         {
             Process.Start(new ProcessStartInfo(DownloadUrl) { UseShellExecute = true });
-            return "Opening the Ability Corner Network download in your browser. Install it, then come back to Chat and open the Network from here.";
+            return "Opening the Ability Corner Network download in your browser. Install it, then come back to ACN chat bridge and open the Network from here.";
         }
         catch (Exception ex)
         {

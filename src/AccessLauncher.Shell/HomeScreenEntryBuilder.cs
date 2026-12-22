@@ -16,7 +16,7 @@ internal static class HomeScreenEntryBuilder
             AppletOrPlaceholder(appletRegistry, AppletId.Notes, "Editor"),
             AppletOrPlaceholder(appletRegistry, AppletId.Files, "Files"),
             AppletOrPlaceholder(appletRegistry, AppletId.Browser, "Browser"),
-            AppletOrPlaceholder(appletRegistry, AppletId.Chat, "Chat"),
+            AppletOrPlaceholder(appletRegistry, AppletId.Chat, "ACN chat bridge"),
             AppletOrPlaceholder(appletRegistry, AppletId.Calendar, "Calendar"),
             AppletOrPlaceholder(appletRegistry, AppletId.Calculator, "Calculator"),
             AppletOrPlaceholder(appletRegistry, AppletId.Mail, "Mail"),

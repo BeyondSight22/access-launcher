@@ -36,8 +36,6 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string BrailleClearOnOpenKey = "braille_clear_on_open";
     private const string BrowserStartPageKey = "browser_start_page";
     private const string BrowserSaveHistoryKey = "browser_save_history";
-    private const string ChatShowBridgeKey = "chat_show_bridge";
-    private const string ChatConfirmDeleteKey = "chat_confirm_delete";
     private const string CalendarAnnounceTodayKey = "calendar_announce_today";
     private const string CalendarConfirmDeleteKey = "calendar_confirm_delete";
     private const string CalculatorDecimalPlacesKey = "calculator_decimal_places";
@@ -204,16 +202,6 @@ public sealed class SettingsStorage : ISettingsStorage
             settings.BrowserSaveHistory = saveHistory;
         }
 
-        if (values.TryGetValue(ChatShowBridgeKey, out var chatBridge) &&
-            bool.TryParse(chatBridge, out var showBridge))
-        {
-            settings.ChatShowBridge = showBridge;
-        }
-        if (values.TryGetValue(ChatConfirmDeleteKey, out var chatConfirm) &&
-            bool.TryParse(chatConfirm, out var chatConfirmDelete))
-        {
-            settings.ChatConfirmDelete = chatConfirmDelete;
-        }
 
         if (values.TryGetValue(CalendarAnnounceTodayKey, out var calToday) &&
             bool.TryParse(calToday, out var announceToday))
@@ -288,8 +276,6 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, BrailleClearOnOpenKey, settings.BrailleClearOnOpen.ToString());
         UpsertSetting(connection, transaction, BrowserStartPageKey, settings.BrowserStartPage);
         UpsertSetting(connection, transaction, BrowserSaveHistoryKey, settings.BrowserSaveHistory.ToString());
-        UpsertSetting(connection, transaction, ChatShowBridgeKey, settings.ChatShowBridge.ToString());
-        UpsertSetting(connection, transaction, ChatConfirmDeleteKey, settings.ChatConfirmDelete.ToString());
         UpsertSetting(connection, transaction, CalendarAnnounceTodayKey, settings.CalendarAnnounceToday.ToString());
         UpsertSetting(connection, transaction, CalendarConfirmDeleteKey, settings.CalendarConfirmDelete.ToString());
         UpsertSetting(connection, transaction, CalculatorDecimalPlacesKey, settings.CalculatorDecimalPlaces);

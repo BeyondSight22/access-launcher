@@ -69,7 +69,7 @@ internal sealed class HomeScreenModule
 
         // Classic mode, like the old note takers: a letter opens
         // its item directly. N Notes, F Files, B Browser,
-        // C Chat, L Calendar, K Calculator, M Mail, V Voice
+        // C ACN chat bridge, L Calendar, K Calculator, M Mail, V Voice
         // Recorder, P Media Player, T Tools, R Braille Display
         // Mode, S Settings, E Power and Exit.
         if (_menuMode() && MenuLetterIndex(key) is { } letterIndex &&
@@ -122,7 +122,7 @@ internal sealed class HomeScreenModule
             Key.E => "Editor",
             Key.F => "Files",
             Key.B => "Browser",
-            Key.C => "Chat",
+            Key.C => "ACN chat bridge",
             Key.L => "Calendar",
             Key.K => "Calculator",
             Key.M => "Mail",

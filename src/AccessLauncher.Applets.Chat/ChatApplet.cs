@@ -28,17 +28,15 @@ internal sealed class ChatApplet : IApplet
 
     public AppletDescriptor Descriptor { get; } = new(
         id: AppletId.Chat,
-        label: "Chat",
-        screenHintText: "Chat.",
-        helpText: "Chat. Enter on Open Ability Corner Network to go to Message Central in the Network app, signing in there; Access Launcher never handles your Network password. If the Network app is not installed, Enter on Download Ability Corner Network. Below the bridge are your local conversations: Enter opens one, arrows read messages in view mode, F6 cycles conversations, messages, and message box, Control N starts a local conversation, Delete removes one, Control comma Chat Settings (Classic O), Escape returns to the main menu.");
+        label: "ACN chat bridge",
+        screenHintText: "ACN chat bridge.",
+        helpText: "ACN chat bridge. This is strictly the bridge to Ability Corner Network Message Central. Enter on Open Ability Corner Network to go to Message Central in the Network app, signing in there; Access Launcher never handles your Network password. If the Network app is not installed, Enter on Download Ability Corner Network. O opens the Network, D downloads it, Escape returns to the home screen.");
 
     public void Enter()
     {
         _shellView.ShowAppletScreen(AppletId.Chat);
         _module.Enter(
-            _screenView.ConversationsListControl,
-            _screenView.MessagesBoxControl,
-            _screenView.ComposeBoxControl,
+            _screenView.BridgeListControl,
             _screenView.StatusTextControl,
             _announceHint);
     }
