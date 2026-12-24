@@ -30,7 +30,7 @@ internal sealed class ChatApplet : IApplet
         id: AppletId.Chat,
         label: "ACN chat bridge",
         screenHintText: "ACN chat bridge.",
-        helpText: "ACN chat bridge. This is strictly the bridge to Ability Corner Network Message Central. Enter on Open Ability Corner Network to go to Message Central in the Network app, signing in there; Access Launcher never handles your Network password. If the Network app is not installed, Enter on Download Ability Corner Network. O opens the Network, D downloads it, Escape returns to the home screen.");
+        helpText: "ACN chat bridge. Register or sign in first, test examples while registration is not live yet. Download Ability Corner Network stays hidden until registered and signed in. R registers, S signs in, T shows the signed-in test example, O opens the Network, D downloads it only when signed in, Escape returns home. Access Launcher never stores your Network password.");
 
     public void Enter()
     {

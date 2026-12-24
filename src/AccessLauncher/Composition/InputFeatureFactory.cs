@@ -128,6 +128,8 @@ internal static class InputFeatureFactory
             ],
             AppletId.Chat =>
             [
+                new("Register for Ability Corner Network", Key.R, none),
+                new("Sign in to Ability Corner Network", Key.S, none),
                 new("Open Ability Corner Network", Key.O, none),
                 new("Download Ability Corner Network", Key.D, none)
             ],
