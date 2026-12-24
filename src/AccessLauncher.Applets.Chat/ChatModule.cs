@@ -21,9 +21,22 @@ internal sealed class ChatModule
     private ListBox? _bridgeList;
     private TextBlock? _statusText;
     private Action<string> _announce = _ => { };
+    private readonly Func<AppSettings>? _getSettings;
+    private readonly Action<Action<AppSettings>>? _updateSettings;
     private bool _pendingApproval;
     private bool _signedInTest;
     private string _displayName = "";
+
+    public ChatModule(
+        Func<AppSettings>? getSettings = null,
+        Action<Action<AppSettings>>? updateSettings = null)
+    {
+        _getSettings = getSettings;
+        _updateSettings = updateSettings;
+    }
+
+    private bool LiveSource =>
+        string.Equals(_getSettings?.Invoke().AcnRegistrationSource, "Live", StringComparison.OrdinalIgnoreCase);
 
     private List<string> Items()
     {
@@ -42,10 +55,11 @@ internal sealed class ChatModule
         }
         else
         {
-            items.Add("Register for Ability Corner Network (test, not live)");
-            items.Add("Sign in to Ability Corner Network (test, not live)");
+            var suffix = LiveSource ? " (live, not answering yet)" : " (test, not live)";
+            items.Add("Register for Ability Corner Network" + suffix);
+            items.Add("Sign in to Ability Corner Network" + suffix);
             items.Add("Open Ability Corner Network");
-            items.Add("Test example: signed in");
+            if (!LiveSource) items.Add("Test example: signed in");
         }
         return items;
     }
@@ -57,9 +71,12 @@ internal sealed class ChatModule
         _announce = announce;
         Refresh(0);
         _bridgeList.Focus();
-        SetStatus(_signedInTest
+        var showStatus = _getSettings?.Invoke().AcnShowSignedInStatus ?? true;
+        SetStatus(_signedInTest && showStatus
             ? $"ACN chat bridge. Signed in as {_displayName} (test example). Download Ability Corner Network is now shown. After download, the app opens already signed in."
-            : "ACN chat bridge. Register or sign in first (test examples, registration is not live yet). Download Ability Corner Network stays hidden until you are registered and signed in. Access Launcher never stores your Network password.");
+            : LiveSource
+                ? "ACN chat bridge. Registration source is Live, but the Network registration road is not answering yet. Download Ability Corner Network stays hidden until you are registered and signed in. Control comma for ACN chat bridge options."
+                : "ACN chat bridge. Register or sign in first (test examples, registration is not live yet). Download Ability Corner Network stays hidden until you are registered and signed in. Access Launcher never stores your Network password. Control comma for ACN chat bridge options.");
     }
 
     public void RestoreFocus() => _bridgeList?.Focus();
@@ -67,6 +84,11 @@ internal sealed class ChatModule
 
     public bool HandleInput(Key key, ModifierKeys modifiers)
     {
+        if (key == Key.OemComma && modifiers.HasFlag(ModifierKeys.Control))
+        {
+            ShowBridgeOptions();
+            return true;
+        }
         if (modifiers != ModifierKeys.None || _bridgeList?.IsKeyboardFocusWithin != true)
             return false;
         var items = Items();
@@ -95,6 +117,11 @@ internal sealed class ChatModule
 
     private void Activate(string item)
     {
+        if (LiveSource && (item.StartsWith("Register") || item.StartsWith("Sign in")))
+        {
+            SetStatus("Live registration is not answering yet. Nothing was sent, and there is no test fallback while source is Live. Download stays hidden. Control comma to change ACN chat bridge options back to Test.");
+            return;
+        }
         if (item.StartsWith("Register")) { ShowRegisterDialog(); return; }
         if (item.StartsWith("Sign in"))
         {
@@ -137,6 +164,40 @@ internal sealed class ChatModule
             return;
         }
         SetStatus(NetworkBridge.OpenNetworkApp());
+    }
+
+    private void ShowBridgeOptions()
+    {
+        if (_getSettings is null || _updateSettings is null) return;
+        AppletSettingsDialog.Show(
+            "ACN chat bridge options",
+            new[]
+            {
+                new AppletSettingOption
+                {
+                    Label = "Registration source",
+                    Choices = new[] { "Test", "Live" },
+                    GetValue = () => _getSettings().AcnRegistrationSource,
+                    SetValue = value => _updateSettings(s => s.AcnRegistrationSource = value)
+                },
+                new AppletSettingOption
+                {
+                    Label = "Signed-in status on open",
+                    Choices = new[] { "Show", "Hide" },
+                    GetValue = () => _getSettings().AcnShowSignedInStatus ? "Show" : "Hide",
+                    SetValue = value => _updateSettings(s => s.AcnShowSignedInStatus = value == "Show")
+                },
+                new AppletSettingOption
+                {
+                    Label = "Download option",
+                    Choices = new[] { "Only when signed in" },
+                    GetValue = () => "Only when signed in",
+                    SetValue = _ => { }
+                }
+            },
+            _announce);
+        Refresh(0);
+        _bridgeList?.Focus();
     }
 
     private void ShowRegisterDialog()

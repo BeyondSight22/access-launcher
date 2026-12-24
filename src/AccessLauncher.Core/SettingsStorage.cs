@@ -43,6 +43,8 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string MailConfirmDeleteKey = "mail_confirm_delete";
     private const string WordProcessorSaveFormatKey = "word_processor_save_format";
     private const string WordProcessorWordCountOnSaveKey = "word_processor_word_count_on_save";
+    private const string AcnRegistrationSourceKey = "acn_registration_source";
+    private const string AcnShowSignedInStatusKey = "acn_show_signed_in_status";
 
     private readonly string _databasePath;
 
@@ -241,6 +243,16 @@ public sealed class SettingsStorage : ISettingsStorage
         {
             settings.WordProcessorWordCountOnSave = countOnSave;
         }
+        if (values.TryGetValue(AcnRegistrationSourceKey, out var acnSource) &&
+            !string.IsNullOrWhiteSpace(acnSource))
+        {
+            settings.AcnRegistrationSource = acnSource;
+        }
+        if (values.TryGetValue(AcnShowSignedInStatusKey, out var acnStatus) &&
+            bool.TryParse(acnStatus, out var showStatus))
+        {
+            settings.AcnShowSignedInStatus = showStatus;
+        }
 
         return settings;
     }
@@ -283,6 +295,8 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, MailConfirmDeleteKey, settings.MailConfirmDelete.ToString());
         UpsertSetting(connection, transaction, WordProcessorSaveFormatKey, settings.WordProcessorSaveFormat);
         UpsertSetting(connection, transaction, WordProcessorWordCountOnSaveKey, settings.WordProcessorWordCountOnSave.ToString());
+        UpsertSetting(connection, transaction, AcnRegistrationSourceKey, settings.AcnRegistrationSource);
+        UpsertSetting(connection, transaction, AcnShowSignedInStatusKey, settings.AcnShowSignedInStatus.ToString());
 
         transaction.Commit();
     }

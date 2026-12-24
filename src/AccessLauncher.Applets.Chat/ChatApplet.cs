@@ -30,7 +30,7 @@ internal sealed class ChatApplet : IApplet
         id: AppletId.Chat,
         label: "ACN chat bridge",
         screenHintText: "ACN chat bridge.",
-        helpText: "ACN chat bridge. Register or sign in first, test examples while registration is not live yet. Download Ability Corner Network stays hidden until registered and signed in. R registers, S signs in, T shows the signed-in test example, O opens the Network, D downloads it only when signed in, Escape returns home. Access Launcher never stores your Network password.");
+        helpText: "ACN chat bridge. Register or sign in first, test examples while registration is not live yet. Download Ability Corner Network stays hidden until registered and signed in. R registers, S signs in, T shows the signed-in test example, O opens the Network, D downloads it only when signed in, Control comma ACN chat bridge options, Escape returns home. Access Launcher never stores your Network password.");
 
     public void Enter()
     {
