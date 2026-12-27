@@ -20,7 +20,6 @@ public partial class MainWindow
                 HomeScreenScreen = HomeScreenScreen,
                 AppletScreens = new Dictionary<AppletId, FrameworkElement>
                 {
-                    { AppletId.Notes, NotesScreen },
                     { AppletId.Settings, SettingsScreen },
                     { AppletId.DateTime, DateTimeScreen },
                     { AppletId.AppLauncher, AppLauncherScreen },
@@ -29,25 +28,12 @@ public partial class MainWindow
                     { AppletId.SystemMonitor, SystemMonitorScreen },
                     { AppletId.Contacts, ContactsScreen },
                     { AppletId.Files, FilesScreen },
-                    { AppletId.Browser, BrowserScreen },
-                    { AppletId.Mail, MailScreen },
-                    { AppletId.Tools, ToolsScreen },
                 },
                 HomeScreenList = HomeScreenList,
                 StatusRegion = StatusRegion,
                 StatusText = StatusText,
                 ShouldAnnounceStatusMessages = () => _settingsSession.Current.AnnounceStatusMessages,
                 SpeechSettings = () => _settingsSession.Current,
-            },
-            Notes = new MainWindowNotesInputs
-            {
-                VisibleNotes = NotesScreen.VisibleNotes,
-                NotesList = NotesScreen.NotesListControl,
-                NoteSearchBox = NotesScreen.NoteSearchBoxControl,
-                EditorTextBox = NotesScreen.EditorTextBoxControl,
-                EditorTitleText = NotesScreen.EditorTitleTextControl,
-                ShouldConfirmDeleteNote = () => _settingsSession.Current.ConfirmBeforeDeleteNote,
-                GetStatusText = () => StatusText.Text,
             },
             Settings = new MainWindowSettingsInputs
             {
@@ -71,14 +57,8 @@ public partial class MainWindow
                 ShowHomeScreen = (index, announce) => _navigationController.ShowHomeScreen(index, announce),
                 ReturnToHomeScreenFromSettings = () => _navigationController.ReturnToHomeScreenFromSettings(),
             },
-            Startup = new MainWindowStartupInputs
-            {
-                GetStartScreen = () => _settingsSession.Current.StartScreen,
-                TryLoadPersistedNotes = () => _notesEventController.TryLoadPersistedNotes(),
-            },
             Exit = new MainWindowExitInputs
             {
-                TryPersistNotes = () => _notesEventController.TryPersistNotes(),
                 RestoreFocusForActiveScreen = () => _navigationController.RestoreFocusForActiveScreen(),
                 CloseWindow = Close,
             },
@@ -109,18 +89,6 @@ public partial class MainWindow
             Files = new MainWindowFilesInputs
             {
                 ScreenView = FilesScreen,
-            },
-            Browser = new MainWindowBrowserInputs
-            {
-                ScreenView = BrowserScreen,
-            },
-            Mail = new MainWindowMailInputs
-            {
-                ScreenView = MailScreen,
-            },
-            Tools = new MainWindowToolsInputs
-            {
-                ScreenView = ToolsScreen,
             },
         };
     }

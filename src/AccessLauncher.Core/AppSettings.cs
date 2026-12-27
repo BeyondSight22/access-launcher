@@ -2,34 +2,8 @@ using System;
 
 namespace AccessLauncher;
 
-public enum StartScreenOption
-{
-    HomeScreen,
-    Notes
-}
-
-public enum NotesInitialFocusOption
-{
-    List,
-    Editor
-}
-
-public enum NotesSortOrderOption
-{
-    LastModifiedNewest,
-    LastModifiedOldest,
-    TitleAscending
-}
-
 public sealed class AppSettings
 {
-    public StartScreenOption StartScreen { get; set; }
-
-    public NotesInitialFocusOption NotesInitialFocus { get; set; }
-
-    public bool ConfirmBeforeDeleteNote { get; set; }
-
-    public NotesSortOrderOption NotesSortOrder { get; set; }
 
     public bool AnnounceStatusMessages { get; set; }
 
@@ -58,7 +32,7 @@ public sealed class AppSettings
     // updates and prompts: "Hourly", "Daily", or "Weekly".
     public string UpdateCheckInterval { get; set; } = "Daily";
 
-    // How Files labels items: "Every item" (Folder: name /
+    // How File Manager labels items: "Every item" (Folder: name /
     // File: name on each), "First of each kind" (only the
     // first folder and first file carry the label, marking
     // where each group begins), or "Never" (plain names, like
@@ -76,9 +50,11 @@ public sealed class AppSettings
     public bool RecorderConfirmDelete { get; set; } = true;
 
 
-    // Browser: page to open on, and whether history is saved.
-    public string BrowserStartPage { get; set; } = "Quick sites";
-    public bool BrowserSaveHistory { get; set; } = true;
+    // Choice apps: ids from ChoiceAppCatalog. Empty means
+    // Kenneth has not chosen yet, so the home entry asks.
+    public string BrowserChoice { get; set; } = string.Empty;
+    public string MailChoice { get; set; } = string.Empty;
+    public string WordProcessorChoice { get; set; } = string.Empty;
 
 
     // Calendar: announce today on open, confirm event delete.
@@ -88,14 +64,7 @@ public sealed class AppSettings
     // Calculator answer decimal places: Full, 2, 4, or 6.
     public string CalculatorDecimalPlaces { get; set; } = "Full";
 
-    // Mail: messages loaded per folder, confirm delete.
-    public int MailMessagesPerFolder { get; set; } = 50;
-    public bool MailConfirmDelete { get; set; } = true;
 
-    // Tools / Word Processor: new document format, and
-    // announce word count when saving.
-    public string WordProcessorSaveFormat { get; set; } = "docx";
-    public bool WordProcessorWordCountOnSave { get; set; }
 
 
     // Classic was first called Menu mode; accept the old saved
@@ -108,10 +77,6 @@ public sealed class AppSettings
     {
         return new AppSettings
         {
-            StartScreen = StartScreen,
-            NotesInitialFocus = NotesInitialFocus,
-            ConfirmBeforeDeleteNote = ConfirmBeforeDeleteNote,
-            NotesSortOrder = NotesSortOrder,
             AnnounceStatusMessages = AnnounceStatusMessages,
             AnnounceHintsOnScreenOpen = AnnounceHintsOnScreenOpen,
             ThemeName = ThemeName,
@@ -127,25 +92,18 @@ public sealed class AppSettings
             RecorderQuality = RecorderQuality,
             RecorderPlayAfter = RecorderPlayAfter,
             RecorderConfirmDelete = RecorderConfirmDelete,
-            BrowserStartPage = BrowserStartPage,
-            BrowserSaveHistory = BrowserSaveHistory,
+            BrowserChoice = BrowserChoice,
+            MailChoice = MailChoice,
+            WordProcessorChoice = WordProcessorChoice,
             CalendarAnnounceToday = CalendarAnnounceToday,
             CalendarConfirmDelete = CalendarConfirmDelete,
-            CalculatorDecimalPlaces = CalculatorDecimalPlaces,
-            MailMessagesPerFolder = MailMessagesPerFolder,
-            MailConfirmDelete = MailConfirmDelete,
-            WordProcessorSaveFormat = WordProcessorSaveFormat,
-            WordProcessorWordCountOnSave = WordProcessorWordCountOnSave
+            CalculatorDecimalPlaces = CalculatorDecimalPlaces
         };
     }
 
     public void ApplyFrom(AppSettings source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        StartScreen = source.StartScreen;
-        NotesInitialFocus = source.NotesInitialFocus;
-        ConfirmBeforeDeleteNote = source.ConfirmBeforeDeleteNote;
-        NotesSortOrder = source.NotesSortOrder;
         AnnounceStatusMessages = source.AnnounceStatusMessages;
         AnnounceHintsOnScreenOpen = source.AnnounceHintsOnScreenOpen;
         ThemeName = source.ThemeName;
@@ -161,25 +119,18 @@ public sealed class AppSettings
         RecorderQuality = source.RecorderQuality;
         RecorderPlayAfter = source.RecorderPlayAfter;
         RecorderConfirmDelete = source.RecorderConfirmDelete;
-        BrowserStartPage = source.BrowserStartPage;
-        BrowserSaveHistory = source.BrowserSaveHistory;
+        BrowserChoice = source.BrowserChoice;
+        MailChoice = source.MailChoice;
+        WordProcessorChoice = source.WordProcessorChoice;
         CalendarAnnounceToday = source.CalendarAnnounceToday;
         CalendarConfirmDelete = source.CalendarConfirmDelete;
         CalculatorDecimalPlaces = source.CalculatorDecimalPlaces;
-        MailMessagesPerFolder = source.MailMessagesPerFolder;
-        MailConfirmDelete = source.MailConfirmDelete;
-        WordProcessorSaveFormat = source.WordProcessorSaveFormat;
-        WordProcessorWordCountOnSave = source.WordProcessorWordCountOnSave;
     }
 
     public static AppSettings CreateDefault()
     {
         return new AppSettings
         {
-            StartScreen = StartScreenOption.HomeScreen,
-            NotesInitialFocus = NotesInitialFocusOption.List,
-            ConfirmBeforeDeleteNote = true,
-            NotesSortOrder = NotesSortOrderOption.LastModifiedNewest,
             AnnounceStatusMessages = true,
             AnnounceHintsOnScreenOpen = true,
             ThemeName = "Dark",
@@ -195,15 +146,12 @@ public sealed class AppSettings
             RecorderQuality = "Standard",
             RecorderPlayAfter = false,
             RecorderConfirmDelete = true,
-            BrowserStartPage = "Quick sites",
-            BrowserSaveHistory = true,
+            BrowserChoice = string.Empty,
+            MailChoice = string.Empty,
+            WordProcessorChoice = string.Empty,
             CalendarAnnounceToday = true,
             CalendarConfirmDelete = true,
-            CalculatorDecimalPlaces = "Full",
-            MailMessagesPerFolder = 50,
-            MailConfirmDelete = true,
-            WordProcessorSaveFormat = "docx",
-            WordProcessorWordCountOnSave = false
+            CalculatorDecimalPlaces = "Full"
         };
     }
 }

@@ -5,7 +5,6 @@ namespace AccessLauncher;
 
 public enum AppletId
 {
-    Notes,
     Settings,
     DateTime,
     Calculator,
@@ -16,10 +15,7 @@ public enum AppletId
     Contacts,
     Calendar,
     Files,
-    Browser,
-    VoiceRecorder,
-    Mail,
-    Tools
+    VoiceRecorder
 }
 
 public enum AppletCategory
@@ -44,7 +40,6 @@ public sealed class AppletDescriptor
         string label,
         string screenHintText,
         string helpText,
-        StartScreenOption? startScreenOption = null,
         AppletCategory category = AppletCategory.TopLevel)
     {
         if (string.IsNullOrWhiteSpace(label))
@@ -66,7 +61,6 @@ public sealed class AppletDescriptor
         Label = label;
         ScreenHintText = screenHintText;
         HelpText = helpText;
-        StartScreenOption = startScreenOption;
         Category = category;
     }
 
@@ -78,7 +72,6 @@ public sealed class AppletDescriptor
 
     public string HelpText { get; }
 
-    public StartScreenOption? StartScreenOption { get; }
 
     public AppletCategory Category { get; }
 }

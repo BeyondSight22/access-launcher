@@ -73,15 +73,11 @@ internal static class InputFeatureFactory
 
     private static string FriendlyName(AppletId id) => id switch
     {
-        AppletId.Notes => "Editor",
-        AppletId.Files => "Files",
-        AppletId.Browser => "Browser",
+        AppletId.Files => "File Manager",
         AppletId.Calendar => "Calendar",
         AppletId.Calculator => "Calculator",
-        AppletId.Mail => "Mail",
         AppletId.VoiceRecorder => "Voice Recorder",
         AppletId.MediaPlayer => "Media Player",
-        AppletId.Tools => "Tools",
         AppletId.Settings => "Settings",
         _ => id.ToString()
     };
@@ -92,14 +88,6 @@ internal static class InputFeatureFactory
         const ModifierKeys none = ModifierKeys.None;
         return id switch
         {
-            AppletId.Notes =>
-            [
-                new("New note", Key.N, ctrl),
-                new("Save note", Key.S, ctrl),
-                new("Search notes", Key.F, ctrl),
-                new("Rename note", Key.F2, none),
-                new("Delete note", Key.Delete, none)
-            ],
             AppletId.Files =>
             [
                 new("Search this folder", Key.F, ctrl),
@@ -112,27 +100,6 @@ internal static class InputFeatureFactory
                 new("Battery status", Key.B, ctrl),
                 new("Refresh", Key.F5, none)
             ],
-            AppletId.Browser =>
-            [
-                new("Go to address box", Key.L, ctrl),
-                new("Back", Key.Left, ModifierKeys.Alt),
-                new("Forward", Key.Right, ModifierKeys.Alt),
-                new("Reload page", Key.F5, none),
-                new("Page title", Key.T, ctrl),
-                new("Quick sites", Key.Home, ctrl),
-                new("Bookmark this page", Key.D, ctrl),
-                new("Bookmarks", Key.B, ctrl),
-                new("History", Key.H, ctrl)
-            ],
-            AppletId.Mail =>
-            [
-                new("Compose", Key.N, ctrl),
-                new("Reply", Key.R, ctrl),
-                new("Delete", Key.Delete, none),
-                new("Save attachments", Key.A, ctrl),
-                new("Search this folder", Key.F, ctrl),
-                new("Refresh", Key.F5, none)
-            ],
             AppletId.MediaPlayer =>
             [
                 new("Play or pause", Key.Space, none),
@@ -141,14 +108,6 @@ internal static class InputFeatureFactory
                 new("Stop", Key.S, none),
                 new("Play a file", Key.P, none),
                 new("Track information", Key.T, none)
-            ],
-            AppletId.Tools =>
-            [
-                new("New document", Key.N, ctrl),
-                new("Open document", Key.O, ctrl),
-                new("Save document", Key.S, ctrl),
-                new("Spell checker", Key.F7, none),
-                new("Word count", Key.W, ctrl | ModifierKeys.Shift)
             ],
             _ => []
         };

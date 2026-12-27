@@ -11,14 +11,13 @@
     <AssemblyName>Access Launcher</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.20.14</Version>
-    <AssemblyVersion>0.20.14.0</AssemblyVersion>
-    <FileVersion>0.20.14.0</FileVersion>
+    <Version>0.20.15</Version>
+    <AssemblyVersion>0.20.15.0</AssemblyVersion>
+    <FileVersion>0.20.15.0</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\AccessLauncher.Core\AccessLauncher.Core.csproj" />
     <ProjectReference Include="..\AccessLauncher.Shell\AccessLauncher.Shell.csproj" />
-    <ProjectReference Include="..\AccessLauncher.Applets.Notes\AccessLauncher.Applets.Notes.csproj" />
     <ProjectReference Include="..\AccessLauncher.Applets.Settings\AccessLauncher.Applets.Settings.csproj" />
     <ProjectReference Include="..\AccessLauncher.Applets.DateTime\AccessLauncher.Applets.DateTime.csproj" />
     <ProjectReference Include="..\AccessLauncher.Applets.SystemMonitor\AccessLauncher.Applets.SystemMonitor.csproj" />
@@ -27,9 +26,6 @@
     <ProjectReference Include="..\AccessLauncher.Applets.MidiPlayer\AccessLauncher.Applets.MidiPlayer.csproj" />
     <ProjectReference Include="..\AccessLauncher.Applets.AppLauncher\AccessLauncher.Applets.AppLauncher.csproj" />
     <ProjectReference Include="..\AccessLauncher.Applets.Files\AccessLauncher.Applets.Files.csproj" />
-    <ProjectReference Include="..\AccessLauncher.Applets.Browser\AccessLauncher.Applets.Browser.csproj" />
-    <ProjectReference Include="..\AccessLauncher.Applets.Mail\AccessLauncher.Applets.Mail.csproj" />
-    <ProjectReference Include="..\AccessLauncher.Applets.Tools\AccessLauncher.Applets.Tools.csproj" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>

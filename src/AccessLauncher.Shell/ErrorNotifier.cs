@@ -19,17 +19,6 @@ internal sealed class ErrorNotifier
         ShowWarning($"Could not load app settings.\n\n{error.Message}");
     }
 
-    public void ShowNotesLoadError(Exception error)
-    {
-        ShowWarning($"Could not load saved notes.\n\n{error.Message}");
-    }
-
-    public void ShowNotesSaveError(Exception error)
-    {
-        ShowWarning($"Could not save notes.\n\n{error.Message}");
-        _announce("Failed to save notes.");
-    }
-
     public void ShowSettingsSaveError(Exception error)
     {
         ShowWarning($"Could not save app settings.\n\n{error.Message}");
@@ -41,7 +30,7 @@ internal sealed class ErrorNotifier
         MessageBox.Show(
             _owner,
             message,
-            "Access Note",
+            "Network Launcher",
             MessageBoxButton.OK,
             MessageBoxImage.Warning);
     }

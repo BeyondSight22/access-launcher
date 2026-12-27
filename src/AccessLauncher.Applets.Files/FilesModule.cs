@@ -12,7 +12,7 @@ using System.Windows.Input;
 
 namespace AccessLauncher;
 
-// Files v1: an easy-to-understand file manager.
+// File Manager v1: an easy-to-understand file manager.
 // Up and Down move through folders first, then files.
 // Enter opens a folder, or opens a file in its default app.
 // Backspace goes up one folder, then to the list of drives.
@@ -22,18 +22,18 @@ namespace AccessLauncher;
 // search results and returns to the folder.
 internal sealed class FilesModule
 {
-    private readonly Action<AppletId>? _openApplet;
+    private readonly Action<string>? _openDocument;
     private readonly Func<bool> _menuMode;
     private readonly Func<string> _fileListLabels;
     private readonly Action<string>? _setFileListLabels;
 
     public FilesModule(
-        Action<AppletId>? openApplet = null,
+        Action<string>? openDocument = null,
         Func<bool>? menuMode = null,
         Func<string>? fileListLabels = null,
         Action<string>? setFileListLabels = null)
     {
-        _openApplet = openApplet;
+        _openDocument = openDocument;
         _menuMode = menuMode ?? (() => false);
         _fileListLabels = fileListLabels ?? (() => "Every item");
         _setFileListLabels = setFileListLabels;
@@ -110,7 +110,7 @@ internal sealed class FilesModule
 
         if (key == Key.N && modifiers.HasFlag(ModifierKeys.Control))
         {
-            // Jump straight to the Notes folder.
+            // Jump straight to the existing text files folder.
             var notesFolder = NoteStorage.GetDefaultNotesFolder();
             Directory.CreateDirectory(notesFolder);
             ShowFolder(notesFolder);
@@ -119,7 +119,7 @@ internal sealed class FilesModule
 
         if (key == Key.OemComma && modifiers.HasFlag(ModifierKeys.Control))
         {
-            ShowFilesSettings();
+            ShowFileManagerSettings();
             return true;
         }
 
@@ -164,7 +164,7 @@ internal sealed class FilesModule
         // Classic mode letter actions from the file list, like
         // the old note takers: S search, R rename, D delete
         // (press twice), N new folder, C copy, X cut, V paste,
-        // B battery, U up one folder, O Files settings.
+        // B battery, U up one folder, O File Manager settings.
         if (_menuMode() && modifiers == ModifierKeys.None)
         {
             switch (key)
@@ -197,7 +197,7 @@ internal sealed class FilesModule
                     GoUp();
                     return true;
                 case Key.O:
-                    ShowFilesSettings();
+                    ShowFileManagerSettings();
                     return true;
             }
         }
@@ -492,7 +492,7 @@ internal sealed class FilesModule
         }
         catch
         {
-            // Internal clipboard still works for paste in Files.
+            // Internal clipboard still works for paste in File Manager.
         }
 
         _announce?.Invoke(cut
@@ -657,14 +657,12 @@ internal sealed class FilesModule
             return;
         }
 
-        // Documents open in the Word Processor, not Microsoft Word.
-        if (_openApplet is not null &&
+        // Documents open in Kenneth's chosen Word Processor.
+        if (_openDocument is not null &&
             (entry.FullPath.EndsWith(".docx", StringComparison.OrdinalIgnoreCase) ||
              entry.FullPath.EndsWith(".rtf", StringComparison.OrdinalIgnoreCase)))
         {
-            PendingDocument.Path = entry.FullPath;
-            _announce?.Invoke($"Opening {entry.Name} in the Word Processor.");
-            _openApplet(AppletId.Tools);
+            _openDocument(entry.FullPath);
             return;
         }
 
@@ -987,12 +985,12 @@ internal sealed class FilesModule
 
     private sealed record FileEntry(string Name, string FullPath, bool IsFolder, string DisplayText);
 
-    // Files has its own settings, like every applet will:
+    // File Manager has its own settings, like every applet will:
     // Control comma in Modern mode, O in Classic.
-    private void ShowFilesSettings()
+    private void ShowFileManagerSettings()
     {
         AppletSettingsDialog.Show(
-            "Files Settings",
+            "File Manager Settings",
             new[]
             {
                 new AppletSettingOption

@@ -5,7 +5,6 @@ namespace AccessLauncher;
 internal sealed class ExitHost : IExitHost
 {
     private readonly Func<bool> _canLeaveActiveScreen;
-    private readonly Func<bool> _tryPersistNotes;
     private readonly Action _restoreFocusForActiveScreen;
     private readonly Action<string> _announce;
     private readonly Func<ExitOption?> _showExitOptionsDialog;
@@ -15,7 +14,6 @@ internal sealed class ExitHost : IExitHost
 
     public ExitHost(
         Func<bool> canLeaveActiveScreen,
-        Func<bool> tryPersistNotes,
         Action restoreFocusForActiveScreen,
         Action<string> announce,
         Func<ExitOption?> showExitOptionsDialog,
@@ -24,7 +22,6 @@ internal sealed class ExitHost : IExitHost
         Action closeWindow)
     {
         _canLeaveActiveScreen = canLeaveActiveScreen;
-        _tryPersistNotes = tryPersistNotes;
         _restoreFocusForActiveScreen = restoreFocusForActiveScreen;
         _announce = announce;
         _showExitOptionsDialog = showExitOptionsDialog;
@@ -34,8 +31,6 @@ internal sealed class ExitHost : IExitHost
     }
 
     public bool CanLeaveActiveScreen() => _canLeaveActiveScreen();
-
-    public bool TryPersistNotes() => _tryPersistNotes();
 
     public void RestoreFocusForActiveScreen() => _restoreFocusForActiveScreen();
 

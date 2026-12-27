@@ -48,7 +48,7 @@
     </ListBox>
 
     <!-- Instructions -->
-    <TextBlock Grid.Row="2"
+    <TextBlock x:Name="InstructionsText" Grid.Row="2"
                Text="Up/Down to navigate, Enter to select, Escape to close"
                FontSize="14"
                Foreground="{DynamicResource ThemeForeground}"

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Windows.Threading;
 
 namespace AccessLauncher;
@@ -7,7 +6,6 @@ namespace AccessLauncher;
 internal sealed class SettingsStateCoordinator
 {
     private readonly SettingsSession _settingsSession;
-    private readonly NotesSortPolicy _notesSortPolicy;
     private readonly HintAnnouncementPolicy _hintAnnouncementPolicy;
     private readonly ErrorNotifier _errorNotifier;
     private readonly Action<string> _announce;
@@ -15,14 +13,12 @@ internal sealed class SettingsStateCoordinator
 
     public SettingsStateCoordinator(
         SettingsSession settingsSession,
-        NotesSortPolicy notesSortPolicy,
         HintAnnouncementPolicy hintAnnouncementPolicy,
         ErrorNotifier errorNotifier,
         Action<string> announce,
         Action<string>? announceAlways = null)
     {
         _settingsSession = settingsSession;
-        _notesSortPolicy = notesSortPolicy;
         _hintAnnouncementPolicy = hintAnnouncementPolicy;
         _errorNotifier = errorNotifier;
         _announce = announce;
@@ -36,16 +32,6 @@ internal sealed class SettingsStateCoordinator
         {
             _errorNotifier.ShowSettingsLoadError(loadError);
         }
-    }
-
-    public IEnumerable<NoteDocument> ApplyNotesSort(IEnumerable<NoteDocument> notes)
-    {
-        return _notesSortPolicy.Apply(notes, _settingsSession.Current.NotesSortOrder);
-    }
-
-    public NoteDocument? GetPreferredNoteSelection(IEnumerable<NoteDocument> notes)
-    {
-        return _notesSortPolicy.GetPreferredSelection(notes, _settingsSession.Current.NotesSortOrder);
     }
 
     // The startup greeting always plays, and after a short delay

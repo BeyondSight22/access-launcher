@@ -11,63 +11,93 @@ a project by Boo15mario (github.com/Boo15mario/access-note).
 Boo15mario created that original project and gets full credit for
 it. That project is unchanged and left alone. Everything in this
 repository beyond that starting point — the Network Launcher name,
-menu, applets, Classic mode, Mail,
+menu, applets, Classic mode,
 installer, and self-update — is Kenneth's (BeyondSight22)
 own work, built here. The Braillemer name idea is credited to
 Blake Thompson.
 
 On startup, NVDA says: "Welcome to Braillemer. Network Launcher.
-Editor selected."
+Notepad selected."
 
 To be plain about the BrailleMER itself: it is far from a first
 physical prototype. This repository is the software direction only.
 A first physical prototype will most likely see a release sometime
-in 2028.
+in 2028. Once a BrailleMER prototype exists, Network Launcher is
+its launcher.
 
 "You may not copy or distribute this project. You may fork the project, but you cannot make a one to one copy of the project. You may not allow this project to be purchased by anyone. You may build this project from source, but you may not modify or change it without permission from me."
 
 ## Home screen
 
-1. Editor — plain text (.txt) files in
-   Documents\BrailleMER files\Editor files. In Classic mode, E opens
-   Editor from the home screen; inside Editor, N is new file, E is
-   edit, D is delete, R is rename, and S is search. Spell check
-   lives in the Word Processor only
-2. Files — an easy-to-understand file manager with search,
-   delete, rename, copy, cut, paste, new folder, and battery status
-   (Control B). Pressing Enter on a .docx file opens it in the Word
-   Processor instead of Microsoft Word
-3. Browser — web pages load inside Network Launcher
+1. Notepad — opens only the Windows Notepad already installed
+   on the computer. Network Launcher does not bundle, download,
+   or substitute another editor. In Classic mode, N opens it
+2. File Manager — an easy-to-understand file manager with
+   search, delete, rename, copy, cut, paste, new folder, and
+   battery status (Control B). Pressing Enter on a .docx or
+   .rtf file opens it in your chosen Word Processor. File
+   Manager is planned to become its own small app in a later
+   slice. In Classic mode, F opens it
+3. Browser — first use asks which browser you want in the
+   launch list: Microsoft Edge, Google Chrome, Mozilla
+   Firefox, or Brave. The choice is saved, and later Enter
+   opens that browser. Control comma on Browser in Modern
+   mode, or O in Classic mode, changes the choice; it can
+   also be changed in Settings, General. In Classic mode, B
+   opens Browser
 4. Calendar — opens the Calendar small Windows app (events in
    Documents\BrailleMER files\Calendar data); if it is not
    set up yet, use Download small apps first
 5. Calculator — opens the Calculator small Windows app;
    if it is not set up yet, use Download small apps first
-6. Mail — a real mail client inside Network Launcher: folders,
-   messages read in view mode with the arrow keys, compose, reply,
-   delete, and refresh over IMAP and SMTP, with attachments
-   (Control A saves or attaches) and server search of the current
-   folder (Control F; Classic F, with E for refresh)
+6. Mail — first use asks which mail app you want in the
+   launch list: Outlook or Mozilla Thunderbird. The choice
+   is saved, and later Enter opens that mail app. Control
+   comma on Mail in Modern mode, or O in Classic mode,
+   changes the choice; it can also be changed in Settings,
+   General. In Classic mode, M opens Mail
 7. Voice Recorder — opens the Voice Recorder small Windows
    app (recordings in Documents\BrailleMER files\Recordings);
    if it is not set up yet, use Download small apps first
 8. Media Player — music and recordings, with seek, volume,
-   and track announcements
-9. Tools — the Word Processor: .docx documents in
-    Documents\BrailleMER files\Access Documents, formatting, find and replace, word
-    count, and an F7 spell checker. Control O opens a document from
-    anywhere
-10. Download small apps — downloads and sets up all the small
+   and track announcements. Media Player is planned to
+   become its own small app in a later slice
+9. Word Processor — first use asks which word processor fits
+   your needs: Microsoft Word, LibreOffice Writer
+   (recommended, free), or ONLYOFFICE Documents (free).
+   The choice is saved, and later Enter opens that word
+   processor. Control comma on Word
+   Processor in Modern mode, or O in Classic mode, changes
+   the choice; it can also be changed in Settings, General.
+   In Classic mode, W opens Word Processor
+10. Additional apps — apps that are not part of the main
+    launcher: Contacts, Date and Time, App Launcher, MIDI
+    Player, and System Monitor. Podcasts, Internet Radio,
+    and Braille TV belong here only once beta comes out, so
+    they are not listed yet
+11. Download small apps — downloads and sets up all the small
     Windows apps (Calculator, Voice Recorder, and Calendar),
-    with Desktop
-   and Start menu
-    shortcuts. In Classic mode, D opens it from the home screen
-11. Settings — General (screen reader choice), Speech, Braille,
-    Wi-Fi, Bluetooth, Airplane Mode, Software Update, Control
-    Panel, and About Device. Braille and other screen settings open
-    in the chosen screen reader's settings
-12. Power and Exit — Shut Down, Lock, Exit to Windows. In Classic
-    mode, X opens Power and Exit from the home screen
+    with Desktop and Start menu shortcuts. In Classic mode,
+    D opens it from the home screen
+12. Settings — launcher-specific General settings (including
+    Browser, Mail, and Word Processor choices), Speech,
+    Braille, Wi-Fi, Bluetooth, Airplane Mode, Software
+    Update, Control Panel, and About Device. Braille and
+    other screen settings open in the chosen screen reader's
+    settings
+13. Power and Exit — Shut Down, Lock, Exit to Windows. In
+    Classic mode, X opens Power and Exit from the home screen
+
+If a chosen Browser, Mail app, or Word Processor is not
+installed, Network Launcher downloads and installs the
+official package with winget. The installer or Windows may
+show a prompt, including a permission prompt, and Outlook
+or Microsoft Word may ask for Microsoft sign-in or
+activation. Microsoft Word is part of Microsoft 365 or
+Office. If winget is unavailable or the install fails, the
+official download page opens and the failure is announced;
+the saved choice stays saved. No third-party app binaries
+are bundled with Network Launcher.
 
 The launcher has a button that downloads and sets up all the
 small Windows apps: Download small apps on the home screen.
@@ -83,31 +113,32 @@ entries open the installed small apps, or say plainly to use
 Download small apps first. Voice Recorder recordings live in
 Documents\BrailleMER files\Recordings. Each release carries
 the small-app zips the button fetches, named like
-Calculator-v0.20.14-win-x64.zip,
-Voice-Recorder-v0.20.14-win-x64.zip, and
-Calendar-v0.20.14-win-x64.zip. Since v0.20.11 every
+Calculator-v0.20.15-win-x64.zip,
+Voice-Recorder-v0.20.15-win-x64.zip, and
+Calendar-v0.20.15-win-x64.zip. Since v0.20.11 every
 zip is many small files, never one huge single-file exe:
 the single-file shape could fail to open in silence.
 
 ## Applet settings
 
-Every applet has its own settings, inside the applet: Control comma
-in Modern mode, O for options in Classic mode (from the applet's
-list screens, so typing screens keep the letter). Left and Right
-change an option, Control S saves, Escape cancels. Settings on the
-home screen is for device-wide things: screen reader, speech,
-Braille, Wi-Fi, Bluetooth, Airplane Mode, updates, Control Panel,
-and About Device.
+Every remaining applet has its own settings, inside the applet:
+Control comma in Modern mode, O for options in Classic mode
+(from the applet's list screens, so typing screens keep the
+letter). Left and Right change an option, Control S saves,
+Escape cancels. On Browser, Mail, or Word Processor, Control
+comma in Modern mode or O in Classic mode changes which real
+Windows app opens. Settings on the home screen stays
+launcher-specific: screen reader, Browser/Mail/Word Processor
+choices, speech, Braille, Wi-Fi, Bluetooth, Airplane Mode,
+updates, Control Panel, and About Device.
 
 ## Voice guidance
 
 People without NVDA, or who prefer not to use a screen reader, can
 turn on voice guidance in Settings, Speech Settings. It uses the
 built-in Windows speech to speak menus, lists with their position,
-announcements, and dialogs. When web content needs reading, it
-starts NVDA if it is not running, and prompts to turn NVDA speech
-on if it is off. Voice guidance is off by default so it does not
-talk over a screen reader.
+announcements, and dialogs. Voice guidance is off by default so
+it does not talk over a screen reader.
 
 ## Updates
 
@@ -128,9 +159,10 @@ SmartScreen may warn.
 
 ## Data
 
-Editor files, documents, calendar events, and recordings live as
-ordinary files in the local Documents folder in your user profile,
-not in OneDrive. Settings are stored locally.
+Existing text files and documents, calendar events, and
+recordings live as ordinary files in the local Documents folder
+in your user profile, not in OneDrive. Settings, including the
+Browser, Mail, and Word Processor choices, are stored locally.
 
 ## Build
 

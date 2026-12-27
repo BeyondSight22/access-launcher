@@ -58,11 +58,7 @@ internal static class SettingsOptionCatalog
         ArgumentNullException.ThrowIfNull(left);
         ArgumentNullException.ThrowIfNull(right);
 
-        return left.StartScreen == right.StartScreen &&
-               left.NotesInitialFocus == right.NotesInitialFocus &&
-               left.ConfirmBeforeDeleteNote == right.ConfirmBeforeDeleteNote &&
-               left.NotesSortOrder == right.NotesSortOrder &&
-               left.AnnounceStatusMessages == right.AnnounceStatusMessages &&
+        return left.AnnounceStatusMessages == right.AnnounceStatusMessages &&
                left.AnnounceHintsOnScreenOpen == right.AnnounceHintsOnScreenOpen &&
                string.Equals(left.ThemeName, right.ThemeName, StringComparison.Ordinal) &&
                left.VoiceGuidanceEnabled == right.VoiceGuidanceEnabled &&
@@ -77,28 +73,19 @@ internal static class SettingsOptionCatalog
                string.Equals(left.RecorderQuality, right.RecorderQuality, StringComparison.Ordinal) &&
                left.RecorderPlayAfter == right.RecorderPlayAfter &&
                left.RecorderConfirmDelete == right.RecorderConfirmDelete &&
-               string.Equals(left.BrowserStartPage, right.BrowserStartPage, StringComparison.Ordinal) &&
-               left.BrowserSaveHistory == right.BrowserSaveHistory &&
                left.CalendarAnnounceToday == right.CalendarAnnounceToday &&
                left.CalendarConfirmDelete == right.CalendarConfirmDelete &&
-               string.Equals(left.CalculatorDecimalPlaces, right.CalculatorDecimalPlaces, StringComparison.Ordinal) &&
-               left.MailMessagesPerFolder == right.MailMessagesPerFolder &&
-               left.MailConfirmDelete == right.MailConfirmDelete &&
-               string.Equals(left.WordProcessorSaveFormat, right.WordProcessorSaveFormat, StringComparison.Ordinal) &&
-               left.WordProcessorWordCountOnSave == right.WordProcessorWordCountOnSave;
+               string.Equals(left.BrowserChoice, right.BrowserChoice, StringComparison.Ordinal) &&
+               string.Equals(left.MailChoice, right.MailChoice, StringComparison.Ordinal) &&
+               string.Equals(left.WordProcessorChoice, right.WordProcessorChoice, StringComparison.Ordinal) &&
+               string.Equals(left.CalculatorDecimalPlaces, right.CalculatorDecimalPlaces, StringComparison.Ordinal);
+
     }
 
     private static IEnumerable<SettingsOptionEntry> GetControlPanelAppOptions(AppSettings draft, IReadOnlyList<string> themeNames)
     {
         return
         [
-            new SettingsOptionEntry
-            {
-                Label = "Start screen",
-                Hint = "Left and Right to change startup destination.",
-                GetValue = () => draft.StartScreen == StartScreenOption.Notes ? "Notes" : "Home Screen",
-                ChangeBy = delta => draft.StartScreen = CycleEnum(draft.StartScreen, delta)
-            },
             new SettingsOptionEntry
             {
                 Label = "Theme",
@@ -507,6 +494,18 @@ internal static class SettingsOptionCatalog
                 ChangeBy = delta =>
                     draft.InterfaceMode = CycleString(["Modern", "Classic"], draft.InterfaceMode, delta)
             },
+            ChoiceAppOption(
+                ChoiceAppCategory.Browser,
+                () => draft.BrowserChoice,
+                value => draft.BrowserChoice = value),
+            ChoiceAppOption(
+                ChoiceAppCategory.Mail,
+                () => draft.MailChoice,
+                value => draft.MailChoice = value),
+            ChoiceAppOption(
+                ChoiceAppCategory.WordProcessor,
+                () => draft.WordProcessorChoice,
+                value => draft.WordProcessorChoice = value),
             new SettingsOptionEntry
             {
                 Label = "Open screen reader settings",
@@ -526,6 +525,27 @@ internal static class SettingsOptionCatalog
                     ScreenReaderSettings.Start(draft.ScreenReader))
             }
         ];
+    }
+
+    private static SettingsOptionEntry ChoiceAppOption(
+        ChoiceAppCategory category,
+        Func<string> getChoice,
+        Action<string> setChoice)
+    {
+        var label = ChoiceAppCatalog.CategoryLabel(category) + " choice";
+        return new SettingsOptionEntry
+        {
+            Label = label,
+            Hint = "Left and Right to choose which app opens from the home screen. Free word processor options are marked, and LibreOffice Writer is recommended. Not chosen means the home screen asks on first use. If your choice is not installed, Network Launcher downloads and installs it with winget. Save settings to apply.",
+            GetValue = () => ChoiceAppCatalog.Find(category, getChoice())?.DisplayLabel ?? "Not chosen",
+            ChangeBy = delta =>
+            {
+                var ids = new[] { string.Empty }
+                    .Concat(ChoiceAppCatalog.ForCategory(category).Select(app => app.Id))
+                    .ToArray();
+                setChoice(CycleString(ids, getChoice(), delta));
+            }
+        };
     }
 
     private static IEnumerable<SettingsOptionEntry> GetBrailleOptions(AppSettings draft)

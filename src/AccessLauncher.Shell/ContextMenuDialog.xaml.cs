@@ -10,21 +10,44 @@ internal partial class ContextMenuDialog : Window
 {
     private readonly string _appletName;
     private readonly Action<string> _onCommand;
+    private readonly int _initialIndex;
 
     public string SelectedCommand { get; private set; } = string.Empty;
 
-    public ContextMenuDialog(string appletName, IEnumerable<string> menuItems, Action<string> onCommand)
+    public ContextMenuDialog(
+        string appletName,
+        IEnumerable<string> menuItems,
+        Action<string> onCommand,
+        string? title = null,
+        string? headerText = null,
+        string? instructions = null,
+        string? listName = null,
+        int initialIndex = 0)
     {
         _appletName = appletName ?? throw new ArgumentNullException(nameof(appletName));
         _onCommand = onCommand ?? throw new ArgumentNullException(nameof(onCommand));
+        _initialIndex = initialIndex;
 
         InitializeComponent();
 
         var items = new List<string>(menuItems);
         MenuItemsList.ItemsSource = items;
 
-        AppletHeaderText.Text = $"{_appletName} Options";
-        AutomationProperties.SetName(AppletHeaderText, $"Context menu for {_appletName}");
+        Title = title ?? "Context Menu";
+        AppletHeaderText.Text = headerText ?? $"{_appletName} Options";
+        AutomationProperties.SetName(
+            AppletHeaderText,
+            headerText ?? $"Context menu for {_appletName}");
+        if (instructions is not null)
+        {
+            InstructionsText.Text = instructions;
+            AutomationProperties.SetName(InstructionsText, instructions);
+        }
+
+        if (listName is not null)
+        {
+            AutomationProperties.SetName(MenuItemsList, listName);
+        }
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -33,8 +56,10 @@ internal partial class ContextMenuDialog : Window
         {
             if (MenuItemsList.Items.Count > 0)
             {
-                MenuItemsList.SelectedIndex = 0;
-                if (MenuItemsList.ItemContainerGenerator.ContainerFromIndex(0) is System.Windows.Controls.ListBoxItem item)
+                var index = Math.Clamp(
+                    _initialIndex, 0, MenuItemsList.Items.Count - 1);
+                MenuItemsList.SelectedIndex = index;
+                if (MenuItemsList.ItemContainerGenerator.ContainerFromIndex(index) is System.Windows.Controls.ListBoxItem item)
                 {
                     item.Focus();
                 }

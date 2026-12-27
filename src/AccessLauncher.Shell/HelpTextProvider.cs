@@ -15,7 +15,7 @@ internal sealed class HelpTextProvider
     {
         if (!activeAppletId.HasValue)
         {
-            return "Home screen. Use Up and Down to move, Enter to activate, Escape to return or exit.";
+            return "Home screen. Use Up and Down to move, Enter to activate, Escape to return or exit. Browser, Mail, and Word Processor open your chosen app and ask on first use; Control comma on one of them, or O in Classic mode, changes the choice. Choices also live in Settings, General. Additional apps holds apps that are not part of the main launcher.";
         }
 
         if (_appletRegistry.TryGetDescriptor(activeAppletId.Value, out var descriptor))

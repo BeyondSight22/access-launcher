@@ -15,6 +15,9 @@ public class ArchitectureDependencyTests
         Assert.DoesNotContain("AccessLauncher", references);
         Assert.DoesNotContain("AccessLauncher.Shell", references);
         Assert.DoesNotContain("AccessLauncher.Applets.Notes", references);
+        Assert.DoesNotContain("AccessLauncher.Applets.Browser", references);
+        Assert.DoesNotContain("AccessLauncher.Applets.Mail", references);
+        Assert.DoesNotContain("AccessLauncher.Applets.Tools", references);
         Assert.DoesNotContain("AccessLauncher.Applets.Settings", references);
     }
 
@@ -25,17 +28,6 @@ public class ArchitectureDependencyTests
 
         Assert.DoesNotContain("AccessLauncher", references);
         Assert.DoesNotContain("AccessLauncher.Applets.Notes", references);
-        Assert.DoesNotContain("AccessLauncher.Applets.Settings", references);
-    }
-
-    [Fact]
-    public void NotesAppletAssembly_DependsOnCoreAndShellButNotHost()
-    {
-        var references = GetReferencedAssemblyNames(typeof(NotesModule).Assembly);
-
-        Assert.Contains("AccessLauncher.Core", references);
-        Assert.Contains("AccessLauncher.Shell", references);
-        Assert.DoesNotContain("AccessLauncher", references);
         Assert.DoesNotContain("AccessLauncher.Applets.Settings", references);
     }
 
@@ -51,13 +43,16 @@ public class ArchitectureDependencyTests
     }
 
     [Fact]
-    public void HostAssembly_DependenciesIncludeCoreShellAndBothApplets()
+    public void HostAssembly_DependenciesIncludeCoreShellAndSettingsButNotRemovedApplets()
     {
         var references = GetReferencedAssemblyNames(typeof(MainWindow).Assembly);
 
         Assert.Contains("AccessLauncher.Core", references);
         Assert.Contains("AccessLauncher.Shell", references);
-        Assert.Contains("AccessLauncher.Applets.Notes", references);
+        Assert.DoesNotContain("AccessLauncher.Applets.Notes", references);
+        Assert.DoesNotContain("AccessLauncher.Applets.Browser", references);
+        Assert.DoesNotContain("AccessLauncher.Applets.Mail", references);
+        Assert.DoesNotContain("AccessLauncher.Applets.Tools", references);
         Assert.Contains("AccessLauncher.Applets.Settings", references);
     }
 

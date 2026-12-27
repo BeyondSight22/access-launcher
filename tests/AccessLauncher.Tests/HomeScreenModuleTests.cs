@@ -14,10 +14,10 @@ public sealed class HomeScreenModuleTests
         StaTestRunner.Run(
             () =>
             {
-                var utilityChild = HomeScreenEntry.ForApplet(new AppletDescriptor(AppletId.Notes, "Placeholder Utility"));
+                var utilityChild = HomeScreenEntry.ForApplet(new AppletDescriptor(AppletId.Files, "Placeholder Utility"));
                 var entries = new List<HomeScreenEntry>
                 {
-                    HomeScreenEntry.ForApplet(new AppletDescriptor(AppletId.Notes, "Notes")),
+                    HomeScreenEntry.ForApplet(new AppletDescriptor(AppletId.Files, "File Manager")),
                     HomeScreenEntry.ForApplet(new AppletDescriptor(AppletId.Settings, "Settings")),
                     HomeScreenEntry.Submenu("Utilities", new[] { utilityChild }),
                     HomeScreenEntry.Exit(),
@@ -34,7 +34,7 @@ public sealed class HomeScreenModuleTests
                     entries: entries,
                     openApplet: appletId =>
                     {
-                        if (appletId == AppletId.Notes)
+                        if (appletId == AppletId.Files)
                         {
                             notesOpenCount++;
                         }
@@ -46,7 +46,7 @@ public sealed class HomeScreenModuleTests
                     showExitPrompt: () => exitPromptCount++,
                     announce: announcements.Add);
 
-                // Activate Notes
+                // Activate File Manager
                 module.ShowHomeScreen(0, shouldAnnounce: false);
                 Assert.True(module.HandleInput(Key.Enter));
 

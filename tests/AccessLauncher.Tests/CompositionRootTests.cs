@@ -32,7 +32,6 @@ public class CompositionRootTests
                         HomeScreenScreen = new Grid(),
                         AppletScreens = new Dictionary<AppletId, FrameworkElement>
                         {
-                            { AppletId.Notes, new UserControl() },
                             { AppletId.Settings, new UserControl() },
                             { AppletId.DateTime, new UserControl() },
                             { AppletId.SystemMonitor, new UserControl() },
@@ -41,24 +40,11 @@ public class CompositionRootTests
                             { AppletId.MidiPlayer, new UserControl() },
                             { AppletId.AppLauncher, new UserControl() },
                             { AppletId.Files, new UserControl() },
-                            { AppletId.Browser, new UserControl() },
-                            { AppletId.Mail, new UserControl() },
-                            { AppletId.Tools, new UserControl() },
                         },
                         HomeScreenList = new ListBox(),
                         StatusRegion = new Border(),
                         StatusText = new TextBlock(),
                         ShouldAnnounceStatusMessages = () => false,
-                    },
-                    Notes = new MainWindowNotesInputs
-                    {
-                        VisibleNotes = new ObservableCollection<NoteDocument>(),
-                        NotesList = new ListBox(),
-                        NoteSearchBox = new TextBox(),
-                        EditorTextBox = new TextBox(),
-                        EditorTitleText = new TextBlock(),
-                        ShouldConfirmDeleteNote = () => false,
-                        GetStatusText = () => "",
                     },
                     Settings = new MainWindowSettingsInputs
                     {
@@ -82,14 +68,8 @@ public class CompositionRootTests
                         ShowHomeScreen = (_, _) => { },
                         ReturnToHomeScreenFromSettings = () => { },
                     },
-                    Startup = new MainWindowStartupInputs
-                    {
-                        GetStartScreen = () => StartScreenOption.HomeScreen,
-                        TryLoadPersistedNotes = () => { },
-                    },
                     Exit = new MainWindowExitInputs
                     {
-                        TryPersistNotes = () => true,
                         RestoreFocusForActiveScreen = () => { },
                         CloseWindow = () => { },
                     },
@@ -100,9 +80,6 @@ public class CompositionRootTests
                     AppLauncher = new MainWindowAppLauncherInputs { ScreenView = new AppLauncherScreenView() },
                     Contacts = new MainWindowContactsInputs { ScreenView = new ContactsScreenView() },
                     Files = new MainWindowFilesInputs { ScreenView = new FilesScreenView() },
-                    Browser = new MainWindowBrowserInputs { ScreenView = new BrowserScreenView() },
-                    Mail = new MainWindowMailInputs { ScreenView = new MailScreenView() },
-                    Tools = new MainWindowToolsInputs { ScreenView = new ToolsScreenView() },
                 };
 
                 var ex = Record.Exception(() => MainWindowCompositionRoot.Create(inputs));

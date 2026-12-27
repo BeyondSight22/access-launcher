@@ -8,17 +8,17 @@ public sealed class AppletRegistrationComposerTests
     [Fact]
     public void CreateRegistry_ComposesRegisteredApplets()
     {
-        var notesApplet = new TestApplet(AppletId.Notes);
+        var filesApplet = new TestApplet(AppletId.Files);
         var settingsApplet = new TestApplet(AppletId.Settings);
         var registrations = new IAppletRegistration[]
         {
-            new TestRegistration(notesApplet),
+            new TestRegistration(filesApplet),
             new TestRegistration(settingsApplet),
         };
 
         var registry = AppletRegistrationComposer.CreateRegistry(registrations, CreateContext());
 
-        Assert.Same(notesApplet, registry.GetRequired(AppletId.Notes));
+        Assert.Same(filesApplet, registry.GetRequired(AppletId.Files));
         Assert.Same(settingsApplet, registry.GetRequired(AppletId.Settings));
     }
 
@@ -27,8 +27,8 @@ public sealed class AppletRegistrationComposerTests
     {
         var registrations = new IAppletRegistration[]
         {
-            new TestRegistration(new TestApplet(AppletId.Notes)),
-            new TestRegistration(new TestApplet(AppletId.Notes)),
+            new TestRegistration(new TestApplet(AppletId.Files)),
+            new TestRegistration(new TestApplet(AppletId.Files)),
         };
 
         Assert.Throws<InvalidOperationException>(

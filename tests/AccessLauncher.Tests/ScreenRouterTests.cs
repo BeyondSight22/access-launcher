@@ -6,12 +6,12 @@ namespace AccessLauncher.Tests;
 public sealed class ScreenRouterTests
 {
     [Fact]
-    public void OpenApplet_Notes_SetsActiveAppletId_AndInvokesCallback()
+    public void OpenApplet_Files_SetsActiveAppletId_AndInvokesCallback()
     {
         var notesEnterCalls = 0;
         var router = CreateRouter(
-            notesApplet: CreateApplet(
-                appletId: AppletId.Notes,
+            filesApplet: CreateApplet(
+                appletId: AppletId.Files,
                 enter: () => notesEnterCalls++,
                 restoreFocus: () => { },
                 canLeave: () => true),
@@ -23,9 +23,9 @@ public sealed class ScreenRouterTests
             showHomeScreen: (_, _) => { },
             restoreHomeScreenFocus: () => { });
 
-        router.OpenApplet(AppletId.Notes);
+        router.OpenApplet(AppletId.Files);
 
-        Assert.Equal(AppletId.Notes, router.ActiveAppletId);
+        Assert.Equal(AppletId.Files, router.ActiveAppletId);
         Assert.Equal(1, notesEnterCalls);
     }
 
@@ -35,8 +35,8 @@ public sealed class ScreenRouterTests
         var focusIndex = -1;
         var shouldAnnounce = false;
         var router = CreateRouter(
-            notesApplet: CreateApplet(
-                appletId: AppletId.Notes,
+            filesApplet: CreateApplet(
+                appletId: AppletId.Files,
                 enter: () => { },
                 restoreFocus: () => { },
                 canLeave: () => true),
@@ -52,7 +52,7 @@ public sealed class ScreenRouterTests
             },
             restoreHomeScreenFocus: () => { });
 
-        router.OpenApplet(AppletId.Notes);
+        router.OpenApplet(AppletId.Files);
         router.ShowHomeScreen(2, shouldAnnounce: true);
 
         Assert.Null(router.ActiveAppletId);
@@ -66,8 +66,8 @@ public sealed class ScreenRouterTests
         var notesChecks = 0;
         var settingsChecks = 0;
         var router = CreateRouter(
-            notesApplet: CreateApplet(
-                appletId: AppletId.Notes,
+            filesApplet: CreateApplet(
+                appletId: AppletId.Files,
                 enter: () => { },
                 restoreFocus: () => { },
                 canLeave: () =>
@@ -87,8 +87,8 @@ public sealed class ScreenRouterTests
             showHomeScreen: (_, _) => { },
             restoreHomeScreenFocus: () => { });
 
-        router.OpenApplet(AppletId.Notes);
-        var canLeaveNotes = router.CanLeaveActiveScreen();
+        router.OpenApplet(AppletId.Files);
+        var canLeaveFiles = router.CanLeaveActiveScreen();
 
         router.OpenApplet(AppletId.Settings);
         var canLeaveSettings = router.CanLeaveActiveScreen();
@@ -96,7 +96,7 @@ public sealed class ScreenRouterTests
         router.ShowHomeScreen(0, shouldAnnounce: false);
         var canLeaveHomeScreen = router.CanLeaveActiveScreen();
 
-        Assert.False(canLeaveNotes);
+        Assert.False(canLeaveFiles);
         Assert.True(canLeaveSettings);
         Assert.True(canLeaveHomeScreen);
         Assert.Equal(1, notesChecks);
@@ -108,8 +108,8 @@ public sealed class ScreenRouterTests
     {
         var restored = string.Empty;
         var router = CreateRouter(
-            notesApplet: CreateApplet(
-                appletId: AppletId.Notes,
+            filesApplet: CreateApplet(
+                appletId: AppletId.Files,
                 enter: () => { },
                 restoreFocus: () => restored = "notes",
                 canLeave: () => true),
@@ -125,7 +125,7 @@ public sealed class ScreenRouterTests
         router.RestoreFocusForActiveScreen();
         Assert.Equal("main", restored);
 
-        router.OpenApplet(AppletId.Notes);
+        router.OpenApplet(AppletId.Files);
         router.RestoreFocusForActiveScreen();
         Assert.Equal("notes", restored);
 
@@ -138,8 +138,8 @@ public sealed class ScreenRouterTests
     public void HandleInputForActiveApplet_DelegatesToCurrentApplet()
     {
         var router = CreateRouter(
-            notesApplet: CreateApplet(
-                appletId: AppletId.Notes,
+            filesApplet: CreateApplet(
+                appletId: AppletId.Files,
                 enter: () => { },
                 restoreFocus: () => { },
                 canLeave: () => true,
@@ -153,8 +153,8 @@ public sealed class ScreenRouterTests
             showHomeScreen: (_, _) => { },
             restoreHomeScreenFocus: () => { });
 
-        router.OpenApplet(AppletId.Notes);
-        var handledFromNotes = router.HandleInputForActiveApplet(
+        router.OpenApplet(AppletId.Files);
+        var handledFromFiles = router.HandleInputForActiveApplet(
             e: null!,
             key: Key.F2,
             modifiers: ModifierKeys.None);
@@ -165,17 +165,17 @@ public sealed class ScreenRouterTests
             key: Key.F2,
             modifiers: ModifierKeys.None);
 
-        Assert.True(handledFromNotes);
+        Assert.True(handledFromFiles);
         Assert.False(handledFromSettings);
     }
 
     private static ScreenRouter CreateRouter(
-        IApplet notesApplet,
+        IApplet filesApplet,
         IApplet settingsApplet,
         Action<int, bool> showHomeScreen,
         Action restoreHomeScreenFocus)
     {
-        var registry = new AppletRegistry(new[] { notesApplet, settingsApplet });
+        var registry = new AppletRegistry(new[] { filesApplet, settingsApplet });
         return new ScreenRouter(
             registry,
             showHomeScreen,

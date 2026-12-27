@@ -6,7 +6,7 @@ namespace AccessLauncher;
 internal sealed class ShellInputController
 {
     private readonly Func<AppletId?> _getActiveAppletId;
-    private readonly Func<Key, bool> _handleHomeScreen;
+    private readonly Func<Key, ModifierKeys, bool> _handleHomeScreen;
     private readonly Func<KeyEventArgs, Key, ModifierKeys, bool> _handleActiveAppletInput;
     private readonly Action _showExitPrompt;
     private readonly Func<string> _getHelpText;
@@ -16,7 +16,7 @@ internal sealed class ShellInputController
 
     public ShellInputController(
         Func<AppletId?> getActiveAppletId,
-        Func<Key, bool> handleHomeScreen,
+        Func<Key, ModifierKeys, bool> handleHomeScreen,
         Func<KeyEventArgs, Key, ModifierKeys, bool> handleActiveAppletInput,
         Action showExitPrompt,
         Func<string> getHelpText,
@@ -48,7 +48,7 @@ internal sealed class ShellInputController
 
         var activeAppletId = _getActiveAppletId();
         var handledByActiveScreen = !activeAppletId.HasValue
-            ? _handleHomeScreen(key)
+            ? _handleHomeScreen(key, modifiers)
             : _handleActiveAppletInput(e, key, modifiers);
 
         if (handledByActiveScreen)

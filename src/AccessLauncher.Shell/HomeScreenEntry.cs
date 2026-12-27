@@ -11,12 +11,14 @@ internal enum HomeScreenEntryId
     Submenu,
     DownloadSmallApps,
     SmallApp,
+    ExternalApp,
+    ChoiceApp,
     Placeholder
 }
 
 internal sealed class HomeScreenEntry
 {
-    private HomeScreenEntry(HomeScreenEntryId id, string label, AppletId? appletId, IReadOnlyList<HomeScreenEntry>? children = null, string? announcementText = null, string? smallAppName = null)
+    private HomeScreenEntry(HomeScreenEntryId id, string label, AppletId? appletId, IReadOnlyList<HomeScreenEntry>? children = null, string? announcementText = null, string? smallAppName = null, ChoiceAppCategory? choiceCategory = null)
     {
         if (string.IsNullOrWhiteSpace(label))
         {
@@ -39,6 +41,7 @@ internal sealed class HomeScreenEntry
         Children = children ?? Array.Empty<HomeScreenEntry>();
         AnnouncementText = announcementText;
         SmallAppName = smallAppName;
+        ChoiceCategory = choiceCategory;
     }
 
     public static HomeScreenEntry ForApplet(AppletDescriptor descriptor)
@@ -99,6 +102,25 @@ internal sealed class HomeScreenEntry
             smallAppName: name);
     }
 
+    // The installed Windows Notepad replaces the built-in
+    // Editor. No bundled or downloaded substitute is used.
+    public static HomeScreenEntry ExternalApp(string label)
+    {
+        return new HomeScreenEntry(
+            HomeScreenEntryId.ExternalApp, label, appletId: null);
+    }
+
+    // Browser, Mail, and Word Processor open Kenneth's chosen
+    // real Windows app; first use asks which one.
+    public static HomeScreenEntry ChoiceApp(ChoiceAppCategory category)
+    {
+        return new HomeScreenEntry(
+            HomeScreenEntryId.ChoiceApp,
+            ChoiceAppCatalog.CategoryLabel(category),
+            appletId: null,
+            choiceCategory: category);
+    }
+
     public static HomeScreenEntry Exit(string label = "Exit")
     {
         return new HomeScreenEntry(HomeScreenEntryId.Exit, label, appletId: null);
@@ -115,6 +137,8 @@ internal sealed class HomeScreenEntry
     public string? AnnouncementText { get; }
 
     public string? SmallAppName { get; }
+
+    public ChoiceAppCategory? ChoiceCategory { get; }
 
     public override string ToString()
     {

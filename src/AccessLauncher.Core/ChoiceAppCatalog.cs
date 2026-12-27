@@ -1,0 +1,193 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AccessLauncher;
+
+// Kenneth's choice apps: Browser, Mail, and Word Processor are
+// no longer built into Network Launcher. Each home entry asks
+// which real Windows app he wants, remembers it, opens it, and
+// can install it with winget when it is missing. This catalog
+// is the single source of truth for the choices, their
+// executable names, known install locations, winget package
+// ids, and official download pages. No third-party binaries
+// are bundled with Network Launcher.
+public enum ChoiceAppCategory
+{
+    Browser,
+    Mail,
+    WordProcessor
+}
+
+public sealed record ChoiceAppDefinition(
+    ChoiceAppCategory Category,
+    string Id,
+    string Label,
+    string ExecutableName,
+    IReadOnlyList<string> CandidatePaths,
+    string WingetId,
+    string? WingetSource,
+    string OfficialDownloadUrl,
+    string? InstallNote = null,
+    string? LaunchArguments = null,
+    string? Recommendation = null)
+{
+    // Shown in the choice prompt and Settings, for example
+    // "LibreOffice Writer, recommended, free".
+    public string DisplayLabel => Recommendation is null
+        ? Label
+        : $"{Label}, {Recommendation}";
+
+    // Candidate paths use {Token} placeholders for Windows
+    // special folders so detection can be tested off Windows.
+    public IEnumerable<string> ExpandCandidatePaths(
+        IReadOnlyDictionary<string, string> folders)
+    {
+        foreach (var candidate in CandidatePaths)
+        {
+            var expanded = candidate;
+            foreach (var (token, folder) in folders)
+            {
+                expanded = expanded.Replace(
+                    "{" + token + "}", folder,
+                    StringComparison.OrdinalIgnoreCase);
+            }
+
+            if (!expanded.Contains('{'))
+            {
+                yield return expanded;
+            }
+        }
+    }
+
+    public string WingetInstallArguments =>
+        "install --exact --id " + WingetId +
+        (WingetSource is null ? string.Empty : " --source " + WingetSource) +
+        " --accept-package-agreements --accept-source-agreements";
+}
+
+public static class ChoiceAppCatalog
+{
+    public static string CategoryLabel(ChoiceAppCategory category) => category switch
+    {
+        ChoiceAppCategory.Browser => "Browser",
+        ChoiceAppCategory.Mail => "Mail",
+        ChoiceAppCategory.WordProcessor => "Word Processor",
+        _ => category.ToString()
+    };
+
+    public static string CategoryPrompt(ChoiceAppCategory category) => category switch
+    {
+        ChoiceAppCategory.Browser =>
+            "Choose your browser. Up and Down to move, Enter to choose, Escape to cancel.",
+        ChoiceAppCategory.Mail =>
+            "Choose your mail app. Up and Down to move, Enter to choose, Escape to cancel.",
+        ChoiceAppCategory.WordProcessor =>
+            "Choose your word processor. LibreOffice Writer is recommended and free. Up and Down to move, Enter to choose, Escape to cancel.",
+        _ => "Choose an app. Up and Down to move, Enter to choose, Escape to cancel."
+    };
+
+    public static string CategoryChoiceTitle(ChoiceAppCategory category) =>
+        $"Choose your {CategoryLabel(category).ToLowerInvariant()}";
+
+    public static IReadOnlyList<ChoiceAppDefinition> ForCategory(
+        ChoiceAppCategory category) =>
+        All.Where(app => app.Category == category).ToArray();
+
+    public static ChoiceAppDefinition? Find(
+        ChoiceAppCategory category, string? id) =>
+        string.IsNullOrWhiteSpace(id)
+            ? null
+            : All.FirstOrDefault(app =>
+                app.Category == category &&
+                string.Equals(app.Id, id, StringComparison.OrdinalIgnoreCase));
+
+    public static IReadOnlyList<ChoiceAppDefinition> All { get; } =
+    [
+        new(
+            ChoiceAppCategory.Browser, "edge", "Microsoft Edge", "msedge.exe",
+            [
+                @"{ProgramFilesX86}\Microsoft\Edge\Application\msedge.exe",
+                @"{ProgramFiles}\Microsoft\Edge\Application\msedge.exe"
+            ],
+            "Microsoft.Edge", null,
+            "https://www.microsoft.com/edge/download"),
+        new(
+            ChoiceAppCategory.Browser, "chrome", "Google Chrome", "chrome.exe",
+            [
+                @"{ProgramFiles}\Google\Chrome\Application\chrome.exe",
+                @"{ProgramFilesX86}\Google\Chrome\Application\chrome.exe",
+                @"{LocalAppData}\Google\Chrome\Application\chrome.exe"
+            ],
+            "Google.Chrome", null,
+            "https://www.google.com/chrome/"),
+        new(
+            ChoiceAppCategory.Browser, "firefox", "Mozilla Firefox", "firefox.exe",
+            [
+                @"{ProgramFiles}\Mozilla Firefox\firefox.exe",
+                @"{ProgramFilesX86}\Mozilla Firefox\firefox.exe"
+            ],
+            "Mozilla.Firefox", null,
+            "https://www.mozilla.org/firefox/download/"),
+        new(
+            ChoiceAppCategory.Browser, "brave", "Brave", "brave.exe",
+            [
+                @"{ProgramFiles}\BraveSoftware\Brave-Browser\Application\brave.exe",
+                @"{ProgramFilesX86}\BraveSoftware\Brave-Browser\Application\brave.exe",
+                @"{LocalAppData}\BraveSoftware\Brave-Browser\Application\brave.exe"
+            ],
+            "Brave.Brave", null,
+            "https://brave.com/download/"),
+
+        new(
+            ChoiceAppCategory.Mail, "outlook", "Outlook", "olk.exe",
+            [
+                @"{LocalAppData}\Microsoft\WindowsApps\olk.exe",
+                @"{ProgramFiles}\Microsoft Office\root\Office16\OUTLOOK.EXE",
+                @"{ProgramFilesX86}\Microsoft Office\root\Office16\OUTLOOK.EXE"
+            ],
+            "9NRX63209R7B", "msstore",
+            "https://www.microsoft.com/en-us/microsoft-365/outlook/email-and-calendar-software-microsoft-outlook",
+            "Outlook may ask you to sign in with your Microsoft account."),
+        new(
+            ChoiceAppCategory.Mail, "thunderbird", "Mozilla Thunderbird", "thunderbird.exe",
+            [
+                @"{ProgramFiles}\Mozilla Thunderbird\thunderbird.exe",
+                @"{ProgramFilesX86}\Mozilla Thunderbird\thunderbird.exe"
+            ],
+            "Mozilla.Thunderbird", null,
+            "https://www.thunderbird.net/en-US/download/"),
+
+        new(
+            ChoiceAppCategory.WordProcessor, "word", "Microsoft Word", "WINWORD.EXE",
+            [
+                @"{ProgramFiles}\Microsoft Office\root\Office16\WINWORD.EXE",
+                @"{ProgramFilesX86}\Microsoft Office\root\Office16\WINWORD.EXE"
+            ],
+            "Microsoft.Office", null,
+            "https://www.microsoft.com/en-us/microsoft-365/word",
+            "Microsoft Word is part of Microsoft 365 or Office and may ask you to sign in or activate."),
+        new(
+            ChoiceAppCategory.WordProcessor, "libreoffice-writer",
+            "LibreOffice Writer", "soffice.exe",
+            [
+                @"{ProgramFiles}\LibreOffice\program\soffice.exe",
+                @"{ProgramFilesX86}\LibreOffice\program\soffice.exe"
+            ],
+            "TheDocumentFoundation.LibreOffice", null,
+            "https://www.libreoffice.org/download/download-libreoffice/",
+            LaunchArguments: "--writer",
+            Recommendation: "recommended, free"),
+        new(
+            ChoiceAppCategory.WordProcessor, "onlyoffice",
+            "ONLYOFFICE Documents", "DesktopEditors.exe",
+            [
+                @"{ProgramFiles}\ONLYOFFICE\DesktopEditors\DesktopEditors.exe",
+                @"{ProgramFilesX86}\ONLYOFFICE\DesktopEditors\DesktopEditors.exe",
+                @"{LocalAppData}\Programs\ONLYOFFICE\DesktopEditors\DesktopEditors.exe"
+            ],
+            "ONLYOFFICE.DesktopEditors", null,
+            "https://www.onlyoffice.com/download-desktop.aspx",
+            Recommendation: "free")
+    ];
+}

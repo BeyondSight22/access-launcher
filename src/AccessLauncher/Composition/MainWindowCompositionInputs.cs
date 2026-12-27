@@ -11,11 +11,9 @@ internal sealed class MainWindowCompositionInputs
 {
     public required MainWindowCoreInputs Core { get; init; }
     public required MainWindowShellInputs Shell { get; init; }
-    public required MainWindowNotesInputs Notes { get; init; }
     public required MainWindowSettingsInputs Settings { get; init; }
     public required MainWindowMenuActionsInputs MenuActions { get; init; }
     public required MainWindowNavigationInputs Navigation { get; init; }
-    public required MainWindowStartupInputs Startup { get; init; }
     public required MainWindowExitInputs Exit { get; init; }
     public required MainWindowDateTimeInputs DateTime { get; init; }
     public required MainWindowMediaPlayerInputs MediaPlayer { get; init; }
@@ -24,9 +22,6 @@ internal sealed class MainWindowCompositionInputs
     public required MainWindowAppLauncherInputs AppLauncher { get; init; }
     public required MainWindowContactsInputs Contacts { get; init; }
     public required MainWindowFilesInputs Files { get; init; }
-    public required MainWindowBrowserInputs Browser { get; init; }
-    public required MainWindowMailInputs Mail { get; init; }
-    public required MainWindowToolsInputs Tools { get; init; }
 }
 
 internal sealed class MainWindowCoreInputs
@@ -46,17 +41,6 @@ internal sealed class MainWindowShellInputs
     public required TextBlock StatusText { get; init; }
     public required Func<bool> ShouldAnnounceStatusMessages { get; init; }
     public Func<AppSettings?>? SpeechSettings { get; init; }
-}
-
-internal sealed class MainWindowNotesInputs
-{
-    public required IList<NoteDocument> VisibleNotes { get; init; }
-    public required ListBox NotesList { get; init; }
-    public required TextBox NoteSearchBox { get; init; }
-    public required TextBox EditorTextBox { get; init; }
-    public required TextBlock EditorTitleText { get; init; }
-    public required Func<bool> ShouldConfirmDeleteNote { get; init; }
-    public required Func<string> GetStatusText { get; init; }
 }
 
 internal sealed class MainWindowSettingsInputs
@@ -84,15 +68,8 @@ internal sealed class MainWindowNavigationInputs
     public required Action ReturnToHomeScreenFromSettings { get; init; }
 }
 
-internal sealed class MainWindowStartupInputs
-{
-    public required Func<StartScreenOption> GetStartScreen { get; init; }
-    public required Action TryLoadPersistedNotes { get; init; }
-}
-
 internal sealed class MainWindowExitInputs
 {
-    public required Func<bool> TryPersistNotes { get; init; }
     public required Action RestoreFocusForActiveScreen { get; init; }
     public required Action CloseWindow { get; init; }
 }
@@ -130,19 +107,4 @@ internal sealed class MainWindowContactsInputs
 internal sealed class MainWindowFilesInputs
 {
     public required FilesScreenView ScreenView { get; init; }
-}
-
-internal sealed class MainWindowBrowserInputs
-{
-    public required BrowserScreenView ScreenView { get; init; }
-}
-
-internal sealed class MainWindowMailInputs
-{
-    public required MailScreenView ScreenView { get; init; }
-}
-
-internal sealed class MainWindowToolsInputs
-{
-    public required ToolsScreenView ScreenView { get; init; }
 }

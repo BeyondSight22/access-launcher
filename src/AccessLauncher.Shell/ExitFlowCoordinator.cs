@@ -6,7 +6,6 @@ namespace AccessLauncher;
 internal interface IExitHost
 {
     bool CanLeaveActiveScreen();
-    bool TryPersistNotes();
     void RestoreFocusForActiveScreen();
     void Announce(string message);
     ExitOption? ShowExitOptionsDialog();
@@ -76,11 +75,6 @@ internal sealed class ExitFlowCoordinator
             }
 
             // ExitOption.ExitApplication
-            if (!_host.TryPersistNotes())
-            {
-                _host.RestoreFocusForActiveScreen();
-                return;
-            }
 
             _allowClose = true;
             _host.CloseWindow();

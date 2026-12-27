@@ -5,9 +5,9 @@ using Microsoft.Win32;
 
 namespace AccessLauncher;
 
-// Kenneth's idea: when voice guidance is on and web content needs
-// reading (Browser, Mail), start NVDA if it is not
-// already running, so the page can be read properly.
+// Kenneth's idea: when voice guidance is on and web content
+// needs reading, start NVDA if it is not already running, so
+// the page can be read properly.
 internal static class NvdaLauncher
 {
     public static bool IsRunning()

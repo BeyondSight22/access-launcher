@@ -10,7 +10,6 @@ public partial class MainWindow : Window
     private readonly StartupFlowCoordinator _startupFlowCoordinator;
     private readonly ShellInputController _inputController;
     private readonly ShellNavigationController _navigationController;
-    private readonly NotesEventController _notesEventController;
     private readonly SettingsEventController _settingsEventController;
     private readonly SettingsSession _settingsSession;
 
@@ -23,11 +22,7 @@ public partial class MainWindow : Window
         _startupFlowCoordinator = composition.StartupFlowCoordinator;
         _inputController = composition.InputController;
         _navigationController = composition.NavigationController;
-        _notesEventController = composition.NotesEventController;
         _settingsEventController = composition.SettingsEventController;
-        NotesScreen.SearchTextChanged = _notesEventController.HandleSearchTextChanged;
-        NotesScreen.NotesSelectionChanged = _notesEventController.HandleSelectionChanged;
-        NotesScreen.EditorTextChanged = _notesEventController.HandleEditorTextChanged;
         SettingsScreen.CategorySelectionChanged = _settingsEventController.HandleCategorySelectionChanged;
         SettingsScreen.OptionSelectionChanged = _settingsEventController.HandleOptionSelectionChanged;
         SettingsScreen.SaveClick = _settingsEventController.HandleSaveClick;

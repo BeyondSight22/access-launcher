@@ -12,29 +12,23 @@ internal static class MainWindowCompositionRoot
     {
         var core = inputs.Core;
         var shell = inputs.Shell;
-        var notes = inputs.Notes;
         var settings = inputs.Settings;
         var menuActions = inputs.MenuActions;
         var navigation = inputs.Navigation;
-        var startup = inputs.Startup;
         var exit = inputs.Exit;
 
         var statusAnnouncer = ShellFeatureFactory.CreateStatusAnnouncer(shell);
         var errorNotifier = new ErrorNotifier(core.Owner, statusAnnouncer.Announce);
         var shellDialogs = new ShellDialogService(core.Owner);
-        var notesDialogs = new NotesDialogService(core.Owner);
         var settingsDialogs = new SettingsDialogService(core.Owner);
         var shellView = ShellFeatureFactory.CreateShellView(core, shell);
-        var notesSortPolicy = new NotesSortPolicy();
         var hintAnnouncementPolicy = new HintAnnouncementPolicy();
         var settingsState = new SettingsStateCoordinator(
             settingsSession: core.SettingsSession,
-            notesSortPolicy: notesSortPolicy,
             hintAnnouncementPolicy: hintAnnouncementPolicy,
             errorNotifier: errorNotifier,
             announce: statusAnnouncer.Announce,
             announceAlways: statusAnnouncer.AnnounceAlways);
-        var notesModule = NotesFeatureFactory.CreateModule(core, shell, notes, navigation, statusAnnouncer, errorNotifier, notesDialogs, settingsState);
         var themesDirectory = System.IO.Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "AccessLauncher", "themes");
@@ -45,12 +39,14 @@ internal static class MainWindowCompositionRoot
             var theme = ThemeLoader.Resolve(availableThemes, themeName);
             ThemeManager.Apply(theme, System.Windows.Application.Current.Resources);
         };
+        var choiceApps = new ChoiceAppService(
+            owner: core.Owner,
+            getSettings: () => core.SettingsSession.Current,
+            updateSettings: change => core.SettingsSession.UpdateAndSave(change),
+            announce: statusAnnouncer.Announce);
         var settingsModule = SettingsFeatureFactory.CreateModule(core, settings, navigation, statusAnnouncer, errorNotifier, settingsDialogs, applyTheme);
         IAppletRegistration[] builtInAppletRegistrations =
         {
-            new NotesAppletRegistration(
-                notesModule: notesModule,
-                getInitialFocus: () => core.SettingsSession.Current.NotesInitialFocus),
             new SettingsAppletRegistration(settingsModule: settingsModule),
             new DateTimeAppletRegistration(
                 screenView: inputs.DateTime.ScreenView,
@@ -67,25 +63,10 @@ internal static class MainWindowCompositionRoot
                 owner: core.Owner),
             new FilesAppletRegistration(
                 screenView: inputs.Files.ScreenView,
-                openApplet: menuActions.OpenApplet,
+                openDocument: path => choiceApps.Open(ChoiceAppCategory.WordProcessor, path),
                 menuMode: () => core.SettingsSession.Current.IsClassicMode,
                 fileListLabels: () => core.SettingsSession.Current.FileListLabels,
                 setFileListLabels: value => core.SettingsSession.UpdateAndSave(s => s.FileListLabels = value)),
-            new BrowserAppletRegistration(
-                screenView: inputs.Browser.ScreenView,
-                menuMode: () => core.SettingsSession.Current.IsClassicMode,
-                getSettings: () => core.SettingsSession.Current,
-                updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
-            new MailAppletRegistration(
-                screenView: inputs.Mail.ScreenView,
-                menuMode: () => core.SettingsSession.Current.IsClassicMode,
-                getSettings: () => core.SettingsSession.Current,
-                updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
-            new ToolsAppletRegistration(
-                screenView: inputs.Tools.ScreenView,
-                menuMode: () => core.SettingsSession.Current.IsClassicMode,
-                getSettings: () => core.SettingsSession.Current,
-                updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
             new ContactsAppletRegistration(
                 screenView: inputs.Contacts.ScreenView,
                 storage: new ContactStorage(core.DatabasePath),
@@ -145,29 +126,16 @@ internal static class MainWindowCompositionRoot
         var helpTextProvider = new HelpTextProvider(appletRegistry);
         var mainMenuModule = ShellFeatureFactory.CreateHomeScreenModule(
             shellView, mainMenuEntries, menuActions, statusAnnouncer,
-            menuMode: () => core.SettingsSession.Current.IsClassicMode);
+            menuMode: () => core.SettingsSession.Current.IsClassicMode,
+            choiceApps: choiceApps);
         var screenRouter = FlowFeatureFactory.CreateScreenRouter(
             mainMenuModule,
-            appletRegistry,
-            onAppletOpened: appletId =>
-            {
-                // Kenneth's idea: with voice guidance on, start
-                // NVDA for web content if it is not already running.
-                if (appletId is AppletId.Browser or AppletId.Mail &&
-                    core.SettingsSession.Current.VoiceGuidanceEnabled &&
-                    NvdaLauncher.EnsureRunning() is { } message)
-                {
-                    statusAnnouncer.Announce(message);
-                }
-            });
+            appletRegistry);
         var startupFlowCoordinator = FlowFeatureFactory.CreateStartupFlowCoordinator(
-            startup,
             shell,
-            notes,
             settings,
             mainMenuEntries,
             settingsState,
-            appletRegistry,
             screenRouter,
             settingsModule,
             applyTheme);
@@ -182,10 +150,6 @@ internal static class MainWindowCompositionRoot
             mainMenuModule,
             shellNavigationController,
             shellDialogs);
-        var notesEventController = new NotesEventController(
-            notesModule: notesModule,
-            getActiveAppletId: () => screenRouter.ActiveAppletId,
-            showNotesLoadError: errorNotifier.ShowNotesLoadError);
         var settingsEventController = new SettingsEventController(
             settingsModule: settingsModule,
             getActiveAppletId: () => screenRouter.ActiveAppletId);
@@ -194,7 +158,6 @@ internal static class MainWindowCompositionRoot
             StartupFlowCoordinator: startupFlowCoordinator,
             InputController: shellInputController,
             NavigationController: shellNavigationController,
-            NotesEventController: notesEventController,
             SettingsEventController: settingsEventController);
     }
 }
@@ -203,5 +166,4 @@ internal readonly record struct MainWindowComposition(
     StartupFlowCoordinator StartupFlowCoordinator,
     ShellInputController InputController,
     ShellNavigationController NavigationController,
-    NotesEventController NotesEventController,
     SettingsEventController SettingsEventController);

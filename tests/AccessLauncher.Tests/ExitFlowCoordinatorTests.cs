@@ -58,40 +58,19 @@ public sealed class ExitFlowCoordinatorTests
     }
 
     [Fact]
-    public void ShowExitPrompt_WhenConfirmedAndPersistSucceeds_ClosesWindow()
+    public void ShowExitPrompt_WhenConfirmed_ClosesWindow()
     {
         var host = new FakeExitHost
         {
             CanLeaveActiveScreenResult = true,
-            ShowExitConfirmationDialogResult = true,
-            TryPersistNotesResult = true
+            ShowExitConfirmationDialogResult = true
         };
         var coordinator = new ExitFlowCoordinator(host);
 
         coordinator.ShowExitPrompt();
 
-        Assert.Equal(1, host.TryPersistNotesCalls);
         Assert.Equal(1, host.CloseWindowCalls);
         Assert.Equal(0, host.RestoreFocusCalls);
-        Assert.Empty(host.Announcements);
-    }
-
-    [Fact]
-    public void ShowExitPrompt_WhenConfirmedAndPersistFails_RestoresFocus()
-    {
-        var host = new FakeExitHost
-        {
-            CanLeaveActiveScreenResult = true,
-            ShowExitConfirmationDialogResult = true,
-            TryPersistNotesResult = false
-        };
-        var coordinator = new ExitFlowCoordinator(host);
-
-        coordinator.ShowExitPrompt();
-
-        Assert.Equal(1, host.TryPersistNotesCalls);
-        Assert.Equal(0, host.CloseWindowCalls);
-        Assert.Equal(1, host.RestoreFocusCalls);
         Assert.Empty(host.Announcements);
     }
 
@@ -101,8 +80,7 @@ public sealed class ExitFlowCoordinatorTests
         var host = new FakeExitHost
         {
             CanLeaveActiveScreenResult = true,
-            ShowExitConfirmationDialogResult = true,
-            TryPersistNotesResult = true
+            ShowExitConfirmationDialogResult = true
         };
         var coordinator = new ExitFlowCoordinator(host);
 
@@ -116,11 +94,9 @@ public sealed class ExitFlowCoordinatorTests
     private sealed class FakeExitHost : IExitHost
     {
         public bool CanLeaveActiveScreenResult { get; set; } = true;
-        public bool TryPersistNotesResult { get; set; } = true;
         public bool? ShowExitConfirmationDialogResult { get; set; }
 
         public int CanLeaveActiveScreenCalls { get; private set; }
-        public int TryPersistNotesCalls { get; private set; }
         public int RestoreFocusCalls { get; private set; }
         public int ShowExitConfirmationDialogCalls { get; private set; }
         public int CloseWindowCalls { get; private set; }
@@ -130,12 +106,6 @@ public sealed class ExitFlowCoordinatorTests
         {
             CanLeaveActiveScreenCalls++;
             return CanLeaveActiveScreenResult;
-        }
-
-        public bool TryPersistNotes()
-        {
-            TryPersistNotesCalls++;
-            return TryPersistNotesResult;
         }
 
         public void RestoreFocusForActiveScreen()

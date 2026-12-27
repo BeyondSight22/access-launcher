@@ -8,9 +8,9 @@ public sealed class AppletRegistryTests
     [Fact]
     public void GetRequired_ReturnsRegisteredApplet()
     {
-        var notesApplet = new TestApplet(AppletId.Notes);
+        var filesApplet = new TestApplet(AppletId.Files);
         var settingsApplet = new TestApplet(AppletId.Settings);
-        var registry = new AppletRegistry(new IApplet[] { notesApplet, settingsApplet });
+        var registry = new AppletRegistry(new IApplet[] { filesApplet, settingsApplet });
 
         var resolved = registry.GetRequired(AppletId.Settings);
 
@@ -20,60 +20,42 @@ public sealed class AppletRegistryTests
     [Fact]
     public void Constructor_WhenDuplicateIds_ThrowsInvalidOperationException()
     {
-        var firstNotesApplet = new TestApplet(AppletId.Notes);
-        var secondNotesApplet = new TestApplet(AppletId.Notes);
+        var firstFilesApplet = new TestApplet(AppletId.Files);
+        var secondFilesApplet = new TestApplet(AppletId.Files);
 
         Assert.Throws<InvalidOperationException>(
-            () => new AppletRegistry(new IApplet[] { firstNotesApplet, secondNotesApplet }));
+            () => new AppletRegistry(new IApplet[] { firstFilesApplet, secondFilesApplet }));
     }
 
     [Fact]
     public void GetRequired_WhenMissingId_ThrowsKeyNotFoundException()
     {
-        var notesApplet = new TestApplet(AppletId.Notes);
-        var registry = new AppletRegistry(new IApplet[] { notesApplet });
+        var filesApplet = new TestApplet(AppletId.Files);
+        var registry = new AppletRegistry(new IApplet[] { filesApplet });
 
         Assert.Throws<KeyNotFoundException>(() => registry.GetRequired(AppletId.Settings));
     }
 
     [Fact]
-    public void ResolveStartAppletId_WhenMappedStartScreen_ReturnsAppletId()
-    {
-        var notesApplet = new TestApplet(
-            new AppletDescriptor(
-                id: AppletId.Notes,
-                label: "Notes",
-                screenHintText: "Notes.",
-                helpText: "Notes help.",
-                startScreenOption: StartScreenOption.Notes));
-        var settingsApplet = new TestApplet(AppletId.Settings);
-        var registry = new AppletRegistry(new IApplet[] { notesApplet, settingsApplet });
-
-        var resolved = registry.ResolveStartAppletId(StartScreenOption.Notes);
-
-        Assert.Equal(AppletId.Notes, resolved);
-    }
-
-    [Fact]
     public void GetDescriptorsInRegistrationOrder_ReturnsRegisteredDescriptorLabels()
     {
-        var notesApplet = new TestApplet(
+        var filesApplet = new TestApplet(
             new AppletDescriptor(
-                id: AppletId.Notes,
-                label: "Notes label",
-                screenHintText: "Notes.",
-                helpText: "Notes help."));
+                id: AppletId.Files,
+                label: "File Manager label",
+                screenHintText: "File Manager.",
+                helpText: "File Manager help."));
         var settingsApplet = new TestApplet(
             new AppletDescriptor(
                 id: AppletId.Settings,
                 label: "Settings label",
                 screenHintText: "Settings.",
                 helpText: "Settings help."));
-        var registry = new AppletRegistry(new IApplet[] { notesApplet, settingsApplet });
+        var registry = new AppletRegistry(new IApplet[] { filesApplet, settingsApplet });
 
         var labels = registry.GetDescriptorsInRegistrationOrder().Select(descriptor => descriptor.Label).ToArray();
 
-        Assert.Equal(new[] { "Notes label", "Settings label" }, labels);
+        Assert.Equal(new[] { "File Manager label", "Settings label" }, labels);
     }
 
     private sealed class TestApplet : IApplet

@@ -55,10 +55,4 @@ internal sealed class AppletRegistry
         return false;
     }
 
-    public AppletId? ResolveStartAppletId(StartScreenOption startScreen)
-    {
-        return _descriptorsByRegistrationOrder
-            .FirstOrDefault(descriptor => descriptor.StartScreenOption == startScreen)
-            ?.Id;
-    }
 }

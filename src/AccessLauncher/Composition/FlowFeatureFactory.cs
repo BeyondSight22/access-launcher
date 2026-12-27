@@ -17,36 +17,27 @@ internal static class FlowFeatureFactory
     }
 
     public static StartupFlowCoordinator CreateStartupFlowCoordinator(
-        MainWindowStartupInputs startup,
         MainWindowShellInputs shell,
-        MainWindowNotesInputs notes,
         MainWindowSettingsInputs settings,
         IReadOnlyList<HomeScreenEntry> mainMenuEntries,
         SettingsStateCoordinator settingsState,
-        AppletRegistry appletRegistry,
         ScreenRouter screenRouter,
         SettingsModule settingsModule,
         Action applyTheme)
     {
         var shellStartupBinder = new ShellStartupBinder(
             mainMenuList: shell.HomeScreenList,
-            notesList: notes.NotesList,
             settingsCategoryList: settings.SettingsCategoryList,
             settingsOptionsList: settings.SettingsOptionsList,
             mainMenuEntries: mainMenuEntries,
-            visibleNotes: notes.VisibleNotes,
             settingsCategories: settings.SettingsCategories,
             visibleSettingsOptions: settings.VisibleSettingsOptions,
             rebuildSettingsOptions: settingsModule.RebuildOptions);
         var host = new StartupHost(
             loadSettings: settingsState.TryLoadSettings,
             applyTheme: applyTheme,
-            loadPersistedNotes: startup.TryLoadPersistedNotes,
             prepareShellUi: shellStartupBinder.PrepareShellUi,
-            getStartScreen: startup.GetStartScreen,
-            resolveStartApplet: appletRegistry.ResolveStartAppletId,
             showHomeScreen: () => screenRouter.ShowHomeScreen(0, shouldAnnounce: false),
-            openApplet: screenRouter.OpenApplet,
             announceHomeScreenHint: () => settingsState.AnnounceGreeting(GetHomeScreenDefaultHint(mainMenuEntries)));
         return new StartupFlowCoordinator(host);
     }
@@ -59,7 +50,6 @@ internal static class FlowFeatureFactory
     {
         var host = new ExitHost(
             canLeaveActiveScreen: screenRouter.CanLeaveActiveScreen,
-            tryPersistNotes: exit.TryPersistNotes,
             restoreFocusForActiveScreen: exit.RestoreFocusForActiveScreen,
             announce: statusAnnouncer.Announce,
             showExitOptionsDialog: shellDialogs.ShowExitOptionsDialog,
@@ -72,12 +62,9 @@ internal static class FlowFeatureFactory
     private static string GetHomeScreenDefaultHint(IReadOnlyList<HomeScreenEntry> mainMenuEntries)
     {
         // Kenneth's startup greeting for Network Launcher on Braillemer.
-        foreach (var entry in mainMenuEntries)
+        if (mainMenuEntries.Count > 0)
         {
-            if (entry.AppletId.HasValue)
-            {
-                return $"Welcome to Braillemer. Network Launcher. {entry.Label} selected.";
-            }
+            return $"Welcome to Braillemer. Network Launcher. {mainMenuEntries[0].Label} selected.";
         }
 
         return "Welcome to Braillemer. Network Launcher.";

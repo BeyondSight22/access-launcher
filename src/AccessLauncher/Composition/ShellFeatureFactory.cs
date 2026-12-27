@@ -33,7 +33,8 @@ internal static class ShellFeatureFactory
         IReadOnlyList<HomeScreenEntry> mainMenuEntries,
         MainWindowMenuActionsInputs menuActions,
         StatusAnnouncer statusAnnouncer,
-        Func<bool>? menuMode = null)
+        Func<bool>? menuMode = null,
+        ChoiceAppService? choiceApps = null)
     {
         return new HomeScreenModule(
             shellView,
@@ -46,6 +47,9 @@ internal static class ShellFeatureFactory
                 SmallAppsDownloadService.DownloadAndSetUpAllAsync(
                     statusAnnouncer.Announce),
             launchSmallApp: name =>
-                SmallAppLaunchService.Launch(name, statusAnnouncer.Announce));
+                SmallAppLaunchService.Launch(name, statusAnnouncer.Announce),
+            openNotepad: choiceApps is null ? null : choiceApps.OpenNotepad,
+            openChoiceApp: choiceApps is null ? null : category => choiceApps.Open(category),
+            changeChoiceApp: choiceApps is null ? null : choiceApps.ChangeChoice);
     }
 }

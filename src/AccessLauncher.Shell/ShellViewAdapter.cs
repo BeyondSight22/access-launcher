@@ -56,7 +56,6 @@ public sealed class ShellViewAdapter
     }
 
     // Keep legacy methods for backward compat with existing applet code
-    public void ShowNotesScreen() => ShowAppletScreen(AppletId.Notes);
 
     public void ShowSettingsScreen() => ShowAppletScreen(AppletId.Settings);
 

@@ -3,7 +3,6 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:notes="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Notes"
         xmlns:settings="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Settings"
         xmlns:datetime="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.DateTime"
         xmlns:contacts="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Contacts"
@@ -12,9 +11,6 @@
         xmlns:midiplayer="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.MidiPlayer"
         xmlns:sysmonitor="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.SystemMonitor"
         xmlns:files="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Files"
-        xmlns:browser="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Browser"
-        xmlns:mail="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Mail"
-        xmlns:tools="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Tools"
         mc:Ignorable="d"
         Title="Network Launcher"
         Width="1200"
@@ -65,8 +61,6 @@
       </ListBox>
     </Grid>
 
-    <notes:NotesScreenView x:Name="NotesScreen" Visibility="Collapsed" />
-
     <settings:SettingsScreenView x:Name="SettingsScreen" Visibility="Collapsed" />
 
     <datetime:DateTimeScreenView x:Name="DateTimeScreen" Visibility="Collapsed" />
@@ -82,12 +76,6 @@
     <applauncher:AppLauncherScreenView x:Name="AppLauncherScreen" Visibility="Collapsed" />
 
     <files:FilesScreenView x:Name="FilesScreen" Visibility="Collapsed" />
-
-    <browser:BrowserScreenView x:Name="BrowserScreen" Visibility="Collapsed" />
-
-    <mail:MailScreenView x:Name="MailScreen" Visibility="Collapsed" />
-
-    <tools:ToolsScreenView x:Name="ToolsScreen" Visibility="Collapsed" />
 
     <Border Grid.Row="1"
             x:Name="StatusRegion"

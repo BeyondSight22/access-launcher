@@ -14,10 +14,6 @@ public sealed class SettingsStorage : ISettingsStorage
         );
         """;
 
-    private const string StartScreenKey = "start_screen";
-    private const string NotesInitialFocusKey = "notes_initial_focus";
-    private const string ConfirmBeforeDeleteNoteKey = "confirm_before_delete_note";
-    private const string NotesSortOrderKey = "notes_sort_order";
     private const string AnnounceStatusMessagesKey = "announce_status_messages";
     private const string AnnounceHintsOnScreenOpenKey = "announce_hints_on_screen_open";
     private const string ThemeNameKey = "theme_name";
@@ -33,15 +29,12 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string RecorderQualityKey = "recorder_quality";
     private const string RecorderPlayAfterKey = "recorder_play_after";
     private const string RecorderConfirmDeleteKey = "recorder_confirm_delete";
-    private const string BrowserStartPageKey = "browser_start_page";
-    private const string BrowserSaveHistoryKey = "browser_save_history";
+    private const string BrowserChoiceKey = "browser_choice";
+    private const string MailChoiceKey = "mail_choice";
+    private const string WordProcessorChoiceKey = "word_processor_choice";
     private const string CalendarAnnounceTodayKey = "calendar_announce_today";
     private const string CalendarConfirmDeleteKey = "calendar_confirm_delete";
     private const string CalculatorDecimalPlacesKey = "calculator_decimal_places";
-    private const string MailMessagesPerFolderKey = "mail_messages_per_folder";
-    private const string MailConfirmDeleteKey = "mail_confirm_delete";
-    private const string WordProcessorSaveFormatKey = "word_processor_save_format";
-    private const string WordProcessorWordCountOnSaveKey = "word_processor_word_count_on_save";
 
     private readonly string _databasePath;
 
@@ -72,29 +65,6 @@ public sealed class SettingsStorage : ISettingsStorage
             values[reader.GetString(0)] = reader.GetString(1);
         }
 
-        if (values.TryGetValue(StartScreenKey, out var startScreenValue) &&
-            Enum.TryParse<StartScreenOption>(startScreenValue, ignoreCase: true, out var startScreen))
-        {
-            settings.StartScreen = startScreen;
-        }
-
-        if (values.TryGetValue(NotesInitialFocusKey, out var notesInitialFocusValue) &&
-            Enum.TryParse<NotesInitialFocusOption>(notesInitialFocusValue, ignoreCase: true, out var notesInitialFocus))
-        {
-            settings.NotesInitialFocus = notesInitialFocus;
-        }
-
-        if (values.TryGetValue(ConfirmBeforeDeleteNoteKey, out var confirmDeleteValue) &&
-            bool.TryParse(confirmDeleteValue, out var confirmDelete))
-        {
-            settings.ConfirmBeforeDeleteNote = confirmDelete;
-        }
-
-        if (values.TryGetValue(NotesSortOrderKey, out var notesSortOrderValue) &&
-            Enum.TryParse<NotesSortOrderOption>(notesSortOrderValue, ignoreCase: true, out var notesSortOrder))
-        {
-            settings.NotesSortOrder = notesSortOrder;
-        }
 
         if (values.TryGetValue(AnnounceStatusMessagesKey, out var announceStatusMessagesValue) &&
             bool.TryParse(announceStatusMessagesValue, out var announceStatusMessages))
@@ -184,17 +154,20 @@ public sealed class SettingsStorage : ISettingsStorage
             settings.RecorderConfirmDelete = recorderConfirmValue;
         }
 
-        if (values.TryGetValue(BrowserStartPageKey, out var browserStart) &&
-            !string.IsNullOrWhiteSpace(browserStart))
-        {
-            settings.BrowserStartPage = browserStart;
-        }
-        if (values.TryGetValue(BrowserSaveHistoryKey, out var browserHistory) &&
-            bool.TryParse(browserHistory, out var saveHistory))
-        {
-            settings.BrowserSaveHistory = saveHistory;
-        }
 
+
+        if (values.TryGetValue(BrowserChoiceKey, out var browserChoice))
+        {
+            settings.BrowserChoice = browserChoice;
+        }
+        if (values.TryGetValue(MailChoiceKey, out var mailChoice))
+        {
+            settings.MailChoice = mailChoice;
+        }
+        if (values.TryGetValue(WordProcessorChoiceKey, out var wordProcessorChoice))
+        {
+            settings.WordProcessorChoice = wordProcessorChoice;
+        }
 
         if (values.TryGetValue(CalendarAnnounceTodayKey, out var calToday) &&
             bool.TryParse(calToday, out var announceToday))
@@ -213,27 +186,7 @@ public sealed class SettingsStorage : ISettingsStorage
             settings.CalculatorDecimalPlaces = calcPlaces;
         }
 
-        if (values.TryGetValue(MailMessagesPerFolderKey, out var mailCount) &&
-            int.TryParse(mailCount, out var messagesPerFolder))
-        {
-            settings.MailMessagesPerFolder = Math.Clamp(messagesPerFolder, 1, 500);
-        }
-        if (values.TryGetValue(MailConfirmDeleteKey, out var mailConfirm) &&
-            bool.TryParse(mailConfirm, out var mailConfirmDelete))
-        {
-            settings.MailConfirmDelete = mailConfirmDelete;
-        }
 
-        if (values.TryGetValue(WordProcessorSaveFormatKey, out var wpFormat) &&
-            !string.IsNullOrWhiteSpace(wpFormat))
-        {
-            settings.WordProcessorSaveFormat = wpFormat;
-        }
-        if (values.TryGetValue(WordProcessorWordCountOnSaveKey, out var wpCount) &&
-            bool.TryParse(wpCount, out var countOnSave))
-        {
-            settings.WordProcessorWordCountOnSave = countOnSave;
-        }
 
         return settings;
     }
@@ -247,10 +200,6 @@ public sealed class SettingsStorage : ISettingsStorage
 
         using var transaction = connection.BeginTransaction();
 
-        UpsertSetting(connection, transaction, StartScreenKey, settings.StartScreen.ToString());
-        UpsertSetting(connection, transaction, NotesInitialFocusKey, settings.NotesInitialFocus.ToString());
-        UpsertSetting(connection, transaction, ConfirmBeforeDeleteNoteKey, settings.ConfirmBeforeDeleteNote.ToString());
-        UpsertSetting(connection, transaction, NotesSortOrderKey, settings.NotesSortOrder.ToString());
         UpsertSetting(connection, transaction, AnnounceStatusMessagesKey, settings.AnnounceStatusMessages.ToString());
         UpsertSetting(connection, transaction, AnnounceHintsOnScreenOpenKey, settings.AnnounceHintsOnScreenOpen.ToString());
         UpsertSetting(connection, transaction, ThemeNameKey, settings.ThemeName);
@@ -266,15 +215,12 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, RecorderQualityKey, settings.RecorderQuality);
         UpsertSetting(connection, transaction, RecorderPlayAfterKey, settings.RecorderPlayAfter.ToString());
         UpsertSetting(connection, transaction, RecorderConfirmDeleteKey, settings.RecorderConfirmDelete.ToString());
-        UpsertSetting(connection, transaction, BrowserStartPageKey, settings.BrowserStartPage);
-        UpsertSetting(connection, transaction, BrowserSaveHistoryKey, settings.BrowserSaveHistory.ToString());
+        UpsertSetting(connection, transaction, BrowserChoiceKey, settings.BrowserChoice);
+        UpsertSetting(connection, transaction, MailChoiceKey, settings.MailChoice);
+        UpsertSetting(connection, transaction, WordProcessorChoiceKey, settings.WordProcessorChoice);
         UpsertSetting(connection, transaction, CalendarAnnounceTodayKey, settings.CalendarAnnounceToday.ToString());
         UpsertSetting(connection, transaction, CalendarConfirmDeleteKey, settings.CalendarConfirmDelete.ToString());
         UpsertSetting(connection, transaction, CalculatorDecimalPlacesKey, settings.CalculatorDecimalPlaces);
-        UpsertSetting(connection, transaction, MailMessagesPerFolderKey, settings.MailMessagesPerFolder.ToString());
-        UpsertSetting(connection, transaction, MailConfirmDeleteKey, settings.MailConfirmDelete.ToString());
-        UpsertSetting(connection, transaction, WordProcessorSaveFormatKey, settings.WordProcessorSaveFormat);
-        UpsertSetting(connection, transaction, WordProcessorWordCountOnSaveKey, settings.WordProcessorWordCountOnSave.ToString());
 
         transaction.Commit();
     }

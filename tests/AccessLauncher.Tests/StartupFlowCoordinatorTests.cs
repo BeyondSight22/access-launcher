@@ -5,9 +5,9 @@ namespace AccessLauncher.Tests;
 public sealed class StartupFlowCoordinatorTests
 {
     [Fact]
-    public void HandleLoaded_WhenStartScreenIsNotes_OpensNotesAndSkipsHomeScreenHint()
+    public void HandleLoaded_LoadsSettingsShowsHomeAndAnnouncesGreeting()
     {
-        var host = new FakeStartupHost(StartScreenOption.Notes);
+        var host = new FakeStartupHost();
         var coordinator = new StartupFlowCoordinator(host);
 
         coordinator.HandleLoaded();
@@ -17,98 +17,20 @@ public sealed class StartupFlowCoordinatorTests
             {
                 "load_settings",
                 "apply_theme",
-                "load_notes",
                 "prepare_ui",
-                "show_main_menu",
-                "open_applet_notes",
-                "announce_main_menu_hint"
-            },
-            host.Calls);
-    }
-
-    [Fact]
-    public void HandleLoaded_WhenStartScreenIsHomeScreen_AnnouncesHomeScreenHint()
-    {
-        var host = new FakeStartupHost(StartScreenOption.HomeScreen);
-        var coordinator = new StartupFlowCoordinator(host);
-
-        coordinator.HandleLoaded();
-
-        Assert.Equal(
-            new[]
-            {
-                "load_settings",
-                "apply_theme",
-                "load_notes",
-                "prepare_ui",
-                "show_main_menu",
-                "announce_main_menu_hint"
+                "show_home_screen",
+                "announce_greeting"
             },
             host.Calls);
     }
 
     private sealed class FakeStartupHost : IStartupHost
     {
-        private readonly StartScreenOption _startScreen;
-
-        public FakeStartupHost(StartScreenOption startScreen)
-        {
-            _startScreen = startScreen;
-        }
-
         public List<string> Calls { get; } = new();
-
-        public void LoadSettings()
-        {
-            Calls.Add("load_settings");
-        }
-
-        public void ApplyTheme()
-        {
-            Calls.Add("apply_theme");
-        }
-
-        public void LoadPersistedNotes()
-        {
-            Calls.Add("load_notes");
-        }
-
-        public void PrepareShellUi()
-        {
-            Calls.Add("prepare_ui");
-        }
-
-
-        public StartScreenOption GetStartScreen()
-        {
-            return _startScreen;
-        }
-
-        public bool TryResolveStartApplet(StartScreenOption startScreen, out AppletId appletId)
-        {
-            if (startScreen == StartScreenOption.Notes)
-            {
-                appletId = AppletId.Notes;
-                return true;
-            }
-
-            appletId = default;
-            return false;
-        }
-
-        public void ShowHomeScreen()
-        {
-            Calls.Add("show_main_menu");
-        }
-
-        public void OpenApplet(AppletId appletId)
-        {
-            Calls.Add($"open_applet_{appletId.ToString().ToLowerInvariant()}");
-        }
-
-        public void AnnounceHomeScreenHint()
-        {
-            Calls.Add("announce_main_menu_hint");
-        }
+        public void LoadSettings() => Calls.Add("load_settings");
+        public void ApplyTheme() => Calls.Add("apply_theme");
+        public void PrepareShellUi() => Calls.Add("prepare_ui");
+        public void ShowHomeScreen() => Calls.Add("show_home_screen");
+        public void AnnounceHomeScreenHint() => Calls.Add("announce_greeting");
     }
 }

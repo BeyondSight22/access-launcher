@@ -4,8 +4,9 @@ Software only. Hardware / physical specifications are out of scope here.
 
 Network Launcher is the menu software for Braillemer, Kenneth's braille
 note taker concept running Windows 11 with NVDA. It bypasses the Windows
-Start menu. On startup NVDA should say: "Welcome to Braillemer. Access
-Launcher Network." Then the main menu opens.
+Start menu. On startup NVDA should say: "Welcome to Braillemer. Network
+Launcher. Notepad selected." Then the home screen opens. Once a
+BrailleMER prototype exists, Network Launcher is its launcher.
 
 Status, plainly: the BrailleMER is far from a first physical
 prototype. Work here is the software direction only. A first
@@ -14,23 +15,43 @@ in 2028. (Kenneth, 2026-12-17.)
 
 This is not related to HumanWare's BrailleNote Evolve menu structure.
 
-## Home screen (12 items, in order)
+## Home screen (13 items, in order)
 
-1. Editor
-2. Files
-3. Browser
-4. Calendar
-5. Calculator
-6. Mail
-7. Voice Recorder
-8. Media Player
-9. Tools
-10. Download small apps
-11. Settings
-12. Power and Exit
+1. Notepad — only the Windows Notepad already installed on
+   the computer; no bundled, downloaded, or substitute editor
+2. File Manager — renamed from Files; its own small app in a
+   later slice
+3. Browser — Kenneth's chosen browser, asked on first use:
+   Microsoft Edge, Google Chrome, Mozilla Firefox, or Brave
+4. Calendar — Calendar small Windows app
+5. Calculator — Calculator small Windows app
+6. Mail — Kenneth's chosen mail app, asked on first use:
+   Outlook or Mozilla Thunderbird
+7. Voice Recorder — Voice Recorder small Windows app
+8. Media Player — its own small app in a later slice
+9. Word Processor — Kenneth's chosen word processor, asked
+   on first use: Microsoft Word, LibreOffice Writer
+   (recommended, free), or ONLYOFFICE Documents (free)
+10. Additional apps — Contacts, Date and Time, App Launcher,
+    MIDI Player, and System Monitor now. Podcasts, Internet
+    Radio, and Braille TV belong here only once beta comes
+    out; they are not built or listed yet
+11. Download small apps
+12. Settings — stays launcher-specific, including Browser,
+    Mail, and Word Processor choices under General
+13. Power and Exit
 
-LibreOffice is included as a bonus for advanced note taking and spell
-check (may need a separate spell-check module if not built in).
+Browser, Mail, and Word Processor choices are saved. Later
+Enter opens the saved choice. Control comma on the home
+entry in Modern mode, or O in Classic mode, changes it, and
+Settings, General can change it too. If the chosen app is
+not installed, Network Launcher installs the official
+package with winget and announces progress or failure.
+Windows or the installer may show a prompt, including a
+permission prompt; Outlook or Microsoft Word may ask for
+Microsoft sign-in or activation. If winget is unavailable
+or fails, the official download page opens. No third-party
+binaries are bundled.
 
 ## Settings
 
@@ -50,14 +71,18 @@ check (may need a separate spell-check module if not built in).
 - Lock (dot 8)
 - Exit to Windows (dot 8)
 
-## Notes
+## Notepad
 
-- Access Notes: notepad-style note taking.
+- Notepad has to be the one currently installed on the
+  computer. Network Launcher only launches that installed
+  Windows Notepad.
 
-## Files
+## File Manager
 
-- Access Files: an easy-to-understand file manager for navigating the
-  device file system. Battery status should be checkable.
+- File Manager: an easy-to-understand file manager for
+  navigating the device file system. Battery status is
+  checkable with Control B. It becomes its own small app in
+  a later slice.
 
 ## Other notes from Kenneth
 
@@ -68,7 +93,7 @@ check (may need a separate spell-check module if not built in).
 ## Status in this codebase (2026-12-16)
 
 - Title changed from Access Note to Access Launcher.
-- Main menu rebuilt to the 12 items above, in order.
+- Main menu rebuilt to the then-current 12 items, in order.
 - Working applets behind: Access Notes, Access Files, Access Browser,
   Access Calendar,
   Access Calculator, Access Mail, Access Media Player, Settings.
@@ -252,3 +277,24 @@ check (may need a separate spell-check module if not built in).
   Calendar opens the installed small app or announces to use
   Download small apps first. The Calendar applet project
   remains only as shared code behind the standalone app.
+
+- Choice apps (2026-12-27, v0.20.15): Kenneth directed the
+  Browser applet be replaced by a browser of his choice,
+  with a prompt asking what browser he would like in the
+  launch list; the same for Mail; Word Processor likewise,
+  choosing what fits his needs, with the launcher grabbing
+  and installing a missing choice, same for Browser and
+  Mail. Editor is replaced by Notepad, and Kenneth added
+  Notepad has to be the one currently installed on the
+  computer. Files is renamed File Manager everywhere heard
+  and becomes its own small app later. Settings stays
+  launcher-specific. Media Player stays for now and becomes
+  its own small app later. Additional apps holds non-main
+  apps with real current content (Contacts, Date and Time,
+  App Launcher, MIDI Player, System Monitor); Podcasts,
+  Internet Radio, and Braille TV go there only once beta
+  comes out and are not built or listed in v0.20.15. The
+  Browser, Mail, Word Processor (Tools), and Editor
+  (Notes) applets and projects are removed. Home screen is
+  13 items. Network Launcher is the launcher for the
+  BrailleMER note taker once a prototype exists.

@@ -13,6 +13,9 @@ internal sealed class HomeScreenModule
     private readonly Action<string> _announce;
     private readonly Action _downloadSmallApps;
     private readonly Action<string> _launchSmallApp;
+    private readonly Action _openNotepad;
+    private readonly Action<ChoiceAppCategory> _openChoiceApp;
+    private readonly Action<ChoiceAppCategory> _changeChoiceApp;
     private readonly Func<bool> _menuMode;
 
     private IReadOnlyList<HomeScreenEntry> _activeEntries;
@@ -27,7 +30,10 @@ internal sealed class HomeScreenModule
         Action<string> announce,
         Func<bool>? menuMode = null,
         Action? downloadSmallApps = null,
-        Action<string>? launchSmallApp = null)
+        Action<string>? launchSmallApp = null,
+        Action? openNotepad = null,
+        Action<ChoiceAppCategory>? openChoiceApp = null,
+        Action<ChoiceAppCategory>? changeChoiceApp = null)
     {
         _shellView = shellView ?? throw new ArgumentNullException(nameof(shellView));
         _rootEntries = entries ?? throw new ArgumentNullException(nameof(entries));
@@ -40,6 +46,12 @@ internal sealed class HomeScreenModule
             ?? (name => _announce(
                 $"{name} is not set up yet. " +
                 "Press Enter on Download small apps first, then try again."));
+        _openNotepad = openNotepad
+            ?? (() => _announce("Notepad is not available yet."));
+        _openChoiceApp = openChoiceApp
+            ?? (category => _announce(
+                $"{ChoiceAppCatalog.CategoryLabel(category)} is not available yet."));
+        _changeChoiceApp = changeChoiceApp ?? _openChoiceApp;
         _menuMode = menuMode ?? (() => false);
         _activeEntries = _rootEntries;
     }
@@ -70,18 +82,33 @@ internal sealed class HomeScreenModule
         SetSelection(index, shouldAnnounce: false);
     }
 
-    public bool HandleInput(Key key)
+    public bool HandleInput(Key key, ModifierKeys modifiers = ModifierKeys.None)
     {
         if (_shellView.HomeScreenSelectedIndex < 0)
         {
             SetSelection(0, shouldAnnounce: false);
         }
 
+        // Control comma (Modern) or O (Classic) on Browser,
+        // Mail, or Word Processor changes Kenneth's choice.
+        if (_shellView.HomeScreenSelectedIndex >= 0 &&
+            _shellView.HomeScreenSelectedIndex < _activeEntries.Count &&
+            _activeEntries[_shellView.HomeScreenSelectedIndex].ChoiceCategory is { } choiceCategory &&
+            ((key == Key.OemComma && modifiers.HasFlag(ModifierKeys.Control)) ||
+             (_menuMode() && key == Key.O && modifiers == ModifierKeys.None)))
+        {
+            _changeChoiceApp(choiceCategory);
+            return true;
+        }
+
         // Classic mode, like the old note takers: a letter opens
-        // its item directly. N Notes, F Files, B Browser,
-        // L Calendar, K Calculator, M Mail, V Voice
-        // Recorder, P Media Player, T Tools, D Download
-        // small apps, S Settings, X Power and Exit.
+        // its item directly. N Notepad, F File Manager,
+        // B Browser, L Calendar, K Calculator, M Mail,
+        // V Voice Recorder, P Media Player, W Word
+        // Processor, A Additional apps, D Download small
+        // apps, S Settings, X Power and Exit. Inside
+        // Additional apps: C Contacts, T Date and Time,
+        // A App Launcher, M MIDI Player, S System Monitor.
         if (_menuMode() && MenuLetterIndex(key) is { } letterIndex &&
             letterIndex < _activeEntries.Count)
         {
@@ -127,22 +154,33 @@ internal sealed class HomeScreenModule
 
     private int? MenuLetterIndex(Key key)
     {
-        var label = key switch
-        {
-            Key.E => "Editor",
-            Key.F => "Files",
-            Key.B => "Browser",
-            Key.L => "Calendar",
-            Key.K => "Calculator",
-            Key.M => "Mail",
-            Key.V => "Voice Recorder",
-            Key.P => "Media Player",
-            Key.T => "Tools",
-            Key.D => "Download small apps",
-            Key.S => "Settings",
-            Key.X => "Power and Exit",
-            _ => null
-        };
+        var label = _inSubmenu
+            ? key switch
+            {
+                Key.C => "Contacts",
+                Key.T => "Date and Time",
+                Key.A => "App Launcher",
+                Key.M => "MIDI Player",
+                Key.S => "System Monitor",
+                _ => null
+            }
+            : key switch
+            {
+                Key.N => "Notepad",
+                Key.F => "File Manager",
+                Key.B => "Browser",
+                Key.L => "Calendar",
+                Key.K => "Calculator",
+                Key.M => "Mail",
+                Key.V => "Voice Recorder",
+                Key.P => "Media Player",
+                Key.W => "Word Processor",
+                Key.A => "Additional apps",
+                Key.D => "Download small apps",
+                Key.S => "Settings",
+                Key.X => "Power and Exit",
+                _ => null
+            };
         if (label is null)
         {
             return null;
@@ -191,6 +229,15 @@ internal sealed class HomeScreenModule
                 return;
             case HomeScreenEntryId.SmallApp:
                 _launchSmallApp(selectedEntry.SmallAppName ?? selectedEntry.Label);
+                return;
+            case HomeScreenEntryId.ExternalApp:
+                _openNotepad();
+                return;
+            case HomeScreenEntryId.ChoiceApp:
+                if (selectedEntry.ChoiceCategory is { } category)
+                {
+                    _openChoiceApp(category);
+                }
                 return;
             case HomeScreenEntryId.DownloadSmallApps:
                 _downloadSmallApps();
