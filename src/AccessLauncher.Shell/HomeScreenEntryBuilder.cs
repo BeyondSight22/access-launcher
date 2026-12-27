@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace AccessLauncher;
 
-// Builds Kenneth's Access Launcher main menu, in his exact order.
+// Builds Kenneth's Access Launcher Network home screen, in his exact order.
 // Applets that exist open normally; menu items not built yet are
 // placeholders that announce they are not available yet. Extra applets
 // (Contacts, MIDI Player, System Monitor, Date & Time, App Launcher)
@@ -16,7 +16,6 @@ internal static class HomeScreenEntryBuilder
             AppletOrPlaceholder(appletRegistry, AppletId.Notes, "Editor"),
             AppletOrPlaceholder(appletRegistry, AppletId.Files, "Files"),
             AppletOrPlaceholder(appletRegistry, AppletId.Browser, "Browser"),
-            AppletOrPlaceholder(appletRegistry, AppletId.Chat, "ACN chat bridge"),
             AppletOrPlaceholder(appletRegistry, AppletId.Calendar, "Calendar"),
             AppletOrPlaceholder(appletRegistry, AppletId.Calculator, "Calculator"),
             AppletOrPlaceholder(appletRegistry, AppletId.Mail, "Mail"),

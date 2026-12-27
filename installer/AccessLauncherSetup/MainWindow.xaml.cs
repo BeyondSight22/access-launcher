@@ -13,8 +13,10 @@ namespace AccessLauncherSetup;
 
 public partial class MainWindow : Window
 {
-    private const string AppName = "Access Launcher";
-    private const string AppVersion = "0.20.7";
+    private const string AppName = "Access Launcher Network";
+    // Install folder keeps the old name so updates land in place.
+    private const string InstallFolderName = "Access Launcher";
+    private const string AppVersion = "0.20.8";
 
     public MainWindow()
     {
@@ -28,12 +30,12 @@ public partial class MainWindow : Window
     {
         InstallButton.IsEnabled = false;
         CancelButton.IsEnabled = false;
-        SetStatus("Installing Access Launcher. Please wait.");
+        SetStatus("Installing Access Launcher Network. Please wait.");
 
         try
         {
             var installDir = await Task.Run(Install);
-            SetStatus("Access Launcher is installed. Starting it now.");
+            SetStatus("Access Launcher Network is installed. Starting it now.");
             Process.Start(new ProcessStartInfo
             {
                 FileName = Path.Combine(installDir, "Access Launcher.exe"),
@@ -65,7 +67,7 @@ public partial class MainWindow : Window
     {
         var installDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Programs", AppName);
+            "Programs", InstallFolderName);
         Directory.CreateDirectory(installDir);
 
         using var payload = Assembly.GetExecutingAssembly()
@@ -92,10 +94,10 @@ public partial class MainWindow : Window
 
         var exePath = Path.Combine(installDir, "Access Launcher.exe");
         CreateShortcut(
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Access Launcher.lnk"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Access Launcher Network.lnk"),
             exePath, installDir);
         CreateShortcut(
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Access Launcher.lnk"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Access Launcher Network.lnk"),
             exePath, installDir);
         WriteUninstaller(installDir, exePath);
         return installDir;
@@ -109,7 +111,7 @@ public partial class MainWindow : Window
         dynamic shortcut = shell.CreateShortcut(shortcutPath);
         shortcut.TargetPath = targetPath;
         shortcut.WorkingDirectory = workingDirectory;
-        shortcut.Description = "Access Launcher";
+        shortcut.Description = "Access Launcher Network";
         shortcut.Save();
     }
 
@@ -118,13 +120,15 @@ public partial class MainWindow : Window
         var uninstallScript = Path.Combine(installDir, "Uninstall Access Launcher.bat");
         File.WriteAllText(uninstallScript, string.Join("\r\n",
             "@echo off",
-            "echo Removing Access Launcher...",
+            "echo Removing Access Launcher Network...",
+            $"del \"{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Access Launcher Network.lnk")}\" 2>nul",
+            $"del \"{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Access Launcher Network.lnk")}\" 2>nul",
             $"del \"{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Access Launcher.lnk")}\" 2>nul",
             $"del \"{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Access Launcher.lnk")}\" 2>nul",
             "reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\AccessLauncher\" /f >nul 2>&1",
             $"cd /d \"{Path.GetTempPath()}\"",
             $"rmdir /s /q \"{installDir}\"",
-            "echo Access Launcher has been removed.",
+            "echo Access Launcher Network has been removed.",
             "pause",
             ""));
 

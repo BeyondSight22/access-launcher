@@ -16,12 +16,11 @@
         xmlns:files="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Files"
         xmlns:browser="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Browser"
         xmlns:voicerecorder="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.VoiceRecorder"
-        xmlns:chat="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Chat"
         xmlns:mail="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Mail"
         xmlns:tools="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Tools"
         xmlns:braille="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Braille"
         mc:Ignorable="d"
-        Title="Access Launcher"
+        Title="Access Launcher Network"
         Width="1200"
         Height="800"
         WindowStyle="None"
@@ -43,12 +42,12 @@
       </Grid.RowDefinitions>
 
       <TextBlock Grid.Row="0"
-                 Text="Access Launcher"
+                 Text="Access Launcher Network"
                  FontSize="36"
                  FontWeight="Bold"
                  Foreground="{DynamicResource ThemeHeaderForeground}"
                  Margin="0,0,0,20"
-                 AutomationProperties.Name="Access Launcher Header" />
+                 AutomationProperties.Name="Access Launcher Network Header" />
 
       <ListBox x:Name="HomeScreenList"
                Grid.Row="1"
@@ -95,8 +94,6 @@
     <browser:BrowserScreenView x:Name="BrowserScreen" Visibility="Collapsed" />
 
     <voicerecorder:VoiceRecorderScreenView x:Name="VoiceRecorderScreen" Visibility="Collapsed" />
-
-    <chat:ChatScreenView x:Name="ChatScreen" Visibility="Collapsed" />
 
     <mail:MailScreenView x:Name="MailScreen" Visibility="Collapsed" />
 

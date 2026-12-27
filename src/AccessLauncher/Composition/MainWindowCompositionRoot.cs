@@ -92,10 +92,6 @@ internal static class MainWindowCompositionRoot
                 screenView: inputs.VoiceRecorder.ScreenView,
                 getSettings: () => core.SettingsSession.Current,
                 updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
-            new ChatAppletRegistration(
-                screenView: inputs.Chat.ScreenView,
-                getSettings: () => core.SettingsSession.Current,
-                updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
             new MailAppletRegistration(
                 screenView: inputs.Mail.ScreenView,
                 menuMode: () => core.SettingsSession.Current.IsClassicMode,

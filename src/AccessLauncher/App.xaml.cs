@@ -12,7 +12,7 @@ public partial class App : Application
         base.OnStartup(e);
         ThemeManager.Apply(ThemeDefinition.Dark(), Resources);
 
-        // Never let an unexpected error close Access Launcher
+        // Never let an unexpected error close Access Launcher Network
         // without a word: log it and tell Kenneth what happened.
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
@@ -25,8 +25,8 @@ public partial class App : Application
         LogCrash(e.Exception);
         e.Handled = true;
         MessageBox.Show(
-            $"Something went wrong, but Access Launcher is still running. {e.Exception.Message}",
-            "Access Launcher",
+            $"Something went wrong, but Access Launcher Network is still running. {e.Exception.Message}",
+            "Access Launcher Network",
             MessageBoxButton.OK,
             MessageBoxImage.Warning);
     }

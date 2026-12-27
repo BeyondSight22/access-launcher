@@ -33,7 +33,6 @@ public partial class MainWindow
                     { AppletId.Files, FilesScreen },
                     { AppletId.Browser, BrowserScreen },
                     { AppletId.VoiceRecorder, VoiceRecorderScreen },
-                    { AppletId.Chat, ChatScreen },
                     { AppletId.Mail, MailScreen },
                     { AppletId.Tools, ToolsScreen },
                     { AppletId.BrailleDisplayMode, BrailleScreen },
@@ -130,10 +129,6 @@ public partial class MainWindow
             VoiceRecorder = new MainWindowVoiceRecorderInputs
             {
                 ScreenView = VoiceRecorderScreen,
-            },
-            Chat = new MainWindowChatInputs
-            {
-                ScreenView = ChatScreen,
             },
             Mail = new MainWindowMailInputs
             {

@@ -6,7 +6,7 @@ namespace AccessLauncher.Tests;
 public sealed class HomeScreenEntryBuilderTests
 {
     [Fact]
-    public void Build_ReturnsKennethsTwelveItemMenuInOrder()
+    public void Build_ReturnsKennethsHomeScreenInOrderWithoutChatBridge()
     {
         var registry = new AppletRegistry(new IApplet[]
         {
@@ -18,7 +18,6 @@ public sealed class HomeScreenEntryBuilderTests
             new TestApplet(new AppletDescriptor(AppletId.Files, "Files")),
             new TestApplet(new AppletDescriptor(AppletId.Browser, "Browser")),
             new TestApplet(new AppletDescriptor(AppletId.VoiceRecorder, "Voice Recorder")),
-            new TestApplet(new AppletDescriptor(AppletId.Chat, "Chat")),
             new TestApplet(new AppletDescriptor(AppletId.Mail, "Mail")),
             // Extras stay off the menu for now.
             new TestApplet(new AppletDescriptor(AppletId.Contacts, "Contacts")),
@@ -36,7 +35,6 @@ public sealed class HomeScreenEntryBuilderTests
                 "Editor",
                 "Files",
                 "Browser",
-                "Chat",
                 "Calendar",
                 "Calculator",
                 "Mail",
@@ -52,18 +50,18 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(AppletId.Notes, entries[0].AppletId);
         Assert.Equal(AppletId.Files, entries[1].AppletId);
         Assert.Equal(AppletId.Browser, entries[2].AppletId);
-        Assert.Equal(AppletId.VoiceRecorder, entries[7].AppletId);
-        Assert.Equal(AppletId.Chat, entries[3].AppletId);
-        Assert.Equal(AppletId.Mail, entries[6].AppletId);
-        Assert.Equal(AppletId.Calendar, entries[4].AppletId);
-        Assert.Equal(AppletId.Calculator, entries[5].AppletId);
-        Assert.Equal(AppletId.MediaPlayer, entries[8].AppletId);
-        Assert.Equal(AppletId.Settings, entries[11].AppletId);
-        Assert.Equal(HomeScreenEntryId.Exit, entries[12].Id);
+        Assert.Equal(AppletId.VoiceRecorder, entries[6].AppletId);
+        Assert.DoesNotContain(entries, entry => entry.Label.Contains("ACN") || entry.Label.Contains("Chat"));
+        Assert.Equal(AppletId.Mail, entries[5].AppletId);
+        Assert.Equal(AppletId.Calendar, entries[3].AppletId);
+        Assert.Equal(AppletId.Calculator, entries[4].AppletId);
+        Assert.Equal(AppletId.MediaPlayer, entries[7].AppletId);
+        Assert.Equal(AppletId.Settings, entries[10].AppletId);
+        Assert.Equal(HomeScreenEntryId.Exit, entries[11].Id);
 
         // Tools and Braille Practice Mode are placeholders here
         // because this test registry does not register them.
-        foreach (var index in new[] { 9, 10 })
+        foreach (var index in new[] { 8, 9 })
         {
             Assert.Equal(HomeScreenEntryId.Placeholder, entries[index].Id);
         }

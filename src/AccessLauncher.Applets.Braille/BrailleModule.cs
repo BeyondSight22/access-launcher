@@ -31,9 +31,9 @@ internal sealed class BrailleModule
 
     private static readonly string[] Guide =
     [
-        "Press NVDA plus Alt plus B with the Access Launcher Braille Input add-on, or NVDA plus 0 with PC Keyboard Braille Input.",
+        "Press NVDA plus Alt plus B with the Braille Input add-on, or NVDA plus 0 with PC Keyboard Braille Input.",
         "Like a Perkins keyboard, home row only: F D S are dots 1 2 3. J K L are dots 4 5 6.",
-        "A and semicolon are dots 7 and 8. There is no top row in the Access Launcher add-on, so O stays free for options.",
+        "A and semicolon are dots 7 and 8. There is no top row in the Braille Input add-on, so O stays free for options.",
         "Space, Backspace, and Enter work as normal.",
         "Dot 7 erases the last braille cell. Dot 8 translates and presses Enter.",
         "Dots 7 and 8 together translate without a space or Enter.",
@@ -55,7 +55,7 @@ internal sealed class BrailleModule
         }
         _guideList.ItemsSource = Guide;
         _guideList.SelectedIndex = 0;
-        SetStatus("Braille Practice Mode. Press NVDA plus Alt plus B to turn braille input on with the Access Launcher add-on, " +
+        SetStatus("Braille Practice Mode. Press NVDA plus Alt plus B to turn braille input on with the Braille Input add-on, " +
                   "then type in the practice area. F D S and J K L are dots 1 to 6.");
         FocusPractice();
     }

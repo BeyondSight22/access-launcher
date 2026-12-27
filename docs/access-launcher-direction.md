@@ -1,11 +1,11 @@
-# Access Launcher — Kenneth's software direction
+# Access Launcher Network — Kenneth's software direction
 
 Software only. Hardware / physical specifications are out of scope here.
 
-Access Launcher is the menu software for Braillemer, Kenneth's braille
+Access Launcher Network is the menu software for Braillemer, Kenneth's braille
 note taker concept running Windows 11 with NVDA. It bypasses the Windows
 Start menu. On startup NVDA should say: "Welcome to Braillemer. Access
-Launcher." Then the main menu opens.
+Launcher Network." Then the main menu opens.
 
 Status, plainly: the BrailleMER is far from a first physical
 prototype. Work here is the software direction only. A first
@@ -14,17 +14,17 @@ in 2028. (Kenneth, 2026-12-17.)
 
 This is not related to HumanWare's BrailleNote Evolve menu structure.
 
-## Main menu (12 items, in order)
+## Home screen (12 items, in order)
 
-1. Access Notes
-2. Access Files
-3. Access Browser
-4. ACN chat bridge
-5. Access Calendar
-6. Access Calculator
-7. Access Mail
-8. Access Voice Recorder
-9. Access Media Player
+1. Editor
+2. Files
+3. Browser
+4. Calendar
+5. Calculator
+6. Mail
+7. Voice Recorder
+8. Media Player
+9. Tools
 10. Braille Practice Mode
 11. Settings
 12. Power and Exit
@@ -187,3 +187,13 @@ check (may need a separate spell-check module if not built in).
   Classic C still opens it from the home screen; inside, Enter
   activates, O opens the Network, D downloads it. Existing
   local chat files on disk are left untouched.
+
+- Access Launcher Network (2026-12-27, v0.20.8): Kenneth renamed
+  Access Launcher to Access Launcher Network. The BrailleMER is
+  still on, in a different direction: applets are to become
+  separate Windows apps in a later slice (not in v0.20.8). The
+  ACN chat bridge was removed completely; Ability Corner stays
+  separate. Executable name, install folder, settings/data
+  paths, and the update road are unchanged.
+- Planned: the launcher will have a button that downloads and
+  sets up all the small Windows apps. Not in v0.20.8.

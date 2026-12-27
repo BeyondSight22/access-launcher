@@ -99,10 +99,6 @@ public sealed class AppSettings
     public string WordProcessorSaveFormat { get; set; } = "docx";
     public bool WordProcessorWordCountOnSave { get; set; }
 
-    // ACN chat bridge options: registration source Test/Live,
-    // and whether signed-in status is announced on open.
-    public string AcnRegistrationSource { get; set; } = "Test";
-    public bool AcnShowSignedInStatus { get; set; } = true;
 
     // Classic was first called Menu mode; accept the old saved
     // value so nobody's setting is lost in the rename.
@@ -142,9 +138,7 @@ public sealed class AppSettings
             MailMessagesPerFolder = MailMessagesPerFolder,
             MailConfirmDelete = MailConfirmDelete,
             WordProcessorSaveFormat = WordProcessorSaveFormat,
-            WordProcessorWordCountOnSave = WordProcessorWordCountOnSave,
-            AcnRegistrationSource = AcnRegistrationSource,
-            AcnShowSignedInStatus = AcnShowSignedInStatus
+            WordProcessorWordCountOnSave = WordProcessorWordCountOnSave
         };
     }
 
@@ -180,8 +174,6 @@ public sealed class AppSettings
         MailConfirmDelete = source.MailConfirmDelete;
         WordProcessorSaveFormat = source.WordProcessorSaveFormat;
         WordProcessorWordCountOnSave = source.WordProcessorWordCountOnSave;
-        AcnRegistrationSource = source.AcnRegistrationSource;
-        AcnShowSignedInStatus = source.AcnShowSignedInStatus;
     }
 
     public static AppSettings CreateDefault()
@@ -216,9 +208,7 @@ public sealed class AppSettings
             MailMessagesPerFolder = 50,
             MailConfirmDelete = true,
             WordProcessorSaveFormat = "docx",
-            WordProcessorWordCountOnSave = false,
-            AcnRegistrationSource = "Test",
-            AcnShowSignedInStatus = true
+            WordProcessorWordCountOnSave = false
         };
     }
 }

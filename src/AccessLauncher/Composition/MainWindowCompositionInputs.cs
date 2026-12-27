@@ -28,7 +28,6 @@ internal sealed class MainWindowCompositionInputs
     public required MainWindowFilesInputs Files { get; init; }
     public required MainWindowBrowserInputs Browser { get; init; }
     public required MainWindowVoiceRecorderInputs VoiceRecorder { get; init; }
-    public required MainWindowChatInputs Chat { get; init; }
     public required MainWindowMailInputs Mail { get; init; }
     public required MainWindowToolsInputs Tools { get; init; }
     public required MainWindowBrailleInputs Braille { get; init; }
@@ -155,11 +154,6 @@ internal sealed class MainWindowBrowserInputs
 internal sealed class MainWindowVoiceRecorderInputs
 {
     public required VoiceRecorderScreenView ScreenView { get; init; }
-}
-
-internal sealed class MainWindowChatInputs
-{
-    public required ChatScreenView ScreenView { get; init; }
 }
 
 internal sealed class MainWindowMailInputs

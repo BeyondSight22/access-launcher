@@ -76,7 +76,6 @@ internal static class InputFeatureFactory
         AppletId.Notes => "Editor",
         AppletId.Files => "Files",
         AppletId.Browser => "Browser",
-        AppletId.Chat => "ACN chat bridge",
         AppletId.Calendar => "Calendar",
         AppletId.Calculator => "Calculator",
         AppletId.Mail => "Mail",
@@ -125,13 +124,6 @@ internal static class InputFeatureFactory
                 new("Bookmark this page", Key.D, ctrl),
                 new("Bookmarks", Key.B, ctrl),
                 new("History", Key.H, ctrl)
-            ],
-            AppletId.Chat =>
-            [
-                new("Register for Ability Corner Network", Key.R, none),
-                new("Sign in to Ability Corner Network", Key.S, none),
-                new("Open Ability Corner Network", Key.O, none),
-                new("Download Ability Corner Network", Key.D, none)
             ],
             AppletId.Calendar =>
             [

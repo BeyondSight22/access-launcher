@@ -18,7 +18,6 @@ public enum AppletId
     Files,
     Browser,
     VoiceRecorder,
-    Chat,
     Mail,
     Tools,
     BrailleDisplayMode

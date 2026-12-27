@@ -65,7 +65,7 @@ internal static class VoiceGuidanceListSpeaker
     {
         var parts = new System.Collections.Generic.List<string>();
         if (!string.IsNullOrWhiteSpace(window.Title) &&
-            window.Title != "Access Launcher")
+            window.Title != "Access Launcher Network")
         {
             parts.Add(window.Title);
         }
