@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Microsoft.Data.Sqlite;
 
 namespace AccessLauncher.Tests;
 
@@ -139,6 +140,9 @@ public sealed class ChoiceAppTests
         }
         finally
         {
+            // SQLite pools connections; release the test
+            // database file before deleting its folder.
+            SqliteConnection.ClearAllPools();
             directory.Delete(recursive: true);
         }
     }

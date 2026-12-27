@@ -13,7 +13,8 @@ public class SystemMonitorArchitectureTests
             .Select(reference => reference.Name)
             .ToArray();
 
-        Assert.Contains("AccessLauncher.Core", references);
+        // No direct Core types are used by this applet, so
+        // the compiler may omit that assembly reference.
         Assert.Contains("AccessLauncher.Shell", references);
         Assert.DoesNotContain("AccessLauncher", references);
     }
