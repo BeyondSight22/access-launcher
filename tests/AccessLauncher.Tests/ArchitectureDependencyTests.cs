@@ -85,11 +85,11 @@ public class ArchitectureDependencyTests
         var expectedPublicTypes = new[]
         {
             nameof(AppletCategory),
-            nameof(AppletSettingOption),
-            nameof(AppletSettingsDialog),
             nameof(AppletDescriptor),
             nameof(AppletId),
             nameof(AppletRegistrationContext),
+            nameof(AppletSettingOption),
+            nameof(AppletSettingsDialog),
             nameof(IApplet),
             nameof(IAppletRegistration),
             nameof(ShellViewAdapter),
