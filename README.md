@@ -39,14 +39,16 @@ in 2028.
    Processor instead of Microsoft Word
 3. Browser — web pages load inside Network Launcher
 4. Calendar — events stored in Documents\BrailleMER files\Calendar data
-5. Calculator — type an expression, press Enter
+5. Calculator — opens the Calculator small Windows app;
+   if it is not set up yet, use Download small apps first
 6. Mail — a real mail client inside Network Launcher: folders,
    messages read in view mode with the arrow keys, compose, reply,
    delete, and refresh over IMAP and SMTP, with attachments
    (Control A saves or attaches) and server search of the current
    folder (Control F; Classic F, with E for refresh)
-7. Voice Recorder — recordings in
-   Documents\BrailleMER files\Recordings
+7. Voice Recorder — opens the Voice Recorder small Windows
+   app (recordings in Documents\BrailleMER files\Recordings);
+   if it is not set up yet, use Download small apps first
 8. Media Player — music and recordings, with seek, volume,
    and track announcements
 9. Tools — the Word Processor: .docx documents in
@@ -71,13 +73,16 @@ in 2028.
 The launcher has a button that downloads and sets up all the
 small Windows apps: Download small apps on the home screen.
 Calculator was the first small app (v0.20.9, proven by
-Kenneth), Voice Recorder the second (v0.20.10); the applets
-inside the launcher stay until each standalone app is proven.
-Voice Recorder recordings are shared with the launcher in
+Kenneth), Voice Recorder the second (v0.20.10, proven by
+Kenneth). Applets are replaced by small apps as each one is
+proven: since v0.20.12 the Calculator and Voice Recorder
+applets are gone from the launcher, and their home screen
+entries open the installed small apps, or say plainly to use
+Download small apps first. Voice Recorder recordings live in
 Documents\BrailleMER files\Recordings. Each release carries
 the small-app zips the button fetches, named like
-Calculator-v0.20.11-win-x64.zip and
-Voice-Recorder-v0.20.11-win-x64.zip. Since v0.20.11 every
+Calculator-v0.20.12-win-x64.zip and
+Voice-Recorder-v0.20.12-win-x64.zip. Since v0.20.11 every
 zip is many small files, never one huge single-file exe:
 the single-file shape could fail to open in silence.
 

@@ -10,12 +10,13 @@ internal enum HomeScreenEntryId
     Exit,
     Submenu,
     DownloadSmallApps,
+    SmallApp,
     Placeholder
 }
 
 internal sealed class HomeScreenEntry
 {
-    private HomeScreenEntry(HomeScreenEntryId id, string label, AppletId? appletId, IReadOnlyList<HomeScreenEntry>? children = null, string? announcementText = null)
+    private HomeScreenEntry(HomeScreenEntryId id, string label, AppletId? appletId, IReadOnlyList<HomeScreenEntry>? children = null, string? announcementText = null, string? smallAppName = null)
     {
         if (string.IsNullOrWhiteSpace(label))
         {
@@ -37,6 +38,7 @@ internal sealed class HomeScreenEntry
         AppletId = appletId;
         Children = children ?? Array.Empty<HomeScreenEntry>();
         AnnouncementText = announcementText;
+        SmallAppName = smallAppName;
     }
 
     public static HomeScreenEntry ForApplet(AppletDescriptor descriptor)
@@ -88,6 +90,16 @@ internal sealed class HomeScreenEntry
             HomeScreenEntryId.DownloadSmallApps, label, appletId: null);
     }
 
+    // A proven small Windows app (Calculator, Voice Recorder):
+    // the applet is gone from the launcher, and this home entry
+    // opens the installed small app instead.
+    public static HomeScreenEntry ForSmallApp(string name)
+    {
+        return new HomeScreenEntry(
+            HomeScreenEntryId.SmallApp, name, appletId: null,
+            smallAppName: name);
+    }
+
     public static HomeScreenEntry Exit(string label = "Exit")
     {
         return new HomeScreenEntry(HomeScreenEntryId.Exit, label, appletId: null);
@@ -102,6 +114,8 @@ internal sealed class HomeScreenEntry
     public IReadOnlyList<HomeScreenEntry> Children { get; }
 
     public string? AnnouncementText { get; }
+
+    public string? SmallAppName { get; }
 
     public override string ToString()
     {

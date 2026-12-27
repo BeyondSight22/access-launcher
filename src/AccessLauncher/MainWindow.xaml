@@ -6,7 +6,6 @@
         xmlns:notes="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Notes"
         xmlns:settings="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Settings"
         xmlns:datetime="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.DateTime"
-        xmlns:calculator="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Calculator"
         xmlns:contacts="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Contacts"
         xmlns:applauncher="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.AppLauncher"
         xmlns:mediaplayer="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.MediaPlayer"
@@ -15,7 +14,6 @@
         xmlns:calendar="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Calendar"
         xmlns:files="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Files"
         xmlns:browser="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Browser"
-        xmlns:voicerecorder="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.VoiceRecorder"
         xmlns:mail="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Mail"
         xmlns:tools="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Tools"
         xmlns:braille="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Braille"
@@ -75,8 +73,6 @@
 
     <datetime:DateTimeScreenView x:Name="DateTimeScreen" Visibility="Collapsed" />
 
-    <calculator:CalculatorScreenView x:Name="CalculatorScreen" Visibility="Collapsed" />
-
     <contacts:ContactsScreenView x:Name="ContactsScreen" Visibility="Collapsed" />
 
     <mediaplayer:MediaPlayerScreenView x:Name="MediaPlayerScreen" Visibility="Collapsed" />
@@ -92,8 +88,6 @@
     <files:FilesScreenView x:Name="FilesScreen" Visibility="Collapsed" />
 
     <browser:BrowserScreenView x:Name="BrowserScreen" Visibility="Collapsed" />
-
-    <voicerecorder:VoiceRecorderScreenView x:Name="VoiceRecorderScreen" Visibility="Collapsed" />
 
     <mail:MailScreenView x:Name="MailScreen" Visibility="Collapsed" />
 

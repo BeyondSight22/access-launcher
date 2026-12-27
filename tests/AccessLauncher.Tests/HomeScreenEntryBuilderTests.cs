@@ -12,12 +12,10 @@ public sealed class HomeScreenEntryBuilderTests
         {
             new TestApplet(new AppletDescriptor(AppletId.Notes, "Notes")),
             new TestApplet(new AppletDescriptor(AppletId.Calendar, "Calendar")),
-            new TestApplet(new AppletDescriptor(AppletId.Calculator, "Calculator")),
             new TestApplet(new AppletDescriptor(AppletId.MediaPlayer, "Media Player")),
             new TestApplet(new AppletDescriptor(AppletId.Settings, "Settings")),
             new TestApplet(new AppletDescriptor(AppletId.Files, "Files")),
             new TestApplet(new AppletDescriptor(AppletId.Browser, "Browser")),
-            new TestApplet(new AppletDescriptor(AppletId.VoiceRecorder, "Voice Recorder")),
             new TestApplet(new AppletDescriptor(AppletId.Mail, "Mail")),
             // Extras stay off the menu for now.
             new TestApplet(new AppletDescriptor(AppletId.Contacts, "Contacts")),
@@ -51,11 +49,15 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(AppletId.Notes, entries[0].AppletId);
         Assert.Equal(AppletId.Files, entries[1].AppletId);
         Assert.Equal(AppletId.Browser, entries[2].AppletId);
-        Assert.Equal(AppletId.VoiceRecorder, entries[6].AppletId);
+        Assert.Equal(HomeScreenEntryId.SmallApp, entries[6].Id);
+        Assert.Equal("Voice Recorder", entries[6].SmallAppName);
+        Assert.Null(entries[6].AppletId);
         Assert.DoesNotContain(entries, entry => entry.Label.Contains("ACN") || entry.Label.Contains("Chat"));
         Assert.Equal(AppletId.Mail, entries[5].AppletId);
         Assert.Equal(AppletId.Calendar, entries[3].AppletId);
-        Assert.Equal(AppletId.Calculator, entries[4].AppletId);
+        Assert.Equal(HomeScreenEntryId.SmallApp, entries[4].Id);
+        Assert.Equal("Calculator", entries[4].SmallAppName);
+        Assert.Null(entries[4].AppletId);
         Assert.Equal(AppletId.MediaPlayer, entries[7].AppletId);
         Assert.Equal(HomeScreenEntryId.DownloadSmallApps, entries[10].Id);
         Assert.Equal(AppletId.Settings, entries[11].AppletId);

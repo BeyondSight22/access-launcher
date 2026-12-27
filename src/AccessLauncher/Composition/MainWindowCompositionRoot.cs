@@ -55,11 +55,6 @@ internal static class MainWindowCompositionRoot
             new DateTimeAppletRegistration(
                 screenView: inputs.DateTime.ScreenView,
                 showHomeScreen: () => navigation.ShowHomeScreen(0, true)),
-            new CalculatorAppletRegistration(
-                screenView: inputs.Calculator.ScreenView,
-                menuMode: () => core.SettingsSession.Current.IsClassicMode,
-                getSettings: () => core.SettingsSession.Current,
-                updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
             new MediaPlayerAppletRegistration(
                 screenView: inputs.MediaPlayer.ScreenView,
                 getSettings: () => core.SettingsSession.Current,
@@ -86,10 +81,6 @@ internal static class MainWindowCompositionRoot
             new BrowserAppletRegistration(
                 screenView: inputs.Browser.ScreenView,
                 menuMode: () => core.SettingsSession.Current.IsClassicMode,
-                getSettings: () => core.SettingsSession.Current,
-                updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
-            new VoiceRecorderAppletRegistration(
-                screenView: inputs.VoiceRecorder.ScreenView,
                 getSettings: () => core.SettingsSession.Current,
                 updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
             new MailAppletRegistration(

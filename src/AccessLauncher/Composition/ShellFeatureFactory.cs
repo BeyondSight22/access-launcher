@@ -44,6 +44,8 @@ internal static class ShellFeatureFactory
             menuMode: menuMode,
             downloadSmallApps: () => _ =
                 SmallAppsDownloadService.DownloadAndSetUpAllAsync(
-                    statusAnnouncer.Announce));
+                    statusAnnouncer.Announce),
+            launchSmallApp: name =>
+                SmallAppLaunchService.Launch(name, statusAnnouncer.Announce));
     }
 }

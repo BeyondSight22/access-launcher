@@ -223,3 +223,13 @@ check (may need a separate spell-check module if not built in).
   Network Launcher Desktop/Start shortcuts and remove old
   Access Launcher shortcuts; startup failures log and show
   an accessible message instead of silence.
+
+- Proven applets removed (2026-12-27, v0.20.12): Kenneth
+  tested standalone Calculator and Voice Recorder working
+  and directed replace applets as proven. The in-launcher
+  Calculator and Voice Recorder registrations and screens are
+  removed; their home entries open the installed small apps,
+  or announce plainly to use Download small apps first. The
+  applet projects remain only as shared code behind the
+  standalone apps. Many-small-files packaging, shortcut
+  repair, and spoken crash reporting stay.

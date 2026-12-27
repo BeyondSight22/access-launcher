@@ -18,7 +18,6 @@ internal sealed class MainWindowCompositionInputs
     public required MainWindowStartupInputs Startup { get; init; }
     public required MainWindowExitInputs Exit { get; init; }
     public required MainWindowDateTimeInputs DateTime { get; init; }
-    public required MainWindowCalculatorInputs Calculator { get; init; }
     public required MainWindowMediaPlayerInputs MediaPlayer { get; init; }
     public required MainWindowMidiPlayerInputs MidiPlayer { get; init; }
     public required MainWindowSystemMonitorInputs SystemMonitor { get; init; }
@@ -27,7 +26,6 @@ internal sealed class MainWindowCompositionInputs
     public required MainWindowContactsInputs Contacts { get; init; }
     public required MainWindowFilesInputs Files { get; init; }
     public required MainWindowBrowserInputs Browser { get; init; }
-    public required MainWindowVoiceRecorderInputs VoiceRecorder { get; init; }
     public required MainWindowMailInputs Mail { get; init; }
     public required MainWindowToolsInputs Tools { get; init; }
     public required MainWindowBrailleInputs Braille { get; init; }
@@ -106,11 +104,6 @@ internal sealed class MainWindowDateTimeInputs
     public required DateTimeScreenView ScreenView { get; init; }
 }
 
-internal sealed class MainWindowCalculatorInputs
-{
-    public required CalculatorScreenView ScreenView { get; init; }
-}
-
 internal sealed class MainWindowMediaPlayerInputs
 {
     public required MediaPlayerScreenView ScreenView { get; init; }
@@ -149,11 +142,6 @@ internal sealed class MainWindowFilesInputs
 internal sealed class MainWindowBrowserInputs
 {
     public required BrowserScreenView ScreenView { get; init; }
-}
-
-internal sealed class MainWindowVoiceRecorderInputs
-{
-    public required VoiceRecorderScreenView ScreenView { get; init; }
 }
 
 internal sealed class MainWindowMailInputs

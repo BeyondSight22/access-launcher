@@ -12,6 +12,7 @@ internal sealed class HomeScreenModule
     private readonly Action _showExitPrompt;
     private readonly Action<string> _announce;
     private readonly Action _downloadSmallApps;
+    private readonly Action<string> _launchSmallApp;
     private readonly Func<bool> _menuMode;
 
     private IReadOnlyList<HomeScreenEntry> _activeEntries;
@@ -25,7 +26,8 @@ internal sealed class HomeScreenModule
         Action showExitPrompt,
         Action<string> announce,
         Func<bool>? menuMode = null,
-        Action? downloadSmallApps = null)
+        Action? downloadSmallApps = null,
+        Action<string>? launchSmallApp = null)
     {
         _shellView = shellView ?? throw new ArgumentNullException(nameof(shellView));
         _rootEntries = entries ?? throw new ArgumentNullException(nameof(entries));
@@ -34,6 +36,10 @@ internal sealed class HomeScreenModule
         _announce = announce ?? throw new ArgumentNullException(nameof(announce));
         _downloadSmallApps = downloadSmallApps
             ?? (() => _announce("Download small apps is not available yet."));
+        _launchSmallApp = launchSmallApp
+            ?? (name => _announce(
+                $"{name} is not set up yet. " +
+                "Press Enter on Download small apps first, then try again."));
         _menuMode = menuMode ?? (() => false);
         _activeEntries = _rootEntries;
     }
@@ -183,6 +189,9 @@ internal sealed class HomeScreenModule
         {
             case HomeScreenEntryId.Submenu:
                 EnterSubmenu(selectedEntry);
+                return;
+            case HomeScreenEntryId.SmallApp:
+                _launchSmallApp(selectedEntry.SmallAppName ?? selectedEntry.Label);
                 return;
             case HomeScreenEntryId.DownloadSmallApps:
                 _downloadSmallApps();

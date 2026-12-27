@@ -23,7 +23,6 @@ public partial class MainWindow
                     { AppletId.Notes, NotesScreen },
                     { AppletId.Settings, SettingsScreen },
                     { AppletId.DateTime, DateTimeScreen },
-                    { AppletId.Calculator, CalculatorScreen },
                     { AppletId.AppLauncher, AppLauncherScreen },
                     { AppletId.MediaPlayer, MediaPlayerScreen },
                     { AppletId.MidiPlayer, MidiPlayerScreen },
@@ -32,7 +31,6 @@ public partial class MainWindow
                     { AppletId.Calendar, CalendarScreen },
                     { AppletId.Files, FilesScreen },
                     { AppletId.Browser, BrowserScreen },
-                    { AppletId.VoiceRecorder, VoiceRecorderScreen },
                     { AppletId.Mail, MailScreen },
                     { AppletId.Tools, ToolsScreen },
                     { AppletId.BrailleDisplayMode, BrailleScreen },
@@ -90,10 +88,6 @@ public partial class MainWindow
             {
                 ScreenView = DateTimeScreen,
             },
-            Calculator = new MainWindowCalculatorInputs
-            {
-                ScreenView = CalculatorScreen,
-            },
             MediaPlayer = new MainWindowMediaPlayerInputs
             {
                 ScreenView = MediaPlayerScreen,
@@ -125,10 +119,6 @@ public partial class MainWindow
             Browser = new MainWindowBrowserInputs
             {
                 ScreenView = BrowserScreen,
-            },
-            VoiceRecorder = new MainWindowVoiceRecorderInputs
-            {
-                ScreenView = VoiceRecorderScreen,
             },
             Mail = new MainWindowMailInputs
             {

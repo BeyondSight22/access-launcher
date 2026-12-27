@@ -131,10 +131,6 @@ internal static class InputFeatureFactory
                 new("Go to today", Key.Home, none),
                 new("Announce today", Key.T, none)
             ],
-            AppletId.Calculator =>
-            [
-                new("Clear", Key.L, ctrl)
-            ],
             AppletId.Mail =>
             [
                 new("Compose", Key.N, ctrl),
@@ -143,11 +139,6 @@ internal static class InputFeatureFactory
                 new("Save attachments", Key.A, ctrl),
                 new("Search this folder", Key.F, ctrl),
                 new("Refresh", Key.F5, none)
-            ],
-            AppletId.VoiceRecorder =>
-            [
-                new("Record or stop", Key.R, none),
-                new("Refresh recordings", Key.F5, none)
             ],
             AppletId.MediaPlayer =>
             [

@@ -62,6 +62,34 @@ public sealed record SmallAppDefinition(
 
 public static class SmallAppCatalog
 {
+    public static SmallAppDefinition? Find(string name)
+    {
+        foreach (var app in All)
+        {
+            if (string.Equals(app.Name, name,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return app;
+            }
+        }
+
+        return null;
+    }
+
+    // Spoken when a home entry is pressed before the small app
+    // has been set up: plain, and names the next step.
+    public static string NotSetUpAnnouncement(string name) =>
+        $"{name} is not set up yet. " +
+        "Press Enter on Download small apps first, then try again.";
+
+    public static string OpeningAnnouncement(string name) =>
+        $"Opening {name}.";
+
+    public static string CouldNotOpenAnnouncement(
+        string name, string detail) =>
+        $"{name} could not be opened. {detail} " +
+        "Press Enter on Download small apps to set it up again.";
+
     public static IReadOnlyList<SmallAppDefinition> All { get; } = new[]
     {
         new SmallAppDefinition(

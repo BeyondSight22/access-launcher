@@ -25,11 +25,11 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Voice Recorder", recorder.ShortcutName);
 
         var version = new Version(0, 20, 11);
-        Assert.Equal("Voice-Recorder-v0.20.11-win-x64.zip",
+        Assert.Equal("Voice-Recorder-v0.20.12-win-x64.zip",
             recorder.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.11/Voice-Recorder-v0.20.11-win-x64.zip",
+            "releases/download/v0.20.12/Voice-Recorder-v0.20.12-win-x64.zip",
             recorder.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -115,6 +115,41 @@ public sealed class SmallAppCatalogTests
         {
             root.Delete(recursive: true);
         }
+    }
+
+    [Fact]
+    public void LaunchAnnouncements_NameNextStepWhenNotSetUp()
+    {
+        Assert.Equal("Calculator", SmallAppCatalog.Find("calculator")?.Name);
+        Assert.Equal("Voice Recorder",
+            SmallAppCatalog.Find("Voice Recorder")?.Name);
+        Assert.Null(SmallAppCatalog.Find("Calendar"));
+        Assert.Equal(
+            "Calculator is not set up yet. " +
+            "Press Enter on Download small apps first, then try again.",
+            SmallAppCatalog.NotSetUpAnnouncement("Calculator"));
+        Assert.Equal("Opening Voice Recorder.",
+            SmallAppCatalog.OpeningAnnouncement("Voice Recorder"));
+    }
+
+    [Fact]
+    public void Launcher_NoLongerRegistersProvenApplets()
+    {
+        var repoRoot = FindRepositoryRoot();
+        var root = File.ReadAllText(Path.Combine(repoRoot, "src",
+            "AccessLauncher", "Composition",
+            "MainWindowCompositionRoot.cs"));
+        var project = File.ReadAllText(Path.Combine(repoRoot, "src",
+            "AccessLauncher", "AccessLauncher.csproj"));
+        var window = File.ReadAllText(Path.Combine(repoRoot, "src",
+            "AccessLauncher", "MainWindow.xaml"));
+
+        Assert.DoesNotContain("CalculatorAppletRegistration", root);
+        Assert.DoesNotContain("VoiceRecorderAppletRegistration", root);
+        Assert.DoesNotContain("Applets.Calculator", project);
+        Assert.DoesNotContain("Applets.VoiceRecorder", project);
+        Assert.DoesNotContain("CalculatorScreenView", window);
+        Assert.DoesNotContain("VoiceRecorderScreenView", window);
     }
 
     [Fact]
