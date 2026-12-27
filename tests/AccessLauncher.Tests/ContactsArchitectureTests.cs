@@ -14,7 +14,7 @@ public class ContactsArchitectureTests
             .ToArray();
 
         Assert.Contains("AccessLauncher.Core", references);
-        Assert.Contains("AccessLauncher.Shell", references);
+        Assert.DoesNotContain("AccessLauncher.Shell", references);
         Assert.DoesNotContain("AccessLauncher", references);
     }
 }
