@@ -8,7 +8,7 @@ using System.Windows;
 
 namespace AccessLauncher;
 
-// Software Update for Access Launcher Network itself. Checks GitHub
+// Software Update for Network Launcher itself. Checks GitHub
 // Releases at startup and on demand from Settings. When a newer
 // version is found the user is prompted; on Yes the new build is
 // downloaded and a small script swaps the files after this app
@@ -51,7 +51,7 @@ internal static class UpdateService
                 if (manual)
                 {
                     MessageBox.Show(
-                        $"Access Launcher Network {UpdateChecker.CurrentVersion} is up to date. No update is available.",
+                        $"Network Launcher {UpdateChecker.CurrentVersion} is up to date. No update is available.",
                         "Software Update",
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);
@@ -61,7 +61,7 @@ internal static class UpdateService
             }
 
             var answer = MessageBox.Show(
-                $"Access Launcher Network {update.Version} is available. You have {UpdateChecker.CurrentVersion}. Download and install the update now? Access Launcher Network will restart.",
+                $"Network Launcher {update.Version} is available. You have {UpdateChecker.CurrentVersion}. Download and install the update now? Network Launcher will restart.",
                 "Software Update Available",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
@@ -71,7 +71,7 @@ internal static class UpdateService
             }
 
             MessageBox.Show(
-                $"Downloading Access Launcher Network {update.Version}. This can take a minute. Press OK to start.",
+                $"Downloading Network Launcher {update.Version}. This can take a minute. Press OK to start.",
                 "Software Update",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -108,7 +108,7 @@ internal static class UpdateService
             ZipFile.ExtractToDirectory(zipPath, extractDir);
 
             var newExe = FindExe(extractDir)
-                ?? throw new InvalidOperationException("The update package did not contain Access Launcher Network.");
+                ?? throw new InvalidOperationException("The update package did not contain Network Launcher.");
             var sourceDir = Path.GetDirectoryName(newExe)!;
             var installDir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
             var currentExe = Process.GetCurrentProcess().MainModule?.FileName
@@ -154,7 +154,7 @@ internal static class UpdateService
             });
 
             MessageBox.Show(
-                "The update is downloaded. Access Launcher Network will now close, install it, and reopen.",
+                "The update is downloaded. Network Launcher will now close, install it, and reopen.",
                 "Software Update",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);

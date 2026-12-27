@@ -1,22 +1,22 @@
-# Access Launcher Network
+# Network Launcher
 
-Access Launcher Network is Kenneth's (BeyondSight22) Braillemer software: a
+Network Launcher is Kenneth's (BeyondSight22) Braillemer software: a
 keyboard-driven, accessibility-first Windows launcher built with WPF
 and .NET 8, designed for use with a screen reader such as NVDA, or
 with its own built-in voice guidance for people who do not use a
 screen reader.
 
-Credit, in plain writing: Access Launcher Network began from Access Note,
+Credit, in plain writing: Network Launcher began from Access Note,
 a project by Boo15mario (github.com/Boo15mario/access-note).
 Boo15mario created that original project and gets full credit for
 it. That project is unchanged and left alone. Everything in this
-repository beyond that starting point — the Access Launcher Network name,
+repository beyond that starting point — the Network Launcher name,
 menu, applets, Classic mode, Mail, Braille Practice
 Mode, installer, and self-update — is Kenneth's (BeyondSight22)
 own work, built here. The Braillemer name idea is credited to
 Blake Thompson.
 
-On startup, NVDA says: "Welcome to Braillemer. Access Launcher Network.
+On startup, NVDA says: "Welcome to Braillemer. Network Launcher.
 Editor selected."
 
 To be plain about the BrailleMER itself: it is far from a first
@@ -37,10 +37,10 @@ in 2028.
    delete, rename, copy, cut, paste, new folder, and battery status
    (Control B). Pressing Enter on a .docx file opens it in the Word
    Processor instead of Microsoft Word
-3. Browser — web pages load inside Access Launcher Network
+3. Browser — web pages load inside Network Launcher
 4. Calendar — events stored in Documents\BrailleMER files\Calendar data
 5. Calculator — type an expression, press Enter
-6. Mail — a real mail client inside Access Launcher Network: folders,
+6. Mail — a real mail client inside Network Launcher: folders,
    messages read in view mode with the arrow keys, compose, reply,
    delete, and refresh over IMAP and SMTP, with attachments
    (Control A saves or attaches) and server search of the current
@@ -90,7 +90,7 @@ talk over a screen reader.
 
 ## Updates
 
-Access Launcher Network checks this repository's releases at startup and
+Network Launcher checks this repository's releases at startup and
 from Settings, Software Update. An Automatic update check setting
 there (Hourly, Daily, or Weekly; Daily by default) also checks
 while the app runs, so the prompt can come up without a restart.
@@ -125,5 +125,5 @@ dotnet test tests/AccessLauncher.Tests/AccessLauncher.Tests.csproj
 
 Access Note, the original project this began from, was created by
 Boo15mario: github.com/Boo15mario/access-note. Thank you.
-Access Launcher Network, and all work in this repository, is by Kenneth
+Network Launcher, and all work in this repository, is by Kenneth
 (BeyondSight22). Braillemer name idea by Blake Thompson.

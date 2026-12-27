@@ -71,15 +71,15 @@ internal static class FlowFeatureFactory
 
     private static string GetHomeScreenDefaultHint(IReadOnlyList<HomeScreenEntry> mainMenuEntries)
     {
-        // Kenneth's startup greeting for Access Launcher Network on Braillemer.
+        // Kenneth's startup greeting for Network Launcher on Braillemer.
         foreach (var entry in mainMenuEntries)
         {
             if (entry.AppletId.HasValue)
             {
-                return $"Welcome to Braillemer. Access Launcher Network. {entry.Label} selected.";
+                return $"Welcome to Braillemer. Network Launcher. {entry.Label} selected.";
             }
         }
 
-        return "Welcome to Braillemer. Access Launcher Network.";
+        return "Welcome to Braillemer. Network Launcher.";
     }
 }

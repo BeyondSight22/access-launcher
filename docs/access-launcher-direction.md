@@ -1,8 +1,8 @@
-# Access Launcher Network — Kenneth's software direction
+# Network Launcher — Kenneth's software direction
 
 Software only. Hardware / physical specifications are out of scope here.
 
-Access Launcher Network is the menu software for Braillemer, Kenneth's braille
+Network Launcher is the menu software for Braillemer, Kenneth's braille
 note taker concept running Windows 11 with NVDA. It bypasses the Windows
 Start menu. On startup NVDA should say: "Welcome to Braillemer. Access
 Launcher Network." Then the main menu opens.
@@ -188,8 +188,8 @@ check (may need a separate spell-check module if not built in).
   activates, O opens the Network, D downloads it. Existing
   local chat files on disk are left untouched.
 
-- Access Launcher Network (2026-12-27, v0.20.8): Kenneth renamed
-  Access Launcher to Access Launcher Network. The BrailleMER is
+- Network Launcher (2026-12-27, v0.20.8): Kenneth renamed
+  Access Launcher to Network Launcher. The BrailleMER is
   still on, in a different direction: applets are to become
   separate Windows apps in a later slice (not in v0.20.8). The
   ACN chat bridge was removed completely; Ability Corner stays

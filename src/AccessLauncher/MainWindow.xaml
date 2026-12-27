@@ -20,7 +20,7 @@
         xmlns:tools="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Tools"
         xmlns:braille="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Braille"
         mc:Ignorable="d"
-        Title="Access Launcher Network"
+        Title="Network Launcher"
         Width="1200"
         Height="800"
         WindowStyle="None"
@@ -42,12 +42,12 @@
       </Grid.RowDefinitions>
 
       <TextBlock Grid.Row="0"
-                 Text="Access Launcher Network"
+                 Text="Network Launcher"
                  FontSize="36"
                  FontWeight="Bold"
                  Foreground="{DynamicResource ThemeHeaderForeground}"
                  Margin="0,0,0,20"
-                 AutomationProperties.Name="Access Launcher Network Header" />
+                 AutomationProperties.Name="Network Launcher Header" />
 
       <ListBox x:Name="HomeScreenList"
                Grid.Row="1"

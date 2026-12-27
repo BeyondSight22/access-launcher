@@ -13,7 +13,7 @@ namespace AccessLauncherSetup;
 
 public partial class MainWindow : Window
 {
-    private const string AppName = "Access Launcher Network";
+    private const string AppName = "Network Launcher";
     // Install folder keeps the old name so updates land in place.
     private const string InstallFolderName = "Access Launcher";
     private const string AppVersion = "0.20.8";
@@ -30,12 +30,12 @@ public partial class MainWindow : Window
     {
         InstallButton.IsEnabled = false;
         CancelButton.IsEnabled = false;
-        SetStatus("Installing Access Launcher Network. Please wait.");
+        SetStatus("Installing Network Launcher. Please wait.");
 
         try
         {
             var installDir = await Task.Run(Install);
-            SetStatus("Access Launcher Network is installed. Starting it now.");
+            SetStatus("Network Launcher is installed. Starting it now.");
             Process.Start(new ProcessStartInfo
             {
                 FileName = Path.Combine(installDir, "Access Launcher.exe"),
@@ -94,10 +94,10 @@ public partial class MainWindow : Window
 
         var exePath = Path.Combine(installDir, "Access Launcher.exe");
         CreateShortcut(
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Access Launcher Network.lnk"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Network Launcher.lnk"),
             exePath, installDir);
         CreateShortcut(
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Access Launcher Network.lnk"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Network Launcher.lnk"),
             exePath, installDir);
         WriteUninstaller(installDir, exePath);
         return installDir;
@@ -111,7 +111,7 @@ public partial class MainWindow : Window
         dynamic shortcut = shell.CreateShortcut(shortcutPath);
         shortcut.TargetPath = targetPath;
         shortcut.WorkingDirectory = workingDirectory;
-        shortcut.Description = "Access Launcher Network";
+        shortcut.Description = "Network Launcher";
         shortcut.Save();
     }
 
@@ -120,15 +120,17 @@ public partial class MainWindow : Window
         var uninstallScript = Path.Combine(installDir, "Uninstall Access Launcher.bat");
         File.WriteAllText(uninstallScript, string.Join("\r\n",
             "@echo off",
-            "echo Removing Access Launcher Network...",
-            $"del \"{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Access Launcher Network.lnk")}\" 2>nul",
-            $"del \"{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Access Launcher Network.lnk")}\" 2>nul",
+            "echo Removing Network Launcher...",
+            $"del \"{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Network Launcher.lnk")}\" 2>nul",
+            $"del \"{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Network Launcher.lnk")}\" 2>nul",
             $"del \"{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Access Launcher.lnk")}\" 2>nul",
             $"del \"{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Access Launcher.lnk")}\" 2>nul",
+            $"del \"{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Access Launcher Network.lnk")}\" 2>nul",
+            $"del \"{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Access Launcher Network.lnk")}\" 2>nul",
             "reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\AccessLauncher\" /f >nul 2>&1",
             $"cd /d \"{Path.GetTempPath()}\"",
             $"rmdir /s /q \"{installDir}\"",
-            "echo Access Launcher Network has been removed.",
+            "echo Network Launcher has been removed.",
             "pause",
             ""));
 

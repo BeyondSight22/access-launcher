@@ -155,7 +155,7 @@ internal static class SettingsOptionCatalog
             new()
             {
                 Label = "Voice guidance",
-                Hint = "When on, built-in Windows speech speaks everything Access Launcher Network announces, without a screen reader. Save settings to apply.",
+                Hint = "When on, built-in Windows speech speaks everything Network Launcher announces, without a screen reader. Save settings to apply.",
                 GetValue = () => draft.VoiceGuidanceEnabled ? "On" : "Off",
                 ChangeBy = _ => draft.VoiceGuidanceEnabled = !draft.VoiceGuidanceEnabled
             },
@@ -222,7 +222,7 @@ internal static class SettingsOptionCatalog
                 Hint = "Press Enter to hear the greeting in the chosen voice.",
                 GetValue = () => "Press Enter to test",
                 ChangeBy = _ => SpeechService.Speak(
-                    "Welcome to Braillemer. Access Launcher Network.",
+                    "Welcome to Braillemer. Network Launcher.",
                     draft.SpeechVoice, draft.SpeechRate, draft.SpeechVolume)
             }
         };
@@ -401,7 +401,7 @@ internal static class SettingsOptionCatalog
         [
             new SettingsOptionEntry
             {
-                Label = "Check for Access Launcher Network updates",
+                Label = "Check for Network Launcher updates",
                 Hint = "Press Enter to check now. You will be prompted before an update is installed. Windows updates are in Control Panel, then Windows Settings.",
                 GetValue = () => $"Version {UpdateChecker.CurrentVersion}. Press Enter to check",
                 ChangeBy = delta => { _ = UpdateService.CheckAsync(manual: true); }
@@ -409,7 +409,7 @@ internal static class SettingsOptionCatalog
             new SettingsOptionEntry
             {
                 Label = "Automatic update check",
-                Hint = "Left and Right choose how often Access Launcher Network checks for updates on its own and prompts you: every hour, every day, or every week. It also checks at startup.",
+                Hint = "Left and Right choose how often Network Launcher checks for updates on its own and prompts you: every hour, every day, or every week. It also checks at startup.",
                 GetValue = () => draft.UpdateCheckInterval,
                 ChangeBy = delta => draft.UpdateCheckInterval =
                     CycleString(["Hourly", "Daily", "Weekly"], draft.UpdateCheckInterval, delta)
@@ -436,7 +436,7 @@ internal static class SettingsOptionCatalog
         var version = UpdateChecker.CurrentVersion.ToString();
         return
         [
-            ReadOnlyOption("Access Launcher Network version", version),
+            ReadOnlyOption("Network Launcher version", version),
             ReadOnlyOption("Device name", Environment.MachineName),
             ReadOnlyOption("Windows version", Environment.OSVersion.VersionString)
         ];

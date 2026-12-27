@@ -15,9 +15,9 @@ public sealed class ProductNameTests
             repoRoot, "src", "AccessLauncher", "Composition", "FlowFeatureFactory.cs"));
         var readme = File.ReadAllText(Path.Combine(repoRoot, "README.md"));
 
-        Assert.Contains("Title=\"Access Launcher Network\"", mainWindow);
-        Assert.Contains("Welcome to Braillemer. Access Launcher Network.", flow);
-        Assert.StartsWith("# Access Launcher Network", readme);
+        Assert.Contains("Title=\"Network Launcher\"", mainWindow);
+        Assert.Contains("Welcome to Braillemer. Network Launcher.", flow);
+        Assert.StartsWith("# Network Launcher", readme);
         Assert.Contains("Boo15mario", readme);
     }
 

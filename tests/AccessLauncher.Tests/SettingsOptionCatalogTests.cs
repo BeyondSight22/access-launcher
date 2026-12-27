@@ -43,7 +43,7 @@ public sealed class SettingsOptionCatalogTests
             .GetOptionsForCategory(8, new AppSettings(), () => { })
             .ToArray();
 
-        Assert.Equal("Access Launcher Network version", options[0].Label);
+        Assert.Equal("Network Launcher version", options[0].Label);
         Assert.False(string.IsNullOrWhiteSpace(options[0].GetValue()));
     }
 }

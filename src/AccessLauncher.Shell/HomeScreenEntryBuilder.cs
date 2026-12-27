@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace AccessLauncher;
 
-// Builds Kenneth's Access Launcher Network home screen, in his exact order.
+// Builds Kenneth's Network Launcher home screen, in his exact order.
 // Applets that exist open normally; menu items not built yet are
 // placeholders that announce they are not available yet. Extra applets
 // (Contacts, MIDI Player, System Monitor, Date & Time, App Launcher)

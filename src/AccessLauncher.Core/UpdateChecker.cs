@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace AccessLauncher;
 
-// Checks GitHub Releases for a newer Access Launcher Network build.
+// Checks GitHub Releases for a newer Network Launcher build.
 // A release counts as an update when its tag (for example v0.3.0)
 // is a higher version than the running app and it carries a .zip
 // asset with the new build.
@@ -97,6 +97,6 @@ public static class UpdateChecker
         var releaseName = root.TryGetProperty("name", out var nameProp)
             ? nameProp.GetString()
             : null;
-        return new UpdateInfo(releaseVersion, downloadUrl, releaseName ?? $"Access Launcher Network {releaseVersion}");
+        return new UpdateInfo(releaseVersion, downloadUrl, releaseName ?? $"Network Launcher {releaseVersion}");
     }
 }
