@@ -1,0 +1,24 @@
+<Window x:Class="AccessLauncher.VoiceRecorderMainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.VoiceRecorder"
+        Title="Voice Recorder"
+        Width="760" Height="560"
+        AutomationProperties.Name="Voice Recorder">
+  <Grid Margin="12">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <local:VoiceRecorderScreenView x:Name="RecorderScreen" />
+
+    <TextBlock x:Name="AnnouncementText"
+               Grid.Row="1"
+               FontSize="20"
+               Margin="0,10,0,0"
+               TextWrapping="Wrap"
+               AutomationProperties.Name="Announcement"
+               AutomationProperties.LiveSetting="Assertive" />
+  </Grid>
+</Window>

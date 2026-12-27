@@ -19,5 +19,7 @@
     <ProjectReference Include="..\..\src\AccessLauncher\AccessLauncher.csproj" />
     <!-- Builds the standalone Calculator small app in CI too. -->
     <ProjectReference Include="..\..\src\NetworkLauncher.Calculator\NetworkLauncher.Calculator.csproj" ReferenceOutputAssembly="false" />
+    <!-- Builds the standalone Voice Recorder small app in CI too. -->
+    <ProjectReference Include="..\..\src\NetworkLauncher.VoiceRecorder\NetworkLauncher.VoiceRecorder.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

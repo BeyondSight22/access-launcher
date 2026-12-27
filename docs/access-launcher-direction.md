@@ -204,3 +204,12 @@ check (may need a separate spell-check module if not built in).
   with Desktop and Start menu shortcuts. Every release must
   carry the small-app zips (Calculator-v<version>-win-x64.zip)
   or that version's button has nothing to fetch.
+- Small apps (2026-12-27, v0.20.10): Voice Recorder is the
+  second standalone small app; the Download small apps button
+  now sets up Calculator and Voice Recorder, each with its own
+  already-current check and Desktop/Start shortcuts. The
+  standalone Voice Recorder runs the applet module, shares
+  Documents\BrailleMER files\Recordings and the settings
+  database with the launcher, and the in-launcher applet stays
+  until Kenneth proves the standalone one. Every release must
+  carry both small-app zips.

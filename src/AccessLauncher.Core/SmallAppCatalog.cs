@@ -5,8 +5,9 @@ using System.IO;
 namespace AccessLauncher;
 
 // The small Windows apps Network Launcher can download and set
-// up for Kenneth, one button for all of them. Calculator is the
-// first; later applets join this list as they become small apps.
+// up for Kenneth, one button for all of them. Calculator was
+// the first, Voice Recorder second; later applets join this
+// list as they become small apps.
 public sealed record SmallAppDefinition(
     string Name,
     string ExeName,
@@ -16,7 +17,7 @@ public sealed record SmallAppDefinition(
     // launcher version that offers it, so the button always
     // fetches the small apps that shipped with that release.
     public string AssetName(Version version) =>
-        $"{Name}-v{version.ToString(3)}-win-x64.zip";
+        $"{Name.Replace(' ', '-')}-v{version.ToString(3)}-win-x64.zip";
 
     public string DownloadUrl(Version version) =>
         $"https://github.com/{UpdateChecker.Repository}/releases/download/" +
@@ -66,6 +67,10 @@ public static class SmallAppCatalog
         new SmallAppDefinition(
             Name: "Calculator",
             ExeName: "Calculator.exe",
-            ShortcutName: "Calculator")
+            ShortcutName: "Calculator"),
+        new SmallAppDefinition(
+            Name: "Voice Recorder",
+            ExeName: "VoiceRecorder.exe",
+            ShortcutName: "Voice Recorder")
     };
 }

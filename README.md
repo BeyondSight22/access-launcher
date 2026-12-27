@@ -58,7 +58,8 @@ in 2028.
     Perkins-style home row keys, F6 key guide, Control S saves the
     practice text as an Editor file
 11. Download small apps — downloads and sets up all the small
-    Windows apps (Calculator first), with Desktop and Start menu
+    Windows apps (Calculator and Voice Recorder), with Desktop
+   and Start menu
     shortcuts. In Classic mode, D opens it from the home screen
 12. Settings — General (screen reader choice), Speech, Braille,
     Wi-Fi, Bluetooth, Airplane Mode, Software Update, Control
@@ -69,10 +70,14 @@ in 2028.
 
 The launcher has a button that downloads and sets up all the
 small Windows apps: Download small apps on the home screen.
-Calculator is the first small app (v0.20.9); the Calculator
-applet inside the launcher stays until the standalone app is
-proven. Each release carries the small-app zips the button
-fetches, named like Calculator-v0.20.9-win-x64.zip.
+Calculator was the first small app (v0.20.9, proven by
+Kenneth), Voice Recorder the second (v0.20.10); the applets
+inside the launcher stay until each standalone app is proven.
+Voice Recorder recordings are shared with the launcher in
+Documents\BrailleMER files\Recordings. Each release carries
+the small-app zips the button fetches, named like
+Calculator-v0.20.10-win-x64.zip and
+Voice-Recorder-v0.20.10-win-x64.zip.
 
 ## Applet settings
 

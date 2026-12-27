@@ -46,19 +46,22 @@ internal static class SmallAppsDownloadService
                 done.Add(app.Name);
             }
 
+            var parts = new System.Collections.Generic.List<string>();
             if (done.Count > 0)
             {
-                announce(
-                    $"{string.Join(", ", done)} set up. " +
-                    "Shortcut on your Desktop and in the Start menu. " +
-                    "Open it from there whenever you like.");
+                parts.Add($"{string.Join(", ", done)} set up.");
             }
-            else
+
+            if (already.Count > 0)
             {
-                announce(
-                    $"{string.Join(", ", already)} already set up and up to date. " +
-                    "Shortcut on your Desktop and in the Start menu.");
+                parts.Add(
+                    $"{string.Join(", ", already)} already set up and up to date.");
             }
+
+            parts.Add(
+                "Shortcuts on your Desktop and in the Start menu. " +
+                "Open them from there whenever you like.");
+            announce(string.Join(" ", parts));
         }
         catch (Exception ex)
         {

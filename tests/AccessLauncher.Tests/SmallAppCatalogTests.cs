@@ -9,10 +9,44 @@ public sealed class SmallAppCatalogTests
     [Fact]
     public void Catalog_StartsWithCalculator()
     {
-        var calculator = Assert.Single(SmallAppCatalog.All);
+        var calculator = SmallAppCatalog.All[0];
         Assert.Equal("Calculator", calculator.Name);
         Assert.Equal("Calculator.exe", calculator.ExeName);
         Assert.Equal("Calculator", calculator.ShortcutName);
+    }
+
+    [Fact]
+    public void Catalog_SecondIsVoiceRecorder()
+    {
+        Assert.Equal(2, SmallAppCatalog.All.Count);
+        var recorder = SmallAppCatalog.All[1];
+        Assert.Equal("Voice Recorder", recorder.Name);
+        Assert.Equal("VoiceRecorder.exe", recorder.ExeName);
+        Assert.Equal("Voice Recorder", recorder.ShortcutName);
+
+        var version = new Version(0, 20, 10);
+        Assert.Equal("Voice-Recorder-v0.20.10-win-x64.zip",
+            recorder.AssetName(version));
+        Assert.Equal(
+            "https://github.com/BeyondSight22/access-launcher/" +
+            "releases/download/v0.20.10/Voice-Recorder-v0.20.10-win-x64.zip",
+            recorder.DownloadUrl(version));
+
+        var localAppData = Path.Combine("C:", "Users", "Kenneth",
+            "AppData", "Local");
+        Assert.Equal(
+            Path.Combine(localAppData, "Programs",
+                "Network Launcher Small Apps", "Voice Recorder"),
+            recorder.InstallDirectory(localAppData));
+        Assert.EndsWith("VoiceRecorder.exe",
+            recorder.ExePath(localAppData));
+        Assert.EndsWith("Voice Recorder.lnk",
+            recorder.DesktopShortcutPath(
+                Path.Combine("C:", "Users", "Kenneth", "Desktop")));
+        Assert.EndsWith("Voice Recorder.lnk",
+            recorder.StartMenuShortcutPath(
+                Path.Combine(localAppData, "Microsoft", "Windows",
+                    "Start Menu", "Programs")));
     }
 
     [Fact]
@@ -97,6 +131,27 @@ public sealed class SmallAppCatalogTests
         Assert.Contains("<AssemblyName>Calculator</AssemblyName>", project);
         Assert.Contains("ExpressionEvaluator.cs", project);
         Assert.Contains("Title=\"Calculator\"", window);
+    }
+
+    [Fact]
+    public void StandaloneVoiceRecorderProject_ExistsAndReusesModule()
+    {
+        var repoRoot = FindRepositoryRoot();
+        var project = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.VoiceRecorder",
+            "NetworkLauncher.VoiceRecorder.csproj"));
+        var window = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.VoiceRecorder",
+            "MainWindow.xaml"));
+        var code = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.VoiceRecorder",
+            "MainWindow.xaml.cs"));
+
+        Assert.Contains("<AssemblyName>VoiceRecorder</AssemblyName>", project);
+        Assert.Contains("AccessLauncher.Applets.VoiceRecorder", project);
+        Assert.Contains("Title=\"Voice Recorder\"", window);
+        Assert.Contains("VoiceRecorderModule", code);
+        Assert.Contains("NoteStorage.GetDefaultDatabasePath()", code);
     }
 
     private static string FindRepositoryRoot()

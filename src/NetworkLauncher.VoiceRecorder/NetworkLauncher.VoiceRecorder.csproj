@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>VoiceRecorder</AssemblyName>
+    <RootNamespace>AccessLauncher</RootNamespace>
+    <Version>0.20.10</Version>
+    <AssemblyVersion>0.20.10.0</AssemblyVersion>
+    <FileVersion>0.20.10.0</FileVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Same Voice Recorder module and screen as the applet in
+         Network Launcher, so keys, announcements, settings, and
+         the shared Documents\BrailleMER files\Recordings folder
+         never drift between the two. -->
+    <ProjectReference Include="..\AccessLauncher.Applets.VoiceRecorder\AccessLauncher.Applets.VoiceRecorder.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Core\AccessLauncher.Core.csproj" />
+  </ItemGroup>
+</Project>
