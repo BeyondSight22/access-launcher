@@ -24,12 +24,12 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("VoiceRecorder.exe", recorder.ExeName);
         Assert.Equal("Voice Recorder", recorder.ShortcutName);
 
-        var version = new Version(0, 20, 10);
-        Assert.Equal("Voice-Recorder-v0.20.10-win-x64.zip",
+        var version = new Version(0, 20, 11);
+        Assert.Equal("Voice-Recorder-v0.20.11-win-x64.zip",
             recorder.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.10/Voice-Recorder-v0.20.10-win-x64.zip",
+            "releases/download/v0.20.11/Voice-Recorder-v0.20.11-win-x64.zip",
             recorder.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",

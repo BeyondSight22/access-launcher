@@ -213,3 +213,13 @@ check (may need a separate spell-check module if not built in).
   database with the launcher, and the in-launcher applet stays
   until Kenneth proves the standalone one. Every release must
   carry both small-app zips.
+
+- Packaging fix (2026-12-27, v0.20.11): setup and launcher
+  would not open for Kenneth, silent after SmartScreen Run
+  anyway. Both had shipped as one huge single-file exe
+  (setup 255 MB, launcher 197 MB). From v0.20.11 publish
+  self-contained many-small-files only, never
+  PublishSingleFile. Installer and startup repair the
+  Network Launcher Desktop/Start shortcuts and remove old
+  Access Launcher shortcuts; startup failures log and show
+  an accessible message instead of silence.

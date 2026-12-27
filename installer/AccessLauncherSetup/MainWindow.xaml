@@ -13,10 +13,10 @@
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
     <TextBlock Grid.Row="0"
-               Text="Install Network Launcher 0.20.10"
+               Text="Install Network Launcher 0.20.11"
                FontSize="26"
                FontWeight="Bold"
-               AutomationProperties.Name="Install Network Launcher version 0.20.10" />
+               AutomationProperties.Name="Install Network Launcher version 0.20.11" />
     <TextBlock x:Name="StatusText"
                Grid.Row="1"
                Margin="0,16,0,16"

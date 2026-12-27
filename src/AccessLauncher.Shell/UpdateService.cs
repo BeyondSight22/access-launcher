@@ -132,6 +132,18 @@ internal static class UpdateService
                 $"  Wait-Process -Id {Environment.ProcessId} -Timeout 120 -ErrorAction SilentlyContinue",
                 "  Start-Sleep -Seconds 1",
                 $"  Copy-Item -Path {Quote(Path.Combine(sourceDir, "*"))} -Destination {Quote(installDir)} -Recurse -Force",
+                // Repair shortcut name/target on the update road
+                // too, so an old "Access Launcher" shortcut is
+                // replaced even before the app next starts.
+                "  $shell = New-Object -ComObject WScript.Shell",
+                "  foreach ($folder in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {",
+                "    foreach ($old in @('Access Launcher.lnk', 'Access Launcher Network.lnk')) { Remove-Item (Join-Path $folder $old) -Force -ErrorAction SilentlyContinue }",
+                $"    $lnk = $shell.CreateShortcut((Join-Path $folder 'Network Launcher.lnk'))",
+                $"    $lnk.TargetPath = {Quote(currentExe)}",
+                $"    $lnk.WorkingDirectory = {Quote(installDir)}",
+                "    $lnk.Description = 'Network Launcher'",
+                "    $lnk.Save()",
+                "  }",
                 $"  \"$(Get-Date) Updated to {update.Version}\" | Out-File -FilePath $log -Append",
                 "} catch {",
                 "  \"$(Get-Date) Update failed: $_\" | Out-File -FilePath $log -Append",

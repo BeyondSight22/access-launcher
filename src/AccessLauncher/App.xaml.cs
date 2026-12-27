@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -9,14 +10,31 @@ public partial class App : Application
 {
     protected override void OnStartup(StartupEventArgs e)
     {
-        base.OnStartup(e);
-        ThemeManager.Apply(ThemeDefinition.Dark(), Resources);
-
-        // Never let an unexpected error close Network Launcher
-        // without a word: log it and tell Kenneth what happened.
+        // Handlers first, before anything that can fail: a
+        // startup failure must never be silence. Log it and
+        // say it in a message box NVDA can read.
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
-            LogCrash(args.ExceptionObject as Exception);
+            ReportCrash(args.ExceptionObject as Exception,
+                "Network Launcher hit a serious problem and may close.");
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            LogCrash(args.Exception);
+            args.SetObserved();
+        };
+
+        try
+        {
+            base.OnStartup(e);
+            ThemeManager.Apply(ThemeDefinition.Dark(), Resources);
+            ShortcutRepairService.Repair();
+        }
+        catch (Exception ex)
+        {
+            ReportCrash(ex,
+                "Network Launcher could not start.");
+            Shutdown(1);
+        }
     }
 
     private void OnDispatcherUnhandledException(
@@ -31,21 +49,44 @@ public partial class App : Application
             MessageBoxImage.Warning);
     }
 
-    private static void LogCrash(Exception? exception)
+    private static void ReportCrash(Exception? exception, string headline)
     {
+        var logPath = LogCrash(exception);
         try
         {
-            var folder = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "AccessLauncher");
+            MessageBox.Show(
+                $"{headline} {exception?.Message} " +
+                $"Details were saved to {logPath}. " +
+                "Please tell Leonardo what this message says.",
+                "Network Launcher",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+        catch
+        {
+            // Even the report must not throw.
+        }
+    }
+
+    private static string LogCrash(Exception? exception)
+    {
+        var folder = Path.Combine(
+            Environment.GetFolderPath(
+                Environment.SpecialFolder.LocalApplicationData),
+            "AccessLauncher");
+        var logPath = Path.Combine(folder, "crash.log");
+        try
+        {
             Directory.CreateDirectory(folder);
             File.AppendAllText(
-                Path.Combine(folder, "crash.log"),
+                logPath,
                 $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {exception}\r\n\r\n");
         }
         catch
         {
             // Logging must never cause a second crash.
         }
+
+        return logPath;
     }
 }

@@ -76,8 +76,10 @@ inside the launcher stay until each standalone app is proven.
 Voice Recorder recordings are shared with the launcher in
 Documents\BrailleMER files\Recordings. Each release carries
 the small-app zips the button fetches, named like
-Calculator-v0.20.10-win-x64.zip and
-Voice-Recorder-v0.20.10-win-x64.zip.
+Calculator-v0.20.11-win-x64.zip and
+Voice-Recorder-v0.20.11-win-x64.zip. Since v0.20.11 every
+zip is many small files, never one huge single-file exe:
+the single-file shape could fail to open in silence.
 
 ## Applet settings
 

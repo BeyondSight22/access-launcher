@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("AccessLauncher")]
+[assembly: InternalsVisibleTo("Access Launcher")]
 [assembly: InternalsVisibleTo("AccessLauncher.Tests")]

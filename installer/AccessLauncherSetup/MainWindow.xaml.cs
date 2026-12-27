@@ -16,7 +16,7 @@ public partial class MainWindow : Window
     private const string AppName = "Network Launcher";
     // Install folder keeps the old name so updates land in place.
     private const string InstallFolderName = "Access Launcher";
-    private const string AppVersion = "0.20.10";
+    private const string AppVersion = "0.20.11";
 
     public MainWindow()
     {
@@ -93,6 +93,7 @@ public partial class MainWindow : Window
         }
 
         var exePath = Path.Combine(installDir, "Access Launcher.exe");
+        RemoveOldShortcuts();
         CreateShortcut(
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Network Launcher.lnk"),
             exePath, installDir);
@@ -101,6 +102,30 @@ public partial class MainWindow : Window
             exePath, installDir);
         WriteUninstaller(installDir, exePath);
         return installDir;
+    }
+
+    // The rename left "Access Launcher" shortcuts behind;
+    // installing removes them so only Network Launcher shows.
+    private static void RemoveOldShortcuts()
+    {
+        foreach (var folder in new[]
+                 {
+                     Environment.GetFolderPath(
+                         Environment.SpecialFolder.DesktopDirectory),
+                     Environment.GetFolderPath(
+                         Environment.SpecialFolder.Programs)
+                 })
+        {
+            foreach (var name in new[]
+                     { "Access Launcher", "Access Launcher Network" })
+            {
+                var path = Path.Combine(folder, name + ".lnk");
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+            }
+        }
     }
 
     private static void CreateShortcut(string shortcutPath, string targetPath, string workingDirectory)
