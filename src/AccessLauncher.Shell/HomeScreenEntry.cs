@@ -9,6 +9,7 @@ internal enum HomeScreenEntryId
     Utilities,
     Exit,
     Submenu,
+    DownloadSmallApps,
     Placeholder
 }
 
@@ -77,6 +78,14 @@ internal sealed class HomeScreenEntry
     public static HomeScreenEntry Utilities(string label = "Utilities")
     {
         return new HomeScreenEntry(HomeScreenEntryId.Utilities, label, appletId: null);
+    }
+
+    // Kenneth's button: downloads and sets up all the small apps.
+    public static HomeScreenEntry DownloadSmallApps(
+        string label = "Download small apps")
+    {
+        return new HomeScreenEntry(
+            HomeScreenEntryId.DownloadSmallApps, label, appletId: null);
     }
 
     public static HomeScreenEntry Exit(string label = "Exit")

@@ -17,5 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\AccessLauncher\AccessLauncher.csproj" />
+    <!-- Builds the standalone Calculator small app in CI too. -->
+    <ProjectReference Include="..\..\src\NetworkLauncher.Calculator\NetworkLauncher.Calculator.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

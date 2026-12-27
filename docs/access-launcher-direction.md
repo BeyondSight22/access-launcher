@@ -195,5 +195,12 @@ check (may need a separate spell-check module if not built in).
   ACN chat bridge was removed completely; Ability Corner stays
   separate. Executable name, install folder, settings/data
   paths, and the update road are unchanged.
-- Planned: the launcher will have a button that downloads and
-  sets up all the small Windows apps. Not in v0.20.8.
+- Small apps (2026-12-27, v0.20.9): the launcher has a button
+  that downloads and sets up all the small Windows apps —
+  "Download small apps" on the home screen. Calculator is the
+  first standalone small app; the in-launcher Calculator applet
+  stays until Kenneth proves the standalone one. Small apps
+  install per-user under Programs\Network Launcher Small Apps
+  with Desktop and Start menu shortcuts. Every release must
+  carry the small-app zips (Calculator-v<version>-win-x64.zip)
+  or that version's button has nothing to fetch.

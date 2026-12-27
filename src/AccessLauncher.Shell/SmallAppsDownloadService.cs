@@ -1,0 +1,157 @@
+using System;
+using System.IO;
+using System.IO.Compression;
+using System.Net.Http;
+using System.Threading.Tasks;
+
+namespace AccessLauncher;
+
+// Kenneth's button: downloads and sets up all the small apps.
+// Each app comes from the matching Network Launcher GitHub
+// release, installs per-user (no admin), and gets Desktop and
+// Start menu shortcuts. Progress, done, and failure are all
+// announced for NVDA; nothing claims success it did not do.
+internal static class SmallAppsDownloadService
+{
+    private static bool _inProgress;
+
+    public static async Task DownloadAndSetUpAllAsync(Action<string> announce)
+    {
+        if (_inProgress)
+        {
+            announce("Small apps are already downloading. Please wait.");
+            return;
+        }
+
+        _inProgress = true;
+        try
+        {
+            var version = UpdateChecker.CurrentVersion;
+            var localAppData = Environment.GetFolderPath(
+                Environment.SpecialFolder.LocalApplicationData);
+            var done = new System.Collections.Generic.List<string>();
+            var already = new System.Collections.Generic.List<string>();
+
+            foreach (var app in SmallAppCatalog.All)
+            {
+                if (app.IsCurrentVersion(localAppData, version))
+                {
+                    already.Add(app.Name);
+                    continue;
+                }
+
+                announce($"Downloading {app.Name}. Please wait.");
+                await DownloadAndSetUpAsync(app, version, localAppData)
+                    .ConfigureAwait(true);
+                done.Add(app.Name);
+            }
+
+            if (done.Count > 0)
+            {
+                announce(
+                    $"{string.Join(", ", done)} set up. " +
+                    "Shortcut on your Desktop and in the Start menu. " +
+                    "Open it from there whenever you like.");
+            }
+            else
+            {
+                announce(
+                    $"{string.Join(", ", already)} already set up and up to date. " +
+                    "Shortcut on your Desktop and in the Start menu.");
+            }
+        }
+        catch (Exception ex)
+        {
+            announce(
+                "Small apps could not be set up. " +
+                "Check your internet connection, close the small app " +
+                $"if it is open, and try again. {ex.Message}");
+        }
+        finally
+        {
+            _inProgress = false;
+        }
+    }
+
+    private static async Task DownloadAndSetUpAsync(
+        SmallAppDefinition app, Version version, string localAppData)
+    {
+        var workDir = Path.Combine(
+            Path.GetTempPath(), "NetworkLauncherSmallApps", app.Name);
+        if (Directory.Exists(workDir))
+        {
+            Directory.Delete(workDir, recursive: true);
+        }
+
+        Directory.CreateDirectory(workDir);
+        var zipPath = Path.Combine(workDir, app.AssetName(version));
+
+        using (var client = new HttpClient())
+        {
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(
+                "NetworkLauncher-SmallApps");
+            client.Timeout = TimeSpan.FromMinutes(10);
+            var bytes = await client.GetByteArrayAsync(
+                app.DownloadUrl(version)).ConfigureAwait(true);
+            await File.WriteAllBytesAsync(zipPath, bytes).ConfigureAwait(true);
+        }
+
+        var extractDir = Path.Combine(workDir, "extracted");
+        ZipFile.ExtractToDirectory(zipPath, extractDir);
+
+        var exe = FindExe(extractDir, app.ExeName)
+            ?? throw new InvalidOperationException(
+                $"The {app.Name} download did not contain {app.ExeName}.");
+        var sourceDir = Path.GetDirectoryName(exe)!;
+        var installDir = app.InstallDirectory(localAppData);
+        Directory.CreateDirectory(installDir);
+
+        foreach (var file in Directory.EnumerateFiles(
+                     sourceDir, "*", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(sourceDir, file);
+            var target = Path.Combine(installDir, relative);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(file, target, overwrite: true);
+        }
+
+        await File.WriteAllTextAsync(
+            app.VersionMarkerPath(localAppData),
+            version.ToString(3)).ConfigureAwait(true);
+
+        CreateShortcut(
+            app.DesktopShortcutPath(Environment.GetFolderPath(
+                Environment.SpecialFolder.DesktopDirectory)),
+            app.ExePath(localAppData), installDir);
+        CreateShortcut(
+            app.StartMenuShortcutPath(Environment.GetFolderPath(
+                Environment.SpecialFolder.Programs)),
+            app.ExePath(localAppData), installDir);
+    }
+
+    private static string? FindExe(string directory, string exeName)
+    {
+        foreach (var exe in Directory.EnumerateFiles(
+                     directory, exeName, SearchOption.AllDirectories))
+        {
+            return exe;
+        }
+
+        return null;
+    }
+
+    private static void CreateShortcut(
+        string shortcutPath, string targetPath, string workingDirectory)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(shortcutPath)!);
+        var shellType = Type.GetTypeFromProgID("WScript.Shell")
+            ?? throw new InvalidOperationException(
+                "Windows shortcut service is not available.");
+        dynamic shell = Activator.CreateInstance(shellType)!;
+        dynamic shortcut = shell.CreateShortcut(shortcutPath);
+        shortcut.TargetPath = targetPath;
+        shortcut.WorkingDirectory = workingDirectory;
+        shortcut.Description = Path.GetFileNameWithoutExtension(shortcutPath);
+        shortcut.Save();
+    }
+}

@@ -57,16 +57,22 @@ in 2028.
     the Braille Input NVDA add-on (NVDA+Alt+B),
     Perkins-style home row keys, F6 key guide, Control S saves the
     practice text as an Editor file
-11. Settings — General (screen reader choice), Speech, Braille,
+11. Download small apps — downloads and sets up all the small
+    Windows apps (Calculator first), with Desktop and Start menu
+    shortcuts. In Classic mode, D opens it from the home screen
+12. Settings — General (screen reader choice), Speech, Braille,
     Wi-Fi, Bluetooth, Airplane Mode, Software Update, Control
     Panel, and About Device. Braille and other screen settings open
     in the chosen screen reader's settings
-12. Power and Exit — Shut Down, Lock, Exit to Windows. In Classic
+13. Power and Exit — Shut Down, Lock, Exit to Windows. In Classic
     mode, X opens Power and Exit from the home screen
 
-Planned direction: the launcher will have a button that downloads
-and sets up all the small Windows apps. That button is not in
-v0.20.8 yet.
+The launcher has a button that downloads and sets up all the
+small Windows apps: Download small apps on the home screen.
+Calculator is the first small app (v0.20.9); the Calculator
+applet inside the launcher stays until the standalone app is
+proven. Each release carries the small-app zips the button
+fetches, named like Calculator-v0.20.9-win-x64.zip.
 
 ## Applet settings
 

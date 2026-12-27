@@ -79,6 +79,7 @@ public static class UpdateChecker
                     ? nameElement.GetString()
                     : null;
                 if (name is not null &&
+                    name.StartsWith("Access-Launcher-", StringComparison.OrdinalIgnoreCase) &&
                     name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) &&
                     !name.Contains("Setup", StringComparison.OrdinalIgnoreCase) &&
                     asset.TryGetProperty("browser_download_url", out var urlElement))

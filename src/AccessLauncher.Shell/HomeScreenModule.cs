@@ -11,6 +11,7 @@ internal sealed class HomeScreenModule
     private readonly Action<AppletId> _openApplet;
     private readonly Action _showExitPrompt;
     private readonly Action<string> _announce;
+    private readonly Action _downloadSmallApps;
     private readonly Func<bool> _menuMode;
 
     private IReadOnlyList<HomeScreenEntry> _activeEntries;
@@ -23,13 +24,16 @@ internal sealed class HomeScreenModule
         Action<AppletId> openApplet,
         Action showExitPrompt,
         Action<string> announce,
-        Func<bool>? menuMode = null)
+        Func<bool>? menuMode = null,
+        Action? downloadSmallApps = null)
     {
         _shellView = shellView ?? throw new ArgumentNullException(nameof(shellView));
         _rootEntries = entries ?? throw new ArgumentNullException(nameof(entries));
         _openApplet = openApplet ?? throw new ArgumentNullException(nameof(openApplet));
         _showExitPrompt = showExitPrompt ?? throw new ArgumentNullException(nameof(showExitPrompt));
         _announce = announce ?? throw new ArgumentNullException(nameof(announce));
+        _downloadSmallApps = downloadSmallApps
+            ?? (() => _announce("Download small apps is not available yet."));
         _menuMode = menuMode ?? (() => false);
         _activeEntries = _rootEntries;
     }
@@ -129,6 +133,7 @@ internal sealed class HomeScreenModule
             Key.P => "Media Player",
             Key.T => "Tools",
             Key.R => "Braille Practice Mode",
+            Key.D => "Download small apps",
             Key.S => "Settings",
             Key.X => "Power and Exit",
             _ => null
@@ -178,6 +183,9 @@ internal sealed class HomeScreenModule
         {
             case HomeScreenEntryId.Submenu:
                 EnterSubmenu(selectedEntry);
+                return;
+            case HomeScreenEntryId.DownloadSmallApps:
+                _downloadSmallApps();
                 return;
             case HomeScreenEntryId.Exit:
                 _showExitPrompt();

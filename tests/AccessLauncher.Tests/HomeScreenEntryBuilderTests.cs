@@ -42,6 +42,7 @@ public sealed class HomeScreenEntryBuilderTests
                 "Media Player",
                 "Tools",
                 "Braille Practice Mode",
+                "Download small apps",
                 "Settings",
                 "Power and Exit"
             },
@@ -56,8 +57,9 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(AppletId.Calendar, entries[3].AppletId);
         Assert.Equal(AppletId.Calculator, entries[4].AppletId);
         Assert.Equal(AppletId.MediaPlayer, entries[7].AppletId);
-        Assert.Equal(AppletId.Settings, entries[10].AppletId);
-        Assert.Equal(HomeScreenEntryId.Exit, entries[11].Id);
+        Assert.Equal(HomeScreenEntryId.DownloadSmallApps, entries[10].Id);
+        Assert.Equal(AppletId.Settings, entries[11].AppletId);
+        Assert.Equal(HomeScreenEntryId.Exit, entries[12].Id);
 
         // Tools and Braille Practice Mode are placeholders here
         // because this test registry does not register them.

@@ -41,6 +41,9 @@ internal static class ShellFeatureFactory
             openApplet: menuActions.OpenApplet,
             showExitPrompt: menuActions.ShowExitPrompt,
             announce: statusAnnouncer.Announce,
-            menuMode: menuMode);
+            menuMode: menuMode,
+            downloadSmallApps: () => _ =
+                SmallAppsDownloadService.DownloadAndSetUpAllAsync(
+                    statusAnnouncer.Announce));
     }
 }
