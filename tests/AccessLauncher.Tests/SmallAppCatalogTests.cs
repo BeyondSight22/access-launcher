@@ -24,7 +24,7 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("VoiceRecorder.exe", recorder.ExeName);
         Assert.Equal("Voice Recorder", recorder.ShortcutName);
 
-        var version = new Version(0, 20, 11);
+        var version = new Version(0, 20, 12);
         Assert.Equal("Voice-Recorder-v0.20.12-win-x64.zip",
             recorder.AssetName(version));
         Assert.Equal(
