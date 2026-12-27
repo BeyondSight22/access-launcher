@@ -4,3 +4,4 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("Access Launcher")]
 [assembly: InternalsVisibleTo("AccessLauncher.Tests")]
 [assembly: InternalsVisibleTo("AccessLauncher.Applets.Settings")]
+[assembly: InternalsVisibleTo("FileManager")]

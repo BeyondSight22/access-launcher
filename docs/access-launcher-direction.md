@@ -329,3 +329,18 @@ binaries are bundled.
   Quill-Setup-<version>.exe naming) and runs it with
   announcements at every stage, opening the official
   releases page on any failure. Nothing is bundled.
+
+- File Manager own app (2026-12-27, v0.20.17): Kenneth
+  said "File manager is still an applet." File Manager is
+  the fifth small app: standalone FileManager.exe reusing
+  the exact Files module and screen, shared settings
+  database, .docx and .rtf files open in the chosen Word
+  Processor (QUILL for All included), keyboard-first, no
+  program sounds, spoken crash reporting. Download small
+  apps sets up Calculator, Voice Recorder, Calendar,
+  Contacts, and File Manager with Desktop and Start
+  shortcuts. Replace as proven: the in-launcher File
+  Manager applet stays this slice and Home still opens it;
+  it comes out only after Kenneth proves the standalone
+  app. Media Player remains in-launcher until its own-app
+  slice.

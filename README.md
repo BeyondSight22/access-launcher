@@ -36,8 +36,11 @@ its launcher.
    search, delete, rename, copy, cut, paste, new folder, and
    battery status (Control B). Pressing Enter on a .docx or
    .rtf file opens it in your chosen Word Processor. File
-   Manager is planned to become its own small app in a later
-   slice. In Classic mode, F opens it
+   Manager is also its own small Windows app (Download
+   small apps sets it up with Desktop and Start shortcuts);
+   the in-launcher File Manager stays until Kenneth proves
+   the standalone app, then it is replaced. In Classic
+   mode, F opens it
 3. Browser — first use asks which browser you want in the
    launch list: Microsoft Edge, Google Chrome, Mozilla
    Firefox, or Brave. The choice is saved, and later Enter
@@ -80,8 +83,8 @@ its launcher.
     Braille TV belong here only once beta comes out, so
     they are not listed yet
 11. Download small apps — downloads and sets up all the small
-    Windows apps (Calculator, Voice Recorder, Calendar, and
-    Contacts),
+    Windows apps (Calculator, Voice Recorder, Calendar,
+    Contacts, and File Manager),
     with Desktop and Start menu shortcuts. In Classic mode,
     D opens it from the home screen
 12. Settings — launcher-specific General settings (including
@@ -115,7 +118,8 @@ Calculator was the first small app (v0.20.9, proven by
 Kenneth), Voice Recorder the second (v0.20.10, proven by
 Kenneth), Calendar the third (v0.20.13, proven by
 Kenneth), Contacts the fourth (v0.20.16, under Additional
-apps). Contacts live in the same shared database the
+apps), File Manager the fifth (v0.20.17; in-launcher
+applet stays until the standalone is proven). Contacts live in the same shared database the
 launcher used, so existing contacts carry over; there is
 no in-launcher Contacts applet. Calendar events live in
 Documents\BrailleMER files\Calendar data, in the standalone app. Applets are replaced by small apps as each one is
@@ -126,10 +130,11 @@ entries open the installed small apps, or say plainly to use
 Download small apps first. Voice Recorder recordings live in
 Documents\BrailleMER files\Recordings. Each release carries
 the small-app zips the button fetches, named like
-Calculator-v0.20.16-win-x64.zip,
-Voice-Recorder-v0.20.16-win-x64.zip,
-Calendar-v0.20.16-win-x64.zip, and
-Contacts-v0.20.16-win-x64.zip. Since v0.20.11 every
+Calculator-v0.20.17-win-x64.zip,
+Voice-Recorder-v0.20.17-win-x64.zip,
+Calendar-v0.20.17-win-x64.zip,
+Contacts-v0.20.17-win-x64.zip, and
+File-Manager-v0.20.17-win-x64.zip. Since v0.20.11 every
 zip is many small files, never one huge single-file exe:
 the single-file shape could fail to open in silence.
 

@@ -7,7 +7,8 @@ namespace AccessLauncher;
 // The small Windows apps Network Launcher can download and set
 // up for Kenneth, one button for all of them. Calculator was
 // the first, Voice Recorder second, Calendar third, Contacts
-// fourth; later apps join this list as they become small apps.
+// fourth, File Manager fifth; later apps join this list as
+// they become small apps.
 public sealed record SmallAppDefinition(
     string Name,
     string ExeName,
@@ -107,6 +108,10 @@ public static class SmallAppCatalog
         new SmallAppDefinition(
             Name: "Contacts",
             ExeName: "Contacts.exe",
-            ShortcutName: "Contacts")
+            ShortcutName: "Contacts"),
+        new SmallAppDefinition(
+            Name: "File Manager",
+            ExeName: "FileManager.exe",
+            ShortcutName: "File Manager")
     };
 }

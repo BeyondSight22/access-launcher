@@ -31,5 +31,7 @@
     <ProjectReference Include="..\..\src\NetworkLauncher.Calendar\NetworkLauncher.Calendar.csproj" ReferenceOutputAssembly="false" />
     <!-- Builds the standalone Contacts small app in CI too. -->
     <ProjectReference Include="..\..\src\NetworkLauncher.Contacts\NetworkLauncher.Contacts.csproj" ReferenceOutputAssembly="false" />
+    <!-- Builds the standalone File Manager small app in CI too. -->
+    <ProjectReference Include="..\..\src\NetworkLauncher.FileManager\NetworkLauncher.FileManager.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>
