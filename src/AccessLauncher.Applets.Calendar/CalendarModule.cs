@@ -24,6 +24,7 @@ internal sealed class CalendarModule
     private List<CalendarEvent> _dayEvents = new();
     private bool _confirmingDelete;
 
+    private readonly bool _standalone;
     private readonly Func<AppSettings>? _getSettings;
     private readonly Action<Action<AppSettings>>? _updateSettings;
 
@@ -31,10 +32,12 @@ internal sealed class CalendarModule
         ICalendarEventStorage storage,
         Func<bool>? menuMode = null,
         Func<AppSettings>? getSettings = null,
-        Action<Action<AppSettings>>? updateSettings = null)
+        Action<Action<AppSettings>>? updateSettings = null,
+        bool standalone = false)
     {
         _storage = storage ?? throw new ArgumentNullException(nameof(storage));
         _menuMode = menuMode ?? (() => false);
+        _standalone = standalone;
         _getSettings = getSettings;
         _updateSettings = updateSettings;
     }
@@ -57,10 +60,13 @@ internal sealed class CalendarModule
         Rebuild(announce: false);
         FocusDay();
         var announceToday = _getSettings?.Invoke().CalendarAnnounceToday ?? true;
+        var escapeText = _standalone
+            ? "Escape closes Calendar."
+            : "Escape for the main menu.";
         _announce(_menuMode()
             ? announceToday
-                ? $"Calendar menu. {DescribeSelectedDay()} Arrows move by day and week, A adds an event, T announces today, Enter hears the day's events. Escape for the main menu."
-                : "Calendar menu. Arrows move by day and week, A adds an event, T announces today, Enter hears the day's events. Escape for the main menu."
+                ? $"Calendar menu. {DescribeSelectedDay()} Arrows move by day and week, A adds an event, T announces today, Enter hears the day's events. {escapeText}"
+                : $"Calendar menu. Arrows move by day and week, A adds an event, T announces today, Enter hears the day's events. {escapeText}"
             : announceToday ? $"Calendar. {DescribeSelectedDay()}" : "Calendar.");
     }
 

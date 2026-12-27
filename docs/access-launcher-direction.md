@@ -233,3 +233,10 @@ check (may need a separate spell-check module if not built in).
   applet projects remain only as shared code behind the
   standalone apps. Many-small-files packaging, shortcut
   repair, and spoken crash reporting stay.
+- Calendar small app (2026-12-27, v0.20.13): Kenneth asked
+  for Calendar next, then deciding which apps are useful and
+  which are not. Standalone Calendar runs the applet module,
+  shares Documents\BrailleMER files\Calendar data and the
+  settings database with the launcher, and joins Download
+  small apps as the third app. The in-launcher Calendar applet
+  stays until Kenneth proves the standalone one.

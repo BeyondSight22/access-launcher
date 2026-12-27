@@ -71,7 +71,9 @@ public sealed class ShortcutRepairPlanTests
                      Path.Combine("src", "NetworkLauncher.Calculator",
                          "NetworkLauncher.Calculator.csproj"),
                      Path.Combine("src", "NetworkLauncher.VoiceRecorder",
-                         "NetworkLauncher.VoiceRecorder.csproj")
+                         "NetworkLauncher.VoiceRecorder.csproj"),
+                     Path.Combine("src", "NetworkLauncher.Calendar",
+                         "NetworkLauncher.Calendar.csproj")
                  })
         {
             var content = File.ReadAllText(

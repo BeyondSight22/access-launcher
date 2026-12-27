@@ -18,18 +18,18 @@ public sealed class SmallAppCatalogTests
     [Fact]
     public void Catalog_SecondIsVoiceRecorder()
     {
-        Assert.Equal(2, SmallAppCatalog.All.Count);
+        Assert.Equal(3, SmallAppCatalog.All.Count);
         var recorder = SmallAppCatalog.All[1];
         Assert.Equal("Voice Recorder", recorder.Name);
         Assert.Equal("VoiceRecorder.exe", recorder.ExeName);
         Assert.Equal("Voice Recorder", recorder.ShortcutName);
 
-        var version = new Version(0, 20, 12);
-        Assert.Equal("Voice-Recorder-v0.20.12-win-x64.zip",
+        var version = new Version(0, 20, 13);
+        Assert.Equal("Voice-Recorder-v0.20.13-win-x64.zip",
             recorder.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.12/Voice-Recorder-v0.20.12-win-x64.zip",
+            "releases/download/v0.20.13/Voice-Recorder-v0.20.13-win-x64.zip",
             recorder.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -123,7 +123,7 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Calculator", SmallAppCatalog.Find("calculator")?.Name);
         Assert.Equal("Voice Recorder",
             SmallAppCatalog.Find("Voice Recorder")?.Name);
-        Assert.Null(SmallAppCatalog.Find("Calendar"));
+        Assert.Equal("Calendar", SmallAppCatalog.Find("Calendar")?.Name);
         Assert.Equal(
             "Calculator is not set up yet. " +
             "Press Enter on Download small apps first, then try again.",
@@ -187,6 +187,73 @@ public sealed class SmallAppCatalogTests
         Assert.Contains("Title=\"Voice Recorder\"", window);
         Assert.Contains("VoiceRecorderModule", code);
         Assert.Contains("NoteStorage.GetDefaultDatabasePath()", code);
+    }
+
+    [Fact]
+    public void Catalog_ThirdIsCalendar()
+    {
+        var calendar = SmallAppCatalog.All[2];
+        Assert.Equal("Calendar", calendar.Name);
+        Assert.Equal("Calendar.exe", calendar.ExeName);
+        Assert.Equal("Calendar", calendar.ShortcutName);
+
+        var version = new Version(0, 20, 13);
+        Assert.Equal("Calendar-v0.20.13-win-x64.zip",
+            calendar.AssetName(version));
+        Assert.Equal(
+            "https://github.com/BeyondSight22/access-launcher/" +
+            "releases/download/v0.20.13/Calendar-v0.20.13-win-x64.zip",
+            calendar.DownloadUrl(version));
+
+        var localAppData = Path.Combine("C:", "Users", "Kenneth",
+            "AppData", "Local");
+        Assert.Equal(
+            Path.Combine(localAppData, "Programs",
+                "Network Launcher Small Apps", "Calendar"),
+            calendar.InstallDirectory(localAppData));
+        Assert.EndsWith("Calendar.exe",
+            calendar.ExePath(localAppData));
+        Assert.EndsWith("Calendar.lnk",
+            calendar.DesktopShortcutPath(
+                Path.Combine("C:", "Users", "Kenneth", "Desktop")));
+        Assert.EndsWith("Calendar.lnk",
+            calendar.StartMenuShortcutPath(
+                Path.Combine(localAppData, "Microsoft", "Windows",
+                    "Start Menu", "Programs")));
+    }
+
+    [Fact]
+    public void StandaloneCalendarProject_ExistsAndReusesModule()
+    {
+        var repoRoot = FindRepositoryRoot();
+        var project = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.Calendar",
+            "NetworkLauncher.Calendar.csproj"));
+        var window = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.Calendar",
+            "MainWindow.xaml"));
+        var code = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.Calendar",
+            "MainWindow.xaml.cs"));
+
+        Assert.Contains("<AssemblyName>Calendar</AssemblyName>", project);
+        Assert.Contains("<PublishSingleFile>false</PublishSingleFile>", project);
+        Assert.Contains("AccessLauncher.Applets.Calendar", project);
+        Assert.Contains("Title=\"Calendar\"", window);
+        Assert.Contains("CalendarModule", code);
+        Assert.Contains("CalendarEventStorage", code);
+        Assert.Contains("NoteStorage.GetDefaultDatabasePath()", code);
+        Assert.Contains("standalone: true", code);
+    }
+
+    [Fact]
+    public void Launcher_StillRegistersCalendarAppletUntilProven()
+    {
+        var repoRoot = FindRepositoryRoot();
+        var root = File.ReadAllText(Path.Combine(repoRoot, "src",
+            "AccessLauncher", "Composition",
+            "MainWindowCompositionRoot.cs"));
+        Assert.Contains("CalendarAppletRegistration", root);
     }
 
     private static string FindRepositoryRoot()

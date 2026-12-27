@@ -60,7 +60,8 @@ in 2028.
     Perkins-style home row keys, F6 key guide, Control S saves the
     practice text as an Editor file
 11. Download small apps — downloads and sets up all the small
-    Windows apps (Calculator and Voice Recorder), with Desktop
+    Windows apps (Calculator, Voice Recorder, and Calendar),
+    with Desktop
    and Start menu
     shortcuts. In Classic mode, D opens it from the home screen
 12. Settings — General (screen reader choice), Speech, Braille,
@@ -74,15 +75,20 @@ The launcher has a button that downloads and sets up all the
 small Windows apps: Download small apps on the home screen.
 Calculator was the first small app (v0.20.9, proven by
 Kenneth), Voice Recorder the second (v0.20.10, proven by
-Kenneth). Applets are replaced by small apps as each one is
+Kenneth), Calendar the third (v0.20.13; the in-launcher
+Calendar applet stays until Kenneth proves the standalone
+one). Calendar events live in
+Documents\BrailleMER files\Calendar data, shared between
+launcher and standalone app. Applets are replaced by small apps as each one is
 proven: since v0.20.12 the Calculator and Voice Recorder
 applets are gone from the launcher, and their home screen
 entries open the installed small apps, or say plainly to use
 Download small apps first. Voice Recorder recordings live in
 Documents\BrailleMER files\Recordings. Each release carries
 the small-app zips the button fetches, named like
-Calculator-v0.20.12-win-x64.zip and
-Voice-Recorder-v0.20.12-win-x64.zip. Since v0.20.11 every
+Calculator-v0.20.13-win-x64.zip,
+Voice-Recorder-v0.20.13-win-x64.zip, and
+Calendar-v0.20.13-win-x64.zip. Since v0.20.11 every
 zip is many small files, never one huge single-file exe:
 the single-file shape could fail to open in silence.
 
