@@ -25,11 +25,11 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Voice Recorder", recorder.ShortcutName);
 
         var version = new Version(0, 20, 13);
-        Assert.Equal("Voice-Recorder-v0.20.13-win-x64.zip",
+        Assert.Equal("Voice-Recorder-v0.20.14-win-x64.zip",
             recorder.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.13/Voice-Recorder-v0.20.13-win-x64.zip",
+            "releases/download/v0.20.14/Voice-Recorder-v0.20.14-win-x64.zip",
             recorder.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -198,11 +198,11 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Calendar", calendar.ShortcutName);
 
         var version = new Version(0, 20, 13);
-        Assert.Equal("Calendar-v0.20.13-win-x64.zip",
+        Assert.Equal("Calendar-v0.20.14-win-x64.zip",
             calendar.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.13/Calendar-v0.20.13-win-x64.zip",
+            "releases/download/v0.20.14/Calendar-v0.20.14-win-x64.zip",
             calendar.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -247,13 +247,16 @@ public sealed class SmallAppCatalogTests
     }
 
     [Fact]
-    public void Launcher_StillRegistersCalendarAppletUntilProven()
+    public void Launcher_NoLongerRegistersCalendarOrBraillePracticeApplets()
     {
         var repoRoot = FindRepositoryRoot();
         var root = File.ReadAllText(Path.Combine(repoRoot, "src",
             "AccessLauncher", "Composition",
             "MainWindowCompositionRoot.cs"));
-        Assert.Contains("CalendarAppletRegistration", root);
+        Assert.DoesNotContain("CalendarAppletRegistration", root);
+        Assert.DoesNotContain("BrailleAppletRegistration", root);
+        Assert.False(Directory.Exists(Path.Combine(repoRoot, "src",
+            "AccessLauncher.Applets.Braille")));
     }
 
     private static string FindRepositoryRoot()

@@ -19,8 +19,7 @@ public enum AppletId
     Browser,
     VoiceRecorder,
     Mail,
-    Tools,
-    BrailleDisplayMode
+    Tools
 }
 
 public enum AppletCategory

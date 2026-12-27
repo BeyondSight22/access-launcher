@@ -33,7 +33,6 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string RecorderQualityKey = "recorder_quality";
     private const string RecorderPlayAfterKey = "recorder_play_after";
     private const string RecorderConfirmDeleteKey = "recorder_confirm_delete";
-    private const string BrailleClearOnOpenKey = "braille_clear_on_open";
     private const string BrowserStartPageKey = "browser_start_page";
     private const string BrowserSaveHistoryKey = "browser_save_history";
     private const string CalendarAnnounceTodayKey = "calendar_announce_today";
@@ -185,12 +184,6 @@ public sealed class SettingsStorage : ISettingsStorage
             settings.RecorderConfirmDelete = recorderConfirmValue;
         }
 
-        if (values.TryGetValue(BrailleClearOnOpenKey, out var brailleClear) &&
-            bool.TryParse(brailleClear, out var clearOnOpen))
-        {
-            settings.BrailleClearOnOpen = clearOnOpen;
-        }
-
         if (values.TryGetValue(BrowserStartPageKey, out var browserStart) &&
             !string.IsNullOrWhiteSpace(browserStart))
         {
@@ -273,7 +266,6 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, RecorderQualityKey, settings.RecorderQuality);
         UpsertSetting(connection, transaction, RecorderPlayAfterKey, settings.RecorderPlayAfter.ToString());
         UpsertSetting(connection, transaction, RecorderConfirmDeleteKey, settings.RecorderConfirmDelete.ToString());
-        UpsertSetting(connection, transaction, BrailleClearOnOpenKey, settings.BrailleClearOnOpen.ToString());
         UpsertSetting(connection, transaction, BrowserStartPageKey, settings.BrowserStartPage);
         UpsertSetting(connection, transaction, BrowserSaveHistoryKey, settings.BrowserSaveHistory.ToString());
         UpsertSetting(connection, transaction, CalendarAnnounceTodayKey, settings.CalendarAnnounceToday.ToString());

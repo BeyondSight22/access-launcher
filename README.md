@@ -11,8 +11,8 @@ a project by Boo15mario (github.com/Boo15mario/access-note).
 Boo15mario created that original project and gets full credit for
 it. That project is unchanged and left alone. Everything in this
 repository beyond that starting point — the Network Launcher name,
-menu, applets, Classic mode, Mail, Braille Practice
-Mode, installer, and self-update — is Kenneth's (BeyondSight22)
+menu, applets, Classic mode, Mail,
+installer, and self-update — is Kenneth's (BeyondSight22)
 own work, built here. The Braillemer name idea is credited to
 Blake Thompson.
 
@@ -38,7 +38,9 @@ in 2028.
    (Control B). Pressing Enter on a .docx file opens it in the Word
    Processor instead of Microsoft Word
 3. Browser — web pages load inside Network Launcher
-4. Calendar — events stored in Documents\BrailleMER files\Calendar data
+4. Calendar — opens the Calendar small Windows app (events in
+   Documents\BrailleMER files\Calendar data); if it is not
+   set up yet, use Download small apps first
 5. Calculator — opens the Calculator small Windows app;
    if it is not set up yet, use Download small apps first
 6. Mail — a real mail client inside Network Launcher: folders,
@@ -55,40 +57,35 @@ in 2028.
     Documents\BrailleMER files\Access Documents, formatting, find and replace, word
     count, and an F7 spell checker. Control O opens a document from
     anywhere
-10. Braille Practice Mode — a practice area for braille input with
-    the Braille Input NVDA add-on (NVDA+Alt+B),
-    Perkins-style home row keys, F6 key guide, Control S saves the
-    practice text as an Editor file
-11. Download small apps — downloads and sets up all the small
+10. Download small apps — downloads and sets up all the small
     Windows apps (Calculator, Voice Recorder, and Calendar),
     with Desktop
    and Start menu
     shortcuts. In Classic mode, D opens it from the home screen
-12. Settings — General (screen reader choice), Speech, Braille,
+11. Settings — General (screen reader choice), Speech, Braille,
     Wi-Fi, Bluetooth, Airplane Mode, Software Update, Control
     Panel, and About Device. Braille and other screen settings open
     in the chosen screen reader's settings
-13. Power and Exit — Shut Down, Lock, Exit to Windows. In Classic
+12. Power and Exit — Shut Down, Lock, Exit to Windows. In Classic
     mode, X opens Power and Exit from the home screen
 
 The launcher has a button that downloads and sets up all the
 small Windows apps: Download small apps on the home screen.
 Calculator was the first small app (v0.20.9, proven by
 Kenneth), Voice Recorder the second (v0.20.10, proven by
-Kenneth), Calendar the third (v0.20.13; the in-launcher
-Calendar applet stays until Kenneth proves the standalone
-one). Calendar events live in
-Documents\BrailleMER files\Calendar data, shared between
-launcher and standalone app. Applets are replaced by small apps as each one is
+Kenneth), Calendar the third (v0.20.13, proven by
+Kenneth). Calendar events live in
+Documents\BrailleMER files\Calendar data, in the standalone app. Applets are replaced by small apps as each one is
 proven: since v0.20.12 the Calculator and Voice Recorder
-applets are gone from the launcher, and their home screen
+applets are gone from the launcher, since v0.20.14 the
+Calendar applet too, and their home screen
 entries open the installed small apps, or say plainly to use
 Download small apps first. Voice Recorder recordings live in
 Documents\BrailleMER files\Recordings. Each release carries
 the small-app zips the button fetches, named like
-Calculator-v0.20.13-win-x64.zip,
-Voice-Recorder-v0.20.13-win-x64.zip, and
-Calendar-v0.20.13-win-x64.zip. Since v0.20.11 every
+Calculator-v0.20.14-win-x64.zip,
+Voice-Recorder-v0.20.14-win-x64.zip, and
+Calendar-v0.20.14-win-x64.zip. Since v0.20.11 every
 zip is many small files, never one huge single-file exe:
 the single-file shape could fail to open in silence.
 

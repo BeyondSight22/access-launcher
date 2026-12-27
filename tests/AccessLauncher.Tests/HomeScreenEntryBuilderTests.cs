@@ -11,7 +11,6 @@ public sealed class HomeScreenEntryBuilderTests
         var registry = new AppletRegistry(new IApplet[]
         {
             new TestApplet(new AppletDescriptor(AppletId.Notes, "Notes")),
-            new TestApplet(new AppletDescriptor(AppletId.Calendar, "Calendar")),
             new TestApplet(new AppletDescriptor(AppletId.MediaPlayer, "Media Player")),
             new TestApplet(new AppletDescriptor(AppletId.Settings, "Settings")),
             new TestApplet(new AppletDescriptor(AppletId.Files, "Files")),
@@ -39,7 +38,6 @@ public sealed class HomeScreenEntryBuilderTests
                 "Voice Recorder",
                 "Media Player",
                 "Tools",
-                "Braille Practice Mode",
                 "Download small apps",
                 "Settings",
                 "Power and Exit"
@@ -54,21 +52,23 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Null(entries[6].AppletId);
         Assert.DoesNotContain(entries, entry => entry.Label.Contains("ACN") || entry.Label.Contains("Chat"));
         Assert.Equal(AppletId.Mail, entries[5].AppletId);
-        Assert.Equal(AppletId.Calendar, entries[3].AppletId);
+        Assert.Equal(HomeScreenEntryId.SmallApp, entries[3].Id);
+        Assert.Equal("Calendar", entries[3].SmallAppName);
+        Assert.Null(entries[3].AppletId);
         Assert.Equal(HomeScreenEntryId.SmallApp, entries[4].Id);
         Assert.Equal("Calculator", entries[4].SmallAppName);
         Assert.Null(entries[4].AppletId);
         Assert.Equal(AppletId.MediaPlayer, entries[7].AppletId);
-        Assert.Equal(HomeScreenEntryId.DownloadSmallApps, entries[10].Id);
-        Assert.Equal(AppletId.Settings, entries[11].AppletId);
-        Assert.Equal(HomeScreenEntryId.Exit, entries[12].Id);
+        Assert.Equal(HomeScreenEntryId.DownloadSmallApps, entries[9].Id);
+        Assert.Equal(AppletId.Settings, entries[10].AppletId);
+        Assert.Equal(HomeScreenEntryId.Exit, entries[11].Id);
 
-        // Tools and Braille Practice Mode are placeholders here
-        // because this test registry does not register them.
-        foreach (var index in new[] { 8, 9 })
-        {
-            Assert.Equal(HomeScreenEntryId.Placeholder, entries[index].Id);
-        }
+        // Tools is a placeholder here because this test
+        // registry does not register it.
+        Assert.Equal(HomeScreenEntryId.Placeholder, entries[8].Id);
+        Assert.Equal(12, entries.Count);
+        Assert.DoesNotContain(entries,
+            entry => entry.Label.Contains("Braille Practice"));
     }
 
     private sealed class TestApplet : IApplet

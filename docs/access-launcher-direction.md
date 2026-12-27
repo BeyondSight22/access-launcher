@@ -25,7 +25,7 @@ This is not related to HumanWare's BrailleNote Evolve menu structure.
 7. Voice Recorder
 8. Media Player
 9. Tools
-10. Braille Practice Mode
+10. Download small apps
 11. Settings
 12. Power and Exit
 
@@ -240,3 +240,15 @@ check (may need a separate spell-check module if not built in).
   settings database with the launcher, and joins Download
   small apps as the third app. The in-launcher Calendar applet
   stays until Kenneth proves the standalone one.
+
+- Braille Practice Mode removed; Calendar applet replaced
+  (2026-12-27, v0.20.14): Kenneth directed "Remove Braille
+  Practice mode" while deciding which apps are useful, and
+  proved standalone Calendar ("That worked"). Braille
+  Practice Mode is gone completely (home entry, Classic R,
+  applet project, settings); Braille settings routing to the
+  chosen screen reader stays. Home screen is 12 items.
+  In-launcher Calendar registration/screen removed; Home
+  Calendar opens the installed small app or announces to use
+  Download small apps first. The Calendar applet project
+  remains only as shared code behind the standalone app.

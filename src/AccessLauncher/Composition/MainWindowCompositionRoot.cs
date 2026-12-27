@@ -65,13 +65,6 @@ internal static class MainWindowCompositionRoot
                 screenView: inputs.AppLauncher.ScreenView,
                 storage: new FavoriteAppStorage(core.DatabasePath),
                 owner: core.Owner),
-            new CalendarAppletRegistration(
-                screenView: inputs.Calendar.ScreenView,
-                module: new CalendarModule(
-                    new CalendarEventStorage(core.DatabasePath),
-                    menuMode: () => core.SettingsSession.Current.IsClassicMode,
-                    getSettings: () => core.SettingsSession.Current,
-                    updateSettings: change => core.SettingsSession.UpdateAndSave(change))),
             new FilesAppletRegistration(
                 screenView: inputs.Files.ScreenView,
                 openApplet: menuActions.OpenApplet,
@@ -91,10 +84,6 @@ internal static class MainWindowCompositionRoot
             new ToolsAppletRegistration(
                 screenView: inputs.Tools.ScreenView,
                 menuMode: () => core.SettingsSession.Current.IsClassicMode,
-                getSettings: () => core.SettingsSession.Current,
-                updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
-            new BrailleAppletRegistration(
-                screenView: inputs.Braille.ScreenView,
                 getSettings: () => core.SettingsSession.Current,
                 updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
             new ContactsAppletRegistration(

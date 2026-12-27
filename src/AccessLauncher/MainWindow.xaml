@@ -11,12 +11,10 @@
         xmlns:mediaplayer="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.MediaPlayer"
         xmlns:midiplayer="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.MidiPlayer"
         xmlns:sysmonitor="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.SystemMonitor"
-        xmlns:calendar="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Calendar"
         xmlns:files="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Files"
         xmlns:browser="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Browser"
         xmlns:mail="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Mail"
         xmlns:tools="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Tools"
-        xmlns:braille="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Braille"
         mc:Ignorable="d"
         Title="Network Launcher"
         Width="1200"
@@ -81,8 +79,6 @@
 
     <sysmonitor:SystemMonitorScreenView x:Name="SystemMonitorScreen" Visibility="Collapsed" />
 
-    <calendar:CalendarScreenView x:Name="CalendarScreen" Visibility="Collapsed" />
-
     <applauncher:AppLauncherScreenView x:Name="AppLauncherScreen" Visibility="Collapsed" />
 
     <files:FilesScreenView x:Name="FilesScreen" Visibility="Collapsed" />
@@ -92,8 +88,6 @@
     <mail:MailScreenView x:Name="MailScreen" Visibility="Collapsed" />
 
     <tools:ToolsScreenView x:Name="ToolsScreen" Visibility="Collapsed" />
-
-    <braille:BrailleScreenView x:Name="BrailleScreen" Visibility="Collapsed" />
 
     <Border Grid.Row="1"
             x:Name="StatusRegion"

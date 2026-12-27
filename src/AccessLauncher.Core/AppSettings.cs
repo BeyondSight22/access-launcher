@@ -75,8 +75,6 @@ public sealed class AppSettings
     public bool RecorderPlayAfter { get; set; }
     public bool RecorderConfirmDelete { get; set; } = true;
 
-    // Braille Practice Mode: clear the practice area on open.
-    public bool BrailleClearOnOpen { get; set; }
 
     // Browser: page to open on, and whether history is saved.
     public string BrowserStartPage { get; set; } = "Quick sites";
@@ -129,7 +127,6 @@ public sealed class AppSettings
             RecorderQuality = RecorderQuality,
             RecorderPlayAfter = RecorderPlayAfter,
             RecorderConfirmDelete = RecorderConfirmDelete,
-            BrailleClearOnOpen = BrailleClearOnOpen,
             BrowserStartPage = BrowserStartPage,
             BrowserSaveHistory = BrowserSaveHistory,
             CalendarAnnounceToday = CalendarAnnounceToday,
@@ -164,7 +161,6 @@ public sealed class AppSettings
         RecorderQuality = source.RecorderQuality;
         RecorderPlayAfter = source.RecorderPlayAfter;
         RecorderConfirmDelete = source.RecorderConfirmDelete;
-        BrailleClearOnOpen = source.BrailleClearOnOpen;
         BrowserStartPage = source.BrowserStartPage;
         BrowserSaveHistory = source.BrowserSaveHistory;
         CalendarAnnounceToday = source.CalendarAnnounceToday;
@@ -199,7 +195,6 @@ public sealed class AppSettings
             RecorderQuality = "Standard",
             RecorderPlayAfter = false,
             RecorderConfirmDelete = true,
-            BrailleClearOnOpen = false,
             BrowserStartPage = "Quick sites",
             BrowserSaveHistory = true,
             CalendarAnnounceToday = true,

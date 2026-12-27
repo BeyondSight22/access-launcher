@@ -36,7 +36,6 @@ public class CompositionRootTests
                             { AppletId.Settings, new UserControl() },
                             { AppletId.DateTime, new UserControl() },
                             { AppletId.SystemMonitor, new UserControl() },
-                            { AppletId.Calendar, new UserControl() },
                             { AppletId.Contacts, new UserControl() },
                             { AppletId.MediaPlayer, new UserControl() },
                             { AppletId.MidiPlayer, new UserControl() },
@@ -45,7 +44,6 @@ public class CompositionRootTests
                             { AppletId.Browser, new UserControl() },
                             { AppletId.Mail, new UserControl() },
                             { AppletId.Tools, new UserControl() },
-                            { AppletId.BrailleDisplayMode, new UserControl() },
                         },
                         HomeScreenList = new ListBox(),
                         StatusRegion = new Border(),
@@ -99,14 +97,12 @@ public class CompositionRootTests
                     MediaPlayer = new MainWindowMediaPlayerInputs { ScreenView = new MediaPlayerScreenView() },
                     MidiPlayer = new MainWindowMidiPlayerInputs { ScreenView = new MidiPlayerScreenView() },
                     SystemMonitor = new MainWindowSystemMonitorInputs { ScreenView = new SystemMonitorScreenView() },
-                    Calendar = new MainWindowCalendarInputs { ScreenView = new CalendarScreenView() },
                     AppLauncher = new MainWindowAppLauncherInputs { ScreenView = new AppLauncherScreenView() },
                     Contacts = new MainWindowContactsInputs { ScreenView = new ContactsScreenView() },
                     Files = new MainWindowFilesInputs { ScreenView = new FilesScreenView() },
                     Browser = new MainWindowBrowserInputs { ScreenView = new BrowserScreenView() },
                     Mail = new MainWindowMailInputs { ScreenView = new MailScreenView() },
                     Tools = new MainWindowToolsInputs { ScreenView = new ToolsScreenView() },
-                    Braille = new MainWindowBrailleInputs { ScreenView = new BrailleScreenView() },
                 };
 
                 var ex = Record.Exception(() => MainWindowCompositionRoot.Create(inputs));

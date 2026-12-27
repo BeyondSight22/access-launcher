@@ -60,8 +60,7 @@ internal sealed class HomeScreenEntry
         return new HomeScreenEntry(HomeScreenEntryId.Placeholder, label, appletId: null);
     }
 
-    // A menu item Kenneth has asked to keep locked for now, such as
-    // Braille Practice Mode until PC Braille key input is figured out.
+    // A menu item Kenneth has asked to keep locked for now.
     public static HomeScreenEntry Locked(string label)
     {
         return new HomeScreenEntry(
@@ -90,7 +89,7 @@ internal sealed class HomeScreenEntry
             HomeScreenEntryId.DownloadSmallApps, label, appletId: null);
     }
 
-    // A proven small Windows app (Calculator, Voice Recorder):
+    // A proven small Windows app (Calculator, Voice Recorder, Calendar):
     // the applet is gone from the launcher, and this home entry
     // opens the installed small app instead.
     public static HomeScreenEntry ForSmallApp(string name)

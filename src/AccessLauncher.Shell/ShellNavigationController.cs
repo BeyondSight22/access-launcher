@@ -36,9 +36,8 @@ internal sealed class ShellNavigationController
 
     public void ReturnToHomeScreenFromSettings()
     {
-        // Settings is item 12 of 13 in the main menu (index 11),
-        // after Tools was added before Braille Practice Mode.
-        _screenRouter.ShowHomeScreen(11, shouldAnnounce: true);
+        // Settings is item 11 of 12 on the home screen (index 10).
+        _screenRouter.ShowHomeScreen(10, shouldAnnounce: true);
     }
 
     public void ShowHomeScreen(int focusIndex, bool shouldAnnounce)

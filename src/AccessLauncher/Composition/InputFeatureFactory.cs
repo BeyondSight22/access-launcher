@@ -82,7 +82,6 @@ internal static class InputFeatureFactory
         AppletId.VoiceRecorder => "Voice Recorder",
         AppletId.MediaPlayer => "Media Player",
         AppletId.Tools => "Tools",
-            AppletId.BrailleDisplayMode => "Braille Practice Mode",
         AppletId.Settings => "Settings",
         _ => id.ToString()
     };
@@ -124,12 +123,6 @@ internal static class InputFeatureFactory
                 new("Bookmark this page", Key.D, ctrl),
                 new("Bookmarks", Key.B, ctrl),
                 new("History", Key.H, ctrl)
-            ],
-            AppletId.Calendar =>
-            [
-                new("Add event", Key.N, ctrl),
-                new("Go to today", Key.Home, none),
-                new("Announce today", Key.T, none)
             ],
             AppletId.Mail =>
             [

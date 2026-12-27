@@ -28,12 +28,10 @@ public partial class MainWindow
                     { AppletId.MidiPlayer, MidiPlayerScreen },
                     { AppletId.SystemMonitor, SystemMonitorScreen },
                     { AppletId.Contacts, ContactsScreen },
-                    { AppletId.Calendar, CalendarScreen },
                     { AppletId.Files, FilesScreen },
                     { AppletId.Browser, BrowserScreen },
                     { AppletId.Mail, MailScreen },
                     { AppletId.Tools, ToolsScreen },
-                    { AppletId.BrailleDisplayMode, BrailleScreen },
                 },
                 HomeScreenList = HomeScreenList,
                 StatusRegion = StatusRegion,
@@ -100,10 +98,6 @@ public partial class MainWindow
             {
                 ScreenView = SystemMonitorScreen,
             },
-            Calendar = new MainWindowCalendarInputs
-            {
-                ScreenView = CalendarScreen,
-            },
             AppLauncher = new MainWindowAppLauncherInputs
             {
                 ScreenView = AppLauncherScreen,
@@ -127,10 +121,6 @@ public partial class MainWindow
             Tools = new MainWindowToolsInputs
             {
                 ScreenView = ToolsScreen,
-            },
-            Braille = new MainWindowBrailleInputs
-            {
-                ScreenView = BrailleScreen,
             },
         };
     }

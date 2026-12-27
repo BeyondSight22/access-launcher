@@ -80,8 +80,8 @@ internal sealed class HomeScreenModule
         // Classic mode, like the old note takers: a letter opens
         // its item directly. N Notes, F Files, B Browser,
         // L Calendar, K Calculator, M Mail, V Voice
-        // Recorder, P Media Player, T Tools, R Braille Display
-        // Mode, S Settings, E Power and Exit.
+        // Recorder, P Media Player, T Tools, D Download
+        // small apps, S Settings, X Power and Exit.
         if (_menuMode() && MenuLetterIndex(key) is { } letterIndex &&
             letterIndex < _activeEntries.Count)
         {
@@ -138,7 +138,6 @@ internal sealed class HomeScreenModule
             Key.V => "Voice Recorder",
             Key.P => "Media Player",
             Key.T => "Tools",
-            Key.R => "Braille Practice Mode",
             Key.D => "Download small apps",
             Key.S => "Settings",
             Key.X => "Power and Exit",

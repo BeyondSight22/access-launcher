@@ -77,7 +77,6 @@ internal static class SettingsOptionCatalog
                string.Equals(left.RecorderQuality, right.RecorderQuality, StringComparison.Ordinal) &&
                left.RecorderPlayAfter == right.RecorderPlayAfter &&
                left.RecorderConfirmDelete == right.RecorderConfirmDelete &&
-               left.BrailleClearOnOpen == right.BrailleClearOnOpen &&
                string.Equals(left.BrowserStartPage, right.BrowserStartPage, StringComparison.Ordinal) &&
                left.BrowserSaveHistory == right.BrowserSaveHistory &&
                left.CalendarAnnounceToday == right.CalendarAnnounceToday &&
