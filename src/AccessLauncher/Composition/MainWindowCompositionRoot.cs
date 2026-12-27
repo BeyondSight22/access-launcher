@@ -57,20 +57,12 @@ internal static class MainWindowCompositionRoot
                 updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
             new MidiPlayerAppletRegistration(screenView: inputs.MidiPlayer.ScreenView),
             new SystemMonitorAppletRegistration(screenView: inputs.SystemMonitor.ScreenView),
-            new AppLauncherAppletRegistration(
-                screenView: inputs.AppLauncher.ScreenView,
-                storage: new FavoriteAppStorage(core.DatabasePath),
-                owner: core.Owner),
             new FilesAppletRegistration(
                 screenView: inputs.Files.ScreenView,
                 openDocument: path => choiceApps.Open(ChoiceAppCategory.WordProcessor, path),
                 menuMode: () => core.SettingsSession.Current.IsClassicMode,
                 fileListLabels: () => core.SettingsSession.Current.FileListLabels,
                 setFileListLabels: value => core.SettingsSession.UpdateAndSave(s => s.FileListLabels = value)),
-            new ContactsAppletRegistration(
-                screenView: inputs.Contacts.ScreenView,
-                storage: new ContactStorage(core.DatabasePath),
-                showHomeScreen: () => navigation.ShowHomeScreen(0, true)),
         };
         var pluginDirectoryPath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

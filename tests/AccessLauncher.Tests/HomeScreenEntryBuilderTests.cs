@@ -13,11 +13,9 @@ public sealed class HomeScreenEntryBuilderTests
             new TestApplet(new AppletDescriptor(AppletId.MediaPlayer, "Media Player")),
             new TestApplet(new AppletDescriptor(AppletId.Settings, "Settings")),
             new TestApplet(new AppletDescriptor(AppletId.Files, "File Manager")),
-            new TestApplet(new AppletDescriptor(AppletId.Contacts, "Contacts")),
             new TestApplet(new AppletDescriptor(AppletId.MidiPlayer, "MIDI Player")),
             new TestApplet(new AppletDescriptor(AppletId.SystemMonitor, "System Monitor")),
             new TestApplet(new AppletDescriptor(AppletId.DateTime, "Date and Time")),
-            new TestApplet(new AppletDescriptor(AppletId.AppLauncher, "App Launcher"))
         });
 
         var entries = HomeScreenEntryBuilder.Build(registry);
@@ -69,21 +67,23 @@ public sealed class HomeScreenEntryBuilderTests
             {
                 "Contacts",
                 "Date and Time",
-                "App Launcher",
                 "MIDI Player",
                 "System Monitor"
             },
             additional.Children.Select(entry => entry.Label).ToArray());
+        Assert.Equal(HomeScreenEntryId.SmallApp, additional.Children[0].Id);
+        Assert.Equal("Contacts", additional.Children[0].SmallAppName);
+        Assert.Null(additional.Children[0].AppletId);
         Assert.DoesNotContain(
             additional.Children,
-            entry => entry.Label is "Podcasts" or "Internet Radio" or "Braille TV");
+            entry => entry.Label is "App Launcher" or "Podcasts" or "Internet Radio" or "Braille TV");
         Assert.DoesNotContain(
             entries,
             entry => entry.Label is "Editor" or "Files" or "Tools" or "Braille Practice Mode");
     }
 
     [Fact]
-    public void Build_WithoutAdditionalApplets_DoesNotAddFakeSubmenu()
+    public void Build_WithoutAdditionalApplets_AdditionalAppsHasContactsSmallAppOnly()
     {
         var registry = new AppletRegistry(new IApplet[]
         {
@@ -94,8 +94,12 @@ public sealed class HomeScreenEntryBuilderTests
 
         var entries = HomeScreenEntryBuilder.Build(registry);
 
-        Assert.Equal(12, entries.Count);
-        Assert.DoesNotContain(entries, entry => entry.Label == "Additional apps");
+        Assert.Equal(13, entries.Count);
+        var additional = entries.Single(entry => entry.Label == "Additional apps");
+        Assert.Equal(
+            new[] { "Contacts" },
+            additional.Children.Select(entry => entry.Label).ToArray());
+        Assert.Equal(HomeScreenEntryId.SmallApp, additional.Children[0].Id);
     }
 
     private sealed class TestApplet : IApplet

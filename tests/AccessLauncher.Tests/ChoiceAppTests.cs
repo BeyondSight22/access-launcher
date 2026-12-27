@@ -20,7 +20,7 @@ public sealed class ChoiceAppTests
             ChoiceAppCatalog.ForCategory(ChoiceAppCategory.Mail)
                 .Select(app => app.Label).ToArray());
         Assert.Equal(
-            new[] { "Microsoft Word", "LibreOffice Writer", "ONLYOFFICE Documents" },
+            new[] { "Microsoft Word", "LibreOffice Writer", "ONLYOFFICE Documents", "QUILL for All" },
             ChoiceAppCatalog.ForCategory(ChoiceAppCategory.WordProcessor)
                 .Select(app => app.Label).ToArray());
     }
@@ -43,6 +43,17 @@ public sealed class ChoiceAppTests
             "LibreOffice Writer, recommended, free",
             libreOffice.DisplayLabel);
         Assert.Equal("ONLYOFFICE Documents, free", onlyOffice.DisplayLabel);
+        var quill = ChoiceAppCatalog.Find(
+            ChoiceAppCategory.WordProcessor, "quill-for-all");
+        Assert.NotNull(quill);
+        Assert.Equal(
+            "QUILL for All, free, screen-reader-first",
+            quill.DisplayLabel);
+        Assert.Equal(
+            "QUILL for All, free, screen-reader-first, not installed, " +
+            "will be downloaded and installed",
+            ChoiceAppService.ChoicePromptLabel(
+                quill, installed: false, current: false));
         Assert.Equal(
             "LibreOffice Writer, recommended, free, not installed, " +
             "will be downloaded and installed",
@@ -78,8 +89,9 @@ public sealed class ChoiceAppTests
             ["onlyoffice"] = "ONLYOFFICE.DesktopEditors"
         };
 
-        Assert.Equal(expected.Count, ChoiceAppCatalog.All.Count);
-        foreach (var app in ChoiceAppCatalog.All)
+        Assert.Equal(expected.Count + 1, ChoiceAppCatalog.All.Count);
+        foreach (var app in ChoiceAppCatalog.All.Where(
+                     app => app.Id != "quill-for-all"))
         {
             Assert.Equal(expected[app.Id], app.WingetId);
             Assert.Contains("--exact --id " + app.WingetId, app.WingetInstallArguments);
@@ -201,6 +213,72 @@ public sealed class ChoiceAppTests
                 path => path == @"C:\Windows\System32\notepad.exe"));
         Assert.Null(ChoiceAppService.ResolveInstalledNotepadPath(
             candidates, _ => false));
+    }
+
+
+    [Fact]
+    public void QuillForAll_InstallsFromOfficialGitHubRelease()
+    {
+        var quill = ChoiceAppCatalog.Find(
+            ChoiceAppCategory.WordProcessor, "quill-for-all");
+        Assert.NotNull(quill);
+        Assert.Null(quill.WingetId);
+        Assert.Equal("Community-Access/quill", quill.GitHubReleaseRepository);
+        Assert.Equal("quill.exe", quill.ExecutableName);
+        Assert.Equal("-m quill", quill.LaunchArguments);
+        Assert.Equal(
+            "https://github.com/Community-Access/quill/releases",
+            quill.OfficialDownloadUrl);
+
+        var folders = new Dictionary<string, string>
+        {
+            ["ProgramFiles"] = @"C:\Program Files",
+            ["ProgramFilesX86"] = @"C:\Program Files (x86)",
+            ["LocalAppData"] = @"C:\Users\Kenneth\AppData\Local"
+        };
+        var paths = quill.ExpandCandidatePaths(folders).ToArray();
+        Assert.Contains(
+            @"C:\Users\Kenneth\AppData\Local\Programs\QUILL for All\quill.exe",
+            paths);
+        Assert.Contains(
+            @"C:\Program Files\QUILL for All\quill.exe", paths);
+
+        Assert.True(quill.IsGitHubInstallerAsset(
+            "Quill-for-All-Setup-1.0.0.exe"));
+        Assert.True(quill.IsGitHubInstallerAsset("Quill-Setup-0.5.0.exe"));
+        Assert.False(quill.IsGitHubInstallerAsset(
+            "Quill-for-All-Setup-1.0.0-dev.20261227.1.exe"));
+        Assert.False(quill.IsGitHubInstallerAsset(
+            "Quill-Weather-Setup-Shared-3.2.3.exe"));
+        Assert.False(quill.IsGitHubInstallerAsset(
+            "Quill-Portable-1.0.0.zip"));
+
+        // Newest stable editor installer wins; development and
+        // companion-app releases are skipped.
+        var json = """
+            [
+              {"draft": false, "prerelease": true, "assets": [
+                {"name": "Quill-for-All-Setup-1.0.0-dev.20261227.1.exe",
+                 "browser_download_url": "https://example.invalid/dev.exe"}]},
+              {"draft": false, "prerelease": false, "assets": [
+                {"name": "Quill-Weather-Setup-Shared-3.2.3.exe",
+                 "browser_download_url": "https://example.invalid/weather.exe"}]},
+              {"draft": false, "prerelease": false, "assets": [
+                {"name": "Quill-for-All-Setup-1.0.0.exe",
+                 "browser_download_url": "https://example.invalid/quill.exe"}]},
+              {"draft": false, "prerelease": false, "assets": [
+                {"name": "Quill-Setup-0.5.0.exe",
+                 "browser_download_url": "https://example.invalid/old.exe"}]}
+            ]
+            """;
+        var selected = ChoiceAppService.SelectGitHubInstallerAsset(
+            quill, json);
+        Assert.NotNull(selected);
+        Assert.Equal("Quill-for-All-Setup-1.0.0.exe", selected.Value.Name);
+        Assert.Equal(
+            "https://example.invalid/quill.exe", selected.Value.Url);
+        Assert.Null(ChoiceAppService.SelectGitHubInstallerAsset(
+            quill, "[]"));
     }
 
     [Fact]

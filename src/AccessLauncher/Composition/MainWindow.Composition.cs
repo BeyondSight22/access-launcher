@@ -22,11 +22,9 @@ public partial class MainWindow
                 {
                     { AppletId.Settings, SettingsScreen },
                     { AppletId.DateTime, DateTimeScreen },
-                    { AppletId.AppLauncher, AppLauncherScreen },
                     { AppletId.MediaPlayer, MediaPlayerScreen },
                     { AppletId.MidiPlayer, MidiPlayerScreen },
                     { AppletId.SystemMonitor, SystemMonitorScreen },
-                    { AppletId.Contacts, ContactsScreen },
                     { AppletId.Files, FilesScreen },
                 },
                 HomeScreenList = HomeScreenList,
@@ -77,14 +75,6 @@ public partial class MainWindow
             SystemMonitor = new MainWindowSystemMonitorInputs
             {
                 ScreenView = SystemMonitorScreen,
-            },
-            AppLauncher = new MainWindowAppLauncherInputs
-            {
-                ScreenView = AppLauncherScreen,
-            },
-            Contacts = new MainWindowContactsInputs
-            {
-                ScreenView = ContactsScreen,
             },
             Files = new MainWindowFilesInputs
             {

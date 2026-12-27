@@ -7,11 +7,13 @@ namespace AccessLauncher;
 // Kenneth's choice apps: Browser, Mail, and Word Processor are
 // no longer built into Network Launcher. Each home entry asks
 // which real Windows app he wants, remembers it, opens it, and
-// can install it with winget when it is missing. This catalog
-// is the single source of truth for the choices, their
-// executable names, known install locations, winget package
-// ids, and official download pages. No third-party binaries
-// are bundled with Network Launcher.
+// can install it when it is missing: with winget for most
+// choices, or from the official GitHub release for QUILL
+// for All. This catalog is the single source of truth for
+// the choices, their executable names, known install
+// locations, winget package ids, GitHub release installer
+// naming, and official download pages. No third-party
+// binaries are bundled with Network Launcher.
 public enum ChoiceAppCategory
 {
     Browser,
@@ -25,12 +27,14 @@ public sealed record ChoiceAppDefinition(
     string Label,
     string ExecutableName,
     IReadOnlyList<string> CandidatePaths,
-    string WingetId,
+    string? WingetId,
     string? WingetSource,
     string OfficialDownloadUrl,
     string? InstallNote = null,
     string? LaunchArguments = null,
-    string? Recommendation = null)
+    string? Recommendation = null,
+    string? GitHubReleaseRepository = null,
+    IReadOnlyList<string>? GitHubInstallerAssetPrefixes = null)
 {
     // Shown in the choice prompt and Settings, for example
     // "LibreOffice Writer, recommended, free".
@@ -64,6 +68,17 @@ public sealed record ChoiceAppDefinition(
         "install --exact --id " + WingetId +
         (WingetSource is null ? string.Empty : " --source " + WingetSource) +
         " --accept-package-agreements --accept-source-agreements";
+
+    // True for an official installer asset from this app's
+    // GitHub releases, for example Quill-for-All-Setup-1.0.0.exe
+    // (current naming) or Quill-Setup-0.5.0.exe (older naming).
+    // Development builds are never picked.
+    public bool IsGitHubInstallerAsset(string assetName) =>
+        GitHubInstallerAssetPrefixes is not null &&
+        assetName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) &&
+        !assetName.Contains("-dev.", StringComparison.OrdinalIgnoreCase) &&
+        GitHubInstallerAssetPrefixes.Any(prefix =>
+            assetName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
 }
 
 public static class ChoiceAppCatalog
@@ -188,6 +203,26 @@ public static class ChoiceAppCatalog
             ],
             "ONLYOFFICE.DesktopEditors", null,
             "https://www.onlyoffice.com/download-desktop.aspx",
-            Recommendation: "free")
+            Recommendation: "free"),
+        new(
+            ChoiceAppCategory.WordProcessor, "quill-for-all",
+            "QUILL for All", "quill.exe",
+            [
+                @"{LocalAppData}\Programs\QUILL for All\quill.exe",
+                @"{ProgramFiles}\QUILL for All\quill.exe",
+                @"{ProgramFilesX86}\QUILL for All\quill.exe"
+            ],
+            null, null,
+            "https://github.com/Community-Access/quill/releases",
+            InstallNote:
+                "QUILL for All is free and screen-reader-first, " +
+                "from Community Access. Its official installer " +
+                "downloads from GitHub; follow its prompts with " +
+                "your screen reader.",
+            LaunchArguments: "-m quill",
+            Recommendation: "free, screen-reader-first",
+            GitHubReleaseRepository: "Community-Access/quill",
+            GitHubInstallerAssetPrefixes:
+                ["Quill-for-All-Setup-", "Quill-Setup-"])
     ];
 }

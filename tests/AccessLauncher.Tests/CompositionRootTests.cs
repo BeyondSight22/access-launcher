@@ -35,10 +35,8 @@ public class CompositionRootTests
                             { AppletId.Settings, new UserControl() },
                             { AppletId.DateTime, new UserControl() },
                             { AppletId.SystemMonitor, new UserControl() },
-                            { AppletId.Contacts, new UserControl() },
                             { AppletId.MediaPlayer, new UserControl() },
                             { AppletId.MidiPlayer, new UserControl() },
-                            { AppletId.AppLauncher, new UserControl() },
                             { AppletId.Files, new UserControl() },
                         },
                         HomeScreenList = new ListBox(),
@@ -77,8 +75,6 @@ public class CompositionRootTests
                     MediaPlayer = new MainWindowMediaPlayerInputs { ScreenView = new MediaPlayerScreenView() },
                     MidiPlayer = new MainWindowMidiPlayerInputs { ScreenView = new MidiPlayerScreenView() },
                     SystemMonitor = new MainWindowSystemMonitorInputs { ScreenView = new SystemMonitorScreenView() },
-                    AppLauncher = new MainWindowAppLauncherInputs { ScreenView = new AppLauncherScreenView() },
-                    Contacts = new MainWindowContactsInputs { ScreenView = new ContactsScreenView() },
                     Files = new MainWindowFilesInputs { ScreenView = new FilesScreenView() },
                 };
 

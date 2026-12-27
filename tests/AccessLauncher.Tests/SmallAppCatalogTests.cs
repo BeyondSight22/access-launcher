@@ -18,18 +18,18 @@ public sealed class SmallAppCatalogTests
     [Fact]
     public void Catalog_SecondIsVoiceRecorder()
     {
-        Assert.Equal(3, SmallAppCatalog.All.Count);
+        Assert.Equal(4, SmallAppCatalog.All.Count);
         var recorder = SmallAppCatalog.All[1];
         Assert.Equal("Voice Recorder", recorder.Name);
         Assert.Equal("VoiceRecorder.exe", recorder.ExeName);
         Assert.Equal("Voice Recorder", recorder.ShortcutName);
 
-        var version = new Version(0, 20, 15);
-        Assert.Equal("Voice-Recorder-v0.20.15-win-x64.zip",
+        var version = new Version(0, 20, 16);
+        Assert.Equal("Voice-Recorder-v0.20.16-win-x64.zip",
             recorder.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.15/Voice-Recorder-v0.20.15-win-x64.zip",
+            "releases/download/v0.20.16/Voice-Recorder-v0.20.16-win-x64.zip",
             recorder.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -124,6 +124,7 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Voice Recorder",
             SmallAppCatalog.Find("Voice Recorder")?.Name);
         Assert.Equal("Calendar", SmallAppCatalog.Find("Calendar")?.Name);
+        Assert.Equal("Contacts", SmallAppCatalog.Find("Contacts")?.Name);
         Assert.Equal(
             "Calculator is not set up yet. " +
             "Press Enter on Download small apps first, then try again.",
@@ -197,12 +198,12 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Calendar.exe", calendar.ExeName);
         Assert.Equal("Calendar", calendar.ShortcutName);
 
-        var version = new Version(0, 20, 15);
-        Assert.Equal("Calendar-v0.20.15-win-x64.zip",
+        var version = new Version(0, 20, 16);
+        Assert.Equal("Calendar-v0.20.16-win-x64.zip",
             calendar.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.15/Calendar-v0.20.15-win-x64.zip",
+            "releases/download/v0.20.16/Calendar-v0.20.16-win-x64.zip",
             calendar.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -275,5 +276,99 @@ public sealed class SmallAppCatalogTests
 
         throw new DirectoryNotFoundException(
             "Repository root not found from test base directory.");
+    }
+
+    [Fact]
+    public void Catalog_FourthIsContacts()
+    {
+        var contacts = SmallAppCatalog.All[3];
+        Assert.Equal("Contacts", contacts.Name);
+        Assert.Equal("Contacts.exe", contacts.ExeName);
+        Assert.Equal("Contacts", contacts.ShortcutName);
+
+        var version = new Version(0, 20, 16);
+        Assert.Equal("Contacts-v0.20.16-win-x64.zip",
+            contacts.AssetName(version));
+        Assert.Equal(
+            "https://github.com/BeyondSight22/access-launcher/" +
+            "releases/download/v0.20.16/Contacts-v0.20.16-win-x64.zip",
+            contacts.DownloadUrl(version));
+
+        var localAppData = Path.Combine("C:", "Users", "Kenneth",
+            "AppData", "Local");
+        Assert.Equal(
+            Path.Combine(localAppData, "Programs",
+                "Network Launcher Small Apps", "Contacts"),
+            contacts.InstallDirectory(localAppData));
+        Assert.EndsWith("Contacts.exe",
+            contacts.ExePath(localAppData));
+        Assert.EndsWith("Contacts.lnk",
+            contacts.DesktopShortcutPath(
+                Path.Combine("C:", "Users", "Kenneth", "Desktop")));
+        Assert.EndsWith("Contacts.lnk",
+            contacts.StartMenuShortcutPath(
+                Path.Combine(localAppData, "Microsoft", "Windows",
+                    "Start Menu", "Programs")));
+        Assert.Equal(
+            "Contacts is not set up yet. " +
+            "Press Enter on Download small apps first, then try again.",
+            SmallAppCatalog.NotSetUpAnnouncement("Contacts"));
+        Assert.Equal("Opening Contacts.",
+            SmallAppCatalog.OpeningAnnouncement("Contacts"));
+    }
+
+    [Fact]
+    public void StandaloneContactsProject_ExistsAndReusesModule()
+    {
+        var repoRoot = FindRepositoryRoot();
+        var project = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.Contacts",
+            "NetworkLauncher.Contacts.csproj"));
+        var window = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.Contacts",
+            "MainWindow.xaml"));
+        var code = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.Contacts",
+            "MainWindow.xaml.cs"));
+        var app = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.Contacts",
+            "App.xaml.cs"));
+
+        Assert.Contains("<AssemblyName>Contacts</AssemblyName>", project);
+        Assert.Contains("<PublishSingleFile>false</PublishSingleFile>", project);
+        Assert.Contains("AccessLauncher.Applets.Contacts", project);
+        Assert.Contains("Title=\"Contacts\"", window);
+        Assert.Contains("ContactsModule", code);
+        Assert.Contains("ContactStorage", code);
+        Assert.Contains("NoteStorage.GetDefaultDatabasePath()", code);
+        Assert.Contains("contacts-crash.log", app);
+    }
+
+    [Fact]
+    public void Launcher_NoLongerRegistersContactsOrAppLauncherApplets()
+    {
+        var repoRoot = FindRepositoryRoot();
+        var root = File.ReadAllText(Path.Combine(repoRoot, "src",
+            "AccessLauncher", "Composition",
+            "MainWindowCompositionRoot.cs"));
+        var project = File.ReadAllText(Path.Combine(repoRoot, "src",
+            "AccessLauncher", "AccessLauncher.csproj"));
+        var window = File.ReadAllText(Path.Combine(repoRoot, "src",
+            "AccessLauncher", "MainWindow.xaml"));
+
+        Assert.DoesNotContain("ContactsAppletRegistration", root);
+        Assert.DoesNotContain("AppLauncherAppletRegistration", root);
+        Assert.DoesNotContain("Applets.Contacts", project);
+        Assert.DoesNotContain("Applets.AppLauncher", project);
+        Assert.DoesNotContain("ContactsScreenView", window);
+        Assert.DoesNotContain("AppLauncherScreenView", window);
+        Assert.False(Directory.Exists(Path.Combine(repoRoot, "src",
+            "AccessLauncher.Applets.AppLauncher")));
+        Assert.False(File.Exists(Path.Combine(repoRoot, "src",
+            "AccessLauncher.Applets.Contacts",
+            "ContactsApplet.cs")));
+        Assert.False(File.Exists(Path.Combine(repoRoot, "src",
+            "AccessLauncher.Applets.Contacts",
+            "ContactsAppletRegistration.cs")));
     }
 }

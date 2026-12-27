@@ -11,8 +11,6 @@ public enum AppletId
     SystemMonitor,
     MediaPlayer,
     MidiPlayer,
-    AppLauncher,
-    Contacts,
     Calendar,
     Files,
     VoiceRecorder

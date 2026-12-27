@@ -1,0 +1,24 @@
+<Window x:Class="AccessLauncher.ContactsMainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Contacts"
+        Title="Contacts"
+        Width="1000" Height="700"
+        AutomationProperties.Name="Contacts">
+  <Grid Margin="12">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <local:ContactsScreenView x:Name="ContactsScreen" />
+
+    <TextBlock x:Name="AnnouncementText"
+               Grid.Row="1"
+               FontSize="20"
+               Margin="0,10,0,0"
+               TextWrapping="Wrap"
+               AutomationProperties.Name="Announcement"
+               AutomationProperties.LiveSetting="Assertive" />
+  </Grid>
+</Window>

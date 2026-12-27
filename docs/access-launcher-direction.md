@@ -31,8 +31,9 @@ This is not related to HumanWare's BrailleNote Evolve menu structure.
 8. Media Player — its own small app in a later slice
 9. Word Processor — Kenneth's chosen word processor, asked
    on first use: Microsoft Word, LibreOffice Writer
-   (recommended, free), or ONLYOFFICE Documents (free)
-10. Additional apps — Contacts, Date and Time, App Launcher,
+   (recommended, free), or ONLYOFFICE Documents (free), or QUILL for All
+   (free, screen-reader-first, from Community Access)
+10. Additional apps — Contacts (own small app), Date and Time,
     MIDI Player, and System Monitor now. Podcasts, Internet
     Radio, and Braille TV belong here only once beta comes
     out; they are not built or listed yet
@@ -298,3 +299,33 @@ binaries are bundled.
   (Notes) applets and projects are removed. Home screen is
   13 items. Network Launcher is the launcher for the
   BrailleMER note taker once a prototype exists.
+
+- Contacts own app; App Launcher removed (2026-12-27,
+  v0.20.16): Kenneth directed "Make Contacts it's own app
+  under additional apps. Those apps shall not be an applet.
+  Remove app launcher." Contacts is the fourth small app:
+  standalone Contacts.exe reusing the Contacts module and
+  screen, shared database so existing contacts carry over,
+  keyboard-first, no program sounds, spoken crash
+  reporting. Additional apps Contacts opens the installed
+  standalone or announces to use Download small apps first;
+  Download small apps sets up Calculator, Voice Recorder,
+  Calendar, and Contacts with Desktop and Start shortcuts.
+  The in-launcher Contacts applet registration, screen, and
+  applet classes are removed. App Launcher is removed
+  completely: Additional apps entry, Classic A letter,
+  applet project, favorite-app storage, and its tests.
+  Date and Time, MIDI Player, and System Monitor remain
+  under Additional apps only until their own-app slices;
+  long-term those apps shall not be applets either.
+  QUILL for All joins the Word Processor choices in this
+  slice at Kenneth's confirmation: free, screen-reader-
+  first, from Community Access. Detection looks for
+  quill.exe under Programs\QUILL for All (per-user and
+  Program Files) and App Paths; a missing QUILL downloads
+  the newest official non-development editor installer
+  from github.com/Community-Access/quill releases
+  (Quill-for-All-Setup-<version>.exe, older
+  Quill-Setup-<version>.exe naming) and runs it with
+  announcements at every stage, opening the official
+  releases page on any failure. Nothing is bundled.

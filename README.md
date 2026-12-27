@@ -64,19 +64,24 @@ its launcher.
    become its own small app in a later slice
 9. Word Processor — first use asks which word processor fits
    your needs: Microsoft Word, LibreOffice Writer
-   (recommended, free), or ONLYOFFICE Documents (free).
+   (recommended, free), or ONLYOFFICE Documents (free), or QUILL for All
+   (free, screen-reader-first, from Community Access).
    The choice is saved, and later Enter opens that word
    processor. Control comma on Word
    Processor in Modern mode, or O in Classic mode, changes
    the choice; it can also be changed in Settings, General.
    In Classic mode, W opens Word Processor
 10. Additional apps — apps that are not part of the main
-    launcher: Contacts, Date and Time, App Launcher, MIDI
-    Player, and System Monitor. Podcasts, Internet Radio,
-    and Braille TV belong here only once beta comes out, so
+    launcher, and shall not be applets: Contacts (its own
+    small Windows app), Date and Time, MIDI Player, and
+    System Monitor. Date and Time, MIDI Player, and System
+    Monitor remain only until their own-app slices. App
+    Launcher is removed. Podcasts, Internet Radio, and
+    Braille TV belong here only once beta comes out, so
     they are not listed yet
 11. Download small apps — downloads and sets up all the small
-    Windows apps (Calculator, Voice Recorder, and Calendar),
+    Windows apps (Calculator, Voice Recorder, Calendar, and
+    Contacts),
     with Desktop and Start menu shortcuts. In Classic mode,
     D opens it from the home screen
 12. Settings — launcher-specific General settings (including
@@ -90,7 +95,12 @@ its launcher.
 
 If a chosen Browser, Mail app, or Word Processor is not
 installed, Network Launcher downloads and installs the
-official package with winget. The installer or Windows may
+official package with winget. QUILL for All is the
+exception: its official installer (Quill-for-All-Setup,
+older Quill-Setup naming) downloads from the Community
+Access GitHub releases at
+github.com/Community-Access/quill and runs with its own
+prompts; nothing is bundled. The installer or Windows may
 show a prompt, including a permission prompt, and Outlook
 or Microsoft Word may ask for Microsoft sign-in or
 activation. Microsoft Word is part of Microsoft 365 or
@@ -104,7 +114,10 @@ small Windows apps: Download small apps on the home screen.
 Calculator was the first small app (v0.20.9, proven by
 Kenneth), Voice Recorder the second (v0.20.10, proven by
 Kenneth), Calendar the third (v0.20.13, proven by
-Kenneth). Calendar events live in
+Kenneth), Contacts the fourth (v0.20.16, under Additional
+apps). Contacts live in the same shared database the
+launcher used, so existing contacts carry over; there is
+no in-launcher Contacts applet. Calendar events live in
 Documents\BrailleMER files\Calendar data, in the standalone app. Applets are replaced by small apps as each one is
 proven: since v0.20.12 the Calculator and Voice Recorder
 applets are gone from the launcher, since v0.20.14 the
@@ -113,9 +126,10 @@ entries open the installed small apps, or say plainly to use
 Download small apps first. Voice Recorder recordings live in
 Documents\BrailleMER files\Recordings. Each release carries
 the small-app zips the button fetches, named like
-Calculator-v0.20.15-win-x64.zip,
-Voice-Recorder-v0.20.15-win-x64.zip, and
-Calendar-v0.20.15-win-x64.zip. Since v0.20.11 every
+Calculator-v0.20.16-win-x64.zip,
+Voice-Recorder-v0.20.16-win-x64.zip,
+Calendar-v0.20.16-win-x64.zip, and
+Contacts-v0.20.16-win-x64.zip. Since v0.20.11 every
 zip is many small files, never one huge single-file exe:
 the single-file shape could fail to open in silence.
 

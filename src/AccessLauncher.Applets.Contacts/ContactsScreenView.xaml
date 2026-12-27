@@ -173,9 +173,9 @@
       <Button x:Name="DeleteButton" Content="Delete" FontSize="20" MinWidth="100" Padding="12,6"
               Margin="0,0,8,0" Click="OnDeleteClicked"
               AutomationProperties.Name="Delete contact" />
-      <Button x:Name="BackButton" Content="Back" FontSize="20" MinWidth="100" Padding="12,6"
+      <Button x:Name="BackButton" Content="Close" FontSize="20" MinWidth="100" Padding="12,6"
               Click="OnBackClicked"
-              AutomationProperties.Name="Back to menu" />
+              AutomationProperties.Name="Close Contacts" />
     </StackPanel>
   </Grid>
 </UserControl>

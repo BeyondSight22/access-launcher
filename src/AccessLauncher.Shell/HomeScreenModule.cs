@@ -108,7 +108,7 @@ internal sealed class HomeScreenModule
         // Processor, A Additional apps, D Download small
         // apps, S Settings, X Power and Exit. Inside
         // Additional apps: C Contacts, T Date and Time,
-        // A App Launcher, M MIDI Player, S System Monitor.
+        // M MIDI Player, S System Monitor.
         if (_menuMode() && MenuLetterIndex(key) is { } letterIndex &&
             letterIndex < _activeEntries.Count)
         {
@@ -159,7 +159,6 @@ internal sealed class HomeScreenModule
             {
                 Key.C => "Contacts",
                 Key.T => "Date and Time",
-                Key.A => "App Launcher",
                 Key.M => "MIDI Player",
                 Key.S => "System Monitor",
                 _ => null

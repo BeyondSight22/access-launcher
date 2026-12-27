@@ -5,7 +5,7 @@ namespace AccessLauncher.Tests;
 public class ContactsArchitectureTests
 {
     [Fact]
-    public void ContactsAppletAssembly_DoesNotDependOnHost()
+    public void ContactsSmallAppCode_DoesNotDependOnHost()
     {
         var references = typeof(ContactsModule)
             .Assembly

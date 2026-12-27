@@ -7,6 +7,5 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\\AccessLauncher.Core\\AccessLauncher.Core.csproj" />
-    <ProjectReference Include="..\\AccessLauncher.Shell\\AccessLauncher.Shell.csproj" />
   </ItemGroup>
 </Project>

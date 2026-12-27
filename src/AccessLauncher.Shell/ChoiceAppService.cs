@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using Microsoft.Win32;
@@ -12,7 +14,9 @@ namespace AccessLauncher;
 // Opens Kenneth's chosen Browser, Mail app, and Word
 // Processor. First use asks with an accessible list and saves
 // the choice. Later use opens it. A missing choice is
-// installed with winget (official packages only); if winget
+// installed with winget (official packages only), except
+// QUILL for All, whose official installer downloads from
+// the Community Access GitHub releases. If an install road
 // is unavailable or fails, the official download page opens
 // and the failure is announced. Nothing fails silently, and
 // no third-party binaries are bundled.
@@ -272,6 +276,13 @@ internal sealed class ChoiceAppService
 
         try
         {
+            if (app.GitHubReleaseRepository is not null)
+            {
+                await InstallFromGitHubReleaseAsync(app, filePath)
+                    .ConfigureAwait(true);
+                return;
+            }
+
             var note = app.InstallNote is null
                 ? string.Empty
                 : " " + app.InstallNote;
@@ -336,6 +347,161 @@ internal sealed class ChoiceAppService
         }
     }
 
+
+    // QUILL for All: download the official installer from the
+    // Community Access GitHub releases and run it. The newest
+    // non-development editor installer asset wins, current
+    // naming Quill-for-All-Setup-<version>.exe first in the
+    // release list, older Quill-Setup-<version>.exe naming
+    // after it. Every stage is announced; any failure opens
+    // the official releases page instead of failing silently.
+    private async Task InstallFromGitHubReleaseAsync(
+        ChoiceAppDefinition app, string? filePath)
+    {
+        var note = app.InstallNote is null
+            ? string.Empty
+            : " " + app.InstallNote;
+        _announce(
+            $"{app.Label} is not installed. Looking for its " +
+            $"official installer on GitHub.{note}");
+
+        (string Name, string Url)? asset;
+        try
+        {
+            asset = await FindGitHubInstallerAssetAsync(app)
+                .ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            OpenOfficialDownload(app,
+                $"GitHub could not be reached. {ex.Message}");
+            return;
+        }
+
+        if (asset is null)
+        {
+            OpenOfficialDownload(app,
+                "No official installer was found in its GitHub " +
+                "releases yet.");
+            return;
+        }
+
+        var installerPath = Path.Combine(
+            Path.GetTempPath(), "NetworkLauncherChoiceApps",
+            asset.Value.Name);
+        try
+        {
+            Directory.CreateDirectory(
+                Path.GetDirectoryName(installerPath)!);
+            _announce(
+                $"Downloading {asset.Value.Name}, the official " +
+                $"{app.Label} installer. Please wait.");
+            using (var http = CreateGitHubHttpClient())
+            await using (var download = await http.GetStreamAsync(
+                             asset.Value.Url).ConfigureAwait(true))
+            await using (var file = File.Create(installerPath))
+            {
+                await download.CopyToAsync(file).ConfigureAwait(true);
+            }
+
+            _announce(
+                $"{app.Label} installer downloaded. Opening it " +
+                "now; follow its prompts with your screen reader.");
+            using var process = Process.Start(new ProcessStartInfo
+            {
+                FileName = installerPath,
+                UseShellExecute = true
+            });
+            if (process is null)
+            {
+                OpenOfficialDownload(app,
+                    "The downloaded installer could not be started.");
+                return;
+            }
+
+            await process.WaitForExitAsync().ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            OpenOfficialDownload(app, ex.Message);
+            return;
+        }
+
+        var path = FindInstalledPath(app);
+        if (path is not null)
+        {
+            _announce($"{app.Label} installed.");
+            Launch(app, path, filePath);
+            return;
+        }
+
+        OpenOfficialDownload(app,
+            $"{app.Label} was not found after its installer finished. " +
+            "It may have been canceled.");
+    }
+
+    private static HttpClient CreateGitHubHttpClient()
+    {
+        var http = new HttpClient();
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("NetworkLauncher");
+        http.DefaultRequestHeaders.Accept.ParseAdd(
+            "application/vnd.github+json");
+        return http;
+    }
+
+    private static async Task<(string Name, string Url)?>
+        FindGitHubInstallerAssetAsync(ChoiceAppDefinition app)
+    {
+        var url =
+            $"https://api.github.com/repos/{app.GitHubReleaseRepository}" +
+            "/releases?per_page=100";
+        using var http = CreateGitHubHttpClient();
+        var json = await http.GetStringAsync(url).ConfigureAwait(true);
+        return SelectGitHubInstallerAsset(app, json);
+    }
+
+    // Pure selection over the GitHub releases JSON, newest
+    // release first as the API returns them. Drafts,
+    // prereleases, and development builds are skipped.
+    internal static (string Name, string Url)? SelectGitHubInstallerAsset(
+        ChoiceAppDefinition app, string releasesJson)
+    {
+        using var document = JsonDocument.Parse(releasesJson);
+        foreach (var release in document.RootElement.EnumerateArray())
+        {
+            if (release.TryGetProperty("draft", out var draft) &&
+                draft.GetBoolean())
+            {
+                continue;
+            }
+
+            if (release.TryGetProperty("prerelease", out var prerelease) &&
+                prerelease.GetBoolean())
+            {
+                continue;
+            }
+
+            if (!release.TryGetProperty("assets", out var assets))
+            {
+                continue;
+            }
+
+            foreach (var asset in assets.EnumerateArray())
+            {
+                var name = asset.GetProperty("name").GetString();
+                var downloadUrl = asset
+                    .GetProperty("browser_download_url").GetString();
+                if (name is not null && downloadUrl is not null &&
+                    app.IsGitHubInstallerAsset(name))
+                {
+                    return (name, downloadUrl);
+                }
+            }
+        }
+
+        return null;
+    }
+
     private void Launch(
         ChoiceAppDefinition app, string path, string? filePath)
     {
@@ -343,7 +509,7 @@ internal sealed class ChoiceAppService
         {
             var arguments = string.Join(" ", new[]
             {
-                filePath is null ? app.LaunchArguments : null,
+                app.LaunchArguments,
                 filePath is null ? null : Quote(filePath)
             }.Where(part => !string.IsNullOrWhiteSpace(part)));
             Process.Start(new ProcessStartInfo
@@ -371,7 +537,11 @@ internal sealed class ChoiceAppService
             Process.Start(new ProcessStartInfo
             {
                 FileName = app.ExecutableName,
-                Arguments = filePath is null ? string.Empty : Quote(filePath),
+                Arguments = string.Join(" ", new[]
+                {
+                    app.LaunchArguments,
+                    filePath is null ? null : Quote(filePath)
+                }.Where(part => !string.IsNullOrWhiteSpace(part))),
                 UseShellExecute = true
             });
             _announce($"Opening {app.Label}.");

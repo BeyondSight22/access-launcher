@@ -17,11 +17,10 @@ internal sealed class ContactsModule
     private readonly ContactsScreenView _screenView;
     private readonly Action<string> _announce;
     private readonly Dispatcher _dispatcher;
-    private readonly Action _showHomeScreen;
+    private readonly Action _closeContacts;
 
     private Contact? _selectedContact;
     private bool _suppressSelectionChanged;
-    private bool _suppressSearchChanged;
     private bool _suppressGroupFilterChanged;
 
     public ContactsModule(
@@ -29,20 +28,20 @@ internal sealed class ContactsModule
         ContactsScreenView screenView,
         Action<string> announce,
         Dispatcher dispatcher,
-        Action showHomeScreen)
+        Action closeContacts)
     {
         _storage = storage ?? throw new ArgumentNullException(nameof(storage));
         _screenView = screenView ?? throw new ArgumentNullException(nameof(screenView));
         _announce = announce ?? throw new ArgumentNullException(nameof(announce));
         _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
-        _showHomeScreen = showHomeScreen ?? throw new ArgumentNullException(nameof(showHomeScreen));
+        _closeContacts = closeContacts ?? throw new ArgumentNullException(nameof(closeContacts));
 
         _screenView.SearchTextChanged = OnSearchTextChanged;
         _screenView.ContactsSelectionChanged = OnContactsSelectionChanged;
         _screenView.GroupFilterChanged = OnGroupFilterChanged;
         _screenView.SaveClicked = SaveContact;
         _screenView.DeleteClicked = DeleteContact;
-        _screenView.BackClicked = () => _showHomeScreen();
+        _screenView.BackClicked = () => _closeContacts();
     }
 
     public void Enter()
@@ -120,7 +119,7 @@ internal sealed class ContactsModule
 
         if (key == Key.Escape)
         {
-            _showHomeScreen();
+            _closeContacts();
             return true;
         }
 
@@ -276,7 +275,6 @@ internal sealed class ContactsModule
 
     private void OnSearchTextChanged()
     {
-        if (_suppressSearchChanged) return;
         RefreshContacts();
         var searchText = _screenView.ContactSearchBoxControl.Text;
         var count = _screenView.VisibleContacts.Count;

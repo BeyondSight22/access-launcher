@@ -19,8 +19,6 @@ internal sealed class MainWindowCompositionInputs
     public required MainWindowMediaPlayerInputs MediaPlayer { get; init; }
     public required MainWindowMidiPlayerInputs MidiPlayer { get; init; }
     public required MainWindowSystemMonitorInputs SystemMonitor { get; init; }
-    public required MainWindowAppLauncherInputs AppLauncher { get; init; }
-    public required MainWindowContactsInputs Contacts { get; init; }
     public required MainWindowFilesInputs Files { get; init; }
 }
 
@@ -94,15 +92,7 @@ internal sealed class MainWindowSystemMonitorInputs
     public required SystemMonitorScreenView ScreenView { get; init; }
 }
 
-internal sealed class MainWindowAppLauncherInputs
-{
-    public required AppLauncherScreenView ScreenView { get; init; }
-}
 
-internal sealed class MainWindowContactsInputs
-{
-    public required ContactsScreenView ScreenView { get; init; }
-}
 
 internal sealed class MainWindowFilesInputs
 {
