@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PublishSingleFile>false</PublishSingleFile>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>MyMailbox</AssemblyName>
+    <RootNamespace>AccessLauncher</RootNamespace>
+    <Version>0.20.31</Version>
+    <AssemblyVersion>0.20.31.0</AssemblyVersion>
+    <FileVersion>0.20.31.0</FileVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="4.8.0" />
+    <!-- My Mailbox (Kenneth, 2026-12-28): mail brought back
+         as standalone small app, same IMAP/SMTP functionality.
+         Plain limit: app-password sign-in only; OAuth/Gmail
+         browser sign-in is not supported. -->
+    <ProjectReference Include="..\AccessLauncher.Core\AccessLauncher.Core.csproj" />
+  </ItemGroup>
+</Project>

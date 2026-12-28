@@ -16,7 +16,7 @@ public sealed class ChoiceAppTests
             ChoiceAppCatalog.ForCategory(ChoiceAppCategory.Browser)
                 .Select(app => app.Label).ToArray());
         Assert.Equal(
-            new[] { "Outlook", "Mozilla Thunderbird", "QuickMail" },
+            new[] { "My Mailbox", "Outlook", "Mozilla Thunderbird", "QuickMail" },
             ChoiceAppCatalog.ForCategory(ChoiceAppCategory.Mail)
                 .Select(app => app.Label).ToArray());
         Assert.Equal(

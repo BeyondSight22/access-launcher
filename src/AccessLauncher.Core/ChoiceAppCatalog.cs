@@ -103,7 +103,7 @@ public static class ChoiceAppCatalog
         ChoiceAppCategory.Browser =>
             "Choose your browser. Up and Down to move, Enter to choose, Escape to cancel.",
         ChoiceAppCategory.Mail =>
-            "Choose your mail app. Up and Down to move, Enter to choose, Escape to cancel.",
+            "Choose your mail app. My Mailbox is recommended, free, and built in. Up and Down to move, Enter to choose, Escape to cancel.",
         ChoiceAppCategory.WordProcessor =>
             "Choose your word processor. The Writing Desk is recommended, free, and built in. Up and Down to move, Enter to choose, Escape to cancel.",
         ChoiceAppCategory.Recorder =>
@@ -193,6 +193,21 @@ public static class ChoiceAppCatalog
             "Brave.Brave", null,
             "https://brave.com/download/"),
 
+        new(
+            ChoiceAppCategory.Mail, "my-mailbox",
+            "My Mailbox", "MyMailbox.exe",
+            [
+                @"{LocalAppData}\Programs\Network Launcher Small Apps\My Mailbox\MyMailbox.exe"
+            ],
+            null, null,
+            "https://github.com/BeyondSight22/network-launcher/releases",
+            InstallNote:
+                "My Mailbox is Kenneth's own mail small app. " +
+                "Press Enter on App installer to set it up. " +
+                "It uses an app password; Gmail browser " +
+                "OAuth sign-in is not supported.",
+            Recommendation: "recommended, free, built in",
+            SmallAppName: "My Mailbox"),
         new(
             ChoiceAppCategory.Mail, "outlook", "Outlook", "olk.exe",
             [

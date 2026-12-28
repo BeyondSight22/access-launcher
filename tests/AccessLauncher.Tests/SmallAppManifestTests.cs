@@ -17,7 +17,7 @@ public sealed class SmallAppManifestTests
         Assert.Equal("0.20.28",
             SmallAppCatalog.Find("The Writing Desk")!.AppVersion);
         foreach (var app in SmallAppCatalog.All.Where(
-                     a => a.Name != "The Writing Desk" && a.Name != "How's My Computer" && a.Name != "My Memos" && a.Name != "My Player" && a.Name != "My Filing Cabinet" && a.Name != "My People" && a.Name != "When Is It" && a.Name != "Notetastic" && a.Name != "The Calculation Machine"))
+                     a => a.Name != "The Writing Desk" && a.Name != "How's My Computer" && a.Name != "My Memos" && a.Name != "My Player" && a.Name != "My Filing Cabinet" && a.Name != "My People" && a.Name != "When Is It" && a.Name != "Notetastic" && a.Name != "The Calculation Machine" && a.Name != "My Mailbox"))
         {
             Assert.Equal("0.20.23", app.AppVersion);
         }

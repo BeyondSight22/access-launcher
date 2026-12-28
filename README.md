@@ -85,6 +85,11 @@ for in the way a person would actually say it:
 - **Notetastic** — write and keep plain text files, quick and
   simple; Kenneth's own name for the editor brought back as a
   small app
+- **My Mailbox** — mail brought back as its own small app,
+  everything the same: folders, messages, reading line by line,
+  compose, reply, search, delete, attachments. App-password
+  sign-in only; Gmail browser OAuth sign-in is not supported.
+  Password stored encrypted by Windows for your user only.
 - **The Calculation Machine** — work out numbers, money, and
   everyday math; Kenneth's own name (was Calculator)
 - **The Control Room** — settings rewritten completely as plain
@@ -110,8 +115,9 @@ Escape returns to the Home screen from a submenu.
    says plainly to use the App installer first. Classic F.
 2. **Browser** — your choice, asked on first use: Microsoft Edge,
    Google Chrome, Mozilla Firefox, or Brave. Classic B.
-3. **Mail** — your choice: Outlook, Mozilla Thunderbird, or
-   QuickMail (free, screen-reader-first). Classic M.
+3. **Mail** — your choice: My Mailbox (recommended, free,
+   built in), Outlook, Mozilla Thunderbird, or QuickMail
+   (free, screen-reader-first). Classic M.
 4. **Word Processor** — your choice: The Writing Desk
    (recommended, free, built in), Microsoft Word, LibreOffice
    Writer (free), ONLYOFFICE Documents (free), or QUILL for All
@@ -147,7 +153,7 @@ under **Default apps** in The Control Room, Which apps should
 open?, so there is one place to choose.
 
 The built-in choices are recommended first and free: The Writing
-Desk, My Memos, My Player, and Notetastic. Alternatives include
+Desk, My Memos, My Player, Notetastic, and My Mailbox. Alternatives include
 Windows Sound Recorder, VLC, Windows Media Player, and the
 Windows Notepad already installed on the computer — Notepad is
 only ever that installed one, never bundled, downloaded, or

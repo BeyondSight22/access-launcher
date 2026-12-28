@@ -564,3 +564,5 @@ value, and what it is for.
 - Description update (2026-12-28): README and this write-up
   rewritten to reflect all changes and why they were made, at
   Kenneth's direction. No code change.
+
+- My Mailbox (2026-12-28, v0.20.31): Kenneth directed mail brought back as small app, everything same, name My Mailbox. Recovered old Mail applet IMAP/SMTP functionality standalone; choice app recommended first alongside Outlook/Thunderbird/QuickMail; App installer catalog/manifest tenth app. Plain limit app-password only, OAuth Gmail unsupported; password DPAPI local only.

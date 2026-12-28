@@ -167,6 +167,11 @@ public static class SmallAppCatalog
             Name: "Notetastic",
             ExeName: "Notetastic.exe",
             ShortcutName: "Notetastic",
-            AppVersion: "0.20.28")
+            AppVersion: "0.20.28"),
+        new SmallAppDefinition(
+            Name: "My Mailbox",
+            ExeName: "MyMailbox.exe",
+            ShortcutName: "My Mailbox",
+            AppVersion: "0.20.31")
     };
 }
