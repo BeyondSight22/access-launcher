@@ -14,10 +14,10 @@ public sealed class SmallAppManifestTests
     {
         // Word Processor moved for the menu fix; the other six
         // stayed where they were.
-        Assert.Equal("0.20.24",
-            SmallAppCatalog.Find("Word Processor")!.AppVersion);
+        Assert.Equal("0.20.28",
+            SmallAppCatalog.Find("The Writing Desk")!.AppVersion);
         foreach (var app in SmallAppCatalog.All.Where(
-                     a => a.Name != "Word Processor" && a.Name != "How's My Computer" && a.Name != "My Memos" && a.Name != "My Player"))
+                     a => a.Name != "The Writing Desk" && a.Name != "How's My Computer" && a.Name != "My Memos" && a.Name != "My Player"))
         {
             Assert.Equal("0.20.23", app.AppVersion);
         }
@@ -26,12 +26,12 @@ public sealed class SmallAppManifestTests
     [Fact]
     public void AssetAndUrl_UseAppVersionNotLauncherVersion()
     {
-        var wordProcessor = SmallAppCatalog.Find("Word Processor")!;
-        Assert.Equal("Word-Processor-v0.20.24-win-x64.zip",
+        var wordProcessor = SmallAppCatalog.Find("The Writing Desk")!;
+        Assert.Equal("The-Writing-Desk-v0.20.28-win-x64.zip",
             wordProcessor.AssetName());
         Assert.Equal(
             "https://github.com/BeyondSight22/network-launcher/" +
-            "releases/download/v0.20.24/Word-Processor-v0.20.24-win-x64.zip",
+            "releases/download/v0.20.28/The-Writing-Desk-v0.20.28-win-x64.zip",
             wordProcessor.DownloadUrl());
         var calculator = SmallAppCatalog.Find("Calculator")!;
         Assert.Contains("releases/download/v0.20.23/",
@@ -50,8 +50,8 @@ public sealed class SmallAppManifestTests
         Assert.Equal("0.20.25", entry.Version);
         Assert.Contains("releases/download/v0.20.25/", entry.DownloadUrl);
         // Apps the manifest does not name fall back to built-in.
-        Assert.Equal("0.20.24",
-            manifest.For(SmallAppCatalog.Find("Word Processor")!).Version);
+        Assert.Equal("0.20.28",
+            manifest.For(SmallAppCatalog.Find("The Writing Desk")!).Version);
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class SmallAppManifestTests
             var changed = SmallAppManifest.BuiltIn()
                 .ChangedApps(localAppData);
             Assert.Equal(4, changed.Count);
-            Assert.Contains(changed, a => a.Name == "Word Processor");
+            Assert.Contains(changed, a => a.Name == "The Writing Desk");
             Assert.Contains(changed, a => a.Name == "How's My Computer");
             Assert.Contains(changed, a => a.Name == "My Memos");
             Assert.Contains(changed, a => a.Name == "My Player");

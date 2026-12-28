@@ -2,9 +2,9 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:AccessLauncher"
-        Title="Word Processor"
+        Title="The Writing Desk"
         Width="1000" Height="700"
-        AutomationProperties.Name="Word Processor">
+        AutomationProperties.Name="The Writing Desk">
   <Grid Margin="12">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
@@ -113,8 +113,8 @@
                              InputGestureText="F1"
                              AutomationProperties.Name="Keyboard Help"
                              Click="OnMenuKeyboardHelp" />
-        <local:QuietMenuItem Header="_About Word Processor"
-                             AutomationProperties.Name="About Word Processor"
+        <local:QuietMenuItem Header="_About The Writing Desk"
+                             AutomationProperties.Name="About The Writing Desk"
                              Click="OnMenuAbout" />
       </MenuItem>
     </Menu>

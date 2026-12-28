@@ -22,7 +22,8 @@ public static class ShortcutRepairPlan
         "Access Launcher Network",
         // Renamed small apps (Kenneth, 2026-12-28).
         "Voice Recorder",
-        "Media Player"
+        "Media Player",
+        "Word Processor"
     };
 
     public static IReadOnlyList<string> ShortcutsToCreate(

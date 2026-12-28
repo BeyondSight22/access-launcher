@@ -103,7 +103,7 @@ public static class ChoiceAppCatalog
         ChoiceAppCategory.Mail =>
             "Choose your mail app. Up and Down to move, Enter to choose, Escape to cancel.",
         ChoiceAppCategory.WordProcessor =>
-            "Choose your word processor. Network Word Processor is recommended, free, and built in. Up and Down to move, Enter to choose, Escape to cancel.",
+            "Choose your word processor. The Writing Desk is recommended, free, and built in. Up and Down to move, Enter to choose, Escape to cancel.",
         ChoiceAppCategory.Recorder =>
             "Choose your recorder. My Memos is recommended, free, and built in. Up and Down to move, Enter to choose, Escape to cancel.",
         ChoiceAppCategory.Player =>
@@ -124,7 +124,7 @@ public static class ChoiceAppCatalog
 
     // Kenneth, 2026-12-28: whatever app people choose is
     // what the home list calls it (Google Chrome, QuickMail,
-    // Network Word Processor). Before a choice, the generic
+    // The Writing Desk). Before a choice, the generic
     // category name stands.
     public static string HomeLabel(
         ChoiceAppCategory category, AppSettings settings) =>
@@ -223,18 +223,18 @@ public static class ChoiceAppCatalog
 
         new(
             ChoiceAppCategory.WordProcessor, "network-word-processor",
-            "Network Word Processor", "WordProcessor.exe",
+            "The Writing Desk", "TheWritingDesk.exe",
             [
-                @"{LocalAppData}\Programs\Network Launcher Small Apps\Word Processor\WordProcessor.exe"
+                @"{LocalAppData}\Programs\Network Launcher Small Apps\The Writing Desk\TheWritingDesk.exe"
             ],
             null, null,
             "https://github.com/BeyondSight22/network-launcher/releases",
             InstallNote:
-                "Network Word Processor is Kenneth's own small " +
+                "The Writing Desk is Kenneth's own small " +
                 "app. Press Enter on Download small apps to " +
                 "set it up.",
             Recommendation: "recommended, free, built in",
-            SmallAppName: "Word Processor"),
+            SmallAppName: "The Writing Desk"),
         new(
             ChoiceAppCategory.WordProcessor, "word", "Microsoft Word", "WINWORD.EXE",
             [

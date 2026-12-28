@@ -149,10 +149,10 @@ public static class SmallAppCatalog
             ShortcutName: "File Manager",
             AppVersion: "0.20.23"),
         new SmallAppDefinition(
-            Name: "Word Processor",
-            ExeName: "WordProcessor.exe",
-            ShortcutName: "Word Processor",
-            AppVersion: "0.20.24"),
+            Name: "The Writing Desk",
+            ExeName: "TheWritingDesk.exe",
+            ShortcutName: "The Writing Desk",
+            AppVersion: "0.20.28"),
         new SmallAppDefinition(
             Name: "My Player",
             ExeName: "MyPlayer.exe",

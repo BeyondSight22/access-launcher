@@ -120,7 +120,7 @@ public sealed class HomeScreenEntryBuilderTests
             {
                 ChoiceAppCategory.Browser => browser,
                 ChoiceAppCategory.Mail => "QuickMail",
-                ChoiceAppCategory.WordProcessor => "Network Word Processor",
+                ChoiceAppCategory.WordProcessor => "The Writing Desk",
                 _ => null
             });
 
@@ -128,7 +128,7 @@ public sealed class HomeScreenEntryBuilderTests
         // entries carry the chosen app's name.
         Assert.Equal("Browser", entries[2].Label);
         Assert.Equal("QuickMail", entries[3].Label);
-        Assert.Equal("Network Word Processor", entries[4].Label);
+        Assert.Equal("The Writing Desk", entries[4].Label);
         Assert.Equal(ChoiceAppCategory.Mail, entries[3].ChoiceCategory);
 
         // Choosing later renames the same entry live.

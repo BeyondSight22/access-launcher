@@ -453,23 +453,23 @@ public sealed class SmallAppCatalogTests
     public void Catalog_SixthIsWordProcessor()
     {
         var wordProcessor = SmallAppCatalog.All[5];
-        Assert.Equal("Word Processor", wordProcessor.Name);
-        Assert.Equal("WordProcessor.exe", wordProcessor.ExeName);
-        Assert.Equal("Word Processor", wordProcessor.ShortcutName);
+        Assert.Equal("The Writing Desk", wordProcessor.Name);
+        Assert.Equal("TheWritingDesk.exe", wordProcessor.ExeName);
+        Assert.Equal("The Writing Desk", wordProcessor.ShortcutName);
 
         var version = new Version(0, 20, 23);
-        Assert.Equal("Word-Processor-v0.20.23-win-x64.zip",
+        Assert.Equal("The-Writing-Desk-v0.20.23-win-x64.zip",
             wordProcessor.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/network-launcher/" +
-            "releases/download/v0.20.23/Word-Processor-v0.20.23-win-x64.zip",
+            "releases/download/v0.20.23/The-Writing-Desk-v0.20.23-win-x64.zip",
             wordProcessor.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
             "AppData", "Local");
         Assert.Equal(
             Path.Combine(localAppData, "Programs",
-                "Network Launcher Small Apps", "Word Processor"),
+                "Network Launcher Small Apps", "The Writing Desk"),
             wordProcessor.InstallDirectory(localAppData));
         Assert.EndsWith("WordProcessor.exe",
             wordProcessor.ExePath(localAppData));

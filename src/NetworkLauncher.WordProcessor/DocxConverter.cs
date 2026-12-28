@@ -15,7 +15,7 @@ namespace AccessLauncher;
 // Reads and writes .docx files for the Network Word
 // Processor, keeping paragraphs, headings, bold, italic,
 // underline, font size, and alignment. From the old
-// in-launcher Word Processor in git history.
+// in-launcher The Writing Desk in git history.
 internal static class DocxConverter
 {
     public static void Save(FlowDocument document, string path)

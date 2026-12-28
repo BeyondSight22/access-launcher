@@ -11,11 +11,11 @@ using System.Windows.Input;
 
 namespace AccessLauncher;
 
-// Network Word Processor: Kenneth's own word processor small
+// The Writing Desk: Kenneth's own word processor small
 // app, sixth of the small apps Network Launcher downloads and
 // sets up. Built 2026-12-27 after QUILL for All installed but
 // did not work for him: "make that wordprocessor small app."
-// Reuses the old in-launcher Word Processor's docx converter
+// Reuses the old in-launcher The Writing Desk's docx converter
 // and spell/find logic from git history. Keyboard-first, no
 // program sounds. Documents live in Documents\BrailleMER
 // files; the last document reopens on start (continue
@@ -70,7 +70,7 @@ public partial class WordProcessorMainWindow : Window
         else
         {
             Announce(
-                "Word Processor. New document. Type to write. " +
+                "The Writing Desk. New document. Type to write. " +
                 "Control S saves, F1 hears the keys.");
         }
 
@@ -114,7 +114,7 @@ public partial class WordProcessorMainWindow : Window
         {
             case Key.F1 when !control:
                 Announce(
-                    "Word Processor. Control N new document, " +
+                    "The Writing Desk. Control N new document, " +
                     "Control O open, Control S save, Control " +
                     "Shift S save as, Control F find, F7 spell " +
                     "check, Control W word count, Control B " +
@@ -205,8 +205,8 @@ public partial class WordProcessorMainWindow : Window
         var result = MessageBox.Show(
             $"{_currentName} has unsaved changes. " +
             "Yes saves and closes. No closes without saving. " +
-            "Cancel stays in Word Processor.",
-            "Word Processor",
+            "Cancel stays in The Writing Desk.",
+            "The Writing Desk",
             MessageBoxButton.YesNoCancel,
             MessageBoxImage.Question);
         if (result == MessageBoxResult.Cancel)
@@ -244,7 +244,7 @@ public partial class WordProcessorMainWindow : Window
         _currentPath = null;
         _currentName = "Untitled document";
         _dirty = false;
-        Title = "Word Processor";
+        Title = "The Writing Desk";
         Announce("New document. Type to write.");
         Editor.Focus();
     }
@@ -254,7 +254,7 @@ public partial class WordProcessorMainWindow : Window
         var result = MessageBox.Show(
             $"{_currentName} has unsaved changes. " +
             "Yes throws them away. No keeps writing.",
-            "Word Processor",
+            "The Writing Desk",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
         if (result != MessageBoxResult.Yes)
@@ -320,7 +320,7 @@ public partial class WordProcessorMainWindow : Window
             _currentPath = path;
             _currentName = Path.GetFileName(path);
             _dirty = false;
-            Title = $"Word Processor - {_currentName}";
+            Title = $"The Writing Desk - {_currentName}";
             RememberLastDocument();
             Announce(
                 $"Opened {_currentName}. " +
@@ -395,7 +395,7 @@ public partial class WordProcessorMainWindow : Window
             }
 
             _dirty = false;
-            Title = $"Word Processor - {_currentName}";
+            Title = $"The Writing Desk - {_currentName}";
             RememberLastDocument();
             Announce(
                 $"Saved {_currentName}. " +
@@ -480,7 +480,7 @@ public partial class WordProcessorMainWindow : Window
         Announce($"Found {query}.");
     }
 
-    // F7 spell checker from the old Word Processor: finds the
+    // F7 spell checker from the old The Writing Desk: finds the
     // next misspelled word from the caret and offers
     // suggestions. WPF's built-in spell check does the work.
     private void CheckSpelling()
@@ -753,7 +753,7 @@ public partial class WordProcessorMainWindow : Window
     private void OnMenuKeyboardHelp(object sender, RoutedEventArgs e)
     {
         Announce(
-            "Word Processor. Alt F File menu, Alt E Edit menu, " +
+            "The Writing Desk. Alt F File menu, Alt E Edit menu, " +
             "Alt O Format menu, Alt T Tools menu, Alt H Help " +
             "menu. Control N new, Control O open, Control S " +
             "save, Control Shift S save as, Control F find, F7 " +
@@ -769,7 +769,7 @@ public partial class WordProcessorMainWindow : Window
         var version = System.Reflection.Assembly
             .GetExecutingAssembly().GetName().Version;
         Announce(
-            $"Network Word Processor version {version?.ToString(3)}. " +
+            $"The Writing Desk version {version?.ToString(3)}. " +
             "A small, useful app in Network Launcher.");
         Editor.Focus();
     }

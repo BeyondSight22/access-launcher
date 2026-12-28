@@ -497,3 +497,9 @@ binaries are bundled.
   status, so the summary now announces once after focus
   with a short delay, R repeats the status, and the
   refresh timer slowed to 30 seconds. App version 0.20.28.
+  Kenneth chose the word processor name "The Writing
+  Desk" (2026-12-28): Network Word Processor renamed
+  everywhere heard/seen, choice label "The Writing Desk,
+  recommended, free, built in", exe TheWritingDesk.exe,
+  app version 0.20.28, old Word Processor shortcut
+  removed on startup.

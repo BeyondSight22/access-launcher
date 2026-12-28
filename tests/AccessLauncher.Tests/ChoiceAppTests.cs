@@ -20,7 +20,7 @@ public sealed class ChoiceAppTests
             ChoiceAppCatalog.ForCategory(ChoiceAppCategory.Mail)
                 .Select(app => app.Label).ToArray());
         Assert.Equal(
-            new[] { "Network Word Processor", "Microsoft Word", "LibreOffice Writer", "ONLYOFFICE Documents", "QUILL for All" },
+            new[] { "The Writing Desk", "Microsoft Word", "LibreOffice Writer", "ONLYOFFICE Documents", "QUILL for All" },
             ChoiceAppCatalog.ForCategory(ChoiceAppCategory.WordProcessor)
                 .Select(app => app.Label).ToArray());
         Assert.Equal(
@@ -60,11 +60,11 @@ public sealed class ChoiceAppTests
             ChoiceAppCategory.WordProcessor, "network-word-processor");
         Assert.NotNull(network);
         Assert.Equal(
-            "Network Word Processor, recommended, free, built in",
+            "The Writing Desk, recommended, free, built in",
             network.DisplayLabel);
-        Assert.Equal("Word Processor", network.SmallAppName);
+        Assert.Equal("The Writing Desk", network.SmallAppName);
         Assert.Equal(
-            "Network Word Processor, recommended, free, built in, " +
+            "The Writing Desk, recommended, free, built in, " +
             "not set up yet, use Download small apps first",
             ChoiceAppService.ChoicePromptLabel(
                 network, installed: false, current: false));
@@ -86,7 +86,7 @@ public sealed class ChoiceAppTests
             ChoiceAppService.ChoicePromptLabel(
                 libreOffice, installed: false, current: false));
         Assert.Contains(
-            "Network Word Processor is recommended, free, and built in",
+            "The Writing Desk is recommended, free, and built in",
             ChoiceAppCatalog.CategoryPrompt(
                 ChoiceAppCategory.WordProcessor));
         var choices = ChoiceAppCatalog.ForCategory(
@@ -218,7 +218,7 @@ public sealed class ChoiceAppTests
         Assert.Equal("outlook", draft.MailChoice);
         Assert.Equal("Outlook", mail.GetValue());
         Assert.Equal("network-word-processor", draft.WordProcessorChoice);
-        Assert.Equal("Network Word Processor, recommended, free, built in", word.GetValue());
+        Assert.Equal("The Writing Desk, recommended, free, built in", word.GetValue());
 
         browser.ChangeBy!(-1);
         Assert.Equal(string.Empty, draft.BrowserChoice);

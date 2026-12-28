@@ -16,7 +16,7 @@ public partial class WordProcessorApp : Application
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             ReportCrash(args.ExceptionObject as Exception,
-                "Word Processor hit a serious problem and may close.");
+                "The Writing Desk hit a serious problem and may close.");
         TaskScheduler.UnobservedTaskException += (_, args) =>
         {
             LogCrash(args.Exception);
@@ -29,7 +29,7 @@ public partial class WordProcessorApp : Application
         }
         catch (Exception ex)
         {
-            ReportCrash(ex, "Word Processor could not start.");
+            ReportCrash(ex, "The Writing Desk could not start.");
             Shutdown(1);
         }
     }
@@ -40,8 +40,8 @@ public partial class WordProcessorApp : Application
         LogCrash(e.Exception);
         e.Handled = true;
         MessageBox.Show(
-            $"Something went wrong, but Word Processor is still running. {e.Exception.Message}",
-            "Word Processor",
+            $"Something went wrong, but The Writing Desk is still running. {e.Exception.Message}",
+            "The Writing Desk",
             MessageBoxButton.OK,
             MessageBoxImage.Warning);
     }
@@ -55,7 +55,7 @@ public partial class WordProcessorApp : Application
                 $"{headline} {exception?.Message} " +
                 $"Details were saved to {logPath}. " +
                 "Please tell Leonardo what this message says.",
-                "Word Processor",
+                "The Writing Desk",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }
