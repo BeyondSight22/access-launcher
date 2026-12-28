@@ -11,7 +11,7 @@ public sealed class HomeScreenEntryBuilderTests
         var registry = new AppletRegistry(new IApplet[]
         {
             new TestApplet(new AppletDescriptor(AppletId.MediaPlayer, "My Player")),
-            new TestApplet(new AppletDescriptor(AppletId.Settings, "Settings")),
+            new TestApplet(new AppletDescriptor(AppletId.Settings, "The Control Room")),
             new TestApplet(new AppletDescriptor(AppletId.Files, "My Filing Cabinet")),
         });
 
@@ -28,7 +28,7 @@ public sealed class HomeScreenEntryBuilderTests
                 "Useful apps",
                 "Additional apps",
                 "App installer",
-                "Settings",
+                "The Control Room",
                 "Power and Exit"
             },
             entries.Select(entry => entry.Label).ToArray());
@@ -95,7 +95,7 @@ public sealed class HomeScreenEntryBuilderTests
         {
             new TestApplet(new AppletDescriptor(AppletId.Files, "My Filing Cabinet")),
             new TestApplet(new AppletDescriptor(AppletId.MediaPlayer, "My Player")),
-            new TestApplet(new AppletDescriptor(AppletId.Settings, "Settings"))
+            new TestApplet(new AppletDescriptor(AppletId.Settings, "The Control Room"))
         });
 
         var entries = HomeScreenEntryBuilder.Build(registry);
@@ -115,7 +115,7 @@ public sealed class HomeScreenEntryBuilderTests
     {
         var registry = new AppletRegistry(new IApplet[]
         {
-            new TestApplet(new AppletDescriptor(AppletId.Settings, "Settings")),
+            new TestApplet(new AppletDescriptor(AppletId.Settings, "The Control Room")),
         });
         string? browser = null;
         var entries = HomeScreenEntryBuilder.Build(

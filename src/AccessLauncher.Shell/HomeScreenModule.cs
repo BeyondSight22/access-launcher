@@ -190,7 +190,8 @@ internal sealed class HomeScreenModule
                 Key.U => "Useful apps",
                 Key.A => "Additional apps",
                 Key.I => "App installer",
-                Key.S => "Settings",
+                Key.C => "The Control Room",
+                Key.S => "The Control Room",
                 Key.X => "Power and Exit",
                 _ => null
             }

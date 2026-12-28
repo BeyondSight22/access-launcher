@@ -35,7 +35,7 @@ internal static class InputFeatureFactory
                 menuItems.Add("Help");
                 if (appletId != AppletId.Settings)
                 {
-                    menuItems.Add("Settings");
+                    menuItems.Add("The Control Room");
                 }
 
                 menuItems.Add("Back to Home Screen");
@@ -54,7 +54,7 @@ internal static class InputFeatureFactory
 
                 switch (selected)
                 {
-                    case "Settings":
+                    case "The Control Room":
                         screenRouter.OpenApplet(AppletId.Settings);
                         break;
                     case "Help":
@@ -77,7 +77,7 @@ internal static class InputFeatureFactory
         AppletId.Calendar => "When Is It",
         AppletId.Calculator => "Calculator",
         AppletId.VoiceRecorder => "My Memos",
-        AppletId.Settings => "Settings",
+        AppletId.Settings => "The Control Room",
         _ => id.ToString()
     };
 

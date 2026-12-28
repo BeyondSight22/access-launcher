@@ -48,14 +48,14 @@ to the Home screen from a submenu.
    Firefox, or Brave. The choice is saved, and later Enter
    opens that browser. Control comma on Browser in Modern
    mode, or O in Classic mode, changes the choice; it can
-   also be changed in Settings, Which apps should open. In Classic mode, B
+   also be changed in The Control Room, Which apps should open. In Classic mode, B
    opens Browser
 4. Mail — first use asks which mail app you want in the
    launch list: Outlook, Mozilla Thunderbird, or QuickMail
    (free, screen-reader-first). The choice is saved, and
    later Enter opens that mail app. Control comma on Mail in
    Modern mode, or O in Classic mode, changes the choice; it
-   can also be changed in Settings, Which apps should open. In Classic
+   can also be changed in The Control Room, Which apps should open. In Classic
    mode, M opens Mail
 5. Word Processor — first use asks which word processor fits
    your needs: Network Word Processor (recommended, free,
@@ -69,7 +69,7 @@ to the Home screen from a submenu.
    sets it up. The choice is saved, and later Enter opens
    that word processor. Control comma on Word Processor in
    Modern mode, or O in Classic mode, changes the choice; it
-   can also be changed in Settings, Which apps should open. In Classic
+   can also be changed in The Control Room, Which apps should open. In Classic
    mode, W opens Word Processor
 6. Useful apps — apps that are useful and let people do
    things like taking important notes, each with a spoken
@@ -105,7 +105,7 @@ to the Home screen from a submenu.
    Contacts, File Manager, Word Processor, Media
    Player, and How's My Computer), with Desktop and Start menu shortcuts. In
    Classic mode, D opens it from the home screen
-9. Settings — rewritten as plain questions (v0.20.29):
+9. The Control Room — rewritten as plain questions (v0.20.29):
     How should it talk? How should it look and feel?
     Which apps should open? (Default apps: Browser, Mail,
     Word Processor, My Memos, My Player, and Editor
@@ -116,7 +116,7 @@ to the Home screen from a submenu.
     for; Left and Right or Enter or Space changes it,
     Escape goes back. Braille and other screen settings
     open in the chosen screen reader's settings. In
-    Classic mode, S opens Settings. The editor entry on
+    Classic mode, C opens The Control Room. The editor entry on
     the home screen is a choice too: Control comma on it
     (O in Classic) switches between Notetastic and the
     installed Notepad, and the entry reads as the chosen
@@ -182,7 +182,7 @@ Control comma in Modern mode, O for options in Classic mode
 letter). Left and Right change an option, Control S saves,
 Escape cancels. On Editor, Browser, Mail, Word Processor, My Memos, or
 My Player, Control comma in Modern mode or O in Classic
-mode changes which app opens. Settings on the home screen
+mode changes which app opens. The Control Room on the home screen
 stays launcher-specific, as plain questions: how it
 talks, how it looks and feels, which apps open, Braille,
 getting online, updates, Windows itself, and about this
@@ -191,7 +191,7 @@ computer.
 ## Voice guidance
 
 People without NVDA, or who prefer not to use a screen reader, can
-turn on voice guidance in Settings, How should it talk? It uses the
+turn on voice guidance in The Control Room, How should it talk? It uses the
 built-in Windows speech to speak menus, lists with their position,
 announcements, and dialogs. Voice guidance is off by default so
 it does not talk over a screen reader.
@@ -199,7 +199,7 @@ it does not talk over a screen reader.
 ## Updates
 
 Network Launcher checks this repository's releases at startup and
-from Settings, Are there updates? An Automatic update check setting
+from The Control Room, Are there updates? An Automatic update check setting
 there (Hourly, Daily, or Weekly; Daily by default) also checks
 while the app runs, so the prompt can come up without a restart.
 It prompts before installing, then downloads, installs, and

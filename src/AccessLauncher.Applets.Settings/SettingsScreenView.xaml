@@ -10,7 +10,7 @@
     </Grid.RowDefinitions>
 
     <TextBlock Grid.Row="0"
-               Text="Settings"
+               Text="The Control Room"
                FontSize="36"
                FontWeight="Bold"
                Foreground="{DynamicResource ThemeHeaderForeground}"

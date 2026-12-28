@@ -18,7 +18,7 @@ public sealed class HomeScreenModuleTests
                 var entries = new List<HomeScreenEntry>
                 {
                     HomeScreenEntry.ForApplet(new AppletDescriptor(AppletId.Files, "My Filing Cabinet")),
-                    HomeScreenEntry.ForApplet(new AppletDescriptor(AppletId.Settings, "Settings")),
+                    HomeScreenEntry.ForApplet(new AppletDescriptor(AppletId.Settings, "The Control Room")),
                     HomeScreenEntry.Submenu("Utilities", new[] { utilityChild }),
                     HomeScreenEntry.Exit(),
                 };
