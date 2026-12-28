@@ -15,75 +15,77 @@ in 2028. (Kenneth, 2026-12-17.)
 
 This is not related to HumanWare's BrailleNote Evolve menu structure.
 
-## Home screen (13 items, in order)
+## Why the changes were made (Kenneth's direction, 2026-12-27/28)
 
-1. Notepad — only the Windows Notepad already installed on
-   the computer; no bundled, downloaded, or substitute editor
-2. File Manager — renamed from Files; its own small app in a
-   later slice
-3. Browser — Kenneth's chosen browser, asked on first use:
-   Microsoft Edge, Google Chrome, Mozilla Firefox, or Brave
-4. Calendar — Calendar small Windows app
-5. Calculator — Calculator small Windows app
-6. Mail — Kenneth's chosen mail app, asked on first use:
-   Outlook or Mozilla Thunderbird
-7. Voice Recorder — Voice Recorder small Windows app
-8. Media Player — its own small app in a later slice
-9. Word Processor — Kenneth's chosen word processor, asked
-   on first use: Microsoft Word, LibreOffice Writer
-   (recommended, free), or ONLYOFFICE Documents (free), or QUILL for All
-   (free, screen-reader-first, from Community Access)
-10. Additional apps — Contacts (own small app), Date and Time,
-    MIDI Player, and System Monitor now. Podcasts, Internet
-    Radio, and Braille TV belong here only once beta comes
-    out; they are not built or listed yet
-11. Download small apps
-12. Settings — stays launcher-specific, including Browser,
-    Mail, and Word Processor choices under General
-13. Power and Exit
+Mission, in Kenneth's words: "Help people. Don't hurt people."
 
-Browser, Mail, and Word Processor choices are saved. Later
-Enter opens the saved choice. Control comma on the home
-entry in Modern mode, or O in Classic mode, changes it, and
-Settings, General can change it too. If the chosen app is
-not installed, Network Launcher installs the official
-package with winget and announces progress or failure.
-Windows or the installer may show a prompt, including a
-permission prompt; Outlook or Microsoft Word may ask for
-Microsoft sign-in or activation. If winget is unavailable
-or fails, the official download page opens. No third-party
-binaries are bundled.
+The all-in-one approach wasn't the right call (Kenneth). One huge
+app means one huge download and one failure taking everything.
+Network Launcher is a network of small, useful, accessible Windows
+apps connected by one launcher. Applets became standalone small
+apps one at a time; each in-launcher applet was removed only
+after Kenneth proved the standalone on his laptop with NVDA
+(replace as proven). Braille Practice Mode, App Launcher, and
+MIDI Player were removed outright. Ability Corner stays separate.
 
-## Settings
+Useful test: after using an app, has the person accomplished,
+created, organized, or communicated something? Yes is Useful
+apps, with a spoken description of what it is really for. Mainly
+enjoyed something (played, listened) is Additional apps. Normal
+note taker apps sit on main Home.
 
-- Speech Settings (built-in Windows speech only)
-- Braille (braille input/output: typing, dot firmness, keyboard echo)
-- Wi-Fi
-- Bluetooth (connect / re-pair devices)
-- Airplane Mode
-- Software Update (updates the device software, not Windows itself;
-  Windows updates stay in Windows Settings)
-- Control Panel (opens other settings, including Windows Settings)
-- About Device (dialog with the device software version)
+Kenneth's own names, same functionality, unique identity, not the
+normal blueprint: My Memos (Voice Recorder), My Player (Media
+Player), The Writing Desk (Network Word Processor, built after
+QUILL installed but did not work for Kenneth), My Filing Cabinet
+(File Manager), My People (Contacts), When Is It (Calendar),
+How's My Computer (System Monitor, plain-language health summary
+first, R repeats status because NVDA needs time to read it),
+Notetastic (editor brought back, Kenneth's name), The Calculation
+Machine (Calculator, Kenneth's name), The Control Room (Settings
+rewritten as plain questions), App installer (Download small
+apps, now a choose/install/remove checklist, data kept).
+
+Choice apps: Browser, Mail, Word Processor, My Memos, My Player,
+and editor ask on first use, save the choice, list entry reads as
+the chosen app, missing choices install official packages,
+grouped under Default apps in The Control Room, Which apps
+should open? Notepad is only the installed Windows Notepad.
+
+Small apps update independently (own versions, manifest, only
+changed apps download) so one fix does not re-download all.
+Many-small-files packaging only; failures speak, never silence.
+No program sounds.
+
+## Home screen (9 items, v0.20.30)
+
+1. My Filing Cabinet (Classic F)
+2. Browser — choice app (Classic B)
+3. Mail — choice app (Classic M)
+4. Word Processor — choice app, The Writing Desk recommended
+   (Classic W)
+5. Useful apps — When Is It, The Calculation Machine, My People,
+   My Memos, editor Notetastic/Notepad (Classic U)
+6. Additional apps — My Player, Date and Time announce shortcut,
+   How's My Computer (Classic A). Podcasts, Internet Radio,
+   Braille TV only once 1.0 beta comes out, not listed yet
+7. App installer — choose/install/remove small apps (Classic I)
+8. The Control Room — plain-question settings (Classic C)
+9. Power and Exit (Classic X)
+
+## The Control Room
+
+How should it talk? How should it look and feel? Which apps
+should open? (Default apps, all six choices) What about Braille?
+How do I get online? Are there updates? What about Windows
+itself? About this computer. Each setting speaks name, current
+value, and what it is for.
 
 ## Power and Exit
 
 - Shut Down (dot 8)
 - Lock (dot 8)
 - Exit to Windows (dot 8)
-
-## Notepad
-
-- Notepad has to be the one currently installed on the
-  computer. Network Launcher only launches that installed
-  Windows Notepad.
-
-## File Manager
-
-- File Manager: an easy-to-understand file manager for
-  navigating the device file system. Battery status is
-  checkable with Control B. It becomes its own small app in
-  a later slice.
 
 ## Other notes from Kenneth
 
@@ -550,3 +552,15 @@ binaries are bundled.
   between Notetastic and the installed Notepad there and
   in Useful apps, and Default apps cycles it too; the
   entry reads as the chosen editor.
+
+- The Control Room + The Calculation Machine (2026-12-28,
+  v0.20.29): Kenneth renamed Settings to "The Control Room" and
+  Calculator to "The Calculation Machine" (his name), everywhere
+  heard/seen. Editor switching fixed.
+- Notetastic one place (2026-12-28, v0.20.30): Kenneth noticed
+  Notetastic in two places and directed Useful apps stays; Home
+  duplicate removed, Home 9 items, greeting My Filing Cabinet
+  selected.
+- Description update (2026-12-28): README and this write-up
+  rewritten to reflect all changes and why they were made, at
+  Kenneth's direction. No code change.
