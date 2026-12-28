@@ -35,24 +35,24 @@ public sealed class UpdateCheckerTests
     [Fact]
     public void IsNewer_EqualDespiteAssemblyFourthPart()
     {
-        // Assembly version 0.20.19.0 versus release tag v0.20.19
+        // Assembly version 1.2.3.0 versus release tag v1.2.3
         // is the same version and must not prompt.
         Assert.False(UpdateChecker.IsNewer(
-            new Version(0, 20, 19), new Version(0, 20, 18, 0)));
+            new Version(1, 2, 3), new Version(1, 2, 3, 0)));
         Assert.False(UpdateChecker.IsNewer(
-            new Version(0, 20, 18, 0), new Version(0, 20, 19)));
+            new Version(1, 2, 3, 0), new Version(1, 2, 3)));
         Assert.True(UpdateChecker.IsNewer(
-            new Version(0, 20, 19), new Version(0, 20, 18, 0)));
+            new Version(1, 2, 4), new Version(1, 2, 3, 0)));
     }
 
     [Fact]
     public void ShouldPrompt_NeverWhenCurrentEqualsLatest()
     {
         Assert.False(UpdateChecker.ShouldPrompt(
-            new Version(0, 20, 19), new Version(0, 20, 18, 0),
+            new Version(1, 2, 3), new Version(1, 2, 3, 0),
             declinedVersion: null, attemptedVersion: null, manual: false));
         Assert.False(UpdateChecker.ShouldPrompt(
-            new Version(0, 20, 19), new Version(0, 20, 18, 0),
+            new Version(1, 2, 3), new Version(1, 2, 3, 0),
             declinedVersion: null, attemptedVersion: null, manual: true));
     }
 
@@ -60,18 +60,18 @@ public sealed class UpdateCheckerTests
     public void ShouldPrompt_DeclineRememberedForAutomaticChecks()
     {
         Assert.False(UpdateChecker.ShouldPrompt(
-            new Version(0, 20, 19), new Version(0, 20, 17),
-            declinedVersion: new Version(0, 20, 19),
+            new Version(1, 2, 3), new Version(1, 2, 2),
+            declinedVersion: new Version(1, 2, 3),
             attemptedVersion: null, manual: false));
         // A newer release after the declined one prompts again.
         Assert.True(UpdateChecker.ShouldPrompt(
-            new Version(0, 20, 19), new Version(0, 20, 17),
-            declinedVersion: new Version(0, 20, 19),
+            new Version(1, 2, 4), new Version(1, 2, 2),
+            declinedVersion: new Version(1, 2, 3),
             attemptedVersion: null, manual: false));
         // Manual check always prompts so the user can retry.
         Assert.True(UpdateChecker.ShouldPrompt(
-            new Version(0, 20, 19), new Version(0, 20, 17),
-            declinedVersion: new Version(0, 20, 19),
+            new Version(1, 2, 3), new Version(1, 2, 2),
+            declinedVersion: new Version(1, 2, 3),
             attemptedVersion: null, manual: true));
     }
 
@@ -79,12 +79,12 @@ public sealed class UpdateCheckerTests
     public void ShouldPrompt_FailedAttemptDoesNotLoopAutomatically()
     {
         Assert.False(UpdateChecker.ShouldPrompt(
-            new Version(0, 20, 19), new Version(0, 20, 17),
+            new Version(1, 2, 3), new Version(1, 2, 2),
             declinedVersion: null,
-            attemptedVersion: new Version(0, 20, 19), manual: false));
+            attemptedVersion: new Version(1, 2, 3), manual: false));
         Assert.True(UpdateChecker.ShouldPrompt(
-            new Version(0, 20, 19), new Version(0, 20, 17),
+            new Version(1, 2, 3), new Version(1, 2, 2),
             declinedVersion: null,
-            attemptedVersion: new Version(0, 20, 19), manual: true));
+            attemptedVersion: new Version(1, 2, 3), manual: true));
     }
 }
