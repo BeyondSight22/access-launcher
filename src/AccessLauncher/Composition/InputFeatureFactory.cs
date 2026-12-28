@@ -77,7 +77,6 @@ internal static class InputFeatureFactory
         AppletId.Calendar => "Calendar",
         AppletId.Calculator => "Calculator",
         AppletId.VoiceRecorder => "Voice Recorder",
-        AppletId.MediaPlayer => "Media Player",
         AppletId.Settings => "Settings",
         _ => id.ToString()
     };
@@ -99,15 +98,6 @@ internal static class InputFeatureFactory
                 new("Delete", Key.Delete, none),
                 new("Battery status", Key.B, ctrl),
                 new("Refresh", Key.F5, none)
-            ],
-            AppletId.MediaPlayer =>
-            [
-                new("Play or pause", Key.Space, none),
-                new("Next track", Key.N, none),
-                new("Previous track", Key.L, none),
-                new("Stop", Key.S, none),
-                new("Play a file", Key.P, none),
-                new("Track information", Key.T, none)
             ],
             _ => []
         };
