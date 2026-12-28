@@ -210,7 +210,7 @@ public sealed class ChoiceAppTests
     {
         var draft = AppSettings.CreateDefault();
         var options = SettingsOptionCatalog
-            .GetOptionsForCategory(0, draft, () => { })
+            .GetOptionsForCategory(2, draft, () => { })
             .ToArray();
         var browser = options.Single(option => option.Label == "Browser choice");
         var mail = options.Single(option => option.Label == "Mail choice");

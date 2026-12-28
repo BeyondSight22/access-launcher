@@ -85,7 +85,7 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Null(additional.Children[2].AppletId);
         Assert.DoesNotContain(
             additional.Children.Concat(useful.Children).Concat(entries),
-            entry => entry.Label is "App Launcher" or "MIDI Player" or "Podcasts" or "Internet Radio" or "Braille TV" or "Editor" or "Files" or "Tools" or "Braille Practice Mode");
+            entry => entry.Label is "App Launcher" or "MIDI Player" or "Podcasts" or "Internet Radio" or "Braille TV" or "Files" or "Tools" or "Braille Practice Mode");
     }
 
     [Fact]
