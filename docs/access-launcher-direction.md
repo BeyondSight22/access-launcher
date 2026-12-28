@@ -398,3 +398,15 @@ binaries are bundled.
   reusing the exact applet module; the in-launcher Media
   Player applet stays until Kenneth proves the standalone,
   then it is replaced.
+
+- Home rearrangement (2026-12-27, v0.20.23): normal note
+  taker apps on main Home (Notepad, File Manager, Browser,
+  Mail, Voice Recorder, Word Processor); Useful apps submenu
+  (Calendar, Calculator, Contacts); Additional apps (Media
+  Player standalone, Date and Time, System Monitor); then
+  Download small apps, Settings, Power and Exit. Voice
+  Recorder was Kenneth's 50/50 call and stays main Home.
+  Media Player entry launches the standalone or says use
+  Download small apps first; in-launcher Media applet code
+  stays only until Kenneth proves the standalone
+  (replace-as-proven), then it is removed.

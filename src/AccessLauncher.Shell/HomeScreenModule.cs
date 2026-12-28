@@ -20,6 +20,7 @@ internal sealed class HomeScreenModule
 
     private IReadOnlyList<HomeScreenEntry> _activeEntries;
     private bool _inSubmenu;
+    private string? _activeSubmenuLabel;
     private int _activeRootIndex;
 
     public HomeScreenModule(
@@ -60,6 +61,7 @@ internal sealed class HomeScreenModule
     {
         _activeEntries = _rootEntries;
         _inSubmenu = false;
+        _activeSubmenuLabel = null;
         _activeRootIndex = focusIndex;
         _shellView.UpdateHomeScreenItems(_activeEntries);
         _shellView.ShowHomeScreenScreen();
@@ -103,12 +105,12 @@ internal sealed class HomeScreenModule
 
         // Classic mode, like the old note takers: a letter opens
         // its item directly. N Notepad, F File Manager,
-        // B Browser, L Calendar, K Calculator, M Mail,
-        // V Voice Recorder, P Media Player, W Word
-        // Processor, A Additional apps, D Download small
-        // apps, S Settings, X Power and Exit. Inside
-        // Additional apps: C Contacts, T Date and Time,
-        // S System Monitor. MIDI Player removed 2026-12-27.
+        // B Browser, M Mail, V Voice Recorder, W Word
+        // Processor, U Useful apps, A Additional apps,
+        // D Download small apps, S Settings, X Power and
+        // Exit. Inside Useful apps: L Calendar, K Calculator,
+        // C Contacts. Inside Additional apps: P Media Player,
+        // T Date and Time, S System Monitor.
         if (_menuMode() && MenuLetterIndex(key) is { } letterIndex &&
             letterIndex < _activeEntries.Count)
         {
@@ -154,31 +156,38 @@ internal sealed class HomeScreenModule
 
     private int? MenuLetterIndex(Key key)
     {
-        var label = _inSubmenu
-            ? key switch
+        var label = _activeSubmenuLabel switch
+        {
+            "Useful apps" => key switch
             {
+                Key.L => "Calendar",
+                Key.K => "Calculator",
                 Key.C => "Contacts",
+                _ => null
+            },
+            "Additional apps" => key switch
+            {
+                Key.P => "Media Player",
                 Key.T => "Date and Time",
                 Key.S => "System Monitor",
                 _ => null
-            }
-            : key switch
+            },
+            _ => key switch
             {
                 Key.N => "Notepad",
                 Key.F => "File Manager",
                 Key.B => "Browser",
-                Key.L => "Calendar",
-                Key.K => "Calculator",
                 Key.M => "Mail",
                 Key.V => "Voice Recorder",
-                Key.P => "Media Player",
                 Key.W => "Word Processor",
+                Key.U => "Useful apps",
                 Key.A => "Additional apps",
                 Key.D => "Download small apps",
                 Key.S => "Settings",
                 Key.X => "Power and Exit",
                 _ => null
-            };
+            }
+        };
         if (label is null)
         {
             return null;
@@ -265,6 +274,7 @@ internal sealed class HomeScreenModule
 
         _activeEntries = submenuEntry.Children;
         _inSubmenu = true;
+        _activeSubmenuLabel = submenuEntry.Label;
         _shellView.UpdateHomeScreenItems(_activeEntries);
         _shellView.ShowHomeScreenScreen();
         SetSelection(0, shouldAnnounce: false);
@@ -275,6 +285,7 @@ internal sealed class HomeScreenModule
     {
         _activeEntries = _rootEntries;
         _inSubmenu = false;
+        _activeSubmenuLabel = null;
         _shellView.UpdateHomeScreenItems(_activeEntries);
         _shellView.ShowHomeScreenScreen();
 

@@ -29,18 +29,20 @@ its launcher.
 
 ## Home screen
 
+Normal note taker apps sit on the main Home screen. Useful
+apps have their own submenu, and apps that are not part of
+the main launcher sit under Additional apps. Escape returns
+to the Home screen from a submenu.
+
 1. Notepad — opens only the Windows Notepad already installed
    on the computer. Network Launcher does not bundle, download,
    or substitute another editor. In Classic mode, N opens it
-2. File Manager — an easy-to-understand file manager with
-   search, delete, rename, copy, cut, paste, new folder, and
-   battery status (Control B). Pressing Enter on a .docx or
-   .rtf file opens it in your chosen Word Processor. File
-   Manager is also its own small Windows app (Download
-   small apps sets it up with Desktop and Start shortcuts);
-   the in-launcher File Manager stays until Kenneth proves
-   the standalone app, then it is replaced. In Classic
-   mode, F opens it
+2. File Manager — opens the File Manager small Windows app
+   (search, delete, rename, copy, cut, paste, new folder,
+   battery status); if it is not set up yet, use Download
+   small apps first. Pressing Enter on a .docx or .rtf file
+   opens it in your chosen Word Processor. In Classic mode,
+   F opens it
 3. Browser — first use asks which browser you want in the
    launch list: Microsoft Edge, Google Chrome, Mozilla
    Firefox, or Brave. The choice is saved, and later Enter
@@ -48,27 +50,18 @@ its launcher.
    mode, or O in Classic mode, changes the choice; it can
    also be changed in Settings, General. In Classic mode, B
    opens Browser
-4. Calendar — opens the Calendar small Windows app (events in
-   Documents\BrailleMER files\Calendar data); if it is not
-   set up yet, use Download small apps first
-5. Calculator — opens the Calculator small Windows app;
-   if it is not set up yet, use Download small apps first
-6. Mail — first use asks which mail app you want in the
-   launch list: Outlook or Mozilla Thunderbird. The choice
-   is saved, and later Enter opens that mail app. Control
-   comma on Mail in Modern mode, or O in Classic mode,
-   changes the choice; it can also be changed in Settings,
-   General. In Classic mode, M opens Mail
-7. Voice Recorder — opens the Voice Recorder small Windows
+4. Mail — first use asks which mail app you want in the
+   launch list: Outlook, Mozilla Thunderbird, or QuickMail
+   (free, screen-reader-first). The choice is saved, and
+   later Enter opens that mail app. Control comma on Mail in
+   Modern mode, or O in Classic mode, changes the choice; it
+   can also be changed in Settings, General. In Classic
+   mode, M opens Mail
+5. Voice Recorder — opens the Voice Recorder small Windows
    app (recordings in Documents\BrailleMER files\Recordings);
-   if it is not set up yet, use Download small apps first
-8. Media Player — music and recordings, with seek, volume,
-   and track announcements. Media Player is also its own
-   small Windows app (Download small apps sets it up with
-   Desktop and Start shortcuts); the in-launcher Media
-   Player stays until Kenneth proves the standalone app,
-   then it is replaced
-9. Word Processor — first use asks which word processor fits
+   if it is not set up yet, use Download small apps first.
+   In Classic mode, V opens it
+6. Word Processor — first use asks which word processor fits
    your needs: Network Word Processor (recommended, free,
    built in, Kenneth's own small app), Microsoft Word,
    LibreOffice Writer (free), ONLYOFFICE Documents (free),
@@ -77,32 +70,40 @@ its launcher.
    .docx, .rtf, and .txt documents in Documents\BrailleMER
    files, with spell check (F7), find, word count, bold,
    italic, underline, and headings; Download small apps
-   sets it up.
-   The choice is saved, and later Enter opens that word
-   processor. Control comma on Word
-   Processor in Modern mode, or O in Classic mode, changes
-   the choice; it can also be changed in Settings, General.
-   In Classic mode, W opens Word Processor
-10. Additional apps — apps that are not part of the main
-    launcher, and shall not be applets: Contacts (its own
-    small Windows app), Date and Time, and System Monitor.
-    Date and Time and System Monitor remain only until
-    their own-app slices. App Launcher and MIDI Player are
-    removed. Podcasts, Internet Radio, and
-    Braille TV belong here only once beta comes out, so
-    they are not listed yet
-11. Download small apps — downloads and sets up all the small
-    Windows apps (Calculator, Voice Recorder, Calendar,
-    Contacts, File Manager, Word Processor, and Media Player),
-    with Desktop and Start menu shortcuts. In Classic mode,
-    D opens it from the home screen
-12. Settings — launcher-specific General settings (including
+   sets it up. The choice is saved, and later Enter opens
+   that word processor. Control comma on Word Processor in
+   Modern mode, or O in Classic mode, changes the choice; it
+   can also be changed in Settings, General. In Classic
+   mode, W opens Word Processor
+7. Useful apps — Calendar, Calculator, and Contacts, each
+   its own small Windows app; if one is not set up yet, use
+   Download small apps first. Calendar events live in
+   Documents\BrailleMER files\Calendar data. In Classic
+   mode, U opens Useful apps; inside, L Calendar,
+   K Calculator, C Contacts
+8. Additional apps — apps that are not part of the main
+   launcher, and shall not be applets: Media Player (its
+   own small Windows app; the in-launcher Media applet code
+   stays only until Kenneth proves the standalone, then it
+   is removed), Date and Time, and System Monitor. Date and
+   Time and System Monitor remain only until their own-app
+   slices. App Launcher and MIDI Player are removed.
+   Podcasts, Internet Radio, and Braille TV belong here
+   only once beta comes out, so they are not listed yet.
+   In Classic mode, A opens Additional apps; inside,
+   P Media Player, T Date and Time, S System Monitor
+9. Download small apps — downloads and sets up all the small
+   Windows apps (Calculator, Voice Recorder, Calendar,
+   Contacts, File Manager, Word Processor, and Media
+   Player), with Desktop and Start menu shortcuts. In
+   Classic mode, D opens it from the home screen
+10. Settings — launcher-specific General settings (including
     Browser, Mail, and Word Processor choices), Speech,
     Braille, Wi-Fi, Bluetooth, Airplane Mode, Software
     Update, Control Panel, and About Device. Braille and
-    other screen settings open in the chosen screen reader's
-    settings
-13. Power and Exit — Shut Down, Lock, Exit to Windows. In
+    other screen settings open in the chosen screen
+    reader's settings. In Classic mode, S opens Settings
+11. Power and Exit — Shut Down, Lock, Exit to Windows. In
     Classic mode, X opens Power and Exit from the home screen
 
 If a chosen Browser, Mail app, or Word Processor is not
@@ -126,7 +127,7 @@ small Windows apps: Download small apps on the home screen.
 Calculator was the first small app (v0.20.9, proven by
 Kenneth), Voice Recorder the second (v0.20.10, proven by
 Kenneth), Calendar the third (v0.20.13, proven by
-Kenneth), Contacts the fourth (v0.20.16, under Additional
+Kenneth), Contacts the fourth (v0.20.16, now under Useful
 apps), File Manager the fifth (v0.20.17, proven by
 Kenneth; applet replaced v0.20.19), Word Processor the
 sixth (v0.20.22, after QUILL for All installed but did
@@ -143,13 +144,13 @@ entries open the installed small apps, or say plainly to use
 Download small apps first. Voice Recorder recordings live in
 Documents\BrailleMER files\Recordings. Each release carries
 the small-app zips the button fetches, named like
-Calculator-v0.20.22-win-x64.zip,
-Voice-Recorder-v0.20.22-win-x64.zip,
-Calendar-v0.20.22-win-x64.zip,
-Contacts-v0.20.22-win-x64.zip,
-File-Manager-v0.20.22-win-x64.zip,
-Word-Processor-v0.20.22-win-x64.zip, and
-Media-Player-v0.20.22-win-x64.zip. Since v0.20.11 every
+Calculator-v0.20.23-win-x64.zip,
+Voice-Recorder-v0.20.23-win-x64.zip,
+Calendar-v0.20.23-win-x64.zip,
+Contacts-v0.20.23-win-x64.zip,
+File-Manager-v0.20.23-win-x64.zip,
+Word-Processor-v0.20.23-win-x64.zip, and
+Media-Player-v0.20.23-win-x64.zip. Since v0.20.11 every
 zip is many small files, never one huge single-file exe:
 the single-file shape could fail to open in silence.
 

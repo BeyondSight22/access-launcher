@@ -24,12 +24,12 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("VoiceRecorder.exe", recorder.ExeName);
         Assert.Equal("Voice Recorder", recorder.ShortcutName);
 
-        var version = new Version(0, 20, 22);
-        Assert.Equal("Voice-Recorder-v0.20.22-win-x64.zip",
+        var version = new Version(0, 20, 23);
+        Assert.Equal("Voice-Recorder-v0.20.23-win-x64.zip",
             recorder.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.22/Voice-Recorder-v0.20.22-win-x64.zip",
+            "releases/download/v0.20.23/Voice-Recorder-v0.20.23-win-x64.zip",
             recorder.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -198,12 +198,12 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Calendar.exe", calendar.ExeName);
         Assert.Equal("Calendar", calendar.ShortcutName);
 
-        var version = new Version(0, 20, 22);
-        Assert.Equal("Calendar-v0.20.22-win-x64.zip",
+        var version = new Version(0, 20, 23);
+        Assert.Equal("Calendar-v0.20.23-win-x64.zip",
             calendar.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.22/Calendar-v0.20.22-win-x64.zip",
+            "releases/download/v0.20.23/Calendar-v0.20.23-win-x64.zip",
             calendar.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -286,12 +286,12 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Contacts.exe", contacts.ExeName);
         Assert.Equal("Contacts", contacts.ShortcutName);
 
-        var version = new Version(0, 20, 22);
-        Assert.Equal("Contacts-v0.20.22-win-x64.zip",
+        var version = new Version(0, 20, 23);
+        Assert.Equal("Contacts-v0.20.23-win-x64.zip",
             contacts.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.22/Contacts-v0.20.22-win-x64.zip",
+            "releases/download/v0.20.23/Contacts-v0.20.23-win-x64.zip",
             contacts.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -380,12 +380,12 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("FileManager.exe", fileManager.ExeName);
         Assert.Equal("File Manager", fileManager.ShortcutName);
 
-        var version = new Version(0, 20, 22);
-        Assert.Equal("File-Manager-v0.20.22-win-x64.zip",
+        var version = new Version(0, 20, 23);
+        Assert.Equal("File-Manager-v0.20.23-win-x64.zip",
             fileManager.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.22/File-Manager-v0.20.22-win-x64.zip",
+            "releases/download/v0.20.23/File-Manager-v0.20.23-win-x64.zip",
             fileManager.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -457,12 +457,12 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("WordProcessor.exe", wordProcessor.ExeName);
         Assert.Equal("Word Processor", wordProcessor.ShortcutName);
 
-        var version = new Version(0, 20, 22);
-        Assert.Equal("Word-Processor-v0.20.22-win-x64.zip",
+        var version = new Version(0, 20, 23);
+        Assert.Equal("Word-Processor-v0.20.23-win-x64.zip",
             wordProcessor.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.22/Word-Processor-v0.20.22-win-x64.zip",
+            "releases/download/v0.20.23/Word-Processor-v0.20.23-win-x64.zip",
             wordProcessor.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -526,12 +526,12 @@ public sealed class SmallAppCatalogTests
         var mediaPlayer = SmallAppCatalog.All[6];
         Assert.Equal("Media Player", mediaPlayer.Name);
         Assert.Equal("MediaPlayer.exe", mediaPlayer.ExeName);
-        var version = new Version(0, 20, 22);
-        Assert.Equal("Media-Player-v0.20.22-win-x64.zip",
+        var version = new Version(0, 20, 23);
+        Assert.Equal("Media-Player-v0.20.23-win-x64.zip",
             mediaPlayer.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.22/Media-Player-v0.20.22-win-x64.zip",
+            "releases/download/v0.20.23/Media-Player-v0.20.23-win-x64.zip",
             mediaPlayer.DownloadUrl(version));
     }
 

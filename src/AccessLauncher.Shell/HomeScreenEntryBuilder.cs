@@ -3,26 +3,34 @@ using System.Linq;
 
 namespace AccessLauncher;
 
-// Builds Kenneth's Network Launcher home screen, in his exact
-// order. File Manager, Calculator, Voice Recorder, and Calendar
-// open their
-// small Windows apps. Notepad is only the Windows Notepad
-// already installed on the computer. Browser,
-// Mail, and Word Processor open Kenneth's chosen real apps
-// and ask on first use. Apps that are not part of the main
-// launcher sit under Additional apps and shall not be
-// applets: Contacts is its own small app there, and Date
-// and Time and System Monitor remain only
-// until their own-app slices. App Launcher is removed.
+// Builds Kenneth's Network Launcher home screen (2026-12-27
+// rearrangement). Normal note taker apps sit on the main Home
+// screen: Notepad, File Manager, Browser, Mail, Voice Recorder
+// (Kenneth's 50/50 call: main Home), and Word Processor.
+// Useful apps have their own submenu: Calendar, Calculator,
+// and Contacts, each its own small Windows app. Apps that are
+// not part of the main launcher sit under Additional apps and
+// shall not be applets: Media Player is its own small app
+// there (the in-launcher Media applet code stays only until
+// Kenneth proves the standalone, then it is removed), and
+// Date and Time and System Monitor remain only until their
+// own-app slices. App Launcher and MIDI Player are removed.
 // Podcasts, Internet Radio, and Braille TV join Additional
 // apps only once beta comes out, so they are not listed yet.
 internal static class HomeScreenEntryBuilder
 {
     public static IReadOnlyList<HomeScreenEntry> Build(AppletRegistry appletRegistry)
     {
+        var useful = new List<HomeScreenEntry>
+        {
+            HomeScreenEntry.ForSmallApp("Calendar"),
+            HomeScreenEntry.ForSmallApp("Calculator"),
+            HomeScreenEntry.ForSmallApp("Contacts")
+        };
+
         var additional = new List<HomeScreenEntry>
         {
-            HomeScreenEntry.ForSmallApp("Contacts")
+            HomeScreenEntry.ForSmallApp("Media Player")
         };
         additional.AddRange(new[]
             {
@@ -38,12 +46,10 @@ internal static class HomeScreenEntryBuilder
             HomeScreenEntry.ExternalApp("Notepad"),
             HomeScreenEntry.ForSmallApp("File Manager"),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Browser),
-            HomeScreenEntry.ForSmallApp("Calendar"),
-            HomeScreenEntry.ForSmallApp("Calculator"),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Mail),
             HomeScreenEntry.ForSmallApp("Voice Recorder"),
-            AppletOrPlaceholder(appletRegistry, AppletId.MediaPlayer, "Media Player"),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.WordProcessor),
+            HomeScreenEntry.Submenu("Useful apps", useful),
             HomeScreenEntry.Submenu("Additional apps", additional),
         };
         entries.Add(HomeScreenEntry.DownloadSmallApps());
