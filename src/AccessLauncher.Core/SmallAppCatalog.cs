@@ -124,10 +124,10 @@ public static class SmallAppCatalog
     public static IReadOnlyList<SmallAppDefinition> All { get; } = new[]
     {
         new SmallAppDefinition(
-            Name: "Calculator",
-            ExeName: "Calculator.exe",
-            ShortcutName: "Calculator",
-            AppVersion: "0.20.23"),
+            Name: "The Calculation Machine",
+            ExeName: "TheCalculationMachine.exe",
+            ShortcutName: "The Calculation Machine",
+            AppVersion: "0.20.29"),
         new SmallAppDefinition(
             Name: "My Memos",
             ExeName: "MyMemos.exe",

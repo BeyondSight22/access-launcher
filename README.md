@@ -74,7 +74,7 @@ to the Home screen from a submenu.
 6. Useful apps — apps that are useful and let people do
    things like taking important notes, each with a spoken
    description of what it is really for: Calendar (days,
-   events, and appointments), Calculator (numbers, money,
+   events, and appointments), The Calculation Machine (numbers, money,
    and everyday math), Contacts (people's names, phone
    numbers, and email addresses), and My Memos
    (record important notes and memos by voice, and play
@@ -83,7 +83,7 @@ to the Home screen from a submenu.
    one is not set up yet, use Download small apps first.
    Calendar events live in Documents\BrailleMER
    files\Calendar data. In Classic mode, U opens Useful
-   apps; inside, L Calendar, K Calculator, C Contacts,
+   apps; inside, L Calendar, K The Calculation Machine, C Contacts,
    V My Memos
 7. Additional apps — apps that are not part of the main
    launcher, and shall not be applets: My Player (its

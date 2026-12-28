@@ -1,7 +1,7 @@
 <Window x:Class="AccessLauncher.CalculatorMainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Calculator"
+        Title="The Calculation Machine"
         Width="640" Height="520"
         AutomationProperties.Name="Calculator">
   <Grid Margin="12">

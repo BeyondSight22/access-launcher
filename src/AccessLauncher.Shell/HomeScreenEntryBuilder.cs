@@ -31,7 +31,7 @@ internal static class HomeScreenEntryBuilder
         {
             HomeScreenEntry.ForSmallApp("When Is It",
                 "Keep track of your days, events, and appointments so you do not miss what matters."),
-            HomeScreenEntry.ForSmallApp("Calculator",
+            HomeScreenEntry.ForSmallApp("The Calculation Machine",
                 "Work out numbers, money, and everyday math."),
             HomeScreenEntry.ForSmallApp("My People",
                 "Keep people's names, phone numbers, and email addresses in one place."),

@@ -10,9 +10,9 @@ public sealed class SmallAppCatalogTests
     public void Catalog_StartsWithCalculator()
     {
         var calculator = SmallAppCatalog.All[0];
-        Assert.Equal("Calculator", calculator.Name);
+        Assert.Equal("The Calculation Machine", calculator.Name);
         Assert.Equal("Calculator.exe", calculator.ExeName);
-        Assert.Equal("Calculator", calculator.ShortcutName);
+        Assert.Equal("The Calculation Machine", calculator.ShortcutName);
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public sealed class SmallAppCatalogTests
 
         Assert.Equal(
             Path.Combine(localAppData, "Programs",
-                "Network Launcher Small Apps", "Calculator"),
+                "Network Launcher Small Apps", "The Calculation Machine"),
             calculator.InstallDirectory(localAppData));
         Assert.EndsWith("Calculator.exe",
             calculator.ExePath(localAppData));
@@ -120,7 +120,7 @@ public sealed class SmallAppCatalogTests
     [Fact]
     public void LaunchAnnouncements_NameNextStepWhenNotSetUp()
     {
-        Assert.Equal("Calculator", SmallAppCatalog.Find("calculator")?.Name);
+        Assert.Equal("The Calculation Machine", SmallAppCatalog.Find("the calculation machine")?.Name);
         Assert.Equal("My Memos",
             SmallAppCatalog.Find("My Memos")?.Name);
         Assert.Equal("When Is It", SmallAppCatalog.Find("When Is It")?.Name);

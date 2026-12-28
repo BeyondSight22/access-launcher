@@ -8,11 +8,11 @@
     <PublishSingleFile>false</PublishSingleFile>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>Calculator</AssemblyName>
+    <AssemblyName>TheCalculationMachine</AssemblyName>
     <RootNamespace>AccessLauncher</RootNamespace>
-    <Version>0.20.23</Version>
-    <AssemblyVersion>0.20.23.0</AssemblyVersion>
-    <FileVersion>0.20.23.0</FileVersion>
+    <Version>0.20.29</Version>
+    <AssemblyVersion>0.20.29.0</AssemblyVersion>
+    <FileVersion>0.20.29.0</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <!-- Same expression logic as the Calculator applet in

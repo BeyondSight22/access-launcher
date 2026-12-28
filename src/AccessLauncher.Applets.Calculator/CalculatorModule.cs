@@ -42,8 +42,8 @@ internal sealed class CalculatorModule
         _resultText = resultText;
         _historyList = historyList;
         _announce = announce ?? (_ => { });
-        _modeText.Text = "Calculator";
-        AutomationProperties.SetName(_modeText, "Calculator");
+        _modeText.Text = "The Calculation Machine";
+        AutomationProperties.SetName(_modeText, "The Calculation Machine");
         _historyList.ItemsSource = _history;
         SetResult("Calculator. Type an expression, then press Enter. For example, 12 times 8, written 12*8.");
         FocusExpression();
@@ -197,7 +197,7 @@ internal sealed class CalculatorModule
         }
 
         AppletSettingsDialog.Show(
-            "Calculator Settings",
+            "The Calculation Machine Settings",
             new[]
             {
                 new AppletSettingOption

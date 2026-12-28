@@ -17,7 +17,7 @@ public sealed class SmallAppManifestTests
         Assert.Equal("0.20.28",
             SmallAppCatalog.Find("The Writing Desk")!.AppVersion);
         foreach (var app in SmallAppCatalog.All.Where(
-                     a => a.Name != "The Writing Desk" && a.Name != "How's My Computer" && a.Name != "My Memos" && a.Name != "My Player" && a.Name != "My Filing Cabinet" && a.Name != "My People" && a.Name != "When Is It" && a.Name != "Notetastic"))
+                     a => a.Name != "The Writing Desk" && a.Name != "How's My Computer" && a.Name != "My Memos" && a.Name != "My Player" && a.Name != "My Filing Cabinet" && a.Name != "My People" && a.Name != "When Is It" && a.Name != "Notetastic" && a.Name != "The Calculation Machine"))
         {
             Assert.Equal("0.20.23", app.AppVersion);
         }
@@ -33,8 +33,8 @@ public sealed class SmallAppManifestTests
             "https://github.com/BeyondSight22/network-launcher/" +
             "releases/download/v0.20.28/The-Writing-Desk-v0.20.28-win-x64.zip",
             wordProcessor.DownloadUrl());
-        var calculator = SmallAppCatalog.Find("Calculator")!;
-        Assert.Contains("releases/download/v0.20.23/",
+        var calculator = SmallAppCatalog.Find("The Calculation Machine")!;
+        Assert.Contains("releases/download/v0.20.29/",
             calculator.DownloadUrl());
     }
 
@@ -42,11 +42,11 @@ public sealed class SmallAppManifestTests
     public void Manifest_ParsesAndPointsAtOwningRelease()
     {
         var manifest = SmallAppManifest.Parse(
-            "{\"apps\":[{\"name\":\"Calculator\",\"version\":\"0.20.25\"," +
+            "{\"apps\":[{\"name\":\"The Calculation Machine\",\"version\":\"0.20.25\"," +
             "\"releaseTag\":\"v0.20.25\"," +
-            "\"asset\":\"Calculator-v0.20.25-win-x64.zip\"}]}");
+            "\"asset\":\"The-Calculation-Machine-v0.20.25-win-x64.zip\"}]}");
         Assert.NotNull(manifest);
-        var entry = manifest!.For(SmallAppCatalog.Find("Calculator")!);
+        var entry = manifest!.For(SmallAppCatalog.Find("The Calculation Machine")!);
         Assert.Equal("0.20.25", entry.Version);
         Assert.Contains("releases/download/v0.20.25/", entry.DownloadUrl);
         // Apps the manifest does not name fall back to built-in.

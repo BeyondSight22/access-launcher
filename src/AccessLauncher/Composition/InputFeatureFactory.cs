@@ -75,7 +75,7 @@ internal static class InputFeatureFactory
     {
         AppletId.Files => "My Filing Cabinet",
         AppletId.Calendar => "When Is It",
-        AppletId.Calculator => "Calculator",
+        AppletId.Calculator => "The Calculation Machine",
         AppletId.VoiceRecorder => "My Memos",
         AppletId.Settings => "The Control Room",
         _ => id.ToString()

@@ -28,7 +28,7 @@ internal sealed class CalculatorApplet : IApplet
 
     public AppletDescriptor Descriptor { get; } = new(
         id: AppletId.Calculator,
-        label: "Calculator",
+        label: "The Calculation Machine",
         screenHintText: "Calculator.",
         helpText: "Calculator. Type an expression like 12*8 or sqrt(81), Enter evaluates and announces the answer, ans is the last answer, F6 goes to history, Control L clears, Control comma Calculator Settings (Classic O in history), Escape returns to the home screen.",
         category: AppletCategory.Utility);
