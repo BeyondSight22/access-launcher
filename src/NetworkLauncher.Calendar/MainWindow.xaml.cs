@@ -13,7 +13,7 @@ namespace AccessLauncher;
 // to today, Enter hears the day's events, Control N adds an
 // event, Delete removes an event (twice to confirm by
 // default), F6 switches between days and events, T announces
-// today, Control comma opens Calendar Settings (Classic O),
+// today, Control comma opens When Is It Settings (Classic O),
 // Escape closes. Events live in
 // Documents\BrailleMER files\Calendar data, shared with the
 // launcher, and settings come from the same settings database.
@@ -78,13 +78,13 @@ public partial class CalendarMainWindow : Window
         if (e.Key == Key.F1)
         {
             Announce(
-                "Calendar. Left and Right move a day, Up and Down " +
+                "When Is It. Left and Right move a day, Up and Down " +
                 "move a week, Page Up and Page Down change month, " +
                 "Home goes to today, Enter hears the day's events, " +
                 "Control N adds an event, Delete removes an event, " +
                 "F6 switches between days and events, T announces " +
-                "today, Control comma Calendar Settings, Escape " +
-                "closes Calendar.");
+                "today, Control comma When Is It Settings, Escape " +
+                "closes When Is It.");
             e.Handled = true;
             return;
         }

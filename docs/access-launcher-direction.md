@@ -512,3 +512,8 @@ binaries are bundled.
   renamed everywhere heard/seen, exe MyPeople.exe, app
   version 0.20.28, old Contacts shortcut removed on
   startup. Classic C still opens it in Useful apps.
+  Kenneth chose Calendar -> "When Is It" (2026-12-28):
+  renamed everywhere heard/seen, exe WhenIsIt.exe, app
+  version 0.20.28, old Calendar shortcut removed on
+  startup. Classic L still opens it in Useful apps.
+  Events stay in Documents\BrailleMER files\Calendar data.

@@ -123,7 +123,7 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Calculator", SmallAppCatalog.Find("calculator")?.Name);
         Assert.Equal("My Memos",
             SmallAppCatalog.Find("My Memos")?.Name);
-        Assert.Equal("Calendar", SmallAppCatalog.Find("Calendar")?.Name);
+        Assert.Equal("When Is It", SmallAppCatalog.Find("When Is It")?.Name);
         Assert.Equal("My People", SmallAppCatalog.Find("My People")?.Name);
         Assert.Equal(
             "Calculator is not set up yet. " +
@@ -194,30 +194,30 @@ public sealed class SmallAppCatalogTests
     public void Catalog_ThirdIsCalendar()
     {
         var calendar = SmallAppCatalog.All[2];
-        Assert.Equal("Calendar", calendar.Name);
-        Assert.Equal("Calendar.exe", calendar.ExeName);
-        Assert.Equal("Calendar", calendar.ShortcutName);
+        Assert.Equal("When Is It", calendar.Name);
+        Assert.Equal("WhenIsIt.exe", calendar.ExeName);
+        Assert.Equal("When Is It", calendar.ShortcutName);
 
         var version = new Version(0, 20, 23);
-        Assert.Equal("Calendar-v0.20.23-win-x64.zip",
+        Assert.Equal("When-Is-It-v0.20.23-win-x64.zip",
             calendar.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/network-launcher/" +
-            "releases/download/v0.20.23/Calendar-v0.20.23-win-x64.zip",
+            "releases/download/v0.20.23/When-Is-It-v0.20.23-win-x64.zip",
             calendar.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
             "AppData", "Local");
         Assert.Equal(
             Path.Combine(localAppData, "Programs",
-                "Network Launcher Small Apps", "Calendar"),
+                "Network Launcher Small Apps", "When Is It"),
             calendar.InstallDirectory(localAppData));
-        Assert.EndsWith("Calendar.exe",
+        Assert.EndsWith("WhenIsIt.exe",
             calendar.ExePath(localAppData));
-        Assert.EndsWith("Calendar.lnk",
+        Assert.EndsWith("When Is It.lnk",
             calendar.DesktopShortcutPath(
                 Path.Combine("C:", "Users", "Kenneth", "Desktop")));
-        Assert.EndsWith("Calendar.lnk",
+        Assert.EndsWith("When Is It.lnk",
             calendar.StartMenuShortcutPath(
                 Path.Combine(localAppData, "Microsoft", "Windows",
                     "Start Menu", "Programs")));
@@ -237,10 +237,10 @@ public sealed class SmallAppCatalogTests
             repoRoot, "src", "NetworkLauncher.Calendar",
             "MainWindow.xaml.cs"));
 
-        Assert.Contains("<AssemblyName>Calendar</AssemblyName>", project);
+        Assert.Contains("<AssemblyName>WhenIsIt</AssemblyName>", project);
         Assert.Contains("<PublishSingleFile>false</PublishSingleFile>", project);
         Assert.Contains("AccessLauncher.Applets.Calendar", project);
-        Assert.Contains("Title=\"Calendar\"", window);
+        Assert.Contains("Title=\"When Is It\"", window);
         Assert.Contains("CalendarModule", code);
         Assert.Contains("CalendarEventStorage", code);
         Assert.Contains("NoteStorage.GetDefaultDatabasePath()", code);

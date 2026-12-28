@@ -9,7 +9,7 @@
     </Grid.RowDefinitions>
 
     <TextBlock Grid.Row="0"
-               Text="Calendar"
+               Text="When Is It"
                FontSize="36"
                FontWeight="Bold"
                Foreground="{DynamicResource ThemeHeaderForeground}"

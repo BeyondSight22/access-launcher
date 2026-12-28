@@ -29,7 +29,7 @@ internal static class HomeScreenEntryBuilder
     {
         var useful = new List<HomeScreenEntry>
         {
-            HomeScreenEntry.ForSmallApp("Calendar",
+            HomeScreenEntry.ForSmallApp("When Is It",
                 "Keep track of your days, events, and appointments so you do not miss what matters."),
             HomeScreenEntry.ForSmallApp("Calculator",
                 "Work out numbers, money, and everyday math."),

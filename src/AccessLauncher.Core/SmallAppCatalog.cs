@@ -134,10 +134,10 @@ public static class SmallAppCatalog
             ShortcutName: "My Memos",
             AppVersion: "0.20.28"),
         new SmallAppDefinition(
-            Name: "Calendar",
-            ExeName: "Calendar.exe",
-            ShortcutName: "Calendar",
-            AppVersion: "0.20.23"),
+            Name: "When Is It",
+            ExeName: "WhenIsIt.exe",
+            ShortcutName: "When Is It",
+            AppVersion: "0.20.28"),
         new SmallAppDefinition(
             Name: "My People",
             ExeName: "MyPeople.exe",

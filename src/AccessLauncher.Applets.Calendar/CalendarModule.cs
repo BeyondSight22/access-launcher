@@ -61,13 +61,13 @@ internal sealed class CalendarModule
         FocusDay();
         var announceToday = _getSettings?.Invoke().CalendarAnnounceToday ?? true;
         var escapeText = _standalone
-            ? "Escape closes Calendar."
+            ? "Escape closes When Is It."
             : "Escape for the main menu.";
         _announce(_menuMode()
             ? announceToday
                 ? $"Calendar menu. {DescribeSelectedDay()} Arrows move by day and week, A adds an event, T announces today, Enter hears the day's events. {escapeText}"
                 : $"Calendar menu. Arrows move by day and week, A adds an event, T announces today, Enter hears the day's events. {escapeText}"
-            : announceToday ? $"Calendar. {DescribeSelectedDay()}" : "Calendar.");
+            : announceToday ? $"When Is It. {DescribeSelectedDay()}" : "When Is It.");
     }
 
     public void RestoreFocus() => FocusDay();
@@ -331,7 +331,7 @@ internal sealed class CalendarModule
         }
 
         AppletSettingsDialog.Show(
-            "Calendar Settings",
+            "When Is It Settings",
             new[]
             {
                 new AppletSettingOption

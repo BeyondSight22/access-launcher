@@ -41,7 +41,7 @@ public partial class CalendarApp : Application
         e.Handled = true;
         MessageBox.Show(
             $"Something went wrong, but Calendar is still running. {e.Exception.Message}",
-            "Calendar",
+            "When Is It",
             MessageBoxButton.OK,
             MessageBoxImage.Warning);
     }
@@ -55,7 +55,7 @@ public partial class CalendarApp : Application
                 $"{headline} {exception?.Message} " +
                 $"Details were saved to {logPath}. " +
                 "Please tell Leonardo what this message says.",
-                "Calendar",
+                "When Is It",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }

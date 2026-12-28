@@ -165,7 +165,7 @@ internal sealed class HomeScreenModule
         {
             "Useful apps" => key switch
             {
-                Key.L => "Calendar",
+                Key.L => "When Is It",
                 Key.K => "Calculator",
                 Key.C => "My People",
                 Key.V => "My Memos",

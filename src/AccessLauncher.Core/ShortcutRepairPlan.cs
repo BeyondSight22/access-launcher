@@ -25,7 +25,8 @@ public static class ShortcutRepairPlan
         "Media Player",
         "Word Processor",
         "File Manager",
-        "Contacts"
+        "Contacts",
+        "Calendar"
     };
 
     public static IReadOnlyList<string> ShortcutsToCreate(
