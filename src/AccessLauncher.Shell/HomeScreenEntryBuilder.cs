@@ -37,7 +37,10 @@ internal static class HomeScreenEntryBuilder
                 "Keep people's names, phone numbers, and email addresses in one place."),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Recorder,
                 () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Recorder),
-                "Record important notes and memos by voice, and play them back later.")
+                "Record important notes and memos by voice, and play them back later."),
+            HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Editor,
+                () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Editor),
+                "Write and keep plain text files, quick and simple.")
         };
 
         var additional = new List<HomeScreenEntry>

@@ -34,6 +34,7 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string WordProcessorChoiceKey = "word_processor_choice";
     private const string RecorderChoiceKey = "recorder_choice";
     private const string PlayerChoiceKey = "player_choice";
+    private const string EditorChoiceKey = "editor_choice";
     private const string CalendarAnnounceTodayKey = "calendar_announce_today";
     private const string CalendarConfirmDeleteKey = "calendar_confirm_delete";
     private const string CalculatorDecimalPlacesKey = "calculator_decimal_places";
@@ -178,6 +179,10 @@ public sealed class SettingsStorage : ISettingsStorage
         {
             settings.PlayerChoice = playerChoice;
         }
+        if (values.TryGetValue(EditorChoiceKey, out var editorChoice))
+        {
+            settings.EditorChoice = editorChoice;
+        }
 
         if (values.TryGetValue(CalendarAnnounceTodayKey, out var calToday) &&
             bool.TryParse(calToday, out var announceToday))
@@ -230,6 +235,7 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, WordProcessorChoiceKey, settings.WordProcessorChoice);
         UpsertSetting(connection, transaction, RecorderChoiceKey, settings.RecorderChoice);
         UpsertSetting(connection, transaction, PlayerChoiceKey, settings.PlayerChoice);
+        UpsertSetting(connection, transaction, EditorChoiceKey, settings.EditorChoice);
         UpsertSetting(connection, transaction, CalendarAnnounceTodayKey, settings.CalendarAnnounceToday.ToString());
         UpsertSetting(connection, transaction, CalendarConfirmDeleteKey, settings.CalendarConfirmDelete.ToString());
         UpsertSetting(connection, transaction, CalculatorDecimalPlacesKey, settings.CalculatorDecimalPlaces);

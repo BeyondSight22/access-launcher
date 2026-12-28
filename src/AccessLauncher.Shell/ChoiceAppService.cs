@@ -154,6 +154,7 @@ internal sealed class ChoiceAppService
             ChoiceAppCategory.WordProcessor => settings.WordProcessorChoice,
             ChoiceAppCategory.Recorder => settings.RecorderChoice,
             ChoiceAppCategory.Player => settings.PlayerChoice,
+            ChoiceAppCategory.Editor => settings.EditorChoice,
             _ => string.Empty
         };
     }
@@ -178,6 +179,9 @@ internal sealed class ChoiceAppService
                     break;
                 case ChoiceAppCategory.Player:
                     settings.PlayerChoice = app.Id;
+                    break;
+                case ChoiceAppCategory.Editor:
+                    settings.EditorChoice = app.Id;
                     break;
             }
         });

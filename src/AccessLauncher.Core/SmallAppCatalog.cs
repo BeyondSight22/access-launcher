@@ -162,6 +162,11 @@ public static class SmallAppCatalog
             Name: "How's My Computer",
             ExeName: "HowsMyComputer.exe",
             ShortcutName: "How's My Computer",
+            AppVersion: "0.20.28"),
+        new SmallAppDefinition(
+            Name: "Notetastic",
+            ExeName: "Notetastic.exe",
+            ShortcutName: "Notetastic",
             AppVersion: "0.20.28")
     };
 }

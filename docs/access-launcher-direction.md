@@ -517,3 +517,13 @@ binaries are bundled.
   version 0.20.28, old Calendar shortcut removed on
   startup. Classic L still opens it in Useful apps.
   Events stay in Documents\BrailleMER files\Calendar data.
+  Notetastic (Kenneth's name, 2026-12-28): editor-like
+  plain text files editor brought back as ninth small
+  app, Useful apps with description "Write and keep
+  plain text files, quick and simple", Classic T there.
+  Also a choice app: Notetastic (recommended, free,
+  built in) or installed Notepad; list label shows the
+  chosen name. All choose-your-apps grouped under
+  "Default apps" in General settings (Browser, Mail,
+  Word Processor, My Memos, My Player, Notetastic);
+  settings rewrite still later.

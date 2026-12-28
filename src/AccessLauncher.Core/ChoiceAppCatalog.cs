@@ -20,7 +20,8 @@ public enum ChoiceAppCategory
     Mail,
     WordProcessor,
     Recorder,
-    Player
+    Player,
+    Editor
 }
 
 public sealed record ChoiceAppDefinition(
@@ -93,6 +94,7 @@ public static class ChoiceAppCatalog
         ChoiceAppCategory.WordProcessor => "Word Processor",
         ChoiceAppCategory.Recorder => "My Memos",
         ChoiceAppCategory.Player => "My Player",
+        ChoiceAppCategory.Editor => "Notetastic",
         _ => category.ToString()
     };
 
@@ -108,6 +110,8 @@ public static class ChoiceAppCatalog
             "Choose your recorder. My Memos is recommended, free, and built in. Up and Down to move, Enter to choose, Escape to cancel.",
         ChoiceAppCategory.Player =>
             "Choose your player. My Player is recommended, free, and built in. Up and Down to move, Enter to choose, Escape to cancel.",
+        ChoiceAppCategory.Editor =>
+            "Choose your editor. Notetastic is recommended, free, and built in. Up and Down to move, Enter to choose, Escape to cancel.",
         _ => "Choose an app. Up and Down to move, Enter to choose, Escape to cancel."
     };
 
@@ -119,6 +123,7 @@ public static class ChoiceAppCatalog
         ChoiceAppCategory.WordProcessor => settings.WordProcessorChoice,
         ChoiceAppCategory.Recorder => settings.RecorderChoice,
         ChoiceAppCategory.Player => settings.PlayerChoice,
+        ChoiceAppCategory.Editor => settings.EditorChoice,
         _ => string.Empty
     };
 
@@ -135,6 +140,7 @@ public static class ChoiceAppCatalog
     {
         ChoiceAppCategory.Recorder => "Choose your recorder",
         ChoiceAppCategory.Player => "Choose your player",
+        ChoiceAppCategory.Editor => "Choose your editor",
         _ => $"Choose your {CategoryLabel(category).ToLowerInvariant()}"
     };
 
@@ -347,6 +353,35 @@ public static class ChoiceAppCatalog
                 "Windows Media Player comes with Windows. If it " +
                 "is missing, add it in Windows Settings, Apps, " +
                 "Optional features.")
+,
+        new(
+            ChoiceAppCategory.Editor, "notetastic",
+            "Notetastic", "Notetastic.exe",
+            [
+                @"{LocalAppData}\Programs\Network Launcher Small Apps\Notetastic\Notetastic.exe"
+            ],
+            null, null,
+            "https://github.com/BeyondSight22/network-launcher/releases",
+            InstallNote:
+                "Notetastic is Kenneth's own plain text files " +
+                "editor. Press Enter on Download small apps " +
+                "to set it up.",
+            Recommendation: "recommended, free, built in",
+            SmallAppName: "Notetastic"),
+        new(
+            ChoiceAppCategory.Editor, "notepad",
+            "Notepad", "notepad.exe",
+            [
+                @"{LocalAppData}\Microsoft\WindowsApps\notepad.exe",
+                @"{Windows}\System32\notepad.exe",
+                @"{Windows}\notepad.exe"
+            ],
+            null, null,
+            "https://www.microsoft.com/windows",
+            InstallNote:
+                "Notepad is the editor already installed on " +
+                "this computer. Network Launcher never " +
+                "downloads or substitutes another editor.")
 
     ];
 }

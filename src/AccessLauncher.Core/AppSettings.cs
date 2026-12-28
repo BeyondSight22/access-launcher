@@ -57,6 +57,7 @@ public sealed class AppSettings
     public string WordProcessorChoice { get; set; } = string.Empty;
     public string RecorderChoice { get; set; } = string.Empty;
     public string PlayerChoice { get; set; } = string.Empty;
+    public string EditorChoice { get; set; } = string.Empty;
 
 
     // Calendar: announce today on open, confirm event delete.
@@ -99,6 +100,7 @@ public sealed class AppSettings
             WordProcessorChoice = WordProcessorChoice,
             RecorderChoice = RecorderChoice,
             PlayerChoice = PlayerChoice,
+            EditorChoice = EditorChoice,
             CalendarAnnounceToday = CalendarAnnounceToday,
             CalendarConfirmDelete = CalendarConfirmDelete,
             CalculatorDecimalPlaces = CalculatorDecimalPlaces
@@ -128,6 +130,7 @@ public sealed class AppSettings
         WordProcessorChoice = source.WordProcessorChoice;
         RecorderChoice = source.RecorderChoice;
         PlayerChoice = source.PlayerChoice;
+        EditorChoice = source.EditorChoice;
         CalendarAnnounceToday = source.CalendarAnnounceToday;
         CalendarConfirmDelete = source.CalendarConfirmDelete;
         CalculatorDecimalPlaces = source.CalculatorDecimalPlaces;
@@ -157,6 +160,7 @@ public sealed class AppSettings
             WordProcessorChoice = string.Empty,
             RecorderChoice = string.Empty,
             PlayerChoice = string.Empty,
+            EditorChoice = string.Empty,
             CalendarAnnounceToday = true,
             CalendarConfirmDelete = true,
             CalculatorDecimalPlaces = "Full"

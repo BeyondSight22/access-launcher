@@ -169,6 +169,7 @@ internal sealed class HomeScreenModule
                 Key.K => "Calculator",
                 Key.C => "My People",
                 Key.V => "My Memos",
+                Key.T => "Notetastic",
                 _ => null
             },
             "Additional apps" => key switch

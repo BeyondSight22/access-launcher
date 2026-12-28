@@ -80,6 +80,7 @@ internal static class SettingsOptionCatalog
                string.Equals(left.WordProcessorChoice, right.WordProcessorChoice, StringComparison.Ordinal) &&
                string.Equals(left.RecorderChoice, right.RecorderChoice, StringComparison.Ordinal) &&
                string.Equals(left.PlayerChoice, right.PlayerChoice, StringComparison.Ordinal) &&
+               string.Equals(left.EditorChoice, right.EditorChoice, StringComparison.Ordinal) &&
                string.Equals(left.CalculatorDecimalPlaces, right.CalculatorDecimalPlaces, StringComparison.Ordinal);
 
     }
@@ -496,6 +497,15 @@ internal static class SettingsOptionCatalog
                 ChangeBy = delta =>
                     draft.InterfaceMode = CycleString(["Modern", "Classic"], draft.InterfaceMode, delta)
             },
+            // Kenneth, 2026-12-28: all choose-your-apps live
+            // together under Default apps in General settings.
+            new SettingsOptionEntry
+            {
+                Label = "Default apps",
+                Hint = "Choose which app opens for each job: browser, mail, word processor, recorder, player, and editor. Left and Right on each choice below. Save settings to apply.",
+                GetValue = () => "Browser, Mail, Word Processor, My Memos, My Player, Notetastic",
+                ChangeBy = _ => { }
+            },
             ChoiceAppOption(
                 ChoiceAppCategory.Browser,
                 () => draft.BrowserChoice,
@@ -516,6 +526,10 @@ internal static class SettingsOptionCatalog
                 ChoiceAppCategory.Player,
                 () => draft.PlayerChoice,
                 value => draft.PlayerChoice = value),
+            ChoiceAppOption(
+                ChoiceAppCategory.Editor,
+                () => draft.EditorChoice,
+                value => draft.EditorChoice = value),
             new SettingsOptionEntry
             {
                 Label = "Open screen reader settings",

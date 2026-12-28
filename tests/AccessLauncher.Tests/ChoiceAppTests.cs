@@ -37,6 +37,12 @@ public sealed class ChoiceAppTests
             ChoiceAppCatalog.Find(ChoiceAppCategory.Player, "my-player")!.SmallAppName);
         Assert.Equal("VideoLAN.VLC",
             ChoiceAppCatalog.Find(ChoiceAppCategory.Player, "vlc")!.WingetId);
+        Assert.Equal(
+            new[] { "Notetastic", "Notepad" },
+            ChoiceAppCatalog.ForCategory(ChoiceAppCategory.Editor)
+                .Select(app => app.Label).ToArray());
+        Assert.Equal("Notetastic",
+            ChoiceAppCatalog.Find(ChoiceAppCategory.Editor, "notetastic")!.SmallAppName);
     }
 
     [Fact]
@@ -118,13 +124,15 @@ public sealed class ChoiceAppTests
             ["vlc"] = "VideoLAN.VLC"
         };
 
-        Assert.Equal(expected.Count + 5, ChoiceAppCatalog.All.Count);
+        Assert.Equal(expected.Count + 7, ChoiceAppCatalog.All.Count);
         foreach (var app in ChoiceAppCatalog.All.Where(
                      app => app.Id != "quill-for-all" &&
                      app.Id != "network-word-processor" &&
                      app.Id != "my-memos" &&
                      app.Id != "my-player" &&
-                     app.Id != "windows-media-player"))
+                     app.Id != "windows-media-player" &&
+                     app.Id != "notetastic" &&
+                     app.Id != "notepad"))
         {
             Assert.Equal(expected[app.Id], app.WingetId);
             Assert.Contains("--exact --id " + app.WingetId, app.WingetInstallArguments);

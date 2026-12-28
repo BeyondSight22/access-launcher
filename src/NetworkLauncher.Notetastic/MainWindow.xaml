@@ -1,0 +1,47 @@
+<Window x:Class="AccessLauncher.NotetasticMainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Notetastic"
+        Width="900" Height="650"
+        AutomationProperties.Name="Notetastic">
+  <DockPanel>
+    <Menu DockPanel.Dock="Top" AutomationProperties.Name="Notetastic menu">
+      <MenuItem Header="_File" AutomationProperties.Name="File">
+        <MenuItem Header="_New" AutomationProperties.Name="New" Click="OnNew" />
+        <MenuItem Header="_Open" AutomationProperties.Name="Open" Click="OnOpen" />
+        <MenuItem Header="_Save" AutomationProperties.Name="Save" Click="OnSave" />
+        <MenuItem Header="Save _As" AutomationProperties.Name="Save As" Click="OnSaveAs" />
+        <MenuItem Header="Word _Count" AutomationProperties.Name="Word Count" Click="OnWordCount" />
+        <MenuItem Header="E_xit" AutomationProperties.Name="Exit" Click="OnExit" />
+      </MenuItem>
+      <MenuItem Header="_Edit" AutomationProperties.Name="Edit">
+        <MenuItem Header="_Undo" AutomationProperties.Name="Undo" Command="ApplicationCommands.Undo" />
+        <MenuItem Header="_Redo" AutomationProperties.Name="Redo" Command="ApplicationCommands.Redo" />
+        <MenuItem Header="Cu_t" AutomationProperties.Name="Cut" Command="ApplicationCommands.Cut" />
+        <MenuItem Header="_Copy" AutomationProperties.Name="Copy" Command="ApplicationCommands.Copy" />
+        <MenuItem Header="_Paste" AutomationProperties.Name="Paste" Command="ApplicationCommands.Paste" />
+        <MenuItem Header="Select _All" AutomationProperties.Name="Select All" Command="ApplicationCommands.SelectAll" />
+        <MenuItem Header="_Find" AutomationProperties.Name="Find" Click="OnFind" />
+      </MenuItem>
+      <MenuItem Header="_Help" AutomationProperties.Name="Help">
+        <MenuItem Header="_Keyboard Help" AutomationProperties.Name="Keyboard Help" Click="OnHelp" />
+        <MenuItem Header="_About Notetastic" AutomationProperties.Name="About Notetastic" Click="OnAbout" />
+      </MenuItem>
+    </Menu>
+    <TextBlock x:Name="AnnouncementText"
+               DockPanel.Dock="Bottom"
+               FontSize="20"
+               Margin="12,6"
+               TextWrapping="Wrap"
+               AutomationProperties.Name="Announcement"
+               AutomationProperties.LiveSetting="Assertive" />
+    <TextBox x:Name="Editor"
+             Margin="12"
+             FontSize="22"
+             AcceptsReturn="True"
+             AcceptsTab="True"
+             TextWrapping="Wrap"
+             VerticalScrollBarVisibility="Auto"
+             AutomationProperties.Name="Notetastic text" />
+  </DockPanel>
+</Window>
