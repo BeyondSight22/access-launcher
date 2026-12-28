@@ -124,7 +124,7 @@ public sealed class ChoiceAppTests
             ["vlc"] = "VideoLAN.VLC"
         };
 
-        Assert.Equal(expected.Count + 7, ChoiceAppCatalog.All.Count);
+        Assert.Equal(expected.Count + 8, ChoiceAppCatalog.All.Count);
         foreach (var app in ChoiceAppCatalog.All.Where(
                      app => app.Id != "quill-for-all" &&
                      app.Id != "network-word-processor" &&
@@ -132,7 +132,8 @@ public sealed class ChoiceAppTests
                      app.Id != "my-player" &&
                      app.Id != "windows-media-player" &&
                      app.Id != "notetastic" &&
-                     app.Id != "notepad"))
+                     app.Id != "notepad" &&
+                     app.Id != "my-mailbox"))
         {
             Assert.Equal(expected[app.Id], app.WingetId);
             Assert.Contains("--exact --id " + app.WingetId, app.WingetInstallArguments);
@@ -223,8 +224,8 @@ public sealed class ChoiceAppTests
 
         Assert.Equal("edge", draft.BrowserChoice);
         Assert.Equal("Microsoft Edge", browser.GetValue());
-        Assert.Equal("outlook", draft.MailChoice);
-        Assert.Equal("Outlook", mail.GetValue());
+        Assert.Equal("my-mailbox", draft.MailChoice);
+        Assert.Equal("My Mailbox, recommended, free, built in", mail.GetValue());
         Assert.Equal("network-word-processor", draft.WordProcessorChoice);
         Assert.Equal("The Writing Desk, recommended, free, built in", word.GetValue());
 
