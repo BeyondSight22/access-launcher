@@ -237,7 +237,7 @@ public static class ChoiceAppCatalog
             "https://github.com/BeyondSight22/network-launcher/releases",
             InstallNote:
                 "The Writing Desk is Kenneth's own small " +
-                "app. Press Enter on Download small apps to " +
+                "app. Press Enter on App installer to " +
                 "set it up.",
             Recommendation: "recommended, free, built in",
             SmallAppName: "The Writing Desk"),
@@ -303,7 +303,7 @@ public static class ChoiceAppCatalog
             InstallNote:
                 "My Memos is Kenneth's own small app for " +
                 "recording important notes and memos by voice. " +
-                "Press Enter on Download small apps to set it up.",
+                "Press Enter on App installer to set it up.",
             Recommendation: "recommended, free, built in",
             SmallAppName: "My Memos"),
         new(
@@ -327,7 +327,7 @@ public static class ChoiceAppCatalog
             "https://github.com/BeyondSight22/network-launcher/releases",
             InstallNote:
                 "My Player is Kenneth's own small app. Press " +
-                "Enter on Download small apps to set it up.",
+                "Enter on App installer to set it up.",
             Recommendation: "recommended, free, built in",
             SmallAppName: "My Player"),
         new(
@@ -364,7 +364,7 @@ public static class ChoiceAppCatalog
             "https://github.com/BeyondSight22/network-launcher/releases",
             InstallNote:
                 "Notetastic is Kenneth's own plain text files " +
-                "editor. Press Enter on Download small apps " +
+                "editor. Press Enter on App installer " +
                 "to set it up.",
             Recommendation: "recommended, free, built in",
             SmallAppName: "Notetastic"),

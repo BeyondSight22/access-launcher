@@ -92,7 +92,7 @@ internal sealed class HomeScreenEntry
 
     // Kenneth's button: downloads and sets up all the small apps.
     public static HomeScreenEntry DownloadSmallApps(
-        string label = "Download small apps")
+        string label = "App installer")
     {
         return new HomeScreenEntry(
             HomeScreenEntryId.DownloadSmallApps, label, appletId: null);

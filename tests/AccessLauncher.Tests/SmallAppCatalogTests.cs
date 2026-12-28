@@ -127,7 +127,7 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("My People", SmallAppCatalog.Find("My People")?.Name);
         Assert.Equal(
             "Calculator is not set up yet. " +
-            "Press Enter on Download small apps first, then try again.",
+            "Press Enter on App installer first, then try again.",
             SmallAppCatalog.NotSetUpAnnouncement("Calculator"));
         Assert.Equal("Opening My Memos.",
             SmallAppCatalog.OpeningAnnouncement("My Memos"));
@@ -311,7 +311,7 @@ public sealed class SmallAppCatalogTests
                     "Start Menu", "Programs")));
         Assert.Equal(
             "My People is not set up yet. " +
-            "Press Enter on Download small apps first, then try again.",
+            "Press Enter on App installer first, then try again.",
             SmallAppCatalog.NotSetUpAnnouncement("My People"));
         Assert.Equal("Opening My People.",
             SmallAppCatalog.OpeningAnnouncement("My People"));
@@ -473,7 +473,7 @@ public sealed class SmallAppCatalogTests
             wordProcessor.InstallDirectory(localAppData));
         Assert.EndsWith("TheWritingDesk.exe",
             wordProcessor.ExePath(localAppData));
-        Assert.EndsWith("Word Processor.lnk",
+        Assert.EndsWith("The Writing Desk.lnk",
             wordProcessor.DesktopShortcutPath(
                 Path.Combine("C:", "Users", "Kenneth", "Desktop")));
     }

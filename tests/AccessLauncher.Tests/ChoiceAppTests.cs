@@ -71,7 +71,7 @@ public sealed class ChoiceAppTests
         Assert.Equal("The Writing Desk", network.SmallAppName);
         Assert.Equal(
             "The Writing Desk, recommended, free, built in, " +
-            "not set up yet, use Download small apps first",
+            "not set up yet, use App installer first",
             ChoiceAppService.ChoicePromptLabel(
                 network, installed: false, current: false));
         Assert.Equal("ONLYOFFICE Documents, free", onlyOffice.DisplayLabel);

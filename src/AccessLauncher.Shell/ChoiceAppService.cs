@@ -265,7 +265,7 @@ internal sealed class ChoiceAppService
         var state = installed
             ? "installed"
             : app.SmallAppName is not null
-                ? "not set up yet, use Download small apps first"
+                ? "not set up yet, use App installer first"
                 : "not installed, will be downloaded and installed";
         var currentText = current ? ", current choice" : string.Empty;
         return $"{app.DisplayLabel}, {state}{currentText}";
@@ -283,7 +283,7 @@ internal sealed class ChoiceAppService
 
         if (app.SmallAppName is not null)
         {
-            // Built-in small app: the Download small apps
+            // Built-in small app: the App installer
             // button sets it up; never winget or a web page.
             _announce(
                 SmallAppCatalog.NotSetUpAnnouncement(app.SmallAppName));

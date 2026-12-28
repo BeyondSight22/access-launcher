@@ -84,6 +84,75 @@ internal static class SmallAppsDownloadService
         }
     }
 
+    // App installer: install or update just this one app.
+    public static async Task InstallOneAsync(
+        SmallAppDefinition app, Action<string> announce)
+    {
+        if (_inProgress)
+        {
+            announce("An app is already downloading. Please wait.");
+            return;
+        }
+        _inProgress = true;
+        try
+        {
+            var localAppData = Environment.GetFolderPath(
+                Environment.SpecialFolder.LocalApplicationData);
+            var manifest = await FetchManifestAsync().ConfigureAwait(true);
+            var entry = manifest.For(app);
+            if (app.IsCurrentVersion(localAppData, entry.Version))
+            {
+                announce($"{app.Name} is already set up and up to date.");
+                return;
+            }
+            announce($"Downloading {app.Name} version {entry.Version}. Please wait.");
+            await DownloadAndSetUpAsync(app, entry, localAppData)
+                .ConfigureAwait(true);
+            announce($"{app.Name} version {entry.Version} set up. " +
+                "Shortcuts on your Desktop and in the Start menu.");
+        }
+        catch (Exception ex)
+        {
+            announce($"{app.Name} could not be set up. " +
+                $"Check your internet connection and try again. {ex.Message}");
+        }
+        finally { _inProgress = false; }
+    }
+
+    // App installer: remove this app's program folder and
+    // shortcuts. Its data in Documents\BrailleMER files is
+    // kept, so reinstalling picks up where it left off.
+    public static void Remove(
+        SmallAppDefinition app, Action<string> announce)
+    {
+        try
+        {
+            var localAppData = Environment.GetFolderPath(
+                Environment.SpecialFolder.LocalApplicationData);
+            var installDir = app.InstallDirectory(localAppData);
+            if (Directory.Exists(installDir))
+            {
+                Directory.Delete(installDir, recursive: true);
+            }
+            foreach (var shortcut in new[]
+            {
+                app.DesktopShortcutPath(Environment.GetFolderPath(
+                    Environment.SpecialFolder.DesktopDirectory)),
+                app.StartMenuShortcutPath(Environment.GetFolderPath(
+                    Environment.SpecialFolder.Programs))
+            })
+            {
+                if (File.Exists(shortcut)) File.Delete(shortcut);
+            }
+            announce($"{app.Name} removed. Its data is kept.");
+        }
+        catch (Exception ex)
+        {
+            announce($"{app.Name} could not be removed. " +
+                $"Close it if it is open, then try again. {ex.Message}");
+        }
+    }
+
     private static async Task<SmallAppManifest> FetchManifestAsync()
     {
         try

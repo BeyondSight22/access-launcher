@@ -111,7 +111,7 @@ public static class SmallAppCatalog
     // has been set up: plain, and names the next step.
     public static string NotSetUpAnnouncement(string name) =>
         $"{name} is not set up yet. " +
-        "Press Enter on Download small apps first, then try again.";
+        "Press Enter on App installer first, then try again.";
 
     public static string OpeningAnnouncement(string name) =>
         $"Opening {name}.";
@@ -119,7 +119,7 @@ public static class SmallAppCatalog
     public static string CouldNotOpenAnnouncement(
         string name, string detail) =>
         $"{name} could not be opened. {detail} " +
-        "Press Enter on Download small apps to set it up again.";
+        "Press Enter on App installer to set it up again.";
 
     public static IReadOnlyList<SmallAppDefinition> All { get; } = new[]
     {

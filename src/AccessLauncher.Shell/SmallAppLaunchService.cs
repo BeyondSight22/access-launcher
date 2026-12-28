@@ -6,7 +6,7 @@ namespace AccessLauncher;
 // Opens a proven small Windows app from its home screen entry.
 // Calculator and My Memos live outside the launcher now;
 // if one has not been set up yet, this says so plainly and
-// names the Download small apps button instead of failing
+// names the App installer button instead of failing
 // silently.
 internal static class SmallAppLaunchService
 {

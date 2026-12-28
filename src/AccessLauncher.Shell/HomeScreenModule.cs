@@ -44,11 +44,11 @@ internal sealed class HomeScreenModule
         _showExitPrompt = showExitPrompt ?? throw new ArgumentNullException(nameof(showExitPrompt));
         _announce = announce ?? throw new ArgumentNullException(nameof(announce));
         _downloadSmallApps = downloadSmallApps
-            ?? (() => _announce("Download small apps is not available yet."));
+            ?? (() => _announce("App installer is not available yet."));
         _launchSmallApp = launchSmallApp
             ?? (name => _announce(
                 $"{name} is not set up yet. " +
-                "Press Enter on Download small apps first, then try again."));
+                "Press Enter on App installer first, then try again."));
         _openNotepad = openNotepad
             ?? (() => _announce("Notepad is not available yet."));
         _openChoiceApp = openChoiceApp
@@ -111,7 +111,7 @@ internal sealed class HomeScreenModule
         // its item directly. N Notepad, F My Filing Cabinet,
         // B Browser, M Mail, W Word
         // Processor, U Useful apps, A Additional apps,
-        // D Download small apps, S Settings, X Power and
+        // I App installer, S Settings, X Power and
         // Exit. Inside Useful apps: L Calendar, K Calculator,
         // C Contacts, V My Memos. Inside Additional
         // apps: P My Player,
@@ -188,7 +188,7 @@ internal sealed class HomeScreenModule
                 Key.W => "Word Processor",
                 Key.U => "Useful apps",
                 Key.A => "Additional apps",
-                Key.D => "Download small apps",
+                Key.I => "App installer",
                 Key.S => "Settings",
                 Key.X => "Power and Exit",
                 _ => null

@@ -27,7 +27,7 @@ public sealed class HomeScreenEntryBuilderTests
                 "Word Processor",
                 "Useful apps",
                 "Additional apps",
-                "Download small apps",
+                "App installer",
                 "Settings",
                 "Power and Exit"
             },

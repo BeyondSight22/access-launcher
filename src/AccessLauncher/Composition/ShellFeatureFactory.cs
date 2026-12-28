@@ -43,9 +43,9 @@ internal static class ShellFeatureFactory
             showExitPrompt: menuActions.ShowExitPrompt,
             announce: statusAnnouncer.Announce,
             menuMode: menuMode,
-            downloadSmallApps: () => _ =
-                SmallAppsDownloadService.DownloadAndSetUpAllAsync(
-                    statusAnnouncer.Announce),
+            downloadSmallApps: () =>
+                new AppInstallerDialog(statusAnnouncer.Announce)
+                    .ShowDialog(),
             launchSmallApp: name =>
                 SmallAppLaunchService.Launch(name, statusAnnouncer.Announce),
             openNotepad: choiceApps is null ? null : choiceApps.OpenNotepad,

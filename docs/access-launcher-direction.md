@@ -527,3 +527,10 @@ binaries are bundled.
   "Default apps" in General settings (Browser, Mail,
   Word Processor, My Memos, My Player, Notetastic);
   settings rewrite still later.
+  App installer (Kenneth, 2026-12-28): Download small
+  apps entry renamed "App installer" (Classic I). It
+  opens a checklist of the small apps: Up/Down move,
+  Space or Enter installs or removes the selected app,
+  A installs or updates all, Escape closes. Removing
+  deletes the program folder and Desktop/Start
+  shortcuts; data in Documents\BrailleMER files is kept.
