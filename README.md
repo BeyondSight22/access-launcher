@@ -88,10 +88,10 @@ to the Home screen from a submenu.
 7. Additional apps — apps that are not part of the main
    launcher, and shall not be applets: Media Player (its
    own small Windows app; Kenneth proved the standalone
-   and the in-launcher applet was removed in v0.20.25), Date and Time, and System Monitor. Date and
+   and the in-launcher applet was removed in v0.20.25), Date and Time, and How's My Computer. Date and
    Time is not an applet: Enter on it announces the
    current date and time and stays on the list (v0.20.26).
-   System Monitor remains only until its own-app slice. App Launcher and MIDI Player are removed.
+   How's My Computer is its own small app (renamed from System Monitor by Kenneth) (v0.20.27): plain-language health summary first, then battery, processor, memory, disk, uptime, network; S/B/C/M/D/U/N jump, F5 refresh, Control C copy report. App Launcher and MIDI Player are removed.
    Podcasts, Internet Radio, and Braille TV belong here
    only once beta comes out, so they are not listed yet.
    Browser, Mail, and Word Processor entries rename to
@@ -99,11 +99,11 @@ to the Home screen from a submenu.
    Network Word Processor); before a choice they keep the
    generic name. Classic letters B, M, and W still open
    them. In Classic mode, A opens Additional apps; inside,
-   P Media Player, T Date and Time, S System Monitor
+   P Media Player, T Date and Time, H How's My Computer
 8. Download small apps — downloads and sets up all the small
    Windows apps (Calculator, Voice Recorder, Calendar,
-   Contacts, File Manager, Word Processor, and Media
-   Player), with Desktop and Start menu shortcuts. In
+   Contacts, File Manager, Word Processor, Media
+   Player, and How's My Computer), with Desktop and Start menu shortcuts. In
    Classic mode, D opens it from the home screen
 9. Settings — launcher-specific General settings (including
     Browser, Mail, and Word Processor choices), Speech,

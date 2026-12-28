@@ -24,10 +24,10 @@ public sealed record SmallAppDefinition(
     // Release asset in Kenneth's GitHub repo, named for this
     // app's own version, not the launcher's.
     public string AssetName() =>
-        $"{Name.Replace(' ', '-')}-v{AppVersion}-win-x64.zip";
+        $"{Name.Replace("'", "").Replace(' ', '-')}-v{AppVersion}-win-x64.zip";
 
     public string AssetName(Version version) =>
-        $"{Name.Replace(' ', '-')}-v{version.ToString(3)}-win-x64.zip";
+        $"{Name.Replace("'", "").Replace(' ', '-')}-v{version.ToString(3)}-win-x64.zip";
 
     // The zip lives in the release tagged with this app's
     // own version, so unchanged apps are never re-fetched
@@ -157,6 +157,11 @@ public static class SmallAppCatalog
             Name: "Media Player",
             ExeName: "MediaPlayer.exe",
             ShortcutName: "Media Player",
-            AppVersion: "0.20.23")
+            AppVersion: "0.20.23"),
+        new SmallAppDefinition(
+            Name: "How's My Computer",
+            ExeName: "HowsMyComputer.exe",
+            ShortcutName: "How's My Computer",
+            AppVersion: "0.20.27")
     };
 }

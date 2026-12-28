@@ -28,9 +28,9 @@ internal sealed class SystemMonitorApplet : IApplet
 
     public AppletDescriptor Descriptor { get; } = new(
         id: AppletId.SystemMonitor,
-        label: "System Monitor",
-        screenHintText: "System Monitor.",
-        helpText: "System Monitor. F5 to refresh, Escape to return to home screen.",
+        label: "How's My Computer",
+        screenHintText: "How's My Computer.",
+        helpText: "How's My Computer. F5 to refresh, Escape to return to home screen.",
         category: AppletCategory.Utility);
 
     public void Enter()

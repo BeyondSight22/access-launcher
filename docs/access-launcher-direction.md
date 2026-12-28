@@ -458,3 +458,21 @@ binaries are bundled.
   entries show Google Chrome / QuickMail / Network Word
   Processor style names once chosen, generic before a
   choice; Classic B/M/W still match the generic category.
+
+- How's My Computer own small app (2026-12-28, v0.20.27):
+  Kenneth renamed System Monitor to "How's My Computer"
+  before release; title, catalog, Additional apps entry,
+  shortcuts, and asset (Hows-My-Computer-v0.20.27-win-x64.zip)
+  carry the new name, exe HowsMyComputer.exe.
+  Kenneth directed making it its own small app, its own
+  thing different from other apps like it, functionality
+  same but unique to him, not the normal blueprint.
+  Standalone HowsMyComputer.exe speaks a plain-language
+  health summary first (doing fine, or needs attention
+  and why), then battery, processor, memory, disk,
+  uptime, network. S/B/C/M/D/U/N letter jumps, F5
+  refresh, Control C copy report, F1 help, Escape closes,
+  no sounds. Eighth small app, own version 0.20.27 in
+  catalog/manifest; Additional apps launches standalone
+  or says Download small apps first. In-launcher applet
+  stays until Kenneth proves the standalone.

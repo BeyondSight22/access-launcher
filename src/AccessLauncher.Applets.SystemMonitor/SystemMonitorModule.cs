@@ -36,7 +36,7 @@ internal sealed class SystemMonitorModule
 
         UpdateDisplay();
 
-        _announce($"System Monitor. {_cpuText.Text}. {_memoryText.Text}.");
+        _announce($"How's My Computer. {_cpuText.Text}. {_memoryText.Text}.");
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         _timer.Tick += OnTimerTick;

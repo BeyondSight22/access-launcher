@@ -17,7 +17,7 @@ public sealed class SmallAppManifestTests
         Assert.Equal("0.20.24",
             SmallAppCatalog.Find("Word Processor")!.AppVersion);
         foreach (var app in SmallAppCatalog.All.Where(
-                     a => a.Name != "Word Processor"))
+                     a => a.Name != "Word Processor" && a.Name != "How's My Computer"))
         {
             Assert.Equal("0.20.23", app.AppVersion);
         }
@@ -81,8 +81,9 @@ public sealed class SmallAppManifestTests
 
             var changed = SmallAppManifest.BuiltIn()
                 .ChangedApps(localAppData);
-            Assert.Single(changed);
-            Assert.Equal("Word Processor", changed[0].Name);
+            Assert.Equal(2, changed.Count);
+            Assert.Contains(changed, a => a.Name == "Word Processor");
+            Assert.Contains(changed, a => a.Name == "How's My Computer");
         }
         finally
         {

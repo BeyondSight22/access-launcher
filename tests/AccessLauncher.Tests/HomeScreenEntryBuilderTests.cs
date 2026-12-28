@@ -64,7 +64,7 @@ public sealed class HomeScreenEntryBuilderTests
         var additional = entries[6];
         Assert.Equal(HomeScreenEntryId.Submenu, additional.Id);
         Assert.Equal(
-            new[] { "Media Player", "Date and Time", "System Monitor" },
+            new[] { "Media Player", "Date and Time", "How's My Computer" },
             additional.Children.Select(entry => entry.Label).ToArray());
         Assert.Equal(HomeScreenEntryId.SmallApp, additional.Children[0].Id);
         Assert.Equal("Media Player", additional.Children[0].SmallAppName);
@@ -72,14 +72,16 @@ public sealed class HomeScreenEntryBuilderTests
         // Date and Time is an announce shortcut, not an applet.
         Assert.Equal(HomeScreenEntryId.AnnounceDateTime, additional.Children[1].Id);
         Assert.Null(additional.Children[1].AppletId);
-        Assert.Equal(AppletId.SystemMonitor, additional.Children[2].AppletId);
+        Assert.Equal(HomeScreenEntryId.SmallApp, additional.Children[2].Id);
+        Assert.Equal("How's My Computer", additional.Children[2].SmallAppName);
+        Assert.Null(additional.Children[2].AppletId);
         Assert.DoesNotContain(
             additional.Children.Concat(useful.Children).Concat(entries),
             entry => entry.Label is "App Launcher" or "MIDI Player" or "Podcasts" or "Internet Radio" or "Braille TV" or "Editor" or "Files" or "Tools" or "Braille Practice Mode");
     }
 
     [Fact]
-    public void Build_WithoutAdditionalApplets_AdditionalAppsHasMediaPlayerAndDateTimeShortcut()
+    public void Build_WithoutAdditionalApplets_AdditionalAppsHasSmallAppsAndDateTimeShortcut()
     {
         var registry = new AppletRegistry(new IApplet[]
         {
@@ -93,10 +95,11 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(10, entries.Count);
         var additional = entries.Single(entry => entry.Label == "Additional apps");
         Assert.Equal(
-            new[] { "Media Player", "Date and Time" },
+            new[] { "Media Player", "Date and Time", "How's My Computer" },
             additional.Children.Select(entry => entry.Label).ToArray());
         Assert.Equal(HomeScreenEntryId.SmallApp, additional.Children[0].Id);
         Assert.Equal(HomeScreenEntryId.AnnounceDateTime, additional.Children[1].Id);
+        Assert.Equal(HomeScreenEntryId.SmallApp, additional.Children[2].Id);
     }
 
     [Fact]

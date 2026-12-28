@@ -18,7 +18,7 @@ namespace AccessLauncher;
 // Kenneth proves the standalone, then it is removed), and
 // Date and Time is a shortcut entry that announces the
 // date and time (Kenneth, 2026-12-28), not an applet.
-// System Monitor remains only until its own-app slice. App Launcher and MIDI Player are removed.
+// How's My Computer (formerly System Monitor) is its own small app. App Launcher and MIDI Player are removed.
 // Podcasts, Internet Radio, and Braille TV join Additional
 // apps only once beta comes out, so they are not listed yet.
 internal static class HomeScreenEntryBuilder
@@ -42,13 +42,11 @@ internal static class HomeScreenEntryBuilder
         var additional = new List<HomeScreenEntry>
         {
             HomeScreenEntry.ForSmallApp("Media Player"),
-            HomeScreenEntry.DateAndTimeShortcut()
+            HomeScreenEntry.DateAndTimeShortcut(),
+            // Its own small app (2026-12-28); the applet code
+            // stays only until Kenneth proves the standalone.
+            HomeScreenEntry.ForSmallApp("How's My Computer")
         };
-        if (appletRegistry.TryGetDescriptor(AppletId.SystemMonitor, out _))
-        {
-            additional.Add(AppletOrPlaceholder(
-                appletRegistry, AppletId.SystemMonitor, "System Monitor"));
-        }
 
         var entries = new List<HomeScreenEntry>
         {

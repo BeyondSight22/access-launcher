@@ -15,7 +15,7 @@ internal sealed class HelpTextProvider
     {
         if (!activeAppletId.HasValue)
         {
-            return "Home screen. Use Up and Down to move, Enter to activate, Escape to return or exit. Browser, Mail, and Word Processor open your chosen app and ask on first use; Control comma on one of them, or O in Classic mode, changes the choice. Choices also live in Settings, General. Useful apps holds Calendar, Calculator, Contacts, and Voice Recorder, each with a description of what it is really for. Additional apps holds Media Player, Date and Time, and System Monitor. Enter on Date and Time announces the current date and time. Escape returns to the Home screen from a submenu.";
+            return "Home screen. Use Up and Down to move, Enter to activate, Escape to return or exit. Browser, Mail, and Word Processor open your chosen app and ask on first use; Control comma on one of them, or O in Classic mode, changes the choice. Choices also live in Settings, General. Useful apps holds Calendar, Calculator, Contacts, and Voice Recorder, each with a description of what it is really for. Additional apps holds Media Player, Date and Time, and How's My Computer. Enter on Date and Time announces the current date and time. Escape returns to the Home screen from a submenu.";
         }
 
         if (_appletRegistry.TryGetDescriptor(activeAppletId.Value, out var descriptor))
