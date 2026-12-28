@@ -24,6 +24,7 @@
     <ProjectReference Include="..\..\src\AccessLauncher.Applets.Calendar\AccessLauncher.Applets.Calendar.csproj" />
     <ProjectReference Include="..\..\src\AccessLauncher.Applets.Contacts\AccessLauncher.Applets.Contacts.csproj" />
     <ProjectReference Include="..\..\src\AccessLauncher.Applets.Files\AccessLauncher.Applets.Files.csproj" />
+    <ProjectReference Include="..\..\src\AccessLauncher.Applets.MediaPlayer\AccessLauncher.Applets.MediaPlayer.csproj" />
     <!-- Builds the standalone Calculator small app in CI too. -->
     <ProjectReference Include="..\..\src\NetworkLauncher.Calculator\NetworkLauncher.Calculator.csproj" ReferenceOutputAssembly="false" />
     <!-- Builds the standalone Voice Recorder small app in CI too. -->
