@@ -51,10 +51,6 @@ internal static class MainWindowCompositionRoot
             new DateTimeAppletRegistration(
                 screenView: inputs.DateTime.ScreenView,
                 showHomeScreen: () => navigation.ShowHomeScreen(0, true)),
-            new MediaPlayerAppletRegistration(
-                screenView: inputs.MediaPlayer.ScreenView,
-                getSettings: () => core.SettingsSession.Current,
-                updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
             new SystemMonitorAppletRegistration(screenView: inputs.SystemMonitor.ScreenView),
         };
         var pluginDirectoryPath = Path.Combine(
