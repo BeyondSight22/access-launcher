@@ -536,7 +536,7 @@ internal static class SettingsOptionCatalog
         return new SettingsOptionEntry
         {
             Label = label,
-            Hint = "Left and Right to choose which app opens from the home screen. Free word processor options are marked, and LibreOffice Writer is recommended. Not chosen means the home screen asks on first use. If your choice is not installed, Network Launcher downloads and installs it with winget. Save settings to apply.",
+            Hint = "Left and Right to choose which app opens from the home screen. Free word processor options are marked, and Network Word Processor is recommended, free, and built in. Not chosen means the home screen asks on first use. If your choice is not installed, Network Launcher downloads and installs it with winget. Save settings to apply.",
             GetValue = () => ChoiceAppCatalog.Find(category, getChoice())?.DisplayLabel ?? "Not chosen",
             ChangeBy = delta =>
             {

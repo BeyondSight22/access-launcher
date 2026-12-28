@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Many small files, never one huge single-file exe:
+         that shape failed to open in silence (v0.20.11). -->
+    <PublishSingleFile>false</PublishSingleFile>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>WordProcessor</AssemblyName>
+    <RootNamespace>AccessLauncher</RootNamespace>
+    <Version>0.20.22</Version>
+    <AssemblyVersion>0.20.22.0</AssemblyVersion>
+    <FileVersion>0.20.22.0</FileVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Kenneth's own word processor small app, built after
+         QUILL for All installed but did not work for him
+         (2026-12-27). Reuses the old in-launcher Word
+         Processor's docx converter and spell/find logic from
+         git history. Documents live in Documents\BrailleMER
+         files. -->
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.1.0" />
+    <ProjectReference Include="..\AccessLauncher.Core\AccessLauncher.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -66,9 +66,15 @@ its launcher.
    and track announcements. Media Player is planned to
    become its own small app in a later slice
 9. Word Processor — first use asks which word processor fits
-   your needs: Microsoft Word, LibreOffice Writer
-   (recommended, free), or ONLYOFFICE Documents (free), or QUILL for All
-   (free, screen-reader-first, from Community Access).
+   your needs: Network Word Processor (recommended, free,
+   built in, Kenneth's own small app), Microsoft Word,
+   LibreOffice Writer (free), ONLYOFFICE Documents (free),
+   or QUILL for All (free, screen-reader-first, from
+   Community Access). Network Word Processor writes
+   .docx, .rtf, and .txt documents in Documents\BrailleMER
+   files, with spell check (F7), find, word count, bold,
+   italic, underline, and headings; Download small apps
+   sets it up.
    The choice is saved, and later Enter opens that word
    processor. Control comma on Word
    Processor in Modern mode, or O in Classic mode, changes
@@ -84,7 +90,7 @@ its launcher.
     they are not listed yet
 11. Download small apps — downloads and sets up all the small
     Windows apps (Calculator, Voice Recorder, Calendar,
-    Contacts, and File Manager),
+    Contacts, File Manager, and Word Processor),
     with Desktop and Start menu shortcuts. In Classic mode,
     D opens it from the home screen
 12. Settings — launcher-specific General settings (including
@@ -118,8 +124,10 @@ Calculator was the first small app (v0.20.9, proven by
 Kenneth), Voice Recorder the second (v0.20.10, proven by
 Kenneth), Calendar the third (v0.20.13, proven by
 Kenneth), Contacts the fourth (v0.20.16, under Additional
-apps), File Manager the fifth (v0.20.17; in-launcher
-applet stays until the standalone is proven). Contacts live in the same shared database the
+apps), File Manager the fifth (v0.20.17, proven by
+Kenneth; applet replaced v0.20.19), Word Processor the
+sixth (v0.20.22, after QUILL for All installed but did
+not work for Kenneth). Contacts live in the same shared database the
 launcher used, so existing contacts carry over; there is
 no in-launcher Contacts applet. Calendar events live in
 Documents\BrailleMER files\Calendar data, in the standalone app. Applets are replaced by small apps as each one is
@@ -130,11 +138,12 @@ entries open the installed small apps, or say plainly to use
 Download small apps first. Voice Recorder recordings live in
 Documents\BrailleMER files\Recordings. Each release carries
 the small-app zips the button fetches, named like
-Calculator-v0.20.21-win-x64.zip,
-Voice-Recorder-v0.20.21-win-x64.zip,
-Calendar-v0.20.21-win-x64.zip,
-Contacts-v0.20.21-win-x64.zip, and
-File-Manager-v0.20.21-win-x64.zip. Since v0.20.11 every
+Calculator-v0.20.22-win-x64.zip,
+Voice-Recorder-v0.20.22-win-x64.zip,
+Calendar-v0.20.22-win-x64.zip,
+Contacts-v0.20.22-win-x64.zip,
+File-Manager-v0.20.22-win-x64.zip, and
+Word-Processor-v0.20.22-win-x64.zip. Since v0.20.11 every
 zip is many small files, never one huge single-file exe:
 the single-file shape could fail to open in silence.
 

@@ -77,7 +77,9 @@ public sealed class ShortcutRepairPlanTests
                      Path.Combine("src", "NetworkLauncher.Contacts",
                          "NetworkLauncher.Contacts.csproj"),
                      Path.Combine("src", "NetworkLauncher.FileManager",
-                         "NetworkLauncher.FileManager.csproj")
+                         "NetworkLauncher.FileManager.csproj"),
+                     Path.Combine("src", "NetworkLauncher.WordProcessor",
+                         "NetworkLauncher.WordProcessor.csproj")
                  })
         {
             var content = File.ReadAllText(

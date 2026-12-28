@@ -1,0 +1,29 @@
+<Window x:Class="AccessLauncher.WordProcessorMainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Word Processor"
+        Width="1000" Height="700"
+        AutomationProperties.Name="Word Processor">
+  <Grid Margin="12">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <RichTextBox x:Name="Editor"
+                 FontSize="22"
+                 AcceptsReturn="True"
+                 AcceptsTab="True"
+                 SpellCheck.IsEnabled="True"
+                 VerticalScrollBarVisibility="Auto"
+                 AutomationProperties.Name="Document" />
+
+    <TextBlock x:Name="AnnouncementText"
+               Grid.Row="1"
+               FontSize="20"
+               Margin="0,10,0,0"
+               TextWrapping="Wrap"
+               AutomationProperties.Name="Announcement"
+               AutomationProperties.LiveSetting="Assertive" />
+  </Grid>
+</Window>

@@ -18,18 +18,18 @@ public sealed class SmallAppCatalogTests
     [Fact]
     public void Catalog_SecondIsVoiceRecorder()
     {
-        Assert.Equal(5, SmallAppCatalog.All.Count);
+        Assert.Equal(6, SmallAppCatalog.All.Count);
         var recorder = SmallAppCatalog.All[1];
         Assert.Equal("Voice Recorder", recorder.Name);
         Assert.Equal("VoiceRecorder.exe", recorder.ExeName);
         Assert.Equal("Voice Recorder", recorder.ShortcutName);
 
-        var version = new Version(0, 20, 21);
-        Assert.Equal("Voice-Recorder-v0.20.21-win-x64.zip",
+        var version = new Version(0, 20, 22);
+        Assert.Equal("Voice-Recorder-v0.20.22-win-x64.zip",
             recorder.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.21/Voice-Recorder-v0.20.21-win-x64.zip",
+            "releases/download/v0.20.22/Voice-Recorder-v0.20.22-win-x64.zip",
             recorder.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -198,12 +198,12 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Calendar.exe", calendar.ExeName);
         Assert.Equal("Calendar", calendar.ShortcutName);
 
-        var version = new Version(0, 20, 21);
-        Assert.Equal("Calendar-v0.20.21-win-x64.zip",
+        var version = new Version(0, 20, 22);
+        Assert.Equal("Calendar-v0.20.22-win-x64.zip",
             calendar.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.21/Calendar-v0.20.21-win-x64.zip",
+            "releases/download/v0.20.22/Calendar-v0.20.22-win-x64.zip",
             calendar.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -286,12 +286,12 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Contacts.exe", contacts.ExeName);
         Assert.Equal("Contacts", contacts.ShortcutName);
 
-        var version = new Version(0, 20, 21);
-        Assert.Equal("Contacts-v0.20.21-win-x64.zip",
+        var version = new Version(0, 20, 22);
+        Assert.Equal("Contacts-v0.20.22-win-x64.zip",
             contacts.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.21/Contacts-v0.20.21-win-x64.zip",
+            "releases/download/v0.20.22/Contacts-v0.20.22-win-x64.zip",
             contacts.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -380,12 +380,12 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("FileManager.exe", fileManager.ExeName);
         Assert.Equal("File Manager", fileManager.ShortcutName);
 
-        var version = new Version(0, 20, 21);
-        Assert.Equal("File-Manager-v0.20.21-win-x64.zip",
+        var version = new Version(0, 20, 22);
+        Assert.Equal("File-Manager-v0.20.22-win-x64.zip",
             fileManager.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.21/File-Manager-v0.20.21-win-x64.zip",
+            "releases/download/v0.20.22/File-Manager-v0.20.22-win-x64.zip",
             fileManager.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -447,5 +447,76 @@ public sealed class SmallAppCatalogTests
             "AccessLauncher.csproj"));
         Assert.DoesNotContain("FilesAppletRegistration", root);
         Assert.DoesNotContain("AccessLauncher.Applets.Files", launcherProject);
+    }
+
+    [Fact]
+    public void Catalog_SixthIsWordProcessor()
+    {
+        var wordProcessor = SmallAppCatalog.All[5];
+        Assert.Equal("Word Processor", wordProcessor.Name);
+        Assert.Equal("WordProcessor.exe", wordProcessor.ExeName);
+        Assert.Equal("Word Processor", wordProcessor.ShortcutName);
+
+        var version = new Version(0, 20, 22);
+        Assert.Equal("Word-Processor-v0.20.22-win-x64.zip",
+            wordProcessor.AssetName(version));
+        Assert.Equal(
+            "https://github.com/BeyondSight22/access-launcher/" +
+            "releases/download/v0.20.22/Word-Processor-v0.20.22-win-x64.zip",
+            wordProcessor.DownloadUrl(version));
+
+        var localAppData = Path.Combine("C:", "Users", "Kenneth",
+            "AppData", "Local");
+        Assert.Equal(
+            Path.Combine(localAppData, "Programs",
+                "Network Launcher Small Apps", "Word Processor"),
+            wordProcessor.InstallDirectory(localAppData));
+        Assert.EndsWith("WordProcessor.exe",
+            wordProcessor.ExePath(localAppData));
+        Assert.EndsWith("Word Processor.lnk",
+            wordProcessor.DesktopShortcutPath(
+                Path.Combine("C:", "Users", "Kenneth", "Desktop")));
+    }
+
+    [Fact]
+    public void StandaloneWordProcessorProject_Exists()
+    {
+        var repoRoot = FindRepositoryRoot();
+        var project = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.WordProcessor",
+            "NetworkLauncher.WordProcessor.csproj"));
+        var window = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.WordProcessor",
+            "MainWindow.xaml"));
+        var code = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.WordProcessor",
+            "MainWindow.xaml.cs"));
+        var app = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.WordProcessor",
+            "App.xaml.cs"));
+
+        Assert.Contains("<AssemblyName>WordProcessor</AssemblyName>", project);
+        Assert.Contains("<PublishSingleFile>false</PublishSingleFile>", project);
+        Assert.Contains("DocumentFormat.OpenXml", project);
+        Assert.Contains("Title=\"Word Processor\"", window);
+        Assert.Contains("SpellCheck.IsEnabled", window);
+        Assert.Contains("DocxConverter", code);
+        Assert.Contains("CheckSpelling", code);
+        Assert.Contains("word-processor-crash.log", app);
+    }
+
+    [Fact]
+    public void WordProcessorText_CountsAndFinds()
+    {
+        Assert.Equal(0, WordProcessorText.CountWords("  "));
+        Assert.Equal(3, WordProcessorText.CountWords("one two\nthree"));
+        Assert.Equal(4, WordProcessorText.FindNext(
+            "cat dog cat", "DOG", 0));
+        Assert.Equal(8, WordProcessorText.FindNext(
+            "cat dog cat", "cat", 1));
+        Assert.Equal(0, WordProcessorText.FindNext(
+            "cat dog cat", "cat", 9));
+        Assert.Equal(-1, WordProcessorText.FindNext(
+            "cat dog", "fish", 0));
     }
 }

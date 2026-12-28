@@ -20,13 +20,13 @@ public sealed class ChoiceAppTests
             ChoiceAppCatalog.ForCategory(ChoiceAppCategory.Mail)
                 .Select(app => app.Label).ToArray());
         Assert.Equal(
-            new[] { "Microsoft Word", "LibreOffice Writer", "ONLYOFFICE Documents", "QUILL for All" },
+            new[] { "Network Word Processor", "Microsoft Word", "LibreOffice Writer", "ONLYOFFICE Documents", "QUILL for All" },
             ChoiceAppCatalog.ForCategory(ChoiceAppCategory.WordProcessor)
                 .Select(app => app.Label).ToArray());
     }
 
     [Fact]
-    public void WordProcessorPrompt_RecommendsLibreOfficeWriterAsFree()
+    public void WordProcessorPrompt_RecommendsNetworkWordProcessorAsBuiltIn()
     {
         var word = ChoiceAppCatalog.Find(
             ChoiceAppCategory.WordProcessor, "word");
@@ -40,8 +40,20 @@ public sealed class ChoiceAppTests
 
         Assert.Equal("Microsoft Word", word.DisplayLabel);
         Assert.Equal(
-            "LibreOffice Writer, recommended, free",
+            "LibreOffice Writer, free",
             libreOffice.DisplayLabel);
+        var network = ChoiceAppCatalog.Find(
+            ChoiceAppCategory.WordProcessor, "network-word-processor");
+        Assert.NotNull(network);
+        Assert.Equal(
+            "Network Word Processor, recommended, free, built in",
+            network.DisplayLabel);
+        Assert.Equal("Word Processor", network.SmallAppName);
+        Assert.Equal(
+            "Network Word Processor, recommended, free, built in, " +
+            "not set up yet, use Download small apps first",
+            ChoiceAppService.ChoicePromptLabel(
+                network, installed: false, current: false));
         Assert.Equal("ONLYOFFICE Documents, free", onlyOffice.DisplayLabel);
         var quill = ChoiceAppCatalog.Find(
             ChoiceAppCategory.WordProcessor, "quill-for-all");
@@ -55,21 +67,21 @@ public sealed class ChoiceAppTests
             ChoiceAppService.ChoicePromptLabel(
                 quill, installed: false, current: false));
         Assert.Equal(
-            "LibreOffice Writer, recommended, free, not installed, " +
+            "LibreOffice Writer, free, not installed, " +
             "will be downloaded and installed",
             ChoiceAppService.ChoicePromptLabel(
                 libreOffice, installed: false, current: false));
         Assert.Contains(
-            "LibreOffice Writer is recommended and free",
+            "Network Word Processor is recommended, free, and built in",
             ChoiceAppCatalog.CategoryPrompt(
                 ChoiceAppCategory.WordProcessor));
         var choices = ChoiceAppCatalog.ForCategory(
             ChoiceAppCategory.WordProcessor);
         Assert.Equal(
-            1,
+            0,
             ChoiceAppService.InitialChoiceIndex(choices, string.Empty));
         Assert.Equal(
-            0,
+            1,
             ChoiceAppService.InitialChoiceIndex(choices, "word"));
     }
 

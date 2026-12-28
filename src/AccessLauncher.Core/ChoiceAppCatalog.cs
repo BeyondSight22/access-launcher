@@ -34,7 +34,8 @@ public sealed record ChoiceAppDefinition(
     string? LaunchArguments = null,
     string? Recommendation = null,
     string? GitHubReleaseRepository = null,
-    IReadOnlyList<string>? GitHubInstallerAssetPrefixes = null)
+    IReadOnlyList<string>? GitHubInstallerAssetPrefixes = null,
+    string? SmallAppName = null)
 {
     // Shown in the choice prompt and Settings, for example
     // "LibreOffice Writer, recommended, free".
@@ -98,7 +99,7 @@ public static class ChoiceAppCatalog
         ChoiceAppCategory.Mail =>
             "Choose your mail app. Up and Down to move, Enter to choose, Escape to cancel.",
         ChoiceAppCategory.WordProcessor =>
-            "Choose your word processor. LibreOffice Writer is recommended and free. Up and Down to move, Enter to choose, Escape to cancel.",
+            "Choose your word processor. Network Word Processor is recommended, free, and built in. Up and Down to move, Enter to choose, Escape to cancel.",
         _ => "Choose an app. Up and Down to move, Enter to choose, Escape to cancel."
     };
 
@@ -189,6 +190,20 @@ public static class ChoiceAppCatalog
             Recommendation: "free, screen-reader-first"),
 
         new(
+            ChoiceAppCategory.WordProcessor, "network-word-processor",
+            "Network Word Processor", "WordProcessor.exe",
+            [
+                @"{LocalAppData}\Programs\Network Launcher Small Apps\Word Processor\WordProcessor.exe"
+            ],
+            null, null,
+            "https://github.com/BeyondSight22/access-launcher/releases",
+            InstallNote:
+                "Network Word Processor is Kenneth's own small " +
+                "app. Press Enter on Download small apps to " +
+                "set it up.",
+            Recommendation: "recommended, free, built in",
+            SmallAppName: "Word Processor"),
+        new(
             ChoiceAppCategory.WordProcessor, "word", "Microsoft Word", "WINWORD.EXE",
             [
                 @"{ProgramFiles}\Microsoft Office\root\Office16\WINWORD.EXE",
@@ -207,7 +222,7 @@ public static class ChoiceAppCatalog
             "TheDocumentFoundation.LibreOffice", null,
             "https://www.libreoffice.org/download/download-libreoffice/",
             LaunchArguments: "--writer",
-            Recommendation: "recommended, free"),
+            Recommendation: "free"),
         new(
             ChoiceAppCategory.WordProcessor, "onlyoffice",
             "ONLYOFFICE Documents", "DesktopEditors.exe",

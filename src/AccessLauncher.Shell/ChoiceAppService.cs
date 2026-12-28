@@ -234,7 +234,7 @@ internal sealed class ChoiceAppService
             }
         }
 
-        // Start on the recommended free word processor when
+        // Start on the recommended word processor when
         // Kenneth has not chosen one yet.
         for (var i = 0; i < apps.Count; i++)
         {
@@ -253,7 +253,9 @@ internal sealed class ChoiceAppService
     {
         var state = installed
             ? "installed"
-            : "not installed, will be downloaded and installed";
+            : app.SmallAppName is not null
+                ? "not set up yet, use Download small apps first"
+                : "not installed, will be downloaded and installed";
         var currentText = current ? ", current choice" : string.Empty;
         return $"{app.DisplayLabel}, {state}{currentText}";
     }
@@ -265,6 +267,15 @@ internal sealed class ChoiceAppService
         if (path is not null)
         {
             Launch(app, path, filePath);
+            return;
+        }
+
+        if (app.SmallAppName is not null)
+        {
+            // Built-in small app: the Download small apps
+            // button sets it up; never winget or a web page.
+            _announce(
+                SmallAppCatalog.NotSetUpAnnouncement(app.SmallAppName));
             return;
         }
 

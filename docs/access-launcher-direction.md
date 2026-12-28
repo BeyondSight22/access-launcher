@@ -370,3 +370,21 @@ binaries are bundled.
   installers (today Quill-Setup-0.5.0.exe), announces the
   asset name, downloads and runs it; the releases page opens
   only on a true failure, with the reason announced.
+
+- Network Word Processor small app (2026-12-27, v0.20.22):
+  QUILL for All installed but did not work for Kenneth
+  ("installed, but didn't. Wierd."), so he directed making
+  our own word processor small app. Standalone Word
+  Processor, sixth small app in Download small apps,
+  reusing the old in-launcher Word Processor's docx
+  converter and spell/find logic from git history: new,
+  open, save, save as (.docx/.rtf/.txt), continue current
+  document, F7 spell check, find, word count, bold,
+  italic, underline, headings, F1 help, Escape closes with
+  an unsaved-changes prompt. Documents in
+  Documents\BrailleMER files. "Network Word Processor,
+  recommended, free, built in" is the first Word Processor
+  choice; if not set up it announces Download small apps
+  first. QUILL for All stays a choice. File Manager
+  .docx/.rtf open in the chosen word processor, including
+  Network Word Processor.
