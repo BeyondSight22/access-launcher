@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -18,7 +19,10 @@ namespace AccessLauncher;
 // Browser applet. Pages load using the Windows WebView2
 // (Edge) engine, so NVDA reads the page line by line and
 // links can be followed. Plain limit: basic pages and
-// links, not a full browser replacement. Bookmarks and
+// links, not a full browser replacement. Heavy video
+// and social sites (YouTube etc.) open in the real
+// browser instead; this room is for reading pages.
+// Bookmarks and
 // history stay in the old Browser folder so they restore.
 internal sealed class BrowserModule
 {
@@ -38,7 +42,7 @@ internal sealed class BrowserModule
 
     private static readonly IReadOnlyList<QuickSite> QuickSites =
     [
-        new("YouTube", "https://www.youtube.com"),
+        new("YouTube (opens in your real browser)", "https://www.youtube.com"),
         new("Google", "https://www.google.com"),
         new("Wikipedia", "https://en.wikipedia.org"),
         new("BARD", "https://nlsbard.loc.gov"),
@@ -79,7 +83,9 @@ internal sealed class BrowserModule
         {
             _enteredOnce = true;
             var startPage = _getSettings?.Invoke().StartPage;
-            var startSite = QuickSites.FirstOrDefault(site => site.Name == startPage);
+            var startSite = QuickSites.FirstOrDefault(site =>
+                site.Name == startPage &&
+                !HeavySitePolicy.IsHeavySite(site.Url));
             if (startSite is not null && _webView?.CoreWebView2 is null)
             {
                 // WebView2 is still starting; queue the start
@@ -284,7 +290,18 @@ internal sealed class BrowserModule
             await _webView.EnsureCoreWebView2Async(environment);
             var core = _webView.CoreWebView2;
             core.NavigationStarting += (_, args) =>
+            {
+                if (HeavySitePolicy.IsHeavySite(args.Uri))
+                {
+                    // In-page link to a heavy site: hand it
+                    // to the real browser, stay reading here.
+                    args.Cancel = true;
+                    OpenInRealBrowser(args.Uri, null);
+                    return;
+                }
+
                 SetStatus($"Loading {args.Uri}");
+            };
             core.NavigationCompleted += (_, args) =>
             {
                 if (_addressBox is not null)
@@ -469,6 +486,12 @@ internal sealed class BrowserModule
 
     private void Navigate(string url, string? label)
     {
+        if (HeavySitePolicy.IsHeavySite(url))
+        {
+            OpenInRealBrowser(url, label);
+            return;
+        }
+
         SetStatus(label is null ? $"Loading {url}" : $"Loading {label}.");
         if (_webView?.CoreWebView2 is { } core)
         {
@@ -479,6 +502,28 @@ internal sealed class BrowserModule
         {
             _pendingUrl = url;
             _ = EnsureInitializedAsync();
+        }
+    }
+
+    // Kenneth, 2026-12-28: heavy video/social sites belong
+    // in an actual browser. The Reading Room reads pages.
+    private void OpenInRealBrowser(string url, string? label)
+    {
+        var name = HeavySitePolicy.FriendlyName(url) ?? label ?? "That site";
+        try
+        {
+            Process.Start(new ProcessStartInfo(url)
+            {
+                UseShellExecute = true
+            });
+            SetStatus(
+                $"{name} opens in your real browser. " +
+                "The Reading Room is for reading pages.");
+        }
+        catch (Exception ex)
+        {
+            SetStatus(
+                $"{name} could not open in your real browser. {ex.Message}");
         }
     }
 
@@ -542,7 +587,7 @@ internal sealed class BrowserModule
                 new AppletSettingOption
                 {
                     Label = "Open The Reading Room on",
-                    Choices = new[] { "Quick sites", "Google", "YouTube", "Wikipedia", "BARD" },
+                    Choices = new[] { "Quick sites", "Google", "Wikipedia", "BARD" },
                     GetValue = () => _getSettings().StartPage,
                     SetValue = value => _updateSettings(s => s.StartPage = value)
                 },

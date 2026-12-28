@@ -104,7 +104,9 @@ public partial class TheReadingRoomMainWindow : Window
         "quick sites, Control T page title, Control comma " +
         "settings. Escape closes outside the page. Plain " +
         "limit: basic pages and links, not a full browser " +
-        "replacement.");
+        "replacement. YouTube and other heavy video and " +
+        "social sites open in your real browser; The " +
+        "Reading Room is for reading pages.");
 
     private void OnAbout(object s, RoutedEventArgs e)
     {

@@ -177,6 +177,6 @@ public static class SmallAppCatalog
             Name: "The Reading Room",
             ExeName: "TheReadingRoom.exe",
             ShortcutName: "The Reading Room",
-            AppVersion: "0.20.32")
+            AppVersion: "0.20.33")
     };
 }

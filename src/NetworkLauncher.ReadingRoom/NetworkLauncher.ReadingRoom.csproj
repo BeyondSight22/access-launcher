@@ -8,9 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>TheReadingRoom</AssemblyName>
     <RootNamespace>AccessLauncher</RootNamespace>
-    <Version>0.20.32</Version>
-    <AssemblyVersion>0.20.32.0</AssemblyVersion>
-    <FileVersion>0.20.32.0</FileVersion>
+    <Version>0.20.33</Version>
+    <AssemblyVersion>0.20.33.0</AssemblyVersion>
+    <FileVersion>0.20.33.0</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <!-- The Reading Room (Kenneth, 2026-12-28): browser

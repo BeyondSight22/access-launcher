@@ -577,3 +577,10 @@ value, and what it is for.
   eleventh app. Plain limit: basic pages and links, not a
   full browser replacement. Bookmarks/history stay in old
   Browser folder so they restore.
+
+- Heavy sites to real browser (2026-12-28, v0.20.33):
+  Kenneth approved sending YouTube etc. to an actual
+  browser. The Reading Room purpose is reading pages;
+  heavy video/social domains announce and open in the
+  system default browser, YouTube quick site marked
+  "opens in your real browser".

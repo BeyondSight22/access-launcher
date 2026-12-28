@@ -89,7 +89,9 @@ for in the way a person would actually say it:
   small app: address or search words, quick sites, bookmarks,
   history, pages read line by line with links to follow.
   Plain limit: basic pages and links, not a full browser
-  replacement.
+  replacement. YouTube and other heavy video/social sites
+  open in your real browser instead; The Reading Room is
+  for reading pages.
 - **My Mailbox** — mail brought back as its own small app,
   everything the same: folders, messages, reading line by line,
   compose, reply, search, delete, attachments. App-password

@@ -170,7 +170,9 @@ public static class ChoiceAppCatalog
                 "The Reading Room is Kenneth's own browser " +
                 "small app. Press Enter on App installer to " +
                 "set it up. Plain limit: basic pages and " +
-                "links, not a full browser replacement.",
+                "links, not a full browser replacement. " +
+                "YouTube and other heavy sites open in " +
+                "your real browser.",
             Recommendation: "recommended, free, built in",
             SmallAppName: "The Reading Room"),
         new(
