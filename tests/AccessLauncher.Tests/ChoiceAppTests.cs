@@ -16,7 +16,7 @@ public sealed class ChoiceAppTests
             ChoiceAppCatalog.ForCategory(ChoiceAppCategory.Browser)
                 .Select(app => app.Label).ToArray());
         Assert.Equal(
-            new[] { "Outlook", "Mozilla Thunderbird" },
+            new[] { "Outlook", "Mozilla Thunderbird", "QuickMail" },
             ChoiceAppCatalog.ForCategory(ChoiceAppCategory.Mail)
                 .Select(app => app.Label).ToArray());
         Assert.Equal(
@@ -84,6 +84,7 @@ public sealed class ChoiceAppTests
             ["brave"] = "Brave.Brave",
             ["outlook"] = "9NRX63209R7B",
             ["thunderbird"] = "Mozilla.Thunderbird",
+            ["quickmail"] = "KellyLford.QuickMail",
             ["word"] = "Microsoft.Office",
             ["libreoffice-writer"] = "TheDocumentFoundation.LibreOffice",
             ["onlyoffice"] = "ONLYOFFICE.DesktopEditors"
@@ -100,6 +101,11 @@ public sealed class ChoiceAppTests
             Assert.StartsWith("https://", app.OfficialDownloadUrl);
             Assert.NotEmpty(app.CandidatePaths);
         }
+
+        var quickMail = ChoiceAppCatalog.Find(ChoiceAppCategory.Mail, "quickmail");
+        Assert.NotNull(quickMail);
+        Assert.Equal("QuickMail, free, screen-reader-first", quickMail.DisplayLabel);
+        Assert.Equal("QuickMail.exe", quickMail.ExecutableName);
 
         var outlook = ChoiceAppCatalog.Find(ChoiceAppCategory.Mail, "outlook");
         Assert.NotNull(outlook);

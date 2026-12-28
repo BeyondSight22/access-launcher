@@ -172,6 +172,21 @@ public static class ChoiceAppCatalog
             ],
             "Mozilla.Thunderbird", null,
             "https://www.thunderbird.net/en-US/download/"),
+        new(
+            ChoiceAppCategory.Mail, "quickmail", "QuickMail", "QuickMail.exe",
+            [
+                @"{LocalAppData}\Programs\QuickMail\QuickMail.exe",
+                @"{LocalAppData}\QuickMail\current\QuickMail.exe",
+                @"{LocalAppData}\QuickMail\QuickMail.exe",
+                @"{ProgramFiles}\QuickMail\QuickMail.exe",
+                @"{ProgramFilesX86}\QuickMail\QuickMail.exe"
+            ],
+            "KellyLford.QuickMail", null,
+            "https://github.com/kellylford/QuickMail/releases",
+            InstallNote:
+                "QuickMail by Kelly Ford is free, keyboard-first, " +
+                "and built screen-reader-first.",
+            Recommendation: "free, screen-reader-first"),
 
         new(
             ChoiceAppCategory.WordProcessor, "word", "Microsoft Word", "WINWORD.EXE",

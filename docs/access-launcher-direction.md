@@ -348,3 +348,5 @@ binaries are bundled.
 - Update prompt loop fix (2026-12-27, v0.20.19): Kenneth reported the software update prompt kept looping. Automatic checks now prompt at most once per version per session, remember a declined version, and do not re-prompt a version whose install was attempted but did not take; manual check in Settings still prompts. Versions compare normalized to three parts. The update copy retries and verifies the installed file version instead of failing silently and relaunching the old build.
 
 - File Manager applet replaced (2026-12-27, v0.20.19): Kenneth proved the standalone ("That seems to work. Replace the in-app applet."). In-launcher File Manager applet, screen, registration, and launcher project reference removed; Home File Manager launches the installed standalone or announces Download small apps first. Standalone and catalog unchanged.
+
+- QuickMail mail choice (2026-12-27, v0.20.19): Kenneth directed adding QuickMail by Kelly Ford to Mail choices, labeled free, screen-reader-first; detected in per-user/Program Files locations, installed via winget KellyLford.QuickMail if missing.
