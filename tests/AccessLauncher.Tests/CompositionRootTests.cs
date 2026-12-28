@@ -36,7 +36,6 @@ public class CompositionRootTests
                             { AppletId.DateTime, new UserControl() },
                             { AppletId.SystemMonitor, new UserControl() },
                             { AppletId.MediaPlayer, new UserControl() },
-                            { AppletId.MidiPlayer, new UserControl() },
                         },
                         HomeScreenList = new ListBox(),
                         StatusRegion = new Border(),
@@ -72,7 +71,6 @@ public class CompositionRootTests
                     },
                     DateTime = new MainWindowDateTimeInputs { ScreenView = new DateTimeScreenView() },
                     MediaPlayer = new MainWindowMediaPlayerInputs { ScreenView = new MediaPlayerScreenView() },
-                    MidiPlayer = new MainWindowMidiPlayerInputs { ScreenView = new MidiPlayerScreenView() },
                     SystemMonitor = new MainWindowSystemMonitorInputs { ScreenView = new SystemMonitorScreenView() },
                 };
 

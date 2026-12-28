@@ -10,7 +10,6 @@ public enum AppletId
     Calculator,
     SystemMonitor,
     MediaPlayer,
-    MidiPlayer,
     Calendar,
     Files,
     VoiceRecorder

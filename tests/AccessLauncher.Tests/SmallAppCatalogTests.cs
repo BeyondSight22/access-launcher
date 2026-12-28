@@ -18,7 +18,7 @@ public sealed class SmallAppCatalogTests
     [Fact]
     public void Catalog_SecondIsVoiceRecorder()
     {
-        Assert.Equal(6, SmallAppCatalog.All.Count);
+        Assert.Equal(7, SmallAppCatalog.All.Count);
         var recorder = SmallAppCatalog.All[1];
         Assert.Equal("Voice Recorder", recorder.Name);
         Assert.Equal("VoiceRecorder.exe", recorder.ExeName);
@@ -518,5 +518,54 @@ public sealed class SmallAppCatalogTests
             "cat dog cat", "cat", 9));
         Assert.Equal(-1, WordProcessorText.FindNext(
             "cat dog", "fish", 0));
+    }
+
+    [Fact]
+    public void Catalog_SeventhIsMediaPlayer()
+    {
+        var mediaPlayer = SmallAppCatalog.All[6];
+        Assert.Equal("Media Player", mediaPlayer.Name);
+        Assert.Equal("MediaPlayer.exe", mediaPlayer.ExeName);
+        var version = new Version(0, 20, 22);
+        Assert.Equal("Media-Player-v0.20.22-win-x64.zip",
+            mediaPlayer.AssetName(version));
+        Assert.Equal(
+            "https://github.com/BeyondSight22/access-launcher/" +
+            "releases/download/v0.20.22/Media-Player-v0.20.22-win-x64.zip",
+            mediaPlayer.DownloadUrl(version));
+    }
+
+    [Fact]
+    public void StandaloneMediaPlayerProject_ExistsAndReusesModule()
+    {
+        var repoRoot = FindRepositoryRoot();
+        var project = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.MediaPlayer",
+            "NetworkLauncher.MediaPlayer.csproj"));
+        var code = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.MediaPlayer",
+            "MainWindow.xaml.cs"));
+        var app = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "NetworkLauncher.MediaPlayer",
+            "App.xaml.cs"));
+        Assert.Contains("<AssemblyName>MediaPlayer</AssemblyName>", project);
+        Assert.Contains("<PublishSingleFile>false</PublishSingleFile>", project);
+        Assert.Contains("AccessLauncher.Applets.MediaPlayer", project);
+        Assert.Contains("MediaPlayerModule", code);
+        Assert.Contains("media-player-crash.log", app);
+    }
+
+    [Fact]
+    public void MidiPlayer_IsRemoved()
+    {
+        // Kenneth corrected himself 2026-12-27: MIDI Player
+        // goes, Media Player stays.
+        var repoRoot = FindRepositoryRoot();
+        Assert.False(Directory.Exists(Path.Combine(
+            repoRoot, "src", "AccessLauncher.Applets.MidiPlayer")));
+        var contracts = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "AccessLauncher.Shell",
+            "AppletContracts.cs"));
+        Assert.DoesNotContain("MidiPlayer", contracts);
     }
 }

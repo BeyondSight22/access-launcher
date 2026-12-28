@@ -79,7 +79,9 @@ public sealed class ShortcutRepairPlanTests
                      Path.Combine("src", "NetworkLauncher.FileManager",
                          "NetworkLauncher.FileManager.csproj"),
                      Path.Combine("src", "NetworkLauncher.WordProcessor",
-                         "NetworkLauncher.WordProcessor.csproj")
+                         "NetworkLauncher.WordProcessor.csproj"),
+                     Path.Combine("src", "NetworkLauncher.MediaPlayer",
+                         "NetworkLauncher.MediaPlayer.csproj")
                  })
         {
             var content = File.ReadAllText(

@@ -17,7 +17,6 @@ internal sealed class MainWindowCompositionInputs
     public required MainWindowExitInputs Exit { get; init; }
     public required MainWindowDateTimeInputs DateTime { get; init; }
     public required MainWindowMediaPlayerInputs MediaPlayer { get; init; }
-    public required MainWindowMidiPlayerInputs MidiPlayer { get; init; }
     public required MainWindowSystemMonitorInputs SystemMonitor { get; init; }
 }
 
@@ -79,11 +78,6 @@ internal sealed class MainWindowDateTimeInputs
 internal sealed class MainWindowMediaPlayerInputs
 {
     public required MediaPlayerScreenView ScreenView { get; init; }
-}
-
-internal sealed class MainWindowMidiPlayerInputs
-{
-    public required MidiPlayerScreenView ScreenView { get; init; }
 }
 
 internal sealed class MainWindowSystemMonitorInputs

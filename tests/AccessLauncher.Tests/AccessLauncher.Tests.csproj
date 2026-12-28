@@ -36,5 +36,7 @@
     <ProjectReference Include="..\..\src\NetworkLauncher.FileManager\NetworkLauncher.FileManager.csproj" ReferenceOutputAssembly="false" />
     <!-- Builds the standalone Word Processor small app in CI too. -->
     <ProjectReference Include="..\..\src\NetworkLauncher.WordProcessor\NetworkLauncher.WordProcessor.csproj" ReferenceOutputAssembly="false" />
+    <!-- Builds the standalone Media Player small app in CI too. -->
+    <ProjectReference Include="..\..\src\NetworkLauncher.MediaPlayer\NetworkLauncher.MediaPlayer.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

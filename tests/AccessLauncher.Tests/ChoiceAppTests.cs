@@ -102,9 +102,10 @@ public sealed class ChoiceAppTests
             ["onlyoffice"] = "ONLYOFFICE.DesktopEditors"
         };
 
-        Assert.Equal(expected.Count + 1, ChoiceAppCatalog.All.Count);
+        Assert.Equal(expected.Count + 2, ChoiceAppCatalog.All.Count);
         foreach (var app in ChoiceAppCatalog.All.Where(
-                     app => app.Id != "quill-for-all"))
+                     app => app.Id != "quill-for-all" &&
+                     app.Id != "network-word-processor"))
         {
             Assert.Equal(expected[app.Id], app.WingetId);
             Assert.Contains("--exact --id " + app.WingetId, app.WingetInstallArguments);

@@ -13,7 +13,6 @@ public sealed class HomeScreenEntryBuilderTests
             new TestApplet(new AppletDescriptor(AppletId.MediaPlayer, "Media Player")),
             new TestApplet(new AppletDescriptor(AppletId.Settings, "Settings")),
             new TestApplet(new AppletDescriptor(AppletId.Files, "File Manager")),
-            new TestApplet(new AppletDescriptor(AppletId.MidiPlayer, "MIDI Player")),
             new TestApplet(new AppletDescriptor(AppletId.SystemMonitor, "System Monitor")),
             new TestApplet(new AppletDescriptor(AppletId.DateTime, "Date and Time")),
         });
@@ -69,7 +68,6 @@ public sealed class HomeScreenEntryBuilderTests
             {
                 "Contacts",
                 "Date and Time",
-                "MIDI Player",
                 "System Monitor"
             },
             additional.Children.Select(entry => entry.Label).ToArray());
@@ -78,7 +76,7 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Null(additional.Children[0].AppletId);
         Assert.DoesNotContain(
             additional.Children,
-            entry => entry.Label is "App Launcher" or "Podcasts" or "Internet Radio" or "Braille TV");
+            entry => entry.Label is "App Launcher" or "MIDI Player" or "Podcasts" or "Internet Radio" or "Braille TV");
         Assert.DoesNotContain(
             entries,
             entry => entry.Label is "Editor" or "Files" or "Tools" or "Braille Practice Mode");

@@ -388,3 +388,13 @@ binaries are bundled.
   first. QUILL for All stays a choice. File Manager
   .docx/.rtf open in the chosen word processor, including
   Network Word Processor.
+
+- MIDI Player removed, Media Player small app (2026-12-27,
+  v0.20.22): Kenneth first said remove Media Player, then
+  corrected himself: "No, I meant midi player." MIDI
+  Player is removed completely from Additional apps and
+  code. Media Player stays and becomes its own small app
+  in the same release, seventh in Download small apps,
+  reusing the exact applet module; the in-launcher Media
+  Player applet stays until Kenneth proves the standalone,
+  then it is replaced.

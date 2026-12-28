@@ -22,7 +22,6 @@
     <ProjectReference Include="..\AccessLauncher.Applets.DateTime\AccessLauncher.Applets.DateTime.csproj" />
     <ProjectReference Include="..\AccessLauncher.Applets.SystemMonitor\AccessLauncher.Applets.SystemMonitor.csproj" />
     <ProjectReference Include="..\AccessLauncher.Applets.MediaPlayer\AccessLauncher.Applets.MediaPlayer.csproj" />
-    <ProjectReference Include="..\AccessLauncher.Applets.MidiPlayer\AccessLauncher.Applets.MidiPlayer.csproj" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>

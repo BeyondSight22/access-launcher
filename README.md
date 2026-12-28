@@ -63,8 +63,11 @@ its launcher.
    app (recordings in Documents\BrailleMER files\Recordings);
    if it is not set up yet, use Download small apps first
 8. Media Player — music and recordings, with seek, volume,
-   and track announcements. Media Player is planned to
-   become its own small app in a later slice
+   and track announcements. Media Player is also its own
+   small Windows app (Download small apps sets it up with
+   Desktop and Start shortcuts); the in-launcher Media
+   Player stays until Kenneth proves the standalone app,
+   then it is replaced
 9. Word Processor — first use asks which word processor fits
    your needs: Network Word Processor (recommended, free,
    built in, Kenneth's own small app), Microsoft Word,
@@ -82,15 +85,15 @@ its launcher.
    In Classic mode, W opens Word Processor
 10. Additional apps — apps that are not part of the main
     launcher, and shall not be applets: Contacts (its own
-    small Windows app), Date and Time, MIDI Player, and
-    System Monitor. Date and Time, MIDI Player, and System
-    Monitor remain only until their own-app slices. App
-    Launcher is removed. Podcasts, Internet Radio, and
+    small Windows app), Date and Time, and System Monitor.
+    Date and Time and System Monitor remain only until
+    their own-app slices. App Launcher and MIDI Player are
+    removed. Podcasts, Internet Radio, and
     Braille TV belong here only once beta comes out, so
     they are not listed yet
 11. Download small apps — downloads and sets up all the small
     Windows apps (Calculator, Voice Recorder, Calendar,
-    Contacts, File Manager, and Word Processor),
+    Contacts, File Manager, Word Processor, and Media Player),
     with Desktop and Start menu shortcuts. In Classic mode,
     D opens it from the home screen
 12. Settings — launcher-specific General settings (including
@@ -127,7 +130,9 @@ Kenneth), Contacts the fourth (v0.20.16, under Additional
 apps), File Manager the fifth (v0.20.17, proven by
 Kenneth; applet replaced v0.20.19), Word Processor the
 sixth (v0.20.22, after QUILL for All installed but did
-not work for Kenneth). Contacts live in the same shared database the
+not work for Kenneth), Media Player the seventh
+(v0.20.22; in-launcher applet stays until the standalone
+is proven). Contacts live in the same shared database the
 launcher used, so existing contacts carry over; there is
 no in-launcher Contacts applet. Calendar events live in
 Documents\BrailleMER files\Calendar data, in the standalone app. Applets are replaced by small apps as each one is
@@ -142,8 +147,9 @@ Calculator-v0.20.22-win-x64.zip,
 Voice-Recorder-v0.20.22-win-x64.zip,
 Calendar-v0.20.22-win-x64.zip,
 Contacts-v0.20.22-win-x64.zip,
-File-Manager-v0.20.22-win-x64.zip, and
-Word-Processor-v0.20.22-win-x64.zip. Since v0.20.11 every
+File-Manager-v0.20.22-win-x64.zip,
+Word-Processor-v0.20.22-win-x64.zip, and
+Media-Player-v0.20.22-win-x64.zip. Since v0.20.11 every
 zip is many small files, never one huge single-file exe:
 the single-file shape could fail to open in silence.
 

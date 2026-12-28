@@ -12,7 +12,7 @@ namespace AccessLauncher;
 // and ask on first use. Apps that are not part of the main
 // launcher sit under Additional apps and shall not be
 // applets: Contacts is its own small app there, and Date
-// and Time, MIDI Player, and System Monitor remain only
+// and Time and System Monitor remain only
 // until their own-app slices. App Launcher is removed.
 // Podcasts, Internet Radio, and Braille TV join Additional
 // apps only once beta comes out, so they are not listed yet.
@@ -27,7 +27,6 @@ internal static class HomeScreenEntryBuilder
         additional.AddRange(new[]
             {
                 (AppletId.DateTime, "Date and Time"),
-                (AppletId.MidiPlayer, "MIDI Player"),
                 (AppletId.SystemMonitor, "System Monitor")
             }
             .Where(item => appletRegistry.TryGetDescriptor(item.Item1, out _))

@@ -55,7 +55,6 @@ internal static class MainWindowCompositionRoot
                 screenView: inputs.MediaPlayer.ScreenView,
                 getSettings: () => core.SettingsSession.Current,
                 updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
-            new MidiPlayerAppletRegistration(screenView: inputs.MidiPlayer.ScreenView),
             new SystemMonitorAppletRegistration(screenView: inputs.SystemMonitor.ScreenView),
         };
         var pluginDirectoryPath = Path.Combine(
