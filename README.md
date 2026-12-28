@@ -27,7 +27,8 @@ it apart. The name carries the new meaning: not one big program,
 but a *network* of small Windows apps, each doing one useful thing
 well, connected by one launcher that helps people get things done
 in an easy-to-understand manner. Network Launcher is Kenneth's
-side of the work — small, useful projects.
+side of the work — small, useful projects. The network is part
+of a larger project.
 
 Each applet became its own small Windows app, one at a time, and
 the in-launcher applet was removed only after Kenneth proved the
