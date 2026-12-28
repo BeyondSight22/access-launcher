@@ -5,7 +5,7 @@ Software only. Hardware / physical specifications are out of scope here.
 Network Launcher is the menu software for Braillemer, Kenneth's braille
 note taker concept running Windows 11 with NVDA. It bypasses the Windows
 Start menu. On startup NVDA should say: "Welcome to Braillemer. Network
-Launcher. Notepad selected." Then the home screen opens. Once a
+Launcher. My Filing Cabinet selected." Then the home screen opens. Once a
 BrailleMER prototype exists, Network Launcher is its launcher.
 
 Status, plainly: the BrailleMER is far from a first physical

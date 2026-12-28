@@ -20,7 +20,6 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(
             new[]
             {
-                "Editor",
                 "My Filing Cabinet",
                 "Browser",
                 "Mail",
@@ -32,24 +31,23 @@ public sealed class HomeScreenEntryBuilderTests
                 "Power and Exit"
             },
             entries.Select(entry => entry.Label).ToArray());
-        Assert.Equal(10, entries.Count);
+        Assert.Equal(9, entries.Count);
 
-        // Main Home's first entry is the editor choice, so
-        // Control comma (or O in Classic) switches between
-        // Notetastic and Notepad right there.
-        Assert.Equal(HomeScreenEntryId.ChoiceApp, entries[0].Id);
-        Assert.Equal(ChoiceAppCategory.Editor, entries[0].ChoiceCategory);
-        Assert.Equal(HomeScreenEntryId.SmallApp, entries[1].Id);
-        Assert.Equal("My Filing Cabinet", entries[1].SmallAppName);
-        Assert.Equal(ChoiceAppCategory.Browser, entries[2].ChoiceCategory);
-        Assert.Equal(ChoiceAppCategory.Mail, entries[3].ChoiceCategory);
-        Assert.Equal(ChoiceAppCategory.WordProcessor, entries[4].ChoiceCategory);
-        Assert.Equal(HomeScreenEntryId.DownloadSmallApps, entries[7].Id);
-        Assert.Equal(AppletId.Settings, entries[8].AppletId);
-        Assert.Equal(HomeScreenEntryId.Exit, entries[9].Id);
+        // Notetastic/editor lives only under Useful apps
+        // (Kenneth: it was in two places, Useful apps stays).
+        Assert.DoesNotContain(entries,
+            entry => entry.ChoiceCategory == ChoiceAppCategory.Editor);
+        Assert.Equal(HomeScreenEntryId.SmallApp, entries[0].Id);
+        Assert.Equal("My Filing Cabinet", entries[0].SmallAppName);
+        Assert.Equal(ChoiceAppCategory.Browser, entries[1].ChoiceCategory);
+        Assert.Equal(ChoiceAppCategory.Mail, entries[2].ChoiceCategory);
+        Assert.Equal(ChoiceAppCategory.WordProcessor, entries[3].ChoiceCategory);
+        Assert.Equal(HomeScreenEntryId.DownloadSmallApps, entries[6].Id);
+        Assert.Equal(AppletId.Settings, entries[7].AppletId);
+        Assert.Equal(HomeScreenEntryId.Exit, entries[8].Id);
         Assert.DoesNotContain(entries, entry => entry.AppletId == AppletId.MediaPlayer);
 
-        var useful = entries[5];
+        var useful = entries[4];
         Assert.Equal(HomeScreenEntryId.Submenu, useful.Id);
         Assert.Equal(
             new[] { "When Is It", "The Calculation Machine", "My People", "My Memos", "Editor" },
@@ -65,11 +63,13 @@ public sealed class HomeScreenEntryBuilderTests
             Assert.False(string.IsNullOrWhiteSpace(entry.Description));
             Assert.Equal($"{entry.Label}. {entry.Description}", entry.ToString());
         });
+        Assert.Equal(HomeScreenEntryId.ChoiceApp, useful.Children[4].Id);
+        Assert.Equal(ChoiceAppCategory.Editor, useful.Children[4].ChoiceCategory);
         Assert.Equal(HomeScreenEntryId.ChoiceApp, useful.Children[3].Id);
         Assert.Equal(ChoiceAppCategory.Recorder, useful.Children[3].ChoiceCategory);
         Assert.Contains("important notes", useful.Children[3].Description);
 
-        var additional = entries[6];
+        var additional = entries[5];
         Assert.Equal(HomeScreenEntryId.Submenu, additional.Id);
         Assert.Equal(
             new[] { "My Player", "Date and Time", "How's My Computer" },
@@ -100,7 +100,7 @@ public sealed class HomeScreenEntryBuilderTests
 
         var entries = HomeScreenEntryBuilder.Build(registry);
 
-        Assert.Equal(10, entries.Count);
+        Assert.Equal(9, entries.Count);
         var additional = entries.Single(entry => entry.Label == "Additional apps");
         Assert.Equal(
             new[] { "My Player", "Date and Time", "How's My Computer" },
@@ -130,15 +130,15 @@ public sealed class HomeScreenEntryBuilderTests
 
         // Before a choice the generic name stands; chosen
         // entries carry the chosen app's name.
-        Assert.Equal("Browser", entries[2].Label);
-        Assert.Equal("QuickMail", entries[3].Label);
-        Assert.Equal("The Writing Desk", entries[4].Label);
-        Assert.Equal(ChoiceAppCategory.Mail, entries[3].ChoiceCategory);
+        Assert.Equal("Browser", entries[1].Label);
+        Assert.Equal("QuickMail", entries[2].Label);
+        Assert.Equal("The Writing Desk", entries[3].Label);
+        Assert.Equal(ChoiceAppCategory.Mail, entries[2].ChoiceCategory);
 
         // Choosing later renames the same entry live.
         browser = "Google Chrome";
-        Assert.Equal("Google Chrome", entries[2].Label);
-        Assert.Equal("Google Chrome", entries[2].ToString());
+        Assert.Equal("Google Chrome", entries[1].Label);
+        Assert.Equal("Google Chrome", entries[1].ToString());
     }
 
     private sealed class TestApplet : IApplet

@@ -55,12 +55,11 @@ internal static class HomeScreenEntryBuilder
 
         var entries = new List<HomeScreenEntry>
         {
-            // The editor choice sits on main Home: Notetastic or
-            // the installed Notepad, whichever Kenneth chose.
-            // Control comma (or O in Classic) switches editors
-            // right here; before a choice, Enter asks.
-            HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Editor,
-                () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Editor)),
+            // Notetastic/editor choice lives only under Useful
+            // apps (Kenneth, 2026-12-28: it was in two places,
+            // Useful apps stays). Control comma (or O in
+            // Classic) on that entry switches editors, and
+            // Default apps in The Control Room does too.
             HomeScreenEntry.ForSmallApp("My Filing Cabinet"),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Browser,
                 () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Browser)),

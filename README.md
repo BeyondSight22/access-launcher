@@ -17,7 +17,7 @@ own work, built here. The Braillemer name idea is credited to
 Blake Thompson.
 
 On startup, NVDA says: "Welcome to Braillemer. Network Launcher.
-Notepad selected."
+My Filing Cabinet selected."
 
 To be plain about the BrailleMER itself: it is far from a first
 physical prototype. This repository is the software direction only.
@@ -116,8 +116,8 @@ to the Home screen from a submenu.
     for; Left and Right or Enter or Space changes it,
     Escape goes back. Braille and other screen settings
     open in the chosen screen reader's settings. In
-    Classic mode, C opens The Control Room. The editor entry on
-    the home screen is a choice too: Control comma on it
+    Classic mode, C opens The Control Room. The editor entry under
+    Useful apps is a choice too (v0.20.30: only there, not also on Home): Control comma on it
     (O in Classic) switches between Notetastic and the
     installed Notepad, and the entry reads as the chosen
     editor

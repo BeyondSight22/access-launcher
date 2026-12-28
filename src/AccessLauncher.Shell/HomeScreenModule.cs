@@ -95,7 +95,7 @@ internal sealed class HomeScreenModule
         }
 
         // Control comma (Modern) or O (Classic) on any choice
-        // entry (Editor, Browser, Mail, Word Processor,
+        // entry (Browser, Mail, Word Processor,
         // My Memos, My Player) changes Kenneth's choice.
         if (_shellView.HomeScreenSelectedIndex >= 0 &&
             _shellView.HomeScreenSelectedIndex < _activeEntries.Count &&
@@ -109,7 +109,7 @@ internal sealed class HomeScreenModule
         }
 
         // Classic mode, like the old note takers: a letter opens
-        // its item directly. N Notepad, F My Filing Cabinet,
+        // its item directly. F My Filing Cabinet,
         // B Browser, M Mail, W Word
         // Processor, U Useful apps, A Additional apps,
         // I App installer, S Settings, X Power and
@@ -182,7 +182,6 @@ internal sealed class HomeScreenModule
             },
             _ => key switch
             {
-                Key.N => "Editor",
                 Key.F => "My Filing Cabinet",
                 Key.B => "Browser",
                 Key.M => "Mail",

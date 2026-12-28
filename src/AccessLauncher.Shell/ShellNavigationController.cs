@@ -36,8 +36,8 @@ internal sealed class ShellNavigationController
 
     public void ReturnToHomeScreenFromSettings()
     {
-        // Settings is item 9 of 10 on the home screen (index 8).
-        _screenRouter.ShowHomeScreen(8, shouldAnnounce: true);
+        // The Control Room is item 8 of 9 on Home (index 7).
+        _screenRouter.ShowHomeScreen(7, shouldAnnounce: true);
     }
 
     public void ShowHomeScreen(int focusIndex, bool shouldAnnounce)
