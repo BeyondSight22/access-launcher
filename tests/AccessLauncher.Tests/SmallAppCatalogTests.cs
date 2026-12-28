@@ -11,7 +11,7 @@ public sealed class SmallAppCatalogTests
     {
         var calculator = SmallAppCatalog.All[0];
         Assert.Equal("The Calculation Machine", calculator.Name);
-        Assert.Equal("Calculator.exe", calculator.ExeName);
+        Assert.Equal("TheCalculationMachine.exe", calculator.ExeName);
         Assert.Equal("The Calculation Machine", calculator.ShortcutName);
     }
 
@@ -55,11 +55,11 @@ public sealed class SmallAppCatalogTests
         var calculator = SmallAppCatalog.All[0];
         var version = new Version(0, 20, 9);
 
-        Assert.Equal("Calculator-v0.20.9-win-x64.zip",
+        Assert.Equal("The-Calculation-Machine-v0.20.9-win-x64.zip",
             calculator.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/network-launcher/" +
-            "releases/download/v0.20.9/Calculator-v0.20.9-win-x64.zip",
+            "releases/download/v0.20.9/The-Calculation-Machine-v0.20.9-win-x64.zip",
             calculator.DownloadUrl(version));
     }
 
@@ -74,12 +74,12 @@ public sealed class SmallAppCatalogTests
             Path.Combine(localAppData, "Programs",
                 "Network Launcher Small Apps", "The Calculation Machine"),
             calculator.InstallDirectory(localAppData));
-        Assert.EndsWith("Calculator.exe",
+        Assert.EndsWith("TheCalculationMachine.exe",
             calculator.ExePath(localAppData));
-        Assert.EndsWith("Calculator.lnk",
+        Assert.EndsWith("The Calculation Machine.lnk",
             calculator.DesktopShortcutPath(
                 Path.Combine("C:", "Users", "Kenneth", "Desktop")));
-        Assert.EndsWith("Calculator.lnk",
+        Assert.EndsWith("The Calculation Machine.lnk",
             calculator.StartMenuShortcutPath(
                 Path.Combine(localAppData, "Microsoft", "Windows",
                     "Start Menu", "Programs")));
@@ -164,9 +164,9 @@ public sealed class SmallAppCatalogTests
             repoRoot, "src", "NetworkLauncher.Calculator",
             "MainWindow.xaml"));
 
-        Assert.Contains("<AssemblyName>Calculator</AssemblyName>", project);
+        Assert.Contains("<AssemblyName>TheCalculationMachine</AssemblyName>", project);
         Assert.Contains("ExpressionEvaluator.cs", project);
-        Assert.Contains("Title=\"Calculator\"", window);
+        Assert.Contains("Title=\"The Calculation Machine\"", window);
     }
 
     [Fact]
