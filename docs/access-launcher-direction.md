@@ -430,3 +430,13 @@ binaries are bundled.
   heard only "paste 3 of 3" from the bare Cut/Copy/Paste
   context menu; QuietMenuItem peer reports no position in
   set so items speak name only.
+
+- Media Player applet removed (2026-12-27, v0.20.25):
+  Kenneth confirmed Media Player standalone and Word
+  Processor working and directed removing the applet.
+  In-launcher registration, screen, composition inputs,
+  launcher project reference, and applet context actions
+  removed; standalone and shared module/screen stay.
+  Additional apps Media Player launches the standalone or
+  says use Download small apps first. Launcher-only bump;
+  small-app versions unchanged, manifest carried.
