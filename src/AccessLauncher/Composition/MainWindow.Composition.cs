@@ -22,7 +22,6 @@ public partial class MainWindow
                 {
                     { AppletId.Settings, SettingsScreen },
                     { AppletId.DateTime, DateTimeScreen },
-                    { AppletId.MediaPlayer, MediaPlayerScreen },
                     { AppletId.SystemMonitor, SystemMonitorScreen },
                 },
                 HomeScreenList = HomeScreenList,
@@ -61,10 +60,6 @@ public partial class MainWindow
             DateTime = new MainWindowDateTimeInputs
             {
                 ScreenView = DateTimeScreen,
-            },
-            MediaPlayer = new MainWindowMediaPlayerInputs
-            {
-                ScreenView = MediaPlayerScreen,
             },
             SystemMonitor = new MainWindowSystemMonitorInputs
             {
