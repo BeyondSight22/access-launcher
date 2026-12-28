@@ -39,10 +39,10 @@ public sealed class AppSettings
     // a normal file list).
     public string FileListLabels { get; set; } = "Every item";
 
-    // Media Player volume when it opens, percent.
+    // My Player volume when it opens, percent.
     public int MediaStartingVolume { get; set; } = 100;
 
-    // Voice Recorder: "Standard" 44.1 kHz or "Voice" 16 kHz
+    // My Memos: "Standard" 44.1 kHz or "Voice" 16 kHz
     // (smaller files), play the recording back when it stops,
     // and confirm before deleting a recording.
     public string RecorderQuality { get; set; } = "Standard";
@@ -55,6 +55,8 @@ public sealed class AppSettings
     public string BrowserChoice { get; set; } = string.Empty;
     public string MailChoice { get; set; } = string.Empty;
     public string WordProcessorChoice { get; set; } = string.Empty;
+    public string RecorderChoice { get; set; } = string.Empty;
+    public string PlayerChoice { get; set; } = string.Empty;
 
 
     // Calendar: announce today on open, confirm event delete.
@@ -95,6 +97,8 @@ public sealed class AppSettings
             BrowserChoice = BrowserChoice,
             MailChoice = MailChoice,
             WordProcessorChoice = WordProcessorChoice,
+            RecorderChoice = RecorderChoice,
+            PlayerChoice = PlayerChoice,
             CalendarAnnounceToday = CalendarAnnounceToday,
             CalendarConfirmDelete = CalendarConfirmDelete,
             CalculatorDecimalPlaces = CalculatorDecimalPlaces
@@ -122,6 +126,8 @@ public sealed class AppSettings
         BrowserChoice = source.BrowserChoice;
         MailChoice = source.MailChoice;
         WordProcessorChoice = source.WordProcessorChoice;
+        RecorderChoice = source.RecorderChoice;
+        PlayerChoice = source.PlayerChoice;
         CalendarAnnounceToday = source.CalendarAnnounceToday;
         CalendarConfirmDelete = source.CalendarConfirmDelete;
         CalculatorDecimalPlaces = source.CalculatorDecimalPlaces;
@@ -149,6 +155,8 @@ public sealed class AppSettings
             BrowserChoice = string.Empty,
             MailChoice = string.Empty,
             WordProcessorChoice = string.Empty,
+            RecorderChoice = string.Empty,
+            PlayerChoice = string.Empty,
             CalendarAnnounceToday = true,
             CalendarConfirmDelete = true,
             CalculatorDecimalPlaces = "Full"

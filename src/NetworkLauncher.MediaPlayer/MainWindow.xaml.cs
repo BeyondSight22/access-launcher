@@ -6,16 +6,16 @@ using System.Windows.Input;
 
 namespace AccessLauncher;
 
-// Media Player as its own small Windows app, seventh of the
+// My Player as its own small Windows app, seventh of the
 // small apps Network Launcher downloads and sets up. Kenneth
 // directed 2026-12-27: "Make media player it's own small
 // app." (He first said remove it, then corrected himself:
 // MIDI Player was the one to remove.) It runs the exact
-// Media Player module Kenneth used in the launcher: tracks
+// My Player module Kenneth used in the launcher: tracks
 // from Music and Recordings, Enter or Space play/pause, N
 // next, L previous, S stop, Left/Right seek 10 seconds,
 // Plus/Minus volume, M mute, T track info, P play a file,
-// Control comma Media Player Settings (Classic O), F5
+// Control comma My Player Settings (Classic O), F5
 // refresh, F1 help, Escape closes. Settings come from the
 // same shared settings database as the launcher. The
 // in-launcher applet stays until Kenneth proves this
@@ -81,14 +81,14 @@ public partial class MediaPlayerMainWindow : Window
         if (e.Key == Key.F1 && Keyboard.Modifiers == ModifierKeys.None)
         {
             Announce(
-                "Media Player. Tracks come from your Music " +
+                "My Player. Tracks come from your Music " +
                 "folder and your Recordings folder. Enter or " +
                 "Space plays or pauses, N next, L previous, " +
                 "S stop, Left and Right seek 10 seconds, " +
                 "Plus and Minus volume, M mute, T track " +
                 "info, P play a file, Control comma Media " +
                 "Player Settings (Classic O), F5 refresh " +
-                "playlist, Escape closes Media Player.");
+                "playlist, Escape closes My Player.");
             e.Handled = true;
             return;
         }

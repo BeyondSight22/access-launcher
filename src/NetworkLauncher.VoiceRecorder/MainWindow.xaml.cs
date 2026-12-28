@@ -6,11 +6,11 @@ using System.Windows.Input;
 
 namespace AccessLauncher;
 
-// Voice Recorder as its own small Windows app, second of the
+// My Memos as its own small Windows app, second of the
 // small apps Network Launcher downloads and sets up. It runs
 // the exact applet module: R starts and stops recording, Up
 // and Down move through recordings, Space, Enter, or P plays
-// or stops, O or Control comma opens Voice Recorder Settings,
+// or stops, O or Control comma opens My Memos Settings,
 // Delete deletes (press twice to confirm), F5 refreshes,
 // Escape stops recording or playback, or closes when idle.
 // Recordings live in Documents\BrailleMER files\Recordings,
@@ -70,12 +70,12 @@ public partial class VoiceRecorderMainWindow : Window
         if (e.Key == Key.F1)
         {
             Announce(
-                "Voice Recorder. R starts and stops recording, " +
+                "My Memos. R starts and stops recording, " +
                 "Up and Down move through recordings, Space or P " +
                 "plays or stops the selected recording, O Voice " +
                 "Recorder Settings (Control comma too), Delete " +
                 "deletes it, F5 refreshes, Escape stops recording " +
-                "or playback, or closes Voice Recorder.");
+                "or playback, or closes My Memos.");
             e.Handled = true;
             return;
         }

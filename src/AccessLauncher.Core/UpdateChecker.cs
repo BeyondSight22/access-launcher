@@ -14,7 +14,7 @@ public sealed record UpdateInfo(Version Version, string DownloadUrl, string Rele
 
 public static class UpdateChecker
 {
-    public const string Repository = "BeyondSight22/access-launcher";
+    public const string Repository = "BeyondSight22/network-launcher";
 
     // Normalized to three parts: the assembly version carries a
     // fourth ".0" (0.20.19.0) while release tags are three parts

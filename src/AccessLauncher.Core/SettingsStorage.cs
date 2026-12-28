@@ -32,6 +32,8 @@ public sealed class SettingsStorage : ISettingsStorage
     private const string BrowserChoiceKey = "browser_choice";
     private const string MailChoiceKey = "mail_choice";
     private const string WordProcessorChoiceKey = "word_processor_choice";
+    private const string RecorderChoiceKey = "recorder_choice";
+    private const string PlayerChoiceKey = "player_choice";
     private const string CalendarAnnounceTodayKey = "calendar_announce_today";
     private const string CalendarConfirmDeleteKey = "calendar_confirm_delete";
     private const string CalculatorDecimalPlacesKey = "calculator_decimal_places";
@@ -168,6 +170,14 @@ public sealed class SettingsStorage : ISettingsStorage
         {
             settings.WordProcessorChoice = wordProcessorChoice;
         }
+        if (values.TryGetValue(RecorderChoiceKey, out var recorderChoice))
+        {
+            settings.RecorderChoice = recorderChoice;
+        }
+        if (values.TryGetValue(PlayerChoiceKey, out var playerChoice))
+        {
+            settings.PlayerChoice = playerChoice;
+        }
 
         if (values.TryGetValue(CalendarAnnounceTodayKey, out var calToday) &&
             bool.TryParse(calToday, out var announceToday))
@@ -218,6 +228,8 @@ public sealed class SettingsStorage : ISettingsStorage
         UpsertSetting(connection, transaction, BrowserChoiceKey, settings.BrowserChoice);
         UpsertSetting(connection, transaction, MailChoiceKey, settings.MailChoice);
         UpsertSetting(connection, transaction, WordProcessorChoiceKey, settings.WordProcessorChoice);
+        UpsertSetting(connection, transaction, RecorderChoiceKey, settings.RecorderChoice);
+        UpsertSetting(connection, transaction, PlayerChoiceKey, settings.PlayerChoice);
         UpsertSetting(connection, transaction, CalendarAnnounceTodayKey, settings.CalendarAnnounceToday.ToString());
         UpsertSetting(connection, transaction, CalendarConfirmDeleteKey, settings.CalendarConfirmDelete.ToString());
         UpsertSetting(connection, transaction, CalculatorDecimalPlacesKey, settings.CalculatorDecimalPlaces);

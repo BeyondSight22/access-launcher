@@ -4,7 +4,7 @@ using System.Diagnostics;
 namespace AccessLauncher;
 
 // Opens a proven small Windows app from its home screen entry.
-// Calculator and Voice Recorder live outside the launcher now;
+// Calculator and My Memos live outside the launcher now;
 // if one has not been set up yet, this says so plainly and
 // names the Download small apps button instead of failing
 // silently.

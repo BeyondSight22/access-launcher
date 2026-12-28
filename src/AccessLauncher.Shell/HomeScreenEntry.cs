@@ -98,7 +98,7 @@ internal sealed class HomeScreenEntry
             HomeScreenEntryId.DownloadSmallApps, label, appletId: null);
     }
 
-    // A proven small Windows app (Calculator, Voice Recorder, Calendar):
+    // A proven small Windows app (Calculator, My Memos, Calendar):
     // the applet is gone from the launcher, and this home entry
     // opens the installed small app instead.
     public static HomeScreenEntry ForSmallApp(string name, string? description = null)
@@ -122,13 +122,15 @@ internal sealed class HomeScreenEntry
     // before a choice it keeps the generic category name.
     public static HomeScreenEntry ChoiceApp(
         ChoiceAppCategory category,
-        Func<string?>? chosenLabel = null)
+        Func<string?>? chosenLabel = null,
+        string? description = null)
     {
         return new HomeScreenEntry(
             HomeScreenEntryId.ChoiceApp,
             ChoiceAppCatalog.CategoryLabel(category),
             appletId: null,
             choiceCategory: category,
+            description: description,
             labelProvider: chosenLabel);
     }
 

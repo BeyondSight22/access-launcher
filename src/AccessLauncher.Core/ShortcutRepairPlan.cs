@@ -19,7 +19,10 @@ public static class ShortcutRepairPlan
     public static IReadOnlyList<string> OldShortcutNames { get; } = new[]
     {
         "Access Launcher",
-        "Access Launcher Network"
+        "Access Launcher Network",
+        // Renamed small apps (Kenneth, 2026-12-28).
+        "Voice Recorder",
+        "Media Player"
     };
 
     public static IReadOnlyList<string> ShortcutsToCreate(

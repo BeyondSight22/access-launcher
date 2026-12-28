@@ -76,7 +76,7 @@ to the Home screen from a submenu.
    description of what it is really for: Calendar (days,
    events, and appointments), Calculator (numbers, money,
    and everyday math), Contacts (people's names, phone
-   numbers, and email addresses), and Voice Recorder
+   numbers, and email addresses), and My Memos
    (record important notes and memos by voice, and play
    them back later; recordings in Documents\BrailleMER
    files\Recordings). Each is its own small Windows app; if
@@ -84,9 +84,9 @@ to the Home screen from a submenu.
    Calendar events live in Documents\BrailleMER
    files\Calendar data. In Classic mode, U opens Useful
    apps; inside, L Calendar, K Calculator, C Contacts,
-   V Voice Recorder
+   V My Memos
 7. Additional apps — apps that are not part of the main
-   launcher, and shall not be applets: Media Player (its
+   launcher, and shall not be applets: My Player (its
    own small Windows app; Kenneth proved the standalone
    and the in-launcher applet was removed in v0.20.25), Date and Time, and How's My Computer. Date and
    Time is not an applet: Enter on it announces the
@@ -99,9 +99,9 @@ to the Home screen from a submenu.
    Network Word Processor); before a choice they keep the
    generic name. Classic letters B, M, and W still open
    them. In Classic mode, A opens Additional apps; inside,
-   P Media Player, T Date and Time, H How's My Computer
+   P My Player, T Date and Time, H How's My Computer
 8. Download small apps — downloads and sets up all the small
-   Windows apps (Calculator, Voice Recorder, Calendar,
+   Windows apps (Calculator, My Memos, Calendar,
    Contacts, File Manager, Word Processor, Media
    Player, and How's My Computer), with Desktop and Start menu shortcuts. In
    Classic mode, D opens it from the home screen
@@ -133,23 +133,23 @@ are bundled with Network Launcher.
 The launcher has a button that downloads and sets up all the
 small Windows apps: Download small apps on the home screen.
 Calculator was the first small app (v0.20.9, proven by
-Kenneth), Voice Recorder the second (v0.20.10, proven by
+Kenneth), My Memos the second (v0.20.10, proven by
 Kenneth), Calendar the third (v0.20.13, proven by
 Kenneth), Contacts the fourth (v0.20.16, now under Useful
 apps), File Manager the fifth (v0.20.17, proven by
 Kenneth; applet replaced v0.20.19), Word Processor the
 sixth (v0.20.22, after QUILL for All installed but did
-not work for Kenneth), Media Player the seventh
+not work for Kenneth), My Player the seventh
 (v0.20.22; Kenneth proved the standalone and the
 in-launcher applet was removed in v0.20.25). Contacts live in the same shared database the
 launcher used, so existing contacts carry over; there is
 no in-launcher Contacts applet. Calendar events live in
 Documents\BrailleMER files\Calendar data, in the standalone app. Applets are replaced by small apps as each one is
-proven: since v0.20.12 the Calculator and Voice Recorder
+proven: since v0.20.12 the Calculator and My Memos
 applets are gone from the launcher, since v0.20.14 the
 Calendar applet too, and their home screen
 entries open the installed small apps, or say plainly to use
-Download small apps first. Voice Recorder recordings live in
+Download small apps first. My Memos recordings live in
 Documents\BrailleMER files\Recordings. Each release carries
 the small-app zips the button fetches, named like
 Word-Processor-v0.20.24-win-x64.zip. Since v0.20.24 the

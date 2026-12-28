@@ -27,7 +27,7 @@
     <ProjectReference Include="..\..\src\AccessLauncher.Applets.MediaPlayer\AccessLauncher.Applets.MediaPlayer.csproj" />
     <!-- Builds the standalone Calculator small app in CI too. -->
     <ProjectReference Include="..\..\src\NetworkLauncher.Calculator\NetworkLauncher.Calculator.csproj" ReferenceOutputAssembly="false" />
-    <!-- Builds the standalone Voice Recorder small app in CI too. -->
+    <!-- Builds the standalone My Memos small app in CI too. -->
     <ProjectReference Include="..\..\src\NetworkLauncher.VoiceRecorder\NetworkLauncher.VoiceRecorder.csproj" ReferenceOutputAssembly="false" />
     <!-- Builds the standalone Calendar small app in CI too. -->
     <ProjectReference Include="..\..\src\NetworkLauncher.Calendar\NetworkLauncher.Calendar.csproj" ReferenceOutputAssembly="false" />
@@ -37,7 +37,7 @@
     <ProjectReference Include="..\..\src\NetworkLauncher.FileManager\NetworkLauncher.FileManager.csproj" ReferenceOutputAssembly="false" />
     <!-- Builds the standalone Word Processor small app in CI too. -->
     <ProjectReference Include="..\..\src\NetworkLauncher.WordProcessor\NetworkLauncher.WordProcessor.csproj" ReferenceOutputAssembly="false" />
-    <!-- Builds the standalone Media Player small app in CI too. -->
+    <!-- Builds the standalone My Player small app in CI too. -->
     <ProjectReference Include="..\..\src\NetworkLauncher.MediaPlayer\NetworkLauncher.MediaPlayer.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\src\NetworkLauncher.SystemMonitor\NetworkLauncher.SystemMonitor.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>

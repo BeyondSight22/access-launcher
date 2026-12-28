@@ -11,9 +11,9 @@ namespace AccessLauncher;
 // people do things like taking important notes, it goes
 // under Useful apps, with a spoken description of what it
 // is really for. Useful apps: Calendar, Calculator,
-// Contacts, and Voice Recorder, each its own small app. Apps that are
+// Contacts, and My Memos, each its own small app. Apps that are
 // not part of the main launcher sit under Additional apps and
-// shall not be applets: Media Player is its own small app
+// shall not be applets: My Player is its own small app
 // there (the in-launcher Media applet code stays only until
 // Kenneth proves the standalone, then it is removed), and
 // Date and Time is a shortcut entry that announces the
@@ -35,13 +35,15 @@ internal static class HomeScreenEntryBuilder
                 "Work out numbers, money, and everyday math."),
             HomeScreenEntry.ForSmallApp("Contacts",
                 "Keep people's names, phone numbers, and email addresses in one place."),
-            HomeScreenEntry.ForSmallApp("Voice Recorder",
+            HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Recorder,
+                () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Recorder),
                 "Record important notes and memos by voice, and play them back later.")
         };
 
         var additional = new List<HomeScreenEntry>
         {
-            HomeScreenEntry.ForSmallApp("Media Player"),
+            HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Player,
+                () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Player)),
             HomeScreenEntry.DateAndTimeShortcut(),
             // Its own small app (2026-12-28); the applet code
             // stays only until Kenneth proves the standalone.

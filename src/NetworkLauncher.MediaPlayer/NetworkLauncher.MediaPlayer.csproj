@@ -4,18 +4,18 @@
     <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
     <!-- Many small files, never one huge single-file exe:
-         that shape failed to open in silence (v0.20.11). -->
+         that shape failed to open in silence (v0.20.28). -->
     <PublishSingleFile>false</PublishSingleFile>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>MediaPlayer</AssemblyName>
+    <AssemblyName>MyPlayer</AssemblyName>
     <RootNamespace>AccessLauncher</RootNamespace>
-    <Version>0.20.23</Version>
-    <AssemblyVersion>0.20.23.0</AssemblyVersion>
-    <FileVersion>0.20.23.0</FileVersion>
+    <Version>0.20.28</Version>
+    <AssemblyVersion>0.20.28.0</AssemblyVersion>
+    <FileVersion>0.20.28.0</FileVersion>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Same Media Player module and screen Kenneth used in
+    <!-- Same My Player module and screen Kenneth used in
          Network Launcher, so keys, announcements, and
          settings match. Kenneth directed 2026-12-27: "Make
          media player it's own small app." The in-launcher

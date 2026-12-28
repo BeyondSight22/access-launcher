@@ -2,9 +2,9 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.VoiceRecorder"
-        Title="Voice Recorder"
+        Title="My Memos"
         Width="760" Height="560"
-        AutomationProperties.Name="Voice Recorder">
+        AutomationProperties.Name="My Memos">
   <Grid Margin="12">
     <Grid.RowDefinitions>
       <RowDefinition Height="*" />

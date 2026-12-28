@@ -20,30 +20,30 @@ public sealed class SmallAppCatalogTests
     {
         Assert.Equal(8, SmallAppCatalog.All.Count);
         var recorder = SmallAppCatalog.All[1];
-        Assert.Equal("Voice Recorder", recorder.Name);
-        Assert.Equal("VoiceRecorder.exe", recorder.ExeName);
-        Assert.Equal("Voice Recorder", recorder.ShortcutName);
+        Assert.Equal("My Memos", recorder.Name);
+        Assert.Equal("MyMemos.exe", recorder.ExeName);
+        Assert.Equal("My Memos", recorder.ShortcutName);
 
         var version = new Version(0, 20, 23);
-        Assert.Equal("Voice-Recorder-v0.20.23-win-x64.zip",
+        Assert.Equal("My-Memos-v0.20.28-win-x64.zip",
             recorder.AssetName(version));
         Assert.Equal(
-            "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.23/Voice-Recorder-v0.20.23-win-x64.zip",
+            "https://github.com/BeyondSight22/network-launcher/" +
+            "releases/download/v0.20.28/My-Memos-v0.20.28-win-x64.zip",
             recorder.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
             "AppData", "Local");
         Assert.Equal(
             Path.Combine(localAppData, "Programs",
-                "Network Launcher Small Apps", "Voice Recorder"),
+                "Network Launcher Small Apps", "My Memos"),
             recorder.InstallDirectory(localAppData));
-        Assert.EndsWith("VoiceRecorder.exe",
+        Assert.EndsWith("MyMemos.exe",
             recorder.ExePath(localAppData));
-        Assert.EndsWith("Voice Recorder.lnk",
+        Assert.EndsWith("My Memos.lnk",
             recorder.DesktopShortcutPath(
                 Path.Combine("C:", "Users", "Kenneth", "Desktop")));
-        Assert.EndsWith("Voice Recorder.lnk",
+        Assert.EndsWith("My Memos.lnk",
             recorder.StartMenuShortcutPath(
                 Path.Combine(localAppData, "Microsoft", "Windows",
                     "Start Menu", "Programs")));
@@ -58,7 +58,7 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Calculator-v0.20.9-win-x64.zip",
             calculator.AssetName(version));
         Assert.Equal(
-            "https://github.com/BeyondSight22/access-launcher/" +
+            "https://github.com/BeyondSight22/network-launcher/" +
             "releases/download/v0.20.9/Calculator-v0.20.9-win-x64.zip",
             calculator.DownloadUrl(version));
     }
@@ -121,16 +121,16 @@ public sealed class SmallAppCatalogTests
     public void LaunchAnnouncements_NameNextStepWhenNotSetUp()
     {
         Assert.Equal("Calculator", SmallAppCatalog.Find("calculator")?.Name);
-        Assert.Equal("Voice Recorder",
-            SmallAppCatalog.Find("Voice Recorder")?.Name);
+        Assert.Equal("My Memos",
+            SmallAppCatalog.Find("My Memos")?.Name);
         Assert.Equal("Calendar", SmallAppCatalog.Find("Calendar")?.Name);
         Assert.Equal("Contacts", SmallAppCatalog.Find("Contacts")?.Name);
         Assert.Equal(
             "Calculator is not set up yet. " +
             "Press Enter on Download small apps first, then try again.",
             SmallAppCatalog.NotSetUpAnnouncement("Calculator"));
-        Assert.Equal("Opening Voice Recorder.",
-            SmallAppCatalog.OpeningAnnouncement("Voice Recorder"));
+        Assert.Equal("Opening My Memos.",
+            SmallAppCatalog.OpeningAnnouncement("My Memos"));
     }
 
     [Fact]
@@ -185,7 +185,7 @@ public sealed class SmallAppCatalogTests
 
         Assert.Contains("<AssemblyName>VoiceRecorder</AssemblyName>", project);
         Assert.Contains("AccessLauncher.Applets.VoiceRecorder", project);
-        Assert.Contains("Title=\"Voice Recorder\"", window);
+        Assert.Contains("Title=\"My Memos\"", window);
         Assert.Contains("VoiceRecorderModule", code);
         Assert.Contains("NoteStorage.GetDefaultDatabasePath()", code);
     }
@@ -202,7 +202,7 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Calendar-v0.20.23-win-x64.zip",
             calendar.AssetName(version));
         Assert.Equal(
-            "https://github.com/BeyondSight22/access-launcher/" +
+            "https://github.com/BeyondSight22/network-launcher/" +
             "releases/download/v0.20.23/Calendar-v0.20.23-win-x64.zip",
             calendar.DownloadUrl(version));
 
@@ -290,7 +290,7 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Contacts-v0.20.23-win-x64.zip",
             contacts.AssetName(version));
         Assert.Equal(
-            "https://github.com/BeyondSight22/access-launcher/" +
+            "https://github.com/BeyondSight22/network-launcher/" +
             "releases/download/v0.20.23/Contacts-v0.20.23-win-x64.zip",
             contacts.DownloadUrl(version));
 
@@ -384,7 +384,7 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("File-Manager-v0.20.23-win-x64.zip",
             fileManager.AssetName(version));
         Assert.Equal(
-            "https://github.com/BeyondSight22/access-launcher/" +
+            "https://github.com/BeyondSight22/network-launcher/" +
             "releases/download/v0.20.23/File-Manager-v0.20.23-win-x64.zip",
             fileManager.DownloadUrl(version));
 
@@ -461,7 +461,7 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Word-Processor-v0.20.23-win-x64.zip",
             wordProcessor.AssetName(version));
         Assert.Equal(
-            "https://github.com/BeyondSight22/access-launcher/" +
+            "https://github.com/BeyondSight22/network-launcher/" +
             "releases/download/v0.20.23/Word-Processor-v0.20.23-win-x64.zip",
             wordProcessor.DownloadUrl(version));
 
@@ -524,14 +524,14 @@ public sealed class SmallAppCatalogTests
     public void Catalog_SeventhIsMediaPlayer()
     {
         var mediaPlayer = SmallAppCatalog.All[6];
-        Assert.Equal("Media Player", mediaPlayer.Name);
-        Assert.Equal("MediaPlayer.exe", mediaPlayer.ExeName);
+        Assert.Equal("My Player", mediaPlayer.Name);
+        Assert.Equal("MyPlayer.exe", mediaPlayer.ExeName);
         var version = new Version(0, 20, 23);
-        Assert.Equal("Media-Player-v0.20.23-win-x64.zip",
+        Assert.Equal("My-Player-v0.20.28-win-x64.zip",
             mediaPlayer.AssetName(version));
         Assert.Equal(
-            "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.23/Media-Player-v0.20.23-win-x64.zip",
+            "https://github.com/BeyondSight22/network-launcher/" +
+            "releases/download/v0.20.28/My-Player-v0.20.28-win-x64.zip",
             mediaPlayer.DownloadUrl(version));
     }
 
@@ -559,7 +559,7 @@ public sealed class SmallAppCatalogTests
     public void MidiPlayer_IsRemoved()
     {
         // Kenneth corrected himself 2026-12-27: MIDI Player
-        // goes, Media Player stays.
+        // goes, My Player stays.
         var repoRoot = FindRepositoryRoot();
         Assert.False(Directory.Exists(Path.Combine(
             repoRoot, "src", "AccessLauncher.Applets.MidiPlayer")));

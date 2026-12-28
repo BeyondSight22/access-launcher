@@ -148,7 +148,7 @@ binaries are bundled.
   to Windows, Cancel, in Kenneth's order. Items are plain text and
   focus follows selection so NVDA reads the selected item.
 - Software Update available (2026-12-16), version 0.2.0: checks
-  GitHub Releases (BeyondSight22/access-launcher) at startup and from
+  GitHub Releases (BeyondSight22/network-launcher) at startup and from
   Settings, Software Update. When a newer release with a .zip
   asset exists, Kenneth is prompted; on Yes it downloads, swaps
   files after closing, and relaunches. Publishing a release with
@@ -476,3 +476,18 @@ binaries are bundled.
   catalog/manifest; Additional apps launches standalone
   or says Download small apps first. In-launcher applet
   stays until Kenneth proves the standalone.
+
+- My Memos and My Player choice apps, repo renamed
+  (2026-12-28, v0.20.28): Kenneth renamed Voice Recorder
+  to "My Memos" and Media Player to "My Player" everywhere
+  heard/seen, shortcuts/catalog/manifest, exes MyMemos.exe
+  and MyPlayer.exe, old shortcuts removed on startup.
+  Both are now choice apps like Browser/Mail/Word
+  Processor: My Memos (built-in, recommended) or Windows
+  Sound Recorder; My Player (built-in, recommended), VLC,
+  or Windows Media Player. Missing choices install via
+  winget where official; the list label shows the chosen
+  app's name. GitHub repo renamed
+  BeyondSight22/access-launcher to
+  BeyondSight22/network-launcher; code/docs/manifest/update
+  checker point at the new name, GitHub redirects the old.

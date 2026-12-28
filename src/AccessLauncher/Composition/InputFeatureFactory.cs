@@ -76,7 +76,7 @@ internal static class InputFeatureFactory
         AppletId.Files => "File Manager",
         AppletId.Calendar => "Calendar",
         AppletId.Calculator => "Calculator",
-        AppletId.VoiceRecorder => "Voice Recorder",
+        AppletId.VoiceRecorder => "My Memos",
         AppletId.Settings => "Settings",
         _ => id.ToString()
     };

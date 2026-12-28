@@ -10,7 +10,7 @@ public sealed class HomeScreenEntryBuilderTests
     {
         var registry = new AppletRegistry(new IApplet[]
         {
-            new TestApplet(new AppletDescriptor(AppletId.MediaPlayer, "Media Player")),
+            new TestApplet(new AppletDescriptor(AppletId.MediaPlayer, "My Player")),
             new TestApplet(new AppletDescriptor(AppletId.Settings, "Settings")),
             new TestApplet(new AppletDescriptor(AppletId.Files, "File Manager")),
             new TestApplet(new AppletDescriptor(AppletId.SystemMonitor, "System Monitor")),
@@ -49,7 +49,7 @@ public sealed class HomeScreenEntryBuilderTests
         var useful = entries[5];
         Assert.Equal(HomeScreenEntryId.Submenu, useful.Id);
         Assert.Equal(
-            new[] { "Calendar", "Calculator", "Contacts", "Voice Recorder" },
+            new[] { "Calendar", "Calculator", "Contacts", "My Memos" },
             useful.Children.Select(entry => entry.Label).ToArray());
         Assert.All(useful.Children, entry =>
         {
@@ -64,10 +64,10 @@ public sealed class HomeScreenEntryBuilderTests
         var additional = entries[6];
         Assert.Equal(HomeScreenEntryId.Submenu, additional.Id);
         Assert.Equal(
-            new[] { "Media Player", "Date and Time", "How's My Computer" },
+            new[] { "My Player", "Date and Time", "How's My Computer" },
             additional.Children.Select(entry => entry.Label).ToArray());
         Assert.Equal(HomeScreenEntryId.SmallApp, additional.Children[0].Id);
-        Assert.Equal("Media Player", additional.Children[0].SmallAppName);
+        Assert.Equal(ChoiceAppCategory.Player, additional.Children[0].ChoiceCategory);
         Assert.Null(additional.Children[0].AppletId);
         // Date and Time is an announce shortcut, not an applet.
         Assert.Equal(HomeScreenEntryId.AnnounceDateTime, additional.Children[1].Id);
@@ -86,7 +86,7 @@ public sealed class HomeScreenEntryBuilderTests
         var registry = new AppletRegistry(new IApplet[]
         {
             new TestApplet(new AppletDescriptor(AppletId.Files, "File Manager")),
-            new TestApplet(new AppletDescriptor(AppletId.MediaPlayer, "Media Player")),
+            new TestApplet(new AppletDescriptor(AppletId.MediaPlayer, "My Player")),
             new TestApplet(new AppletDescriptor(AppletId.Settings, "Settings"))
         });
 
@@ -95,7 +95,7 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(10, entries.Count);
         var additional = entries.Single(entry => entry.Label == "Additional apps");
         Assert.Equal(
-            new[] { "Media Player", "Date and Time", "How's My Computer" },
+            new[] { "My Player", "Date and Time", "How's My Computer" },
             additional.Children.Select(entry => entry.Label).ToArray());
         Assert.Equal(HomeScreenEntryId.SmallApp, additional.Children[0].Id);
         Assert.Equal(HomeScreenEntryId.AnnounceDateTime, additional.Children[1].Id);

@@ -16,7 +16,7 @@ public partial class MediaPlayerApp : Application
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             ReportCrash(args.ExceptionObject as Exception,
-                "Media Player hit a serious problem and may close.");
+                "My Player hit a serious problem and may close.");
         TaskScheduler.UnobservedTaskException += (_, args) =>
         {
             LogCrash(args.Exception);
@@ -29,7 +29,7 @@ public partial class MediaPlayerApp : Application
         }
         catch (Exception ex)
         {
-            ReportCrash(ex, "Media Player could not start.");
+            ReportCrash(ex, "My Player could not start.");
             Shutdown(1);
         }
     }
@@ -40,8 +40,8 @@ public partial class MediaPlayerApp : Application
         LogCrash(e.Exception);
         e.Handled = true;
         MessageBox.Show(
-            $"Something went wrong, but Media Player is still running. {e.Exception.Message}",
-            "Media Player",
+            $"Something went wrong, but My Player is still running. {e.Exception.Message}",
+            "My Player",
             MessageBoxButton.OK,
             MessageBoxImage.Warning);
     }
@@ -55,7 +55,7 @@ public partial class MediaPlayerApp : Application
                 $"{headline} {exception?.Message} " +
                 $"Details were saved to {logPath}. " +
                 "Please tell Leonardo what this message says.",
-                "Media Player",
+                "My Player",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }

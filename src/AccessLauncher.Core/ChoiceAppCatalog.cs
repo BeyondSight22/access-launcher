@@ -18,7 +18,9 @@ public enum ChoiceAppCategory
 {
     Browser,
     Mail,
-    WordProcessor
+    WordProcessor,
+    Recorder,
+    Player
 }
 
 public sealed record ChoiceAppDefinition(
@@ -89,6 +91,8 @@ public static class ChoiceAppCatalog
         ChoiceAppCategory.Browser => "Browser",
         ChoiceAppCategory.Mail => "Mail",
         ChoiceAppCategory.WordProcessor => "Word Processor",
+        ChoiceAppCategory.Recorder => "My Memos",
+        ChoiceAppCategory.Player => "My Player",
         _ => category.ToString()
     };
 
@@ -100,6 +104,10 @@ public static class ChoiceAppCatalog
             "Choose your mail app. Up and Down to move, Enter to choose, Escape to cancel.",
         ChoiceAppCategory.WordProcessor =>
             "Choose your word processor. Network Word Processor is recommended, free, and built in. Up and Down to move, Enter to choose, Escape to cancel.",
+        ChoiceAppCategory.Recorder =>
+            "Choose your recorder. My Memos is recommended, free, and built in. Up and Down to move, Enter to choose, Escape to cancel.",
+        ChoiceAppCategory.Player =>
+            "Choose your player. My Player is recommended, free, and built in. Up and Down to move, Enter to choose, Escape to cancel.",
         _ => "Choose an app. Up and Down to move, Enter to choose, Escape to cancel."
     };
 
@@ -109,6 +117,8 @@ public static class ChoiceAppCatalog
         ChoiceAppCategory.Browser => settings.BrowserChoice,
         ChoiceAppCategory.Mail => settings.MailChoice,
         ChoiceAppCategory.WordProcessor => settings.WordProcessorChoice,
+        ChoiceAppCategory.Recorder => settings.RecorderChoice,
+        ChoiceAppCategory.Player => settings.PlayerChoice,
         _ => string.Empty
     };
 
@@ -121,8 +131,12 @@ public static class ChoiceAppCatalog
         Find(category, ChosenId(category, settings))?.Label
         ?? CategoryLabel(category);
 
-    public static string CategoryChoiceTitle(ChoiceAppCategory category) =>
-        $"Choose your {CategoryLabel(category).ToLowerInvariant()}";
+    public static string CategoryChoiceTitle(ChoiceAppCategory category) => category switch
+    {
+        ChoiceAppCategory.Recorder => "Choose your recorder",
+        ChoiceAppCategory.Player => "Choose your player",
+        _ => $"Choose your {CategoryLabel(category).ToLowerInvariant()}"
+    };
 
     public static IReadOnlyList<ChoiceAppDefinition> ForCategory(
         ChoiceAppCategory category) =>
@@ -214,7 +228,7 @@ public static class ChoiceAppCatalog
                 @"{LocalAppData}\Programs\Network Launcher Small Apps\Word Processor\WordProcessor.exe"
             ],
             null, null,
-            "https://github.com/BeyondSight22/access-launcher/releases",
+            "https://github.com/BeyondSight22/network-launcher/releases",
             InstallNote:
                 "Network Word Processor is Kenneth's own small " +
                 "app. Press Enter on Download small apps to " +
@@ -271,6 +285,68 @@ public static class ChoiceAppCatalog
             Recommendation: "free, screen-reader-first",
             GitHubReleaseRepository: "Community-Access/quill",
             GitHubInstallerAssetPrefixes:
-                ["Quill-for-All-Setup-", "Quill-Setup-"])
+                ["Quill-for-All-Setup-", "Quill-Setup-"]),
+        new(
+            ChoiceAppCategory.Recorder, "my-memos",
+            "My Memos", "MyMemos.exe",
+            [
+                @"{LocalAppData}\Programs\Network Launcher Small Apps\My Memos\MyMemos.exe"
+            ],
+            null, null,
+            "https://github.com/BeyondSight22/network-launcher/releases",
+            InstallNote:
+                "My Memos is Kenneth's own small app for " +
+                "recording important notes and memos by voice. " +
+                "Press Enter on Download small apps to set it up.",
+            Recommendation: "recommended, free, built in",
+            SmallAppName: "My Memos"),
+        new(
+            ChoiceAppCategory.Recorder, "windows-sound-recorder",
+            "Windows Sound Recorder", "SoundRecorder.exe",
+            [
+                @"{LocalAppData}\Microsoft\WindowsApps\SoundRecorder.exe"
+            ],
+            "9WZDNCRFHWKN", "msstore",
+            "https://apps.microsoft.com/detail/9wzdncrfhwkn",
+            InstallNote:
+                "Windows Sound Recorder is Microsoft's recorder " +
+                "app from the Microsoft Store."),
+        new(
+            ChoiceAppCategory.Player, "my-player",
+            "My Player", "MyPlayer.exe",
+            [
+                @"{LocalAppData}\Programs\Network Launcher Small Apps\My Player\MyPlayer.exe"
+            ],
+            null, null,
+            "https://github.com/BeyondSight22/network-launcher/releases",
+            InstallNote:
+                "My Player is Kenneth's own small app. Press " +
+                "Enter on Download small apps to set it up.",
+            Recommendation: "recommended, free, built in",
+            SmallAppName: "My Player"),
+        new(
+            ChoiceAppCategory.Player, "vlc", "VLC", "vlc.exe",
+            [
+                @"{ProgramFiles}\VideoLAN\VLC\vlc.exe",
+                @"{ProgramFilesX86}\VideoLAN\VLC\vlc.exe"
+            ],
+            "VideoLAN.VLC", null,
+            "https://www.videolan.org/vlc/",
+            Recommendation: "free"),
+        new(
+            ChoiceAppCategory.Player, "windows-media-player",
+            "Windows Media Player", "wmplayer.exe",
+            [
+                @"{ProgramFilesX86}\Windows Media Player\wmplayer.exe",
+                @"{ProgramFiles}\Windows Media Player\wmplayer.exe",
+                @"{LocalAppData}\Microsoft\WindowsApps\Microsoft.Media.Player.exe"
+            ],
+            null, null,
+            "https://www.microsoft.com/windows/windows-media-player",
+            InstallNote:
+                "Windows Media Player comes with Windows. If it " +
+                "is missing, add it in Windows Settings, Apps, " +
+                "Optional features.")
+
     ];
 }

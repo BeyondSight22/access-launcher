@@ -2,9 +2,9 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.MediaPlayer"
-        Title="Media Player"
+        Title="My Player"
         Width="1000" Height="700"
-        AutomationProperties.Name="Media Player">
+        AutomationProperties.Name="My Player">
   <Grid Margin="12">
     <Grid.RowDefinitions>
       <RowDefinition Height="*" />

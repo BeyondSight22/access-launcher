@@ -6,7 +6,7 @@
           Background="{DynamicResource ThemeEditorBackground}"
           BorderBrush="{DynamicResource ThemeStatusBorder}"
           BorderThickness="1"
-          AutomationProperties.Name="Media Player Region">
+          AutomationProperties.Name="My Player Region">
     <Grid>
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
@@ -18,12 +18,12 @@
         <RowDefinition Height="*" />
       </Grid.RowDefinitions>
 
-      <TextBlock Text="Media Player"
+      <TextBlock Text="My Player"
                  FontSize="36"
                  FontWeight="Bold"
                  Foreground="{DynamicResource ThemeHeaderForeground}"
                  Margin="0,0,0,14"
-                 AutomationProperties.Name="Media Player Header" />
+                 AutomationProperties.Name="My Player Header" />
 
       <TextBlock x:Name="TrackTitleText"
                  Grid.Row="1"

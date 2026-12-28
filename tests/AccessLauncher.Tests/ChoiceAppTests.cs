@@ -23,6 +23,20 @@ public sealed class ChoiceAppTests
             new[] { "Network Word Processor", "Microsoft Word", "LibreOffice Writer", "ONLYOFFICE Documents", "QUILL for All" },
             ChoiceAppCatalog.ForCategory(ChoiceAppCategory.WordProcessor)
                 .Select(app => app.Label).ToArray());
+        Assert.Equal(
+            new[] { "My Memos", "Windows Sound Recorder" },
+            ChoiceAppCatalog.ForCategory(ChoiceAppCategory.Recorder)
+                .Select(app => app.Label).ToArray());
+        Assert.Equal(
+            new[] { "My Player", "VLC", "Windows Media Player" },
+            ChoiceAppCatalog.ForCategory(ChoiceAppCategory.Player)
+                .Select(app => app.Label).ToArray());
+        Assert.Equal("My Memos",
+            ChoiceAppCatalog.Find(ChoiceAppCategory.Recorder, "my-memos")!.SmallAppName);
+        Assert.Equal("My Player",
+            ChoiceAppCatalog.Find(ChoiceAppCategory.Player, "my-player")!.SmallAppName);
+        Assert.Equal("VideoLAN.VLC",
+            ChoiceAppCatalog.Find(ChoiceAppCategory.Player, "vlc")!.WingetId);
     }
 
     [Fact]

@@ -8,7 +8,7 @@ public sealed class VoiceRecorderAnnouncementTextTests
     public void Opened_NoRecordings_PromptsToRecord()
     {
         Assert.Equal(
-            "Voice Recorder. No recordings yet. Press R to start recording.",
+            "My Memos. No recordings yet. Press R to start recording.",
             VoiceRecorderAnnouncementText.Opened(0, null));
     }
 

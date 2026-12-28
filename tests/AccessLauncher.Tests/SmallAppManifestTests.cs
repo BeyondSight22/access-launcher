@@ -17,7 +17,7 @@ public sealed class SmallAppManifestTests
         Assert.Equal("0.20.24",
             SmallAppCatalog.Find("Word Processor")!.AppVersion);
         foreach (var app in SmallAppCatalog.All.Where(
-                     a => a.Name != "Word Processor" && a.Name != "How's My Computer"))
+                     a => a.Name != "Word Processor" && a.Name != "How's My Computer" && a.Name != "My Memos" && a.Name != "My Player"))
         {
             Assert.Equal("0.20.23", app.AppVersion);
         }
@@ -30,7 +30,7 @@ public sealed class SmallAppManifestTests
         Assert.Equal("Word-Processor-v0.20.24-win-x64.zip",
             wordProcessor.AssetName());
         Assert.Equal(
-            "https://github.com/BeyondSight22/access-launcher/" +
+            "https://github.com/BeyondSight22/network-launcher/" +
             "releases/download/v0.20.24/Word-Processor-v0.20.24-win-x64.zip",
             wordProcessor.DownloadUrl());
         var calculator = SmallAppCatalog.Find("Calculator")!;
@@ -81,9 +81,11 @@ public sealed class SmallAppManifestTests
 
             var changed = SmallAppManifest.BuiltIn()
                 .ChangedApps(localAppData);
-            Assert.Equal(2, changed.Count);
+            Assert.Equal(4, changed.Count);
             Assert.Contains(changed, a => a.Name == "Word Processor");
             Assert.Contains(changed, a => a.Name == "How's My Computer");
+            Assert.Contains(changed, a => a.Name == "My Memos");
+            Assert.Contains(changed, a => a.Name == "My Player");
         }
         finally
         {

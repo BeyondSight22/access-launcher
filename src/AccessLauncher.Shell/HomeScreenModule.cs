@@ -113,8 +113,8 @@ internal sealed class HomeScreenModule
         // Processor, U Useful apps, A Additional apps,
         // D Download small apps, S Settings, X Power and
         // Exit. Inside Useful apps: L Calendar, K Calculator,
-        // C Contacts, V Voice Recorder. Inside Additional
-        // apps: P Media Player,
+        // C Contacts, V My Memos. Inside Additional
+        // apps: P My Player,
         // T Date and Time, H How's My Computer.
         if (_menuMode() && MenuLetterIndex(key) is { } letterIndex &&
             letterIndex < _activeEntries.Count)
@@ -168,12 +168,12 @@ internal sealed class HomeScreenModule
                 Key.L => "Calendar",
                 Key.K => "Calculator",
                 Key.C => "Contacts",
-                Key.V => "Voice Recorder",
+                Key.V => "My Memos",
                 _ => null
             },
             "Additional apps" => key switch
             {
-                Key.P => "Media Player",
+                Key.P => "My Player",
                 Key.T => "Date and Time",
                 Key.H => "How's My Computer",
                 _ => null

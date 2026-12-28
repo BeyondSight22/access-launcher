@@ -9,9 +9,9 @@ using NAudio.Wave;
 
 namespace AccessLauncher;
 
-// Voice Recorder v1.
+// My Memos v1.
 // R starts and stops recording. Space, Enter, or P plays or stops
-// the selected recording. O opens Voice Recorder Settings
+// the selected recording. O opens My Memos Settings
 // (Control comma too). Delete deletes. F5 refreshes.
 // Recordings are WAV files in Documents, BrailleMER files, Recordings.
 internal sealed class VoiceRecorderModule
@@ -388,7 +388,7 @@ internal sealed class VoiceRecorderModule
         }
 
         AppletSettingsDialog.Show(
-            "Voice Recorder Settings",
+            "My Memos Settings",
             new[]
             {
                 new AppletSettingOption

@@ -78,6 +78,8 @@ internal static class SettingsOptionCatalog
                string.Equals(left.BrowserChoice, right.BrowserChoice, StringComparison.Ordinal) &&
                string.Equals(left.MailChoice, right.MailChoice, StringComparison.Ordinal) &&
                string.Equals(left.WordProcessorChoice, right.WordProcessorChoice, StringComparison.Ordinal) &&
+               string.Equals(left.RecorderChoice, right.RecorderChoice, StringComparison.Ordinal) &&
+               string.Equals(left.PlayerChoice, right.PlayerChoice, StringComparison.Ordinal) &&
                string.Equals(left.CalculatorDecimalPlaces, right.CalculatorDecimalPlaces, StringComparison.Ordinal);
 
     }
@@ -506,6 +508,14 @@ internal static class SettingsOptionCatalog
                 ChoiceAppCategory.WordProcessor,
                 () => draft.WordProcessorChoice,
                 value => draft.WordProcessorChoice = value),
+            ChoiceAppOption(
+                ChoiceAppCategory.Recorder,
+                () => draft.RecorderChoice,
+                value => draft.RecorderChoice = value),
+            ChoiceAppOption(
+                ChoiceAppCategory.Player,
+                () => draft.PlayerChoice,
+                value => draft.PlayerChoice = value),
             new SettingsOptionEntry
             {
                 Label = "Open screen reader settings",

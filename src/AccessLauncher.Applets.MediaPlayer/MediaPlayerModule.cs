@@ -11,9 +11,9 @@ using NAudio.Wave;
 
 namespace AccessLauncher;
 
-// Media Player, rewritten for Kenneth: plays audio from the
+// My Player, rewritten for Kenneth: plays audio from the
 // Music folder and Recordings, plus files opened
-// with P. O opens Media Player Settings. Everything is announced.
+// with P. O opens My Player Settings. Everything is announced.
 internal sealed class MediaPlayerModule
 {
     private static readonly string[] AudioExtensions =
@@ -396,7 +396,7 @@ internal sealed class MediaPlayerModule
         }
 
         AppletSettingsDialog.Show(
-            "Media Player Settings",
+            "My Player Settings",
             new[]
             {
                 new AppletSettingOption
