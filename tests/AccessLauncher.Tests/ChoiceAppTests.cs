@@ -285,6 +285,39 @@ public sealed class ChoiceAppTests
             "https://example.invalid/quill.exe", selected.Value.Url);
         Assert.Null(ChoiceAppService.SelectGitHubInstallerAsset(
             quill, "[]"));
+
+        // Recorded live shape 2026-12-27: companion apps are
+        // stable, the editor's dev builds and every numbered
+        // editor release are prerelease-flagged, and v0.6.0
+        // has no assets. The newest non-dev editor installer
+        // (Quill-Setup-0.5.0.exe) must still be picked instead
+        // of falling back to the releases page.
+        var liveJson = """
+            [
+              {"tag_name": "quill-weather-v3.2.3-build.1",
+               "draft": false, "prerelease": false, "assets": [
+                {"name": "Quill-Weather-Setup-Shared-3.2.3.exe",
+                 "browser_download_url": "https://example.invalid/weather.exe"}]},
+              {"tag_name": "dev-builds",
+               "draft": false, "prerelease": true, "assets": [
+                {"name": "Quill-for-All-Setup-1.0.0-dev.20261227.1.exe",
+                 "browser_download_url": "https://example.invalid/dev.exe"}]},
+              {"tag_name": "v0.6.0",
+               "draft": false, "prerelease": true, "assets": []},
+              {"tag_name": "v0.5.0",
+               "draft": false, "prerelease": true, "assets": [
+                {"name": "Quill-Setup-0.5.0.exe",
+                 "browser_download_url": "https://github.com/Community-Access/quill/releases/download/v0.5.0/Quill-Setup-0.5.0.exe"}]},
+              {"tag_name": "v0.1.5",
+               "draft": false, "prerelease": true, "assets": [
+                {"name": "Quill-Setup-0.1.5.exe",
+                 "browser_download_url": "https://example.invalid/older.exe"}]}
+            ]
+            """;
+        var liveSelected = ChoiceAppService.SelectGitHubInstallerAsset(
+            quill, liveJson);
+        Assert.NotNull(liveSelected);
+        Assert.Equal("Quill-Setup-0.5.0.exe", liveSelected.Value.Name);
     }
 
     [Fact]

@@ -360,3 +360,13 @@ binaries are bundled.
   steps are now guarded so they cannot throw into the
   dispatcher; only one launcher copy runs at a time; the
   error box names the exception type and crash log path.
+
+- QUILL install fix (2026-12-27, v0.20.21): Kenneth chose
+  QUILL for All and landed on the GitHub releases page.
+  Community Access marks every QUILL editor release
+  prerelease, and the selector skipped prereleases, so no
+  installer was ever found. The selector now prefers stable
+  releases, then prerelease non-development editor
+  installers (today Quill-Setup-0.5.0.exe), announces the
+  asset name, downloads and runs it; the releases page opens
+  only on a true failure, with the reason announced.

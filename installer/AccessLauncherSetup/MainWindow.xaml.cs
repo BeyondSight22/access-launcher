@@ -16,7 +16,7 @@ public partial class MainWindow : Window
     private const string AppName = "Network Launcher";
     // Install folder keeps the old name so updates land in place.
     private const string InstallFolderName = "Access Launcher";
-    private const string AppVersion = "0.20.20";
+    private const string AppVersion = "0.20.21";
 
     public MainWindow()
     {

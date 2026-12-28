@@ -461,40 +461,58 @@ internal sealed class ChoiceAppService
     }
 
     // Pure selection over the GitHub releases JSON, newest
-    // release first as the API returns them. Drafts,
-    // prereleases, and development builds are skipped.
+    // release first as the API returns them. Drafts and
+    // development builds are skipped. Stable releases win
+    // first; prereleases are the fallback because Community
+    // Access marks every QUILL editor release prerelease
+    // (verified live 2026-12-27: v0.5.0's Quill-Setup-0.5.0.exe
+    // is prerelease-flagged, and skipping prereleases left
+    // nothing to download, so Kenneth landed on the releases
+    // page). Development assets stay excluded either way.
     internal static (string Name, string Url)? SelectGitHubInstallerAsset(
         ChoiceAppDefinition app, string releasesJson)
     {
         using var document = JsonDocument.Parse(releasesJson);
-        foreach (var release in document.RootElement.EnumerateArray())
+        foreach (var wantPrerelease in new[] { false, true })
         {
-            if (release.TryGetProperty("draft", out var draft) &&
-                draft.GetBoolean())
+            foreach (var release in document.RootElement.EnumerateArray())
             {
-                continue;
-            }
-
-            if (release.TryGetProperty("prerelease", out var prerelease) &&
-                prerelease.GetBoolean())
-            {
-                continue;
-            }
-
-            if (!release.TryGetProperty("assets", out var assets))
-            {
-                continue;
-            }
-
-            foreach (var asset in assets.EnumerateArray())
-            {
-                var name = asset.GetProperty("name").GetString();
-                var downloadUrl = asset
-                    .GetProperty("browser_download_url").GetString();
-                if (name is not null && downloadUrl is not null &&
-                    app.IsGitHubInstallerAsset(name))
+                if (release.TryGetProperty("draft", out var draft) &&
+                    draft.GetBoolean())
                 {
-                    return (name, downloadUrl);
+                    continue;
+                }
+
+                var isPrerelease =
+                    release.TryGetProperty("prerelease", out var prerelease) &&
+                    prerelease.GetBoolean();
+                if (isPrerelease != wantPrerelease)
+                {
+                    continue;
+                }
+
+                if (release.TryGetProperty("tag_name", out var tag) &&
+                    tag.GetString()?.Contains(
+                        "dev", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    continue;
+                }
+
+                if (!release.TryGetProperty("assets", out var assets))
+                {
+                    continue;
+                }
+
+                foreach (var asset in assets.EnumerateArray())
+                {
+                    var name = asset.GetProperty("name").GetString();
+                    var downloadUrl = asset
+                        .GetProperty("browser_download_url").GetString();
+                    if (name is not null && downloadUrl is not null &&
+                        app.IsGitHubInstallerAsset(name))
+                    {
+                        return (name, downloadUrl);
+                    }
                 }
             }
         }
