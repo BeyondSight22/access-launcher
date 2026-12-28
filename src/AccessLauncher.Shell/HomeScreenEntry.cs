@@ -18,7 +18,7 @@ internal enum HomeScreenEntryId
 
 internal sealed class HomeScreenEntry
 {
-    private HomeScreenEntry(HomeScreenEntryId id, string label, AppletId? appletId, IReadOnlyList<HomeScreenEntry>? children = null, string? announcementText = null, string? smallAppName = null, ChoiceAppCategory? choiceCategory = null)
+    private HomeScreenEntry(HomeScreenEntryId id, string label, AppletId? appletId, IReadOnlyList<HomeScreenEntry>? children = null, string? announcementText = null, string? smallAppName = null, ChoiceAppCategory? choiceCategory = null, string? description = null)
     {
         if (string.IsNullOrWhiteSpace(label))
         {
@@ -42,6 +42,7 @@ internal sealed class HomeScreenEntry
         AnnouncementText = announcementText;
         SmallAppName = smallAppName;
         ChoiceCategory = choiceCategory;
+        Description = description;
     }
 
     public static HomeScreenEntry ForApplet(AppletDescriptor descriptor)
@@ -95,11 +96,11 @@ internal sealed class HomeScreenEntry
     // A proven small Windows app (Calculator, Voice Recorder, Calendar):
     // the applet is gone from the launcher, and this home entry
     // opens the installed small app instead.
-    public static HomeScreenEntry ForSmallApp(string name)
+    public static HomeScreenEntry ForSmallApp(string name, string? description = null)
     {
         return new HomeScreenEntry(
             HomeScreenEntryId.SmallApp, name, appletId: null,
-            smallAppName: name);
+            smallAppName: name, description: description);
     }
 
     // The installed Windows Notepad replaces the built-in
@@ -140,8 +141,14 @@ internal sealed class HomeScreenEntry
 
     public ChoiceAppCategory? ChoiceCategory { get; }
 
+    // What the app is really for, spoken with the entry so
+    // Useful apps describe themselves (Kenneth, 2026-12-27).
+    public string? Description { get; }
+
     public override string ToString()
     {
-        return Label;
+        return string.IsNullOrWhiteSpace(Description)
+            ? Label
+            : $"{Label}. {Description}";
     }
 }

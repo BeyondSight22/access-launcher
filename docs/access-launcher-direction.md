@@ -404,8 +404,11 @@ binaries are bundled.
   Mail, Voice Recorder, Word Processor); Useful apps submenu
   (Calendar, Calculator, Contacts); Additional apps (Media
   Player standalone, Date and Time, System Monitor); then
-  Download small apps, Settings, Power and Exit. Voice
-  Recorder was Kenneth's 50/50 call and stays main Home.
+  Download small apps, Settings, Power and Exit. Voice Recorder then moved to Useful apps under
+  Kenneth's rule: if useful and lets people do things like
+  taking important notes, under Useful apps, with a spoken
+  description of what it is really for. All four Useful
+  apps carry descriptions spoken with their entries.
   Media Player entry launches the standalone or says use
   Download small apps first; in-launcher Media applet code
   stays only until Kenneth proves the standalone

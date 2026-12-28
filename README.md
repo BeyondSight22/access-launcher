@@ -57,11 +57,7 @@ to the Home screen from a submenu.
    Modern mode, or O in Classic mode, changes the choice; it
    can also be changed in Settings, General. In Classic
    mode, M opens Mail
-5. Voice Recorder — opens the Voice Recorder small Windows
-   app (recordings in Documents\BrailleMER files\Recordings);
-   if it is not set up yet, use Download small apps first.
-   In Classic mode, V opens it
-6. Word Processor — first use asks which word processor fits
+5. Word Processor — first use asks which word processor fits
    your needs: Network Word Processor (recommended, free,
    built in, Kenneth's own small app), Microsoft Word,
    LibreOffice Writer (free), ONLYOFFICE Documents (free),
@@ -75,13 +71,21 @@ to the Home screen from a submenu.
    Modern mode, or O in Classic mode, changes the choice; it
    can also be changed in Settings, General. In Classic
    mode, W opens Word Processor
-7. Useful apps — Calendar, Calculator, and Contacts, each
-   its own small Windows app; if one is not set up yet, use
-   Download small apps first. Calendar events live in
-   Documents\BrailleMER files\Calendar data. In Classic
-   mode, U opens Useful apps; inside, L Calendar,
-   K Calculator, C Contacts
-8. Additional apps — apps that are not part of the main
+6. Useful apps — apps that are useful and let people do
+   things like taking important notes, each with a spoken
+   description of what it is really for: Calendar (days,
+   events, and appointments), Calculator (numbers, money,
+   and everyday math), Contacts (people's names, phone
+   numbers, and email addresses), and Voice Recorder
+   (record important notes and memos by voice, and play
+   them back later; recordings in Documents\BrailleMER
+   files\Recordings). Each is its own small Windows app; if
+   one is not set up yet, use Download small apps first.
+   Calendar events live in Documents\BrailleMER
+   files\Calendar data. In Classic mode, U opens Useful
+   apps; inside, L Calendar, K Calculator, C Contacts,
+   V Voice Recorder
+7. Additional apps — apps that are not part of the main
    launcher, and shall not be applets: Media Player (its
    own small Windows app; the in-launcher Media applet code
    stays only until Kenneth proves the standalone, then it
@@ -92,18 +96,18 @@ to the Home screen from a submenu.
    only once beta comes out, so they are not listed yet.
    In Classic mode, A opens Additional apps; inside,
    P Media Player, T Date and Time, S System Monitor
-9. Download small apps — downloads and sets up all the small
+8. Download small apps — downloads and sets up all the small
    Windows apps (Calculator, Voice Recorder, Calendar,
    Contacts, File Manager, Word Processor, and Media
    Player), with Desktop and Start menu shortcuts. In
    Classic mode, D opens it from the home screen
-10. Settings — launcher-specific General settings (including
+9. Settings — launcher-specific General settings (including
     Browser, Mail, and Word Processor choices), Speech,
     Braille, Wi-Fi, Bluetooth, Airplane Mode, Software
     Update, Control Panel, and About Device. Braille and
     other screen settings open in the chosen screen
     reader's settings. In Classic mode, S opens Settings
-11. Power and Exit — Shut Down, Lock, Exit to Windows. In
+10. Power and Exit — Shut Down, Lock, Exit to Windows. In
     Classic mode, X opens Power and Exit from the home screen
 
 If a chosen Browser, Mail app, or Word Processor is not

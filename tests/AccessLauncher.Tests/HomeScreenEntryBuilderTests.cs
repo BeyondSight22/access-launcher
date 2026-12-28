@@ -26,7 +26,6 @@ public sealed class HomeScreenEntryBuilderTests
                 "File Manager",
                 "Browser",
                 "Mail",
-                "Voice Recorder",
                 "Word Processor",
                 "Useful apps",
                 "Additional apps",
@@ -35,34 +34,35 @@ public sealed class HomeScreenEntryBuilderTests
                 "Power and Exit"
             },
             entries.Select(entry => entry.Label).ToArray());
-        Assert.Equal(11, entries.Count);
+        Assert.Equal(10, entries.Count);
 
         Assert.Equal(HomeScreenEntryId.ExternalApp, entries[0].Id);
         Assert.Equal(HomeScreenEntryId.SmallApp, entries[1].Id);
         Assert.Equal("File Manager", entries[1].SmallAppName);
         Assert.Equal(ChoiceAppCategory.Browser, entries[2].ChoiceCategory);
         Assert.Equal(ChoiceAppCategory.Mail, entries[3].ChoiceCategory);
-        Assert.Equal(HomeScreenEntryId.SmallApp, entries[4].Id);
-        Assert.Equal("Voice Recorder", entries[4].SmallAppName);
-        Assert.Equal(ChoiceAppCategory.WordProcessor, entries[5].ChoiceCategory);
-        Assert.Equal(HomeScreenEntryId.DownloadSmallApps, entries[8].Id);
-        Assert.Equal(AppletId.Settings, entries[9].AppletId);
-        Assert.Equal(HomeScreenEntryId.Exit, entries[10].Id);
+        Assert.Equal(ChoiceAppCategory.WordProcessor, entries[4].ChoiceCategory);
+        Assert.Equal(HomeScreenEntryId.DownloadSmallApps, entries[7].Id);
+        Assert.Equal(AppletId.Settings, entries[8].AppletId);
+        Assert.Equal(HomeScreenEntryId.Exit, entries[9].Id);
         Assert.DoesNotContain(entries, entry => entry.AppletId == AppletId.MediaPlayer);
 
-        var useful = entries[6];
+        var useful = entries[5];
         Assert.Equal(HomeScreenEntryId.Submenu, useful.Id);
         Assert.Equal(
-            new[] { "Calendar", "Calculator", "Contacts" },
+            new[] { "Calendar", "Calculator", "Contacts", "Voice Recorder" },
             useful.Children.Select(entry => entry.Label).ToArray());
         Assert.All(useful.Children, entry =>
         {
             Assert.Equal(HomeScreenEntryId.SmallApp, entry.Id);
             Assert.Equal(entry.Label, entry.SmallAppName);
             Assert.Null(entry.AppletId);
+            Assert.False(string.IsNullOrWhiteSpace(entry.Description));
+            Assert.Equal($"{entry.Label}. {entry.Description}", entry.ToString());
         });
+        Assert.Contains("important notes", useful.Children[3].Description);
 
-        var additional = entries[7];
+        var additional = entries[6];
         Assert.Equal(HomeScreenEntryId.Submenu, additional.Id);
         Assert.Equal(
             new[] { "Media Player", "Date and Time", "System Monitor" },
@@ -87,7 +87,7 @@ public sealed class HomeScreenEntryBuilderTests
 
         var entries = HomeScreenEntryBuilder.Build(registry);
 
-        Assert.Equal(11, entries.Count);
+        Assert.Equal(10, entries.Count);
         var additional = entries.Single(entry => entry.Label == "Additional apps");
         Assert.Equal(
             new[] { "Media Player" },

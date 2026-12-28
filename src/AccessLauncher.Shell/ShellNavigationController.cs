@@ -36,8 +36,8 @@ internal sealed class ShellNavigationController
 
     public void ReturnToHomeScreenFromSettings()
     {
-        // Settings is item 10 of 11 on the home screen (index 9).
-        _screenRouter.ShowHomeScreen(9, shouldAnnounce: true);
+        // Settings is item 9 of 10 on the home screen (index 8).
+        _screenRouter.ShowHomeScreen(8, shouldAnnounce: true);
     }
 
     public void ShowHomeScreen(int focusIndex, bool shouldAnnounce)

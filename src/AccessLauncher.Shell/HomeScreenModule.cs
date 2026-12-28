@@ -105,11 +105,12 @@ internal sealed class HomeScreenModule
 
         // Classic mode, like the old note takers: a letter opens
         // its item directly. N Notepad, F File Manager,
-        // B Browser, M Mail, V Voice Recorder, W Word
+        // B Browser, M Mail, W Word
         // Processor, U Useful apps, A Additional apps,
         // D Download small apps, S Settings, X Power and
         // Exit. Inside Useful apps: L Calendar, K Calculator,
-        // C Contacts. Inside Additional apps: P Media Player,
+        // C Contacts, V Voice Recorder. Inside Additional
+        // apps: P Media Player,
         // T Date and Time, S System Monitor.
         if (_menuMode() && MenuLetterIndex(key) is { } letterIndex &&
             letterIndex < _activeEntries.Count)
@@ -163,6 +164,7 @@ internal sealed class HomeScreenModule
                 Key.L => "Calendar",
                 Key.K => "Calculator",
                 Key.C => "Contacts",
+                Key.V => "Voice Recorder",
                 _ => null
             },
             "Additional apps" => key switch
@@ -178,7 +180,6 @@ internal sealed class HomeScreenModule
                 Key.F => "File Manager",
                 Key.B => "Browser",
                 Key.M => "Mail",
-                Key.V => "Voice Recorder",
                 Key.W => "Word Processor",
                 Key.U => "Useful apps",
                 Key.A => "Additional apps",

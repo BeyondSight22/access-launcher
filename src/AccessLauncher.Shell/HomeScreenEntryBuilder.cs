@@ -5,10 +5,12 @@ namespace AccessLauncher;
 
 // Builds Kenneth's Network Launcher home screen (2026-12-27
 // rearrangement). Normal note taker apps sit on the main Home
-// screen: Notepad, File Manager, Browser, Mail, Voice Recorder
-// (Kenneth's 50/50 call: main Home), and Word Processor.
-// Useful apps have their own submenu: Calendar, Calculator,
-// and Contacts, each its own small Windows app. Apps that are
+// screen: Notepad, File Manager, Browser, Mail, and Word
+// Processor. Kenneth's rule: if an app is useful and lets
+// people do things like taking important notes, it goes
+// under Useful apps, with a spoken description of what it
+// is really for. Useful apps: Calendar, Calculator,
+// Contacts, and Voice Recorder, each its own small app. Apps that are
 // not part of the main launcher sit under Additional apps and
 // shall not be applets: Media Player is its own small app
 // there (the in-launcher Media applet code stays only until
@@ -23,9 +25,14 @@ internal static class HomeScreenEntryBuilder
     {
         var useful = new List<HomeScreenEntry>
         {
-            HomeScreenEntry.ForSmallApp("Calendar"),
-            HomeScreenEntry.ForSmallApp("Calculator"),
-            HomeScreenEntry.ForSmallApp("Contacts")
+            HomeScreenEntry.ForSmallApp("Calendar",
+                "Keep track of your days, events, and appointments so you do not miss what matters."),
+            HomeScreenEntry.ForSmallApp("Calculator",
+                "Work out numbers, money, and everyday math."),
+            HomeScreenEntry.ForSmallApp("Contacts",
+                "Keep people's names, phone numbers, and email addresses in one place."),
+            HomeScreenEntry.ForSmallApp("Voice Recorder",
+                "Record important notes and memos by voice, and play them back later.")
         };
 
         var additional = new List<HomeScreenEntry>
@@ -47,7 +54,6 @@ internal static class HomeScreenEntryBuilder
             HomeScreenEntry.ForSmallApp("File Manager"),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Browser),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Mail),
-            HomeScreenEntry.ForSmallApp("Voice Recorder"),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.WordProcessor),
             HomeScreenEntry.Submenu("Useful apps", useful),
             HomeScreenEntry.Submenu("Additional apps", additional),
