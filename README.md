@@ -1,224 +1,217 @@
 # Network Launcher
 
-Network Launcher is Kenneth's (BeyondSight22) Braillemer software: a
-keyboard-driven, accessibility-first Windows launcher built with WPF
-and .NET 8, designed for use with a screen reader such as NVDA, or
-with its own built-in voice guidance for people who do not use a
-screen reader.
+**Help people. Don't hurt people.**
 
-Credit, in plain writing: Network Launcher began from Access Note,
-a project by Boo15mario (github.com/Boo15mario/access-note).
-Boo15mario created that original project and gets full credit for
-it. That project is unchanged and left alone. Everything in this
-repository beyond that starting point — the Network Launcher name,
-menu, applets, Classic mode,
-installer, and self-update — is Kenneth's (BeyondSight22)
-own work, built here. The Braillemer name idea is credited to
-Blake Thompson.
+Network Launcher is Kenneth's (BeyondSight22) launcher of small,
+useful, accessible Windows apps, connected by one launcher. It is
+keyboard-driven and accessibility-first, built with WPF and .NET 8,
+designed for use with a screen reader such as NVDA, or with its own
+built-in voice guidance for people who do not use a screen reader.
 
 On startup, NVDA says: "Welcome to Braillemer. Network Launcher.
 My Filing Cabinet selected."
 
-To be plain about the BrailleMER itself: it is far from a first
-physical prototype. This repository is the software direction only.
-A first physical prototype will most likely see a release sometime
-in 2028. Once a BrailleMER prototype exists, Network Launcher is
-its launcher.
+## Why it changed: from all-in-one to a network of small apps
 
-"You may not copy or distribute this project. You may fork the project, but you cannot make a one to one copy of the project. You may not allow this project to be purchased by anyone. You may build this project from source, but you may not modify or change it without permission from me."
+Network Launcher did not start this way, and the changes were made
+for reasons, not for decoration.
+
+It began as Access Launcher, one app with everything inside it as
+applets. Kenneth's own verdict on that shape: an all-in-one
+approach wasn't the right call. One huge app means one huge
+download, one thing breaking can take everything with it, and
+nobody can pick only the pieces they actually want.
+
+So on 2026-12-27 Kenneth renamed it **Network Launcher** and split
+it apart. The name carries the new meaning: not one big program,
+but a *network* of small Windows apps, each doing one useful thing
+well, connected by one launcher that helps people get things done
+in an easy-to-understand manner. Ability Corner, Nasko Cleland's
+live voice room, is a separate thing and stays separate; Network
+Launcher is Kenneth's side of the work — small, useful projects.
+
+Each applet became its own small Windows app, one at a time, and
+the in-launcher applet was removed only after Kenneth proved the
+standalone app working on his own laptop with NVDA. That
+replace-as-proven rule is why nothing vanished before its
+replacement worked: Calculator and Voice Recorder first, then
+Calendar, Contacts, File Manager, Media Player, and System
+Monitor. Things that did not earn their place were removed
+outright: Braille Practice Mode, App Launcher, and MIDI Player.
+
+## What counts as useful
+
+Kenneth sorts apps by one test. A **Useful app** helps a person
+get something real done: after using it, has the person
+accomplished, created, organized, or communicated something? If
+yes, it belongs under **Useful apps**, and its entry speaks a
+description of what it is really for, so nobody has to guess. If a
+person has mainly enjoyed something — played, listened, watched —
+that is good and worth having, but it is consumption more than
+doing, so it sits under **Additional apps**. Both shelves belong
+in the launcher; the line just tells people what kind of help they
+are reaching for. Normal note taker apps sit on the main Home
+screen.
+
+## Kenneth's own names
+
+Generic names are the normal blueprint, and Kenneth wanted these
+apps to be his own thing: same functionality, unique identity.
+Plain words, questions as names, names that say what the app is
+for in the way a person would actually say it:
+
+- **My Memos** — record important notes and memos by voice, and
+  play them back later (was Voice Recorder)
+- **My Player** — play your music and media files (was Media
+  Player)
+- **The Writing Desk** — write documents with spell check, find,
+  word count, bold, italic, underline, and headings; .docx, .rtf,
+  and .txt in Documents\BrailleMER files (was Network Word
+  Processor; built after QUILL for All installed but did not work
+  for Kenneth, rather than leaving a dead choice)
+- **My Filing Cabinet** — search, open, delete, rename, copy,
+  cut, paste, new folder, battery status; .docx and .rtf files
+  open in your chosen word processor (was File Manager)
+- **My People** — keep people's names, phone numbers, and email
+  addresses in one place (was Contacts)
+- **When Is It** — keep track of your days, events, and
+  appointments so you do not miss what matters (was Calendar;
+  events in Documents\BrailleMER files\Calendar data)
+- **How's My Computer** — a plain-language health summary first,
+  "Your computer is doing fine" or what needs attention and why,
+  then battery, processor, memory, disk, uptime, and network;
+  R repeats the status, because NVDA needs time to read it (was
+  System Monitor)
+- **Notetastic** — write and keep plain text files, quick and
+  simple; Kenneth's own name for the editor brought back as a
+  small app
+- **The Calculation Machine** — work out numbers, money, and
+  everyday math; Kenneth's own name (was Calculator)
+- **The Control Room** — settings rewritten completely as plain
+  questions: How should it talk? How should it look and feel?
+  Which apps should open? What about Braille? How do I get
+  online? Are there updates? What about Windows itself? About
+  this computer (was Settings)
+- **App installer** — choose which small apps you want, install
+  or remove each one (was Download small apps)
+
+Date and Time is not an app at all anymore: its entry under
+Additional apps is a shortcut that announces the current date and
+time and stays on the list, because hearing the time should not
+mean opening a program. Podcasts, Internet Radio, and Braille TV
+belong under Additional apps only once the 1.0 beta comes out, so
+they are not built or listed yet.
 
 ## Home screen
 
-Normal note taker apps sit on the main Home screen. Useful
-apps have their own submenu, and apps that are not part of
-the main launcher sit under Additional apps. Escape returns
-to the Home screen from a submenu.
+Escape returns to the Home screen from a submenu.
 
-1. Notepad — opens only the Windows Notepad already installed
-   on the computer. Network Launcher does not bundle, download,
-   or substitute another editor. In Classic mode, N opens it
-2. File Manager — opens the File Manager small Windows app
-   (search, delete, rename, copy, cut, paste, new folder,
-   battery status); if it is not set up yet, use Download
-   small apps first. Pressing Enter on a .docx or .rtf file
-   opens it in your chosen Word Processor. In Classic mode,
-   F opens it
-3. Browser — first use asks which browser you want in the
-   launch list: Microsoft Edge, Google Chrome, Mozilla
-   Firefox, or Brave. The choice is saved, and later Enter
-   opens that browser. Control comma on Browser in Modern
-   mode, or O in Classic mode, changes the choice; it can
-   also be changed in The Control Room, Which apps should open. In Classic mode, B
-   opens Browser
-4. Mail — first use asks which mail app you want in the
-   launch list: Outlook, Mozilla Thunderbird, or QuickMail
-   (free, screen-reader-first). The choice is saved, and
-   later Enter opens that mail app. Control comma on Mail in
-   Modern mode, or O in Classic mode, changes the choice; it
-   can also be changed in The Control Room, Which apps should open. In Classic
-   mode, M opens Mail
-5. Word Processor — first use asks which word processor fits
-   your needs: Network Word Processor (recommended, free,
-   built in, Kenneth's own small app), Microsoft Word,
-   LibreOffice Writer (free), ONLYOFFICE Documents (free),
-   or QUILL for All (free, screen-reader-first, from
-   Community Access). Network Word Processor writes
-   .docx, .rtf, and .txt documents in Documents\BrailleMER
-   files, with spell check (F7), find, word count, bold,
-   italic, underline, and headings; Download small apps
-   sets it up. The choice is saved, and later Enter opens
-   that word processor. Control comma on Word Processor in
-   Modern mode, or O in Classic mode, changes the choice; it
-   can also be changed in The Control Room, Which apps should open. In Classic
-   mode, W opens Word Processor
-6. Useful apps — apps that are useful and let people do
-   things like taking important notes, each with a spoken
-   description of what it is really for: Calendar (days,
-   events, and appointments), The Calculation Machine (numbers, money,
-   and everyday math), Contacts (people's names, phone
-   numbers, and email addresses), and My Memos
-   (record important notes and memos by voice, and play
-   them back later; recordings in Documents\BrailleMER
-   files\Recordings). Each is its own small Windows app; if
-   one is not set up yet, use Download small apps first.
-   Calendar events live in Documents\BrailleMER
-   files\Calendar data. In Classic mode, U opens Useful
-   apps; inside, L Calendar, K The Calculation Machine, C Contacts,
-   V My Memos
-7. Additional apps — apps that are not part of the main
-   launcher, and shall not be applets: My Player (its
-   own small Windows app; Kenneth proved the standalone
-   and the in-launcher applet was removed in v0.20.25), Date and Time, and How's My Computer. Date and
-   Time is not an applet: Enter on it announces the
-   current date and time and stays on the list (v0.20.26).
-   How's My Computer is its own small app (renamed from System Monitor by Kenneth) (v0.20.27): plain-language health summary first, then battery, processor, memory, disk, uptime, network; S/B/C/M/D/U/N jump, F5 refresh, Control C copy report. App Launcher and MIDI Player are removed.
-   Podcasts, Internet Radio, and Braille TV belong here
-   only once beta comes out, so they are not listed yet.
-   Browser, Mail, and Word Processor entries rename to
-   the chosen app once chosen (Google Chrome, QuickMail,
-   Network Word Processor); before a choice they keep the
-   generic name. Classic letters B, M, and W still open
-   them. In Classic mode, A opens Additional apps; inside,
-   P My Player, T Date and Time, H How's My Computer
-8. Download small apps — downloads and sets up all the small
-   Windows apps (Calculator, My Memos, Calendar,
-   Contacts, File Manager, Word Processor, Media
-   Player, and How's My Computer), with Desktop and Start menu shortcuts. In
-   Classic mode, D opens it from the home screen
-9. The Control Room — rewritten as plain questions (v0.20.29):
-    How should it talk? How should it look and feel?
-    Which apps should open? (Default apps: Browser, Mail,
-    Word Processor, My Memos, My Player, and Editor
-    choices), What about Braille? How do I get online?
-    (Wi-Fi, Bluetooth, Airplane Mode), Are there updates?
-    What about Windows itself? About this computer. Each
-    setting speaks its name, current value, and what it is
-    for; Left and Right or Enter or Space changes it,
-    Escape goes back. Braille and other screen settings
-    open in the chosen screen reader's settings. In
-    Classic mode, C opens The Control Room. The editor entry under
-    Useful apps is a choice too (v0.20.30: only there, not also on Home): Control comma on it
-    (O in Classic) switches between Notetastic and the
-    installed Notepad, and the entry reads as the chosen
-    editor
-10. Power and Exit — Shut Down, Lock, Exit to Windows. In
-    Classic mode, X opens Power and Exit from the home screen
+1. **My Filing Cabinet** — opens the standalone small app, or
+   says plainly to use the App installer first. Classic F.
+2. **Browser** — your choice, asked on first use: Microsoft Edge,
+   Google Chrome, Mozilla Firefox, or Brave. Classic B.
+3. **Mail** — your choice: Outlook, Mozilla Thunderbird, or
+   QuickMail (free, screen-reader-first). Classic M.
+4. **Word Processor** — your choice: The Writing Desk
+   (recommended, free, built in), Microsoft Word, LibreOffice
+   Writer (free), ONLYOFFICE Documents (free), or QUILL for All
+   (free, screen-reader-first, from Community Access). Classic W.
+5. **Useful apps** — When Is It, The Calculation Machine,
+   My People, My Memos, and the editor (Notetastic or Notepad),
+   each speaking what it is really for. Classic U; inside, L
+   When Is It, K The Calculation Machine, C My People, V My
+   Memos, T editor.
+6. **Additional apps** — My Player, Date and Time (announces the
+   date and time), and How's My Computer. Classic A; inside, P
+   My Player, T Date and Time, H How's My Computer.
+7. **App installer** — a checklist of the small apps: Up and Down
+   move, Space or Enter installs or removes the selected app, A
+   installs or updates all, Escape closes. Removing an app
+   deletes its program folder and shortcuts; your data in
+   Documents\BrailleMER files is kept. Classic I.
+8. **The Control Room** — the plain-question settings. Classic C.
+9. **Power and Exit** — Shut Down, Lock, Exit to Windows.
+   Classic X.
 
-If a chosen Browser, Mail app, or Word Processor is not
-installed, Network Launcher downloads and installs the
-official package with winget. QUILL for All is the
-exception: its official installer (Quill-for-All-Setup,
-older Quill-Setup naming) downloads from the Community
-Access GitHub releases at
-github.com/Community-Access/quill and runs with its own
-prompts; nothing is bundled. The installer or Windows may
-show a prompt, including a permission prompt, and Outlook
-or Microsoft Word may ask for Microsoft sign-in or
-activation. Microsoft Word is part of Microsoft 365 or
-Office. If winget is unavailable or the install fails, the
-official download page opens and the failure is announced;
-the saved choice stays saved. No third-party app binaries
-are bundled with Network Launcher.
+## Your apps, your choice
 
-The launcher has a button that downloads and sets up all the
-small Windows apps: Download small apps on the home screen.
-Calculator was the first small app (v0.20.9, proven by
-Kenneth), My Memos the second (v0.20.10, proven by
-Kenneth), Calendar the third (v0.20.13, proven by
-Kenneth), Contacts the fourth (v0.20.16, now under Useful
-apps), File Manager the fifth (v0.20.17, proven by
-Kenneth; applet replaced v0.20.19), Word Processor the
-sixth (v0.20.22, after QUILL for All installed but did
-not work for Kenneth), My Player the seventh
-(v0.20.22; Kenneth proved the standalone and the
-in-launcher applet was removed in v0.20.25). Contacts live in the same shared database the
-launcher used, so existing contacts carry over; there is
-no in-launcher Contacts applet. Calendar events live in
-Documents\BrailleMER files\Calendar data, in the standalone app. Applets are replaced by small apps as each one is
-proven: since v0.20.12 the Calculator and My Memos
-applets are gone from the launcher, since v0.20.14 the
-Calendar applet too, and their home screen
-entries open the installed small apps, or say plainly to use
-Download small apps first. My Memos recordings live in
-Documents\BrailleMER files\Recordings. Each release carries
-the small-app zips the button fetches, named like
-Word-Processor-v0.20.24-win-x64.zip. Since v0.20.24 the
-small apps update independently from the launcher: each app
-has its own version, every release carries
-small-apps-manifest.json naming each app's version and the
-release holding its zip, and Download small apps fetches
-the manifest and downloads only the apps whose own version
-changed -- not all seven every release. Unchanged apps keep
-their zip in the release where they last changed. Since
-v0.20.11 every
-zip is many small files, never one huge single-file exe:
-the single-file shape could fail to open in silence.
+Nobody should be locked into the launcher author's picks. Browser,
+Mail, Word Processor, My Memos, My Player, and the editor are all
+**choice apps**: first use asks which one you want in your list,
+the choice is saved, and from then on the list entry reads as the
+app you chose — Google Chrome, QuickMail, The Writing Desk —
+because whatever app people choose is what the list should call
+it. Control comma in Modern mode, or O in Classic mode, changes a
+choice from its entry, and all six choices are grouped together
+under **Default apps** in The Control Room, Which apps should
+open?, so there is one place to choose.
 
-## Applet settings
+The built-in choices are recommended first and free: The Writing
+Desk, My Memos, My Player, and Notetastic. Alternatives include
+Windows Sound Recorder, VLC, Windows Media Player, and the
+Windows Notepad already installed on the computer — Notepad is
+only ever that installed one, never bundled, downloaded, or
+substituted.
 
-Every remaining applet has its own settings, inside the applet:
-Control comma in Modern mode, O for options in Classic mode
-(from the applet's list screens, so typing screens keep the
-letter). Left and Right change an option, Control S saves,
-Escape cancels. On Editor, Browser, Mail, Word Processor, My Memos, or
-My Player, Control comma in Modern mode or O in Classic
-mode changes which app opens. The Control Room on the home screen
-stays launcher-specific, as plain questions: how it
-talks, how it looks and feels, which apps open, Braille,
-getting online, updates, Windows itself, and about this
-computer.
+If a chosen app is not installed, Network Launcher downloads and
+installs the official package with winget and announces what it is
+doing; QUILL for All downloads its official installer from the
+Community Access GitHub releases instead. Windows or the
+installer may show a prompt, including a permission prompt, and
+Outlook or Microsoft Word may ask for Microsoft sign-in or
+activation; Microsoft Word is part of Microsoft 365 or Office. If
+an install fails, the failure is announced, the official download
+page opens, and your saved choice stays saved. No third-party app
+binaries are bundled with Network Launcher.
 
-## Voice guidance
+## Independent updates, and packaging that does not fail silently
 
-People without NVDA, or who prefer not to use a screen reader, can
-turn on voice guidance in The Control Room, How should it talk? It uses the
-built-in Windows speech to speak menus, lists with their position,
-announcements, and dialogs. Voice guidance is off by default so
-it does not talk over a screen reader.
+The small apps update independently from the launcher, because
+re-downloading every app for one app's fix wastes people's time
+and bandwidth. Each app has its own version; every release
+carries `small-apps-manifest.json` naming each app's version and
+the release holding its zip; the App installer fetches the
+manifest and downloads only the apps whose own version changed.
 
-## Updates
+Every zip is many small files, never one huge single-file exe:
+that shape once failed to open for Kenneth in complete silence,
+and silence is the worst failure a screen reader user can be
+handed. Startup failures speak instead — an accessible message
+naming what went wrong and where the log is. The launcher checks
+this repository's releases at startup and from The Control Room,
+Are there updates?, prompts before installing, and remembers a
+declined version instead of nagging.
 
-Network Launcher checks this repository's releases at startup and
-from The Control Room, Are there updates? An Automatic update check setting
-there (Hourly, Daily, or Weekly; Daily by default) also checks
-while the app runs, so the prompt can come up without a restart.
-It prompts before installing, then downloads, installs, and
-relaunches itself. No separate download is needed.
+No program sounds, anywhere. Announcements are short and say the
+new value. Each small app keeps its own settings: Control comma
+in Modern mode, O for options in Classic mode. Voice guidance,
+for people who do not use a screen reader, is off by default so
+it does not talk over one, and turns on in The Control Room, How
+should it talk? Braille settings open in the chosen screen
+reader's own settings, where they belong.
+
+## BrailleMER, stated plainly
+
+To be plain about the BrailleMER itself: it is far from a first
+physical prototype. This repository is the software direction
+only. A first physical prototype will most likely see a release
+sometime in 2028. Once a BrailleMER prototype exists, Network
+Launcher is its launcher.
 
 ## Install
 
-Download the setup zip from the latest release, run the installer,
-and press Enter on Install. It installs per-user, without admin
-rights, to %LocalAppData%\Programs\Access Launcher, with Start Menu
-and desktop shortcuts. The installer is not code-signed, so Windows
-SmartScreen may warn.
+Download the setup zip from the latest release, unzip the whole
+folder, run the installer inside it, and press Enter on Install.
+It installs per-user, without admin rights, with Start Menu and
+Desktop shortcuts. The installer is not code-signed, so Windows
+SmartScreen may warn; choose More info, then Run anyway.
 
 ## Data
 
-Existing text files and documents, calendar events, and
-recordings live as ordinary files in the local Documents folder
-in your user profile, not in OneDrive. Settings, including the
-Browser, Mail, and Word Processor choices, are stored locally.
+Your files stay yours, as ordinary files: documents, text files,
+calendar events, and recordings live in Documents\BrailleMER
+files in your user profile, not in OneDrive. Settings, including
+your Default apps choices, are stored locally.
 
 ## Build
 
@@ -230,9 +223,21 @@ dotnet run --project src/AccessLauncher/AccessLauncher.csproj
 dotnet test tests/AccessLauncher.Tests/AccessLauncher.Tests.csproj
 ```
 
-## Credit
+## Credit and terms
 
-Access Note, the original project this began from, was created by
-Boo15mario: github.com/Boo15mario/access-note. Thank you.
-Network Launcher, and all work in this repository, is by Kenneth
-(BeyondSight22). Braillemer name idea by Blake Thompson.
+Credit, in plain writing: Network Launcher began from Access
+Note, a project by Boo15mario (github.com/Boo15mario/access-note).
+Boo15mario created that original project and gets full credit for
+it. That project is unchanged and left alone — never pushed to,
+forked, or given pull requests. Everything in this repository
+beyond that starting point is Kenneth's (BeyondSight22) own work,
+built here. The Braillemer name idea is credited to Blake
+Thompson. Thank you both.
+
+Kenneth's terms, in his words:
+
+"You may not copy or distribute this project. You may fork the
+project, but you cannot make a one to one copy of the project.
+You may not allow this project to be purchased by anyone. You may
+build this project from source, but you may not modify or change
+it without permission from me."
