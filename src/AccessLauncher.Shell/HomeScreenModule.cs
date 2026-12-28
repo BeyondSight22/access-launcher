@@ -103,6 +103,7 @@ internal sealed class HomeScreenModule
              (_menuMode() && key == Key.O && modifiers == ModifierKeys.None)))
         {
             _changeChoiceApp(choiceCategory);
+            _shellView.UpdateHomeScreenItems(_activeEntries);
             return true;
         }
 
@@ -199,7 +200,15 @@ internal sealed class HomeScreenModule
 
         for (var i = 0; i < _activeEntries.Count; i++)
         {
-            if (string.Equals(_activeEntries[i].Label, label, StringComparison.OrdinalIgnoreCase))
+            var entry = _activeEntries[i];
+            // Choice entries rename to the chosen app, but
+            // Classic letters still match the generic name:
+            // B opens Google Chrome, M opens QuickMail.
+            if (string.Equals(entry.Label, label, StringComparison.OrdinalIgnoreCase) ||
+                (entry.ChoiceCategory is { } category &&
+                 string.Equals(
+                     ChoiceAppCatalog.CategoryLabel(category), label,
+                     StringComparison.OrdinalIgnoreCase)))
             {
                 return i;
             }
@@ -248,6 +257,7 @@ internal sealed class HomeScreenModule
                 if (selectedEntry.ChoiceCategory is { } category)
                 {
                     _openChoiceApp(category);
+                    _shellView.UpdateHomeScreenItems(_activeEntries);
                 }
                 return;
             case HomeScreenEntryId.AnnounceDateTime:

@@ -94,7 +94,11 @@ to the Home screen from a submenu.
    System Monitor remains only until its own-app slice. App Launcher and MIDI Player are removed.
    Podcasts, Internet Radio, and Braille TV belong here
    only once beta comes out, so they are not listed yet.
-   In Classic mode, A opens Additional apps; inside,
+   Browser, Mail, and Word Processor entries rename to
+   the chosen app once chosen (Google Chrome, QuickMail,
+   Network Word Processor); before a choice they keep the
+   generic name. Classic letters B, M, and W still open
+   them. In Classic mode, A opens Additional apps; inside,
    P Media Player, T Date and Time, S System Monitor
 8. Download small apps — downloads and sets up all the small
    Windows apps (Calculator, Voice Recorder, Calendar,

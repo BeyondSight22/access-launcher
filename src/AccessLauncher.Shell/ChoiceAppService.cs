@@ -69,8 +69,7 @@ internal sealed class ChoiceAppService
 
         _announce(
             $"{ChoiceAppCatalog.CategoryLabel(category)} choice saved: " +
-            $"{chosen.Label}. Press Enter on " +
-            $"{ChoiceAppCatalog.CategoryLabel(category)} to open it.");
+            $"{chosen.Label}. Press Enter on {chosen.Label} to open it.");
     }
 
     public void OpenNotepad()

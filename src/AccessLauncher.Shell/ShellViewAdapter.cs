@@ -43,6 +43,9 @@ public sealed class ShellViewAdapter
     internal void UpdateHomeScreenItems(IReadOnlyList<HomeScreenEntry> entries)
     {
         _homeScreenList.ItemsSource = entries;
+        // Same list, new spoken names: choice entries rename
+        // to the chosen app, so containers must re-read them.
+        _homeScreenList.Items.Refresh();
     }
 
     public void ShowAppletScreen(AppletId appletId)

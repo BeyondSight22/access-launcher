@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -22,7 +23,9 @@ namespace AccessLauncher;
 // apps only once beta comes out, so they are not listed yet.
 internal static class HomeScreenEntryBuilder
 {
-    public static IReadOnlyList<HomeScreenEntry> Build(AppletRegistry appletRegistry)
+    public static IReadOnlyList<HomeScreenEntry> Build(
+        AppletRegistry appletRegistry,
+        Func<ChoiceAppCategory, string?>? chosenChoiceLabel = null)
     {
         var useful = new List<HomeScreenEntry>
         {
@@ -51,9 +54,12 @@ internal static class HomeScreenEntryBuilder
         {
             HomeScreenEntry.ExternalApp("Notepad"),
             HomeScreenEntry.ForSmallApp("File Manager"),
-            HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Browser),
-            HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Mail),
-            HomeScreenEntry.ChoiceApp(ChoiceAppCategory.WordProcessor),
+            HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Browser,
+                () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Browser)),
+            HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Mail,
+                () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Mail)),
+            HomeScreenEntry.ChoiceApp(ChoiceAppCategory.WordProcessor,
+                () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.WordProcessor)),
             HomeScreenEntry.Submenu("Useful apps", useful),
             HomeScreenEntry.Submenu("Additional apps", additional),
         };

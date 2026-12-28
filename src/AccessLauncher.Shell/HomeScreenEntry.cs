@@ -19,7 +19,10 @@ internal enum HomeScreenEntryId
 
 internal sealed class HomeScreenEntry
 {
-    private HomeScreenEntry(HomeScreenEntryId id, string label, AppletId? appletId, IReadOnlyList<HomeScreenEntry>? children = null, string? announcementText = null, string? smallAppName = null, ChoiceAppCategory? choiceCategory = null, string? description = null)
+    private readonly string _label;
+    private readonly Func<string?>? _labelProvider;
+
+    private HomeScreenEntry(HomeScreenEntryId id, string label, AppletId? appletId, IReadOnlyList<HomeScreenEntry>? children = null, string? announcementText = null, string? smallAppName = null, ChoiceAppCategory? choiceCategory = null, string? description = null, Func<string?>? labelProvider = null)
     {
         if (string.IsNullOrWhiteSpace(label))
         {
@@ -37,7 +40,8 @@ internal sealed class HomeScreenEntry
         }
 
         Id = id;
-        Label = label;
+        _label = label;
+        _labelProvider = labelProvider;
         AppletId = appletId;
         Children = children ?? Array.Empty<HomeScreenEntry>();
         AnnouncementText = announcementText;
@@ -113,14 +117,19 @@ internal sealed class HomeScreenEntry
     }
 
     // Browser, Mail, and Word Processor open Kenneth's chosen
-    // real Windows app; first use asks which one.
-    public static HomeScreenEntry ChoiceApp(ChoiceAppCategory category)
+    // real Windows app; first use asks which one. Once chosen,
+    // the entry is named for that app (Kenneth, 2026-12-28);
+    // before a choice it keeps the generic category name.
+    public static HomeScreenEntry ChoiceApp(
+        ChoiceAppCategory category,
+        Func<string?>? chosenLabel = null)
     {
         return new HomeScreenEntry(
             HomeScreenEntryId.ChoiceApp,
             ChoiceAppCatalog.CategoryLabel(category),
             appletId: null,
-            choiceCategory: category);
+            choiceCategory: category,
+            labelProvider: chosenLabel);
     }
 
     // Kenneth, 2026-12-28: Date and Time is not an applet.
@@ -140,7 +149,11 @@ internal sealed class HomeScreenEntry
 
     public HomeScreenEntryId Id { get; }
 
-    public string Label { get; }
+    public string Label =>
+        _labelProvider?.Invoke() is { } provided &&
+        !string.IsNullOrWhiteSpace(provided)
+            ? provided
+            : _label;
 
     public AppletId? AppletId { get; }
 

@@ -100,7 +100,10 @@ internal static class MainWindowCompositionRoot
             statusAnnouncer.Announce($"Some applet plugins were skipped. {startupWarnings.Count} issue(s) found.");
         }
 
-        var mainMenuEntries = HomeScreenEntryBuilder.Build(appletRegistry);
+        var mainMenuEntries = HomeScreenEntryBuilder.Build(
+            appletRegistry,
+            category => ChoiceAppCatalog.HomeLabel(
+                category, core.SettingsSession.Current));
         var helpTextProvider = new HelpTextProvider(appletRegistry);
         var mainMenuModule = ShellFeatureFactory.CreateHomeScreenModule(
             shellView, mainMenuEntries, menuActions, statusAnnouncer,

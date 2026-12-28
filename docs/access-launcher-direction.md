@@ -451,3 +451,10 @@ binaries are bundled.
   inputs, launcher reference, and AppletId.DateTime removed.
   Launcher-only bump; small-app versions unchanged,
   manifest carried.
+
+- Choice entries rename to the chosen app (2026-12-28,
+  v0.20.26, Kenneth's idea): whatever app people choose is
+  what the home list calls it. Browser/Mail/Word Processor
+  entries show Google Chrome / QuickMail / Network Word
+  Processor style names once chosen, generic before a
+  choice; Classic B/M/W still match the generic category.

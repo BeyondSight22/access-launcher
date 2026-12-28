@@ -103,6 +103,24 @@ public static class ChoiceAppCatalog
         _ => "Choose an app. Up and Down to move, Enter to choose, Escape to cancel."
     };
 
+    public static string ChosenId(
+        ChoiceAppCategory category, AppSettings settings) => category switch
+    {
+        ChoiceAppCategory.Browser => settings.BrowserChoice,
+        ChoiceAppCategory.Mail => settings.MailChoice,
+        ChoiceAppCategory.WordProcessor => settings.WordProcessorChoice,
+        _ => string.Empty
+    };
+
+    // Kenneth, 2026-12-28: whatever app people choose is
+    // what the home list calls it (Google Chrome, QuickMail,
+    // Network Word Processor). Before a choice, the generic
+    // category name stands.
+    public static string HomeLabel(
+        ChoiceAppCategory category, AppSettings settings) =>
+        Find(category, ChosenId(category, settings))?.Label
+        ?? CategoryLabel(category);
+
     public static string CategoryChoiceTitle(ChoiceAppCategory category) =>
         $"Choose your {CategoryLabel(category).ToLowerInvariant()}";
 

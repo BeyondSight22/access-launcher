@@ -99,6 +99,38 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(HomeScreenEntryId.AnnounceDateTime, additional.Children[1].Id);
     }
 
+    [Fact]
+    public void Build_ChoiceEntriesRenameToChosenApp_GenericBeforeChoice()
+    {
+        var registry = new AppletRegistry(new IApplet[]
+        {
+            new TestApplet(new AppletDescriptor(AppletId.Settings, "Settings")),
+            new TestApplet(new AppletDescriptor(AppletId.SystemMonitor, "System Monitor")),
+        });
+        string? browser = null;
+        var entries = HomeScreenEntryBuilder.Build(
+            registry,
+            category => category switch
+            {
+                ChoiceAppCategory.Browser => browser,
+                ChoiceAppCategory.Mail => "QuickMail",
+                ChoiceAppCategory.WordProcessor => "Network Word Processor",
+                _ => null
+            });
+
+        // Before a choice the generic name stands; chosen
+        // entries carry the chosen app's name.
+        Assert.Equal("Browser", entries[2].Label);
+        Assert.Equal("QuickMail", entries[3].Label);
+        Assert.Equal("Network Word Processor", entries[4].Label);
+        Assert.Equal(ChoiceAppCategory.Mail, entries[3].ChoiceCategory);
+
+        // Choosing later renames the same entry live.
+        browser = "Google Chrome";
+        Assert.Equal("Google Chrome", entries[2].Label);
+        Assert.Equal("Google Chrome", entries[2].ToString());
+    }
+
     private sealed class TestApplet : IApplet
     {
         public TestApplet(AppletDescriptor descriptor)
