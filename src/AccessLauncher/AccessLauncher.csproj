@@ -11,15 +11,14 @@
     <AssemblyName>Access Launcher</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.20.25</Version>
-    <AssemblyVersion>0.20.25.0</AssemblyVersion>
-    <FileVersion>0.20.25.0</FileVersion>
+    <Version>0.20.26</Version>
+    <AssemblyVersion>0.20.26.0</AssemblyVersion>
+    <FileVersion>0.20.26.0</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\AccessLauncher.Core\AccessLauncher.Core.csproj" />
     <ProjectReference Include="..\AccessLauncher.Shell\AccessLauncher.Shell.csproj" />
     <ProjectReference Include="..\AccessLauncher.Applets.Settings\AccessLauncher.Applets.Settings.csproj" />
-    <ProjectReference Include="..\AccessLauncher.Applets.DateTime\AccessLauncher.Applets.DateTime.csproj" />
     <ProjectReference Include="..\AccessLauncher.Applets.SystemMonitor\AccessLauncher.Applets.SystemMonitor.csproj" />
   </ItemGroup>
   <ItemGroup>

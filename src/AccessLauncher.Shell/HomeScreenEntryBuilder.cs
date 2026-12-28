@@ -15,8 +15,9 @@ namespace AccessLauncher;
 // shall not be applets: Media Player is its own small app
 // there (the in-launcher Media applet code stays only until
 // Kenneth proves the standalone, then it is removed), and
-// Date and Time and System Monitor remain only until their
-// own-app slices. App Launcher and MIDI Player are removed.
+// Date and Time is a shortcut entry that announces the
+// date and time (Kenneth, 2026-12-28), not an applet.
+// System Monitor remains only until its own-app slice. App Launcher and MIDI Player are removed.
 // Podcasts, Internet Radio, and Braille TV join Additional
 // apps only once beta comes out, so they are not listed yet.
 internal static class HomeScreenEntryBuilder
@@ -37,16 +38,14 @@ internal static class HomeScreenEntryBuilder
 
         var additional = new List<HomeScreenEntry>
         {
-            HomeScreenEntry.ForSmallApp("Media Player")
+            HomeScreenEntry.ForSmallApp("Media Player"),
+            HomeScreenEntry.DateAndTimeShortcut()
         };
-        additional.AddRange(new[]
-            {
-                (AppletId.DateTime, "Date and Time"),
-                (AppletId.SystemMonitor, "System Monitor")
-            }
-            .Where(item => appletRegistry.TryGetDescriptor(item.Item1, out _))
-            .Select(item => AppletOrPlaceholder(
-                appletRegistry, item.Item1, item.Item2)));
+        if (appletRegistry.TryGetDescriptor(AppletId.SystemMonitor, out _))
+        {
+            additional.Add(AppletOrPlaceholder(
+                appletRegistry, AppletId.SystemMonitor, "System Monitor"));
+        }
 
         var entries = new List<HomeScreenEntry>
         {

@@ -17,6 +17,7 @@ internal sealed class HomeScreenModule
     private readonly Action<ChoiceAppCategory> _openChoiceApp;
     private readonly Action<ChoiceAppCategory> _changeChoiceApp;
     private readonly Func<bool> _menuMode;
+    private readonly Func<DateTime> _now;
 
     private IReadOnlyList<HomeScreenEntry> _activeEntries;
     private bool _inSubmenu;
@@ -34,7 +35,8 @@ internal sealed class HomeScreenModule
         Action<string>? launchSmallApp = null,
         Action? openNotepad = null,
         Action<ChoiceAppCategory>? openChoiceApp = null,
-        Action<ChoiceAppCategory>? changeChoiceApp = null)
+        Action<ChoiceAppCategory>? changeChoiceApp = null,
+        Func<DateTime>? now = null)
     {
         _shellView = shellView ?? throw new ArgumentNullException(nameof(shellView));
         _rootEntries = entries ?? throw new ArgumentNullException(nameof(entries));
@@ -54,6 +56,7 @@ internal sealed class HomeScreenModule
                 $"{ChoiceAppCatalog.CategoryLabel(category)} is not available yet."));
         _changeChoiceApp = changeChoiceApp ?? _openChoiceApp;
         _menuMode = menuMode ?? (() => false);
+        _now = now ?? (() => DateTime.Now);
         _activeEntries = _rootEntries;
     }
 
@@ -246,6 +249,10 @@ internal sealed class HomeScreenModule
                 {
                     _openChoiceApp(category);
                 }
+                return;
+            case HomeScreenEntryId.AnnounceDateTime:
+                // Shortcut, not an applet: announce and stay.
+                _announce(DateTimeAnnouncement.Format(_now()));
                 return;
             case HomeScreenEntryId.DownloadSmallApps:
                 _downloadSmallApps();

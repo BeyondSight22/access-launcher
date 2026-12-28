@@ -13,7 +13,8 @@ internal enum HomeScreenEntryId
     SmallApp,
     ExternalApp,
     ChoiceApp,
-    Placeholder
+    Placeholder,
+    AnnounceDateTime
 }
 
 internal sealed class HomeScreenEntry
@@ -120,6 +121,16 @@ internal sealed class HomeScreenEntry
             ChoiceAppCatalog.CategoryLabel(category),
             appletId: null,
             choiceCategory: category);
+    }
+
+    // Kenneth, 2026-12-28: Date and Time is not an applet.
+    // It is a shortcut entry: Enter announces the current
+    // date and time and stays on the Additional apps list.
+    public static HomeScreenEntry DateAndTimeShortcut(
+        string label = "Date and Time")
+    {
+        return new HomeScreenEntry(
+            HomeScreenEntryId.AnnounceDateTime, label, appletId: null);
     }
 
     public static HomeScreenEntry Exit(string label = "Exit")

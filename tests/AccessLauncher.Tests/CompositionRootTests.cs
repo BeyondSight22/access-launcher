@@ -33,7 +33,6 @@ public class CompositionRootTests
                         AppletScreens = new Dictionary<AppletId, FrameworkElement>
                         {
                             { AppletId.Settings, new UserControl() },
-                            { AppletId.DateTime, new UserControl() },
                             { AppletId.SystemMonitor, new UserControl() },
                         },
                         HomeScreenList = new ListBox(),
@@ -68,7 +67,6 @@ public class CompositionRootTests
                         RestoreFocusForActiveScreen = () => { },
                         CloseWindow = () => { },
                     },
-                    DateTime = new MainWindowDateTimeInputs { ScreenView = new DateTimeScreenView() },
                     SystemMonitor = new MainWindowSystemMonitorInputs { ScreenView = new SystemMonitorScreenView() },
                 };
 

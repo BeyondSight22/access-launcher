@@ -14,7 +14,6 @@ public sealed class HomeScreenEntryBuilderTests
             new TestApplet(new AppletDescriptor(AppletId.Settings, "Settings")),
             new TestApplet(new AppletDescriptor(AppletId.Files, "File Manager")),
             new TestApplet(new AppletDescriptor(AppletId.SystemMonitor, "System Monitor")),
-            new TestApplet(new AppletDescriptor(AppletId.DateTime, "Date and Time")),
         });
 
         var entries = HomeScreenEntryBuilder.Build(registry);
@@ -70,13 +69,17 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(HomeScreenEntryId.SmallApp, additional.Children[0].Id);
         Assert.Equal("Media Player", additional.Children[0].SmallAppName);
         Assert.Null(additional.Children[0].AppletId);
+        // Date and Time is an announce shortcut, not an applet.
+        Assert.Equal(HomeScreenEntryId.AnnounceDateTime, additional.Children[1].Id);
+        Assert.Null(additional.Children[1].AppletId);
+        Assert.Equal(AppletId.SystemMonitor, additional.Children[2].AppletId);
         Assert.DoesNotContain(
             additional.Children.Concat(useful.Children).Concat(entries),
             entry => entry.Label is "App Launcher" or "MIDI Player" or "Podcasts" or "Internet Radio" or "Braille TV" or "Editor" or "Files" or "Tools" or "Braille Practice Mode");
     }
 
     [Fact]
-    public void Build_WithoutAdditionalApplets_AdditionalAppsHasMediaPlayerSmallAppOnly()
+    public void Build_WithoutAdditionalApplets_AdditionalAppsHasMediaPlayerAndDateTimeShortcut()
     {
         var registry = new AppletRegistry(new IApplet[]
         {
@@ -90,9 +93,10 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(10, entries.Count);
         var additional = entries.Single(entry => entry.Label == "Additional apps");
         Assert.Equal(
-            new[] { "Media Player" },
+            new[] { "Media Player", "Date and Time" },
             additional.Children.Select(entry => entry.Label).ToArray());
         Assert.Equal(HomeScreenEntryId.SmallApp, additional.Children[0].Id);
+        Assert.Equal(HomeScreenEntryId.AnnounceDateTime, additional.Children[1].Id);
     }
 
     private sealed class TestApplet : IApplet

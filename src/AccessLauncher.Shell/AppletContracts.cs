@@ -6,7 +6,6 @@ namespace AccessLauncher;
 public enum AppletId
 {
     Settings,
-    DateTime,
     Calculator,
     SystemMonitor,
     MediaPlayer,

@@ -48,9 +48,6 @@ internal static class MainWindowCompositionRoot
         IAppletRegistration[] builtInAppletRegistrations =
         {
             new SettingsAppletRegistration(settingsModule: settingsModule),
-            new DateTimeAppletRegistration(
-                screenView: inputs.DateTime.ScreenView,
-                showHomeScreen: () => navigation.ShowHomeScreen(0, true)),
             new SystemMonitorAppletRegistration(screenView: inputs.SystemMonitor.ScreenView),
         };
         var pluginDirectoryPath = Path.Combine(

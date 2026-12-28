@@ -89,8 +89,9 @@ to the Home screen from a submenu.
    launcher, and shall not be applets: Media Player (its
    own small Windows app; Kenneth proved the standalone
    and the in-launcher applet was removed in v0.20.25), Date and Time, and System Monitor. Date and
-   Time and System Monitor remain only until their own-app
-   slices. App Launcher and MIDI Player are removed.
+   Time is not an applet: Enter on it announces the
+   current date and time and stays on the list (v0.20.26).
+   System Monitor remains only until its own-app slice. App Launcher and MIDI Player are removed.
    Podcasts, Internet Radio, and Braille TV belong here
    only once beta comes out, so they are not listed yet.
    In Classic mode, A opens Additional apps; inside,

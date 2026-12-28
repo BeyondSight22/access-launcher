@@ -440,3 +440,14 @@ binaries are bundled.
   Additional apps Media Player launches the standalone or
   says use Download small apps first. Launcher-only bump;
   small-app versions unchanged, manifest carried.
+
+- Date and Time applet removed (2026-12-28, v0.20.26):
+  Kenneth directed removing the applet and making it a
+  shortcut that announces the time and date instead.
+  Additional apps Date and Time is now an announce entry:
+  Enter speaks "Monday, December 28, 2026, 6:48 AM" style
+  date and time and stays on the list; Classic T does the
+  same. Applet project, screen, registration, composition
+  inputs, launcher reference, and AppletId.DateTime removed.
+  Launcher-only bump; small-app versions unchanged,
+  manifest carried.
