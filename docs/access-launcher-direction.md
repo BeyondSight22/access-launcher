@@ -26,7 +26,7 @@ apps connected by one launcher. Applets became standalone small
 apps one at a time; each in-launcher applet was removed only
 after Kenneth proved the standalone on his laptop with NVDA
 (replace as proven). Braille Practice Mode, App Launcher, and
-MIDI Player were removed outright. Ability Corner stays separate.
+MIDI Player were removed outright.
 
 Useful test: after using an app, has the person accomplished,
 created, organized, or communicated something? Yes is Useful
@@ -210,8 +210,8 @@ value, and what it is for.
 
 - ACN chat bridge (2026-12-22, v0.20.5): Kenneth renamed Chat
   to ACN chat bridge and removed the local chat feature. It is
-  strictly the Ability Corner Network hand-off: open or
-  download the Network's own Windows app, sign-in only there.
+  strictly a hand-off to another community's own app: open or
+  download that app, sign-in only there.
   Classic C still opens it from the home screen; inside, Enter
   activates, O opens the Network, D downloads it. Existing
   local chat files on disk are left untouched.
@@ -220,8 +220,7 @@ value, and what it is for.
   Access Launcher to Network Launcher. The BrailleMER is
   still on, in a different direction: applets are to become
   separate Windows apps in a later slice (not in v0.20.8). The
-  ACN chat bridge was removed completely; Ability Corner stays
-  separate. Executable name, install folder, settings/data
+  ACN chat bridge was removed completely. Executable name, install folder, settings/data
   paths, and the update road are unchanged.
 - Small apps (2026-12-27, v0.20.9): the launcher has a button
   that downloads and sets up all the small Windows apps —
