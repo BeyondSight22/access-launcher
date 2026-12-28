@@ -33,7 +33,7 @@ internal static class HomeScreenEntryBuilder
                 "Keep track of your days, events, and appointments so you do not miss what matters."),
             HomeScreenEntry.ForSmallApp("Calculator",
                 "Work out numbers, money, and everyday math."),
-            HomeScreenEntry.ForSmallApp("Contacts",
+            HomeScreenEntry.ForSmallApp("My People",
                 "Keep people's names, phone numbers, and email addresses in one place."),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Recorder,
                 () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Recorder),

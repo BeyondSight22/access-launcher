@@ -167,7 +167,7 @@ internal sealed class HomeScreenModule
             {
                 Key.L => "Calendar",
                 Key.K => "Calculator",
-                Key.C => "Contacts",
+                Key.C => "My People",
                 Key.V => "My Memos",
                 _ => null
             },

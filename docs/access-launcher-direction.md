@@ -508,3 +508,7 @@ binaries are bundled.
   MyFilingCabinet.exe, app version 0.20.28, old File
   Manager shortcut removed on startup. Classic F still
   opens it.
+  Kenneth chose Contacts -> "My People" (2026-12-28):
+  renamed everywhere heard/seen, exe MyPeople.exe, app
+  version 0.20.28, old Contacts shortcut removed on
+  startup. Classic C still opens it in Useful apps.

@@ -13,7 +13,7 @@ namespace AccessLauncher;
 // S save, Control F search, Control I import, Control E
 // export, Delete removes the selected contact from the list
 // (with a confirm message), F6 cycles list, form, and
-// actions, F1 help, Escape or Back closes Contacts.
+// actions, F1 help, Escape or Back closes My People.
 // Contacts live in the same shared database the launcher
 // used, so existing contacts carry over. No program sounds.
 public partial class ContactsMainWindow : Window
@@ -42,12 +42,12 @@ public partial class ContactsMainWindow : Window
         if (e.Key == Key.F1 && Keyboard.Modifiers == ModifierKeys.None)
         {
             Announce(
-                "Contacts. Control N new contact, Control S save, " +
+                "My People. Control N new contact, Control S save, " +
                 "Control F search, Control I import, Control E " +
                 "export, Delete removes the selected contact, " +
                 "F6 switches between the contacts list, the " +
                 "contact form, and the actions, Escape closes " +
-                "Contacts.");
+                "My People.");
             e.Handled = true;
             return;
         }

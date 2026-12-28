@@ -2,9 +2,9 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Contacts"
-        Title="Contacts"
+        Title="My People"
         Width="1000" Height="700"
-        AutomationProperties.Name="Contacts">
+        AutomationProperties.Name="My People">
   <Grid Margin="12">
     <Grid.RowDefinitions>
       <RowDefinition Height="*" />

@@ -1,4 +1,4 @@
 using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("AccessLauncher.Tests")]
-[assembly: InternalsVisibleTo("Contacts")]
+[assembly: InternalsVisibleTo("MyPeople")]

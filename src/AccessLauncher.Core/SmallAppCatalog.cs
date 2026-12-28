@@ -139,10 +139,10 @@ public static class SmallAppCatalog
             ShortcutName: "Calendar",
             AppVersion: "0.20.23"),
         new SmallAppDefinition(
-            Name: "Contacts",
-            ExeName: "Contacts.exe",
-            ShortcutName: "Contacts",
-            AppVersion: "0.20.23"),
+            Name: "My People",
+            ExeName: "MyPeople.exe",
+            ShortcutName: "My People",
+            AppVersion: "0.20.28"),
         new SmallAppDefinition(
             Name: "My Filing Cabinet",
             ExeName: "MyFilingCabinet.exe",

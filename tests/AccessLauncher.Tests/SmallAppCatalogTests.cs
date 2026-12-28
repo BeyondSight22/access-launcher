@@ -124,7 +124,7 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("My Memos",
             SmallAppCatalog.Find("My Memos")?.Name);
         Assert.Equal("Calendar", SmallAppCatalog.Find("Calendar")?.Name);
-        Assert.Equal("Contacts", SmallAppCatalog.Find("Contacts")?.Name);
+        Assert.Equal("My People", SmallAppCatalog.Find("My People")?.Name);
         Assert.Equal(
             "Calculator is not set up yet. " +
             "Press Enter on Download small apps first, then try again.",
@@ -282,39 +282,39 @@ public sealed class SmallAppCatalogTests
     public void Catalog_FourthIsContacts()
     {
         var contacts = SmallAppCatalog.All[3];
-        Assert.Equal("Contacts", contacts.Name);
-        Assert.Equal("Contacts.exe", contacts.ExeName);
-        Assert.Equal("Contacts", contacts.ShortcutName);
+        Assert.Equal("My People", contacts.Name);
+        Assert.Equal("MyPeople.exe", contacts.ExeName);
+        Assert.Equal("My People", contacts.ShortcutName);
 
         var version = new Version(0, 20, 23);
-        Assert.Equal("Contacts-v0.20.23-win-x64.zip",
+        Assert.Equal("My-People-v0.20.23-win-x64.zip",
             contacts.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/network-launcher/" +
-            "releases/download/v0.20.23/Contacts-v0.20.23-win-x64.zip",
+            "releases/download/v0.20.23/My-People-v0.20.23-win-x64.zip",
             contacts.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
             "AppData", "Local");
         Assert.Equal(
             Path.Combine(localAppData, "Programs",
-                "Network Launcher Small Apps", "Contacts"),
+                "Network Launcher Small Apps", "My People"),
             contacts.InstallDirectory(localAppData));
-        Assert.EndsWith("Contacts.exe",
+        Assert.EndsWith("MyPeople.exe",
             contacts.ExePath(localAppData));
-        Assert.EndsWith("Contacts.lnk",
+        Assert.EndsWith("My People.lnk",
             contacts.DesktopShortcutPath(
                 Path.Combine("C:", "Users", "Kenneth", "Desktop")));
-        Assert.EndsWith("Contacts.lnk",
+        Assert.EndsWith("My People.lnk",
             contacts.StartMenuShortcutPath(
                 Path.Combine(localAppData, "Microsoft", "Windows",
                     "Start Menu", "Programs")));
         Assert.Equal(
             "Contacts is not set up yet. " +
             "Press Enter on Download small apps first, then try again.",
-            SmallAppCatalog.NotSetUpAnnouncement("Contacts"));
-        Assert.Equal("Opening Contacts.",
-            SmallAppCatalog.OpeningAnnouncement("Contacts"));
+            SmallAppCatalog.NotSetUpAnnouncement("My People"));
+        Assert.Equal("Opening My People.",
+            SmallAppCatalog.OpeningAnnouncement("My People"));
     }
 
     [Fact]
@@ -334,10 +334,10 @@ public sealed class SmallAppCatalogTests
             repoRoot, "src", "NetworkLauncher.Contacts",
             "App.xaml.cs"));
 
-        Assert.Contains("<AssemblyName>Contacts</AssemblyName>", project);
+        Assert.Contains("<AssemblyName>MyPeople</AssemblyName>", project);
         Assert.Contains("<PublishSingleFile>false</PublishSingleFile>", project);
         Assert.Contains("AccessLauncher.Applets.Contacts", project);
-        Assert.Contains("Title=\"Contacts\"", window);
+        Assert.Contains("Title=\"My People\"", window);
         Assert.Contains("ContactsModule", code);
         Assert.Contains("ContactStorage", code);
         Assert.Contains("NoteStorage.GetDefaultDatabasePath()", code);

@@ -41,7 +41,7 @@ public partial class ContactsApp : Application
         e.Handled = true;
         MessageBox.Show(
             $"Something went wrong, but Contacts is still running. {e.Exception.Message}",
-            "Contacts",
+            "My People",
             MessageBoxButton.OK,
             MessageBoxImage.Warning);
     }
@@ -55,7 +55,7 @@ public partial class ContactsApp : Application
                 $"{headline} {exception?.Message} " +
                 $"Details were saved to {logPath}. " +
                 "Please tell Leonardo what this message says.",
-                "Contacts",
+                "My People",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }
