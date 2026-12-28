@@ -130,11 +130,11 @@ entries open the installed small apps, or say plainly to use
 Download small apps first. Voice Recorder recordings live in
 Documents\BrailleMER files\Recordings. Each release carries
 the small-app zips the button fetches, named like
-Calculator-v0.20.18-win-x64.zip,
-Voice-Recorder-v0.20.18-win-x64.zip,
-Calendar-v0.20.18-win-x64.zip,
-Contacts-v0.20.18-win-x64.zip, and
-File-Manager-v0.20.18-win-x64.zip. Since v0.20.11 every
+Calculator-v0.20.19-win-x64.zip,
+Voice-Recorder-v0.20.19-win-x64.zip,
+Calendar-v0.20.19-win-x64.zip,
+Contacts-v0.20.19-win-x64.zip, and
+File-Manager-v0.20.19-win-x64.zip. Since v0.20.11 every
 zip is many small files, never one huge single-file exe:
 the single-file shape could fail to open in silence.
 

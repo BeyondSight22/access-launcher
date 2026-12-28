@@ -42,7 +42,9 @@ public sealed class HomeScreenEntryBuilderTests
 
         Assert.Equal(HomeScreenEntryId.ExternalApp, entries[0].Id);
         Assert.Null(entries[0].AppletId);
-        Assert.Equal(AppletId.Files, entries[1].AppletId);
+        Assert.Equal(HomeScreenEntryId.SmallApp, entries[1].Id);
+        Assert.Equal("File Manager", entries[1].SmallAppName);
+        Assert.Null(entries[1].AppletId);
         Assert.Equal(HomeScreenEntryId.ChoiceApp, entries[2].Id);
         Assert.Equal(ChoiceAppCategory.Browser, entries[2].ChoiceCategory);
         Assert.Equal(HomeScreenEntryId.SmallApp, entries[3].Id);

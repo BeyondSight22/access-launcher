@@ -24,12 +24,12 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("VoiceRecorder.exe", recorder.ExeName);
         Assert.Equal("Voice Recorder", recorder.ShortcutName);
 
-        var version = new Version(0, 20, 18);
-        Assert.Equal("Voice-Recorder-v0.20.18-win-x64.zip",
+        var version = new Version(0, 20, 19);
+        Assert.Equal("Voice-Recorder-v0.20.19-win-x64.zip",
             recorder.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.18/Voice-Recorder-v0.20.18-win-x64.zip",
+            "releases/download/v0.20.19/Voice-Recorder-v0.20.19-win-x64.zip",
             recorder.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -198,12 +198,12 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Calendar.exe", calendar.ExeName);
         Assert.Equal("Calendar", calendar.ShortcutName);
 
-        var version = new Version(0, 20, 18);
-        Assert.Equal("Calendar-v0.20.18-win-x64.zip",
+        var version = new Version(0, 20, 19);
+        Assert.Equal("Calendar-v0.20.19-win-x64.zip",
             calendar.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.18/Calendar-v0.20.18-win-x64.zip",
+            "releases/download/v0.20.19/Calendar-v0.20.19-win-x64.zip",
             calendar.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -286,12 +286,12 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Contacts.exe", contacts.ExeName);
         Assert.Equal("Contacts", contacts.ShortcutName);
 
-        var version = new Version(0, 20, 18);
-        Assert.Equal("Contacts-v0.20.18-win-x64.zip",
+        var version = new Version(0, 20, 19);
+        Assert.Equal("Contacts-v0.20.19-win-x64.zip",
             contacts.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.18/Contacts-v0.20.18-win-x64.zip",
+            "releases/download/v0.20.19/Contacts-v0.20.19-win-x64.zip",
             contacts.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -380,12 +380,12 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("FileManager.exe", fileManager.ExeName);
         Assert.Equal("File Manager", fileManager.ShortcutName);
 
-        var version = new Version(0, 20, 18);
-        Assert.Equal("File-Manager-v0.20.18-win-x64.zip",
+        var version = new Version(0, 20, 19);
+        Assert.Equal("File-Manager-v0.20.19-win-x64.zip",
             fileManager.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.18/File-Manager-v0.20.18-win-x64.zip",
+            "releases/download/v0.20.19/File-Manager-v0.20.19-win-x64.zip",
             fileManager.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -433,15 +433,19 @@ public sealed class SmallAppCatalogTests
     }
 
     [Fact]
-    public void Launcher_StillRegistersFileManagerAppletUntilProven()
+    public void Launcher_NoLongerRegistersFileManagerApplet()
     {
-        // Replace as proven: the in-launcher applet stays this
-        // slice; Home File Manager still opens it. It comes
-        // out only after Kenneth proves the standalone app.
+        // Kenneth proved the standalone File Manager
+        // (2026-12-27) and directed replacing the in-app
+        // applet; Home File Manager launches the small app.
         var repoRoot = FindRepositoryRoot();
         var root = File.ReadAllText(Path.Combine(repoRoot, "src",
             "AccessLauncher", "Composition",
             "MainWindowCompositionRoot.cs"));
-        Assert.Contains("FilesAppletRegistration", root);
+        var launcherProject = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "AccessLauncher",
+            "AccessLauncher.csproj"));
+        Assert.DoesNotContain("FilesAppletRegistration", root);
+        Assert.DoesNotContain("AccessLauncher.Applets.Files", launcherProject);
     }
 }

@@ -57,12 +57,6 @@ internal static class MainWindowCompositionRoot
                 updateSettings: change => core.SettingsSession.UpdateAndSave(change)),
             new MidiPlayerAppletRegistration(screenView: inputs.MidiPlayer.ScreenView),
             new SystemMonitorAppletRegistration(screenView: inputs.SystemMonitor.ScreenView),
-            new FilesAppletRegistration(
-                screenView: inputs.Files.ScreenView,
-                openDocument: path => choiceApps.Open(ChoiceAppCategory.WordProcessor, path),
-                menuMode: () => core.SettingsSession.Current.IsClassicMode,
-                fileListLabels: () => core.SettingsSession.Current.FileListLabels,
-                setFileListLabels: value => core.SettingsSession.UpdateAndSave(s => s.FileListLabels = value)),
         };
         var pluginDirectoryPath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

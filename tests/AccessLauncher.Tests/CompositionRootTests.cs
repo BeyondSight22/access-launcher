@@ -37,7 +37,6 @@ public class CompositionRootTests
                             { AppletId.SystemMonitor, new UserControl() },
                             { AppletId.MediaPlayer, new UserControl() },
                             { AppletId.MidiPlayer, new UserControl() },
-                            { AppletId.Files, new UserControl() },
                         },
                         HomeScreenList = new ListBox(),
                         StatusRegion = new Border(),
@@ -75,7 +74,6 @@ public class CompositionRootTests
                     MediaPlayer = new MainWindowMediaPlayerInputs { ScreenView = new MediaPlayerScreenView() },
                     MidiPlayer = new MainWindowMidiPlayerInputs { ScreenView = new MidiPlayerScreenView() },
                     SystemMonitor = new MainWindowSystemMonitorInputs { ScreenView = new SystemMonitorScreenView() },
-                    Files = new MainWindowFilesInputs { ScreenView = new FilesScreenView() },
                 };
 
                 var ex = Record.Exception(() => MainWindowCompositionRoot.Create(inputs));

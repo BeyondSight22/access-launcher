@@ -4,7 +4,8 @@ using System.Linq;
 namespace AccessLauncher;
 
 // Builds Kenneth's Network Launcher home screen, in his exact
-// order. Calculator, Voice Recorder, and Calendar open their
+// order. File Manager, Calculator, Voice Recorder, and Calendar
+// open their
 // small Windows apps. Notepad is only the Windows Notepad
 // already installed on the computer. Browser,
 // Mail, and Word Processor open Kenneth's chosen real apps
@@ -36,7 +37,7 @@ internal static class HomeScreenEntryBuilder
         var entries = new List<HomeScreenEntry>
         {
             HomeScreenEntry.ExternalApp("Notepad"),
-            AppletOrPlaceholder(appletRegistry, AppletId.Files, "File Manager"),
+            HomeScreenEntry.ForSmallApp("File Manager"),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Browser),
             HomeScreenEntry.ForSmallApp("Calendar"),
             HomeScreenEntry.ForSmallApp("Calculator"),

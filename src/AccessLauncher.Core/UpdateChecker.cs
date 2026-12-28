@@ -17,8 +17,8 @@ public static class UpdateChecker
     public const string Repository = "BeyondSight22/access-launcher";
 
     // Normalized to three parts: the assembly version carries a
-    // fourth ".0" (0.20.18.0) while release tags are three parts
-    // (v0.20.18). Comparing them raw makes equal versions look
+    // fourth ".0" (0.20.19.0) while release tags are three parts
+    // (v0.20.19). Comparing them raw makes equal versions look
     // different, so every comparison goes through Normalize.
     public static Version CurrentVersion => Normalize(
         System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version

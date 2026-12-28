@@ -11,9 +11,9 @@
     <AssemblyName>Access Launcher</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.20.18</Version>
-    <AssemblyVersion>0.20.18.0</AssemblyVersion>
-    <FileVersion>0.20.18.0</FileVersion>
+    <Version>0.20.19</Version>
+    <AssemblyVersion>0.20.19.0</AssemblyVersion>
+    <FileVersion>0.20.19.0</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\AccessLauncher.Core\AccessLauncher.Core.csproj" />
@@ -23,7 +23,6 @@
     <ProjectReference Include="..\AccessLauncher.Applets.SystemMonitor\AccessLauncher.Applets.SystemMonitor.csproj" />
     <ProjectReference Include="..\AccessLauncher.Applets.MediaPlayer\AccessLauncher.Applets.MediaPlayer.csproj" />
     <ProjectReference Include="..\AccessLauncher.Applets.MidiPlayer\AccessLauncher.Applets.MidiPlayer.csproj" />
-    <ProjectReference Include="..\AccessLauncher.Applets.Files\AccessLauncher.Applets.Files.csproj" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>

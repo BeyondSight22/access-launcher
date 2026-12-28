@@ -25,7 +25,6 @@ public partial class MainWindow
                     { AppletId.MediaPlayer, MediaPlayerScreen },
                     { AppletId.MidiPlayer, MidiPlayerScreen },
                     { AppletId.SystemMonitor, SystemMonitorScreen },
-                    { AppletId.Files, FilesScreen },
                 },
                 HomeScreenList = HomeScreenList,
                 StatusRegion = StatusRegion,
@@ -75,10 +74,6 @@ public partial class MainWindow
             SystemMonitor = new MainWindowSystemMonitorInputs
             {
                 ScreenView = SystemMonitorScreen,
-            },
-            Files = new MainWindowFilesInputs
-            {
-                ScreenView = FilesScreen,
             },
         };
     }

@@ -19,7 +19,6 @@ internal sealed class MainWindowCompositionInputs
     public required MainWindowMediaPlayerInputs MediaPlayer { get; init; }
     public required MainWindowMidiPlayerInputs MidiPlayer { get; init; }
     public required MainWindowSystemMonitorInputs SystemMonitor { get; init; }
-    public required MainWindowFilesInputs Files { get; init; }
 }
 
 internal sealed class MainWindowCoreInputs
@@ -94,7 +93,3 @@ internal sealed class MainWindowSystemMonitorInputs
 
 
 
-internal sealed class MainWindowFilesInputs
-{
-    public required FilesScreenView ScreenView { get; init; }
-}
