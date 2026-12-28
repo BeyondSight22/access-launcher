@@ -24,7 +24,7 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("VoiceRecorder.exe", recorder.ExeName);
         Assert.Equal("Voice Recorder", recorder.ShortcutName);
 
-        var version = new Version(0, 20, 20);
+        var version = new Version(0, 20, 21);
         Assert.Equal("Voice-Recorder-v0.20.21-win-x64.zip",
             recorder.AssetName(version));
         Assert.Equal(
@@ -198,7 +198,7 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Calendar.exe", calendar.ExeName);
         Assert.Equal("Calendar", calendar.ShortcutName);
 
-        var version = new Version(0, 20, 20);
+        var version = new Version(0, 20, 21);
         Assert.Equal("Calendar-v0.20.21-win-x64.zip",
             calendar.AssetName(version));
         Assert.Equal(
@@ -286,7 +286,7 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Contacts.exe", contacts.ExeName);
         Assert.Equal("Contacts", contacts.ShortcutName);
 
-        var version = new Version(0, 20, 20);
+        var version = new Version(0, 20, 21);
         Assert.Equal("Contacts-v0.20.21-win-x64.zip",
             contacts.AssetName(version));
         Assert.Equal(
@@ -380,7 +380,7 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("FileManager.exe", fileManager.ExeName);
         Assert.Equal("File Manager", fileManager.ShortcutName);
 
-        var version = new Version(0, 20, 20);
+        var version = new Version(0, 20, 21);
         Assert.Equal("File-Manager-v0.20.21-win-x64.zip",
             fileManager.AssetName(version));
         Assert.Equal(
