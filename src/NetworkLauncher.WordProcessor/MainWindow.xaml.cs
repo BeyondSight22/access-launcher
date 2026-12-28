@@ -120,12 +120,22 @@ public partial class WordProcessorMainWindow : Window
                     "check, Control W word count, Control B " +
                     "bold, Control I italic, Control U " +
                     "underline, Control 1, 2, or 3 heading, " +
-                    "Control 0 normal text, Escape closes.");
+                    "Control 0 normal text, Alt F File menu, " +
+                    "Alt E Edit menu, Escape closes.");
                 break;
             case Key.F7 when !control:
                 CheckSpelling();
                 break;
             case Key.Escape when !control:
+                // Escape inside a menu closes the menu only;
+                // Escape in the document closes the app.
+                if (e.OriginalSource is MenuItem ||
+                    Keyboard.FocusedElement is MenuItem)
+                {
+                    handled = false;
+                    break;
+                }
+
                 Close();
                 break;
             case Key.N when control:
@@ -661,6 +671,107 @@ public partial class WordProcessorMainWindow : Window
             list.Focus();
         };
         return dialog.ShowDialog() == true ? result : null;
+    }
+
+
+    // Menu bar and context menu handlers: same actions as the
+    // keys, focus returns to the document afterwards.
+    private void OnMenuNew(object sender, RoutedEventArgs e) => NewDocument();
+    private void OnMenuOpen(object sender, RoutedEventArgs e) => OpenDocumentDialog();
+    private void OnMenuSave(object sender, RoutedEventArgs e) => SaveDocument();
+    private void OnMenuSaveAs(object sender, RoutedEventArgs e) => SaveAs();
+    private void OnMenuExit(object sender, RoutedEventArgs e) => Close();
+    private void OnMenuFind(object sender, RoutedEventArgs e) => FindText();
+    private void OnMenuSpellCheck(object sender, RoutedEventArgs e) => CheckSpelling();
+
+    private void OnMenuWordCount(object sender, RoutedEventArgs e)
+    {
+        Announce(
+            $"{_currentName}: " +
+            $"{WordProcessorText.CountWords(EditorText)} words.");
+        Editor.Focus();
+    }
+
+    private void OnMenuUndo(object sender, RoutedEventArgs e)
+    {
+        Editor.Undo();
+        Announce("Undo.");
+        Editor.Focus();
+    }
+
+    private void OnMenuRedo(object sender, RoutedEventArgs e)
+    {
+        Editor.Redo();
+        Announce("Redo.");
+        Editor.Focus();
+    }
+
+    private void OnMenuCut(object sender, RoutedEventArgs e)
+    {
+        Editor.Cut();
+        Announce("Cut.");
+        Editor.Focus();
+    }
+
+    private void OnMenuCopy(object sender, RoutedEventArgs e)
+    {
+        Editor.Copy();
+        Announce("Copied.");
+        Editor.Focus();
+    }
+
+    private void OnMenuPaste(object sender, RoutedEventArgs e)
+    {
+        Editor.Paste();
+        Announce("Pasted.");
+        Editor.Focus();
+    }
+
+    private void OnMenuSelectAll(object sender, RoutedEventArgs e)
+    {
+        Editor.SelectAll();
+        Announce("All selected.");
+        Editor.Focus();
+    }
+
+    private void OnMenuBold(object sender, RoutedEventArgs e) =>
+        ToggleFormat(TextElement.FontWeightProperty,
+            FontWeights.Bold, FontWeights.Normal, "Bold");
+
+    private void OnMenuItalic(object sender, RoutedEventArgs e) =>
+        ToggleFormat(TextElement.FontStyleProperty,
+            FontStyles.Italic, FontStyles.Normal, "Italic");
+
+    private void OnMenuUnderline(object sender, RoutedEventArgs e) =>
+        ToggleUnderline();
+
+    private void OnMenuHeading1(object sender, RoutedEventArgs e) => SetHeading(1);
+    private void OnMenuHeading2(object sender, RoutedEventArgs e) => SetHeading(2);
+    private void OnMenuHeading3(object sender, RoutedEventArgs e) => SetHeading(3);
+    private void OnMenuNormalText(object sender, RoutedEventArgs e) => SetHeading(0);
+
+    private void OnMenuKeyboardHelp(object sender, RoutedEventArgs e)
+    {
+        Announce(
+            "Word Processor. Alt F File menu, Alt E Edit menu, " +
+            "Alt O Format menu, Alt T Tools menu, Alt H Help " +
+            "menu. Control N new, Control O open, Control S " +
+            "save, Control Shift S save as, Control F find, F7 " +
+            "spell check, Control W word count, Control B bold, " +
+            "Control I italic, Control U underline, Control 1, " +
+            "2, or 3 heading, Control 0 normal text, Escape " +
+            "closes.");
+        Editor.Focus();
+    }
+
+    private void OnMenuAbout(object sender, RoutedEventArgs e)
+    {
+        var version = System.Reflection.Assembly
+            .GetExecutingAssembly().GetName().Version;
+        Announce(
+            $"Network Word Processor version {version?.ToString(3)}. " +
+            "A small, useful app in Network Launcher.");
+        Editor.Focus();
     }
 
     private void Announce(string message)

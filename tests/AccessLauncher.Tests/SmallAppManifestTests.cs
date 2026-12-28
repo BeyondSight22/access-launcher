@@ -1,0 +1,155 @@
+using System;
+using System.IO;
+using System.Linq;
+
+namespace AccessLauncher.Tests;
+
+// Kenneth, 2026-12-27: small apps update independently from
+// the launcher. Per-app versions, a release manifest, and
+// only changed apps download.
+public sealed class SmallAppManifestTests
+{
+    [Fact]
+    public void EachApp_HasItsOwnVersion()
+    {
+        // Word Processor moved for the menu fix; the other six
+        // stayed where they were.
+        Assert.Equal("0.20.24",
+            SmallAppCatalog.Find("Word Processor")!.AppVersion);
+        foreach (var app in SmallAppCatalog.All.Where(
+                     a => a.Name != "Word Processor"))
+        {
+            Assert.Equal("0.20.23", app.AppVersion);
+        }
+    }
+
+    [Fact]
+    public void AssetAndUrl_UseAppVersionNotLauncherVersion()
+    {
+        var wordProcessor = SmallAppCatalog.Find("Word Processor")!;
+        Assert.Equal("Word-Processor-v0.20.24-win-x64.zip",
+            wordProcessor.AssetName());
+        Assert.Equal(
+            "https://github.com/BeyondSight22/access-launcher/" +
+            "releases/download/v0.20.24/Word-Processor-v0.20.24-win-x64.zip",
+            wordProcessor.DownloadUrl());
+        var calculator = SmallAppCatalog.Find("Calculator")!;
+        Assert.Contains("releases/download/v0.20.23/",
+            calculator.DownloadUrl());
+    }
+
+    [Fact]
+    public void Manifest_ParsesAndPointsAtOwningRelease()
+    {
+        var manifest = SmallAppManifest.Parse(
+            "{\"apps\":[{\"name\":\"Calculator\",\"version\":\"0.20.25\"," +
+            "\"releaseTag\":\"v0.20.25\"," +
+            "\"asset\":\"Calculator-v0.20.25-win-x64.zip\"}]}");
+        Assert.NotNull(manifest);
+        var entry = manifest!.For(SmallAppCatalog.Find("Calculator")!);
+        Assert.Equal("0.20.25", entry.Version);
+        Assert.Contains("releases/download/v0.20.25/", entry.DownloadUrl);
+        // Apps the manifest does not name fall back to built-in.
+        Assert.Equal("0.20.24",
+            manifest.For(SmallAppCatalog.Find("Word Processor")!).Version);
+    }
+
+    [Fact]
+    public void Manifest_RejectsGarbage()
+    {
+        Assert.Null(SmallAppManifest.Parse("not json"));
+        Assert.Null(SmallAppManifest.Parse("{\"apps\":[]}"));
+    }
+
+    [Fact]
+    public void ChangedApps_OnlyAppsWhoseOwnVersionMoved()
+    {
+        var localAppData = Path.Combine(
+            Path.GetTempPath(), "nl-manifest-test-" + Guid.NewGuid());
+        try
+        {
+            // Simulate Kenneth's machine after v0.20.23: all
+            // seven installed, markers at 0.20.23.
+            foreach (var app in SmallAppCatalog.All)
+            {
+                Directory.CreateDirectory(
+                    app.InstallDirectory(localAppData));
+                File.WriteAllText(app.ExePath(localAppData), "exe");
+                File.WriteAllText(
+                    app.VersionMarkerPath(localAppData), "0.20.23");
+            }
+
+            var changed = SmallAppManifest.BuiltIn()
+                .ChangedApps(localAppData);
+            Assert.Single(changed);
+            Assert.Equal("Word Processor", changed[0].Name);
+        }
+        finally
+        {
+            Directory.Delete(localAppData, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void RepoManifest_MatchesCatalog()
+    {
+        var root = FindRepositoryRoot();
+        var json = File.ReadAllText(
+            Path.Combine(root, "small-apps-manifest.json"));
+        var manifest = SmallAppManifest.Parse(json);
+        Assert.NotNull(manifest);
+        foreach (var app in SmallAppCatalog.All)
+        {
+            var entry = manifest!.For(app);
+            Assert.Equal(app.AppVersion, entry.Version);
+            Assert.Equal(app.AssetName(), entry.Asset);
+            Assert.Equal("v" + app.AppVersion, entry.ReleaseTag);
+        }
+    }
+
+    [Fact]
+    public void WordProcessor_HasRealMenuBarAndFullContextMenu()
+    {
+        var root = FindRepositoryRoot();
+        var window = File.ReadAllText(Path.Combine(root, "src",
+            "NetworkLauncher.WordProcessor", "MainWindow.xaml"));
+        foreach (var menu in new[]
+                 { "_File", "_Edit", "F_ormat", "_Tools", "_Help" })
+        {
+            Assert.Contains($"Header=\"{menu}\"", window);
+        }
+
+        foreach (var item in new[]
+                 {
+                     "New", "Open", "Save", "Save As", "Exit",
+                     "Undo", "Redo", "Cut", "Copy", "Paste",
+                     "Select All", "Find", "Bold", "Italic",
+                     "Underline", "Heading 1", "Spell Check",
+                     "Word Count", "Keyboard Help"
+                 })
+        {
+            Assert.Contains(
+                $"AutomationProperties.Name=\"{item}\"", window);
+        }
+
+        Assert.Contains("RichTextBox.ContextMenu", window);
+        Assert.Contains("QuietMenuItem", window);
+        var quiet = File.ReadAllText(Path.Combine(root, "src",
+            "NetworkLauncher.WordProcessor", "QuietMenuItem.cs"));
+        Assert.Contains("GetPositionInSetCore", quiet);
+    }
+
+    private static string FindRepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null &&
+               !File.Exists(Path.Combine(directory.FullName,
+                   "small-apps-manifest.json")))
+        {
+            directory = directory.Parent;
+        }
+
+        return directory?.FullName
+               ?? throw new DirectoryNotFoundException("repo root");
+    }
+}

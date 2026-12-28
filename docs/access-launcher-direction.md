@@ -413,3 +413,20 @@ binaries are bundled.
   Download small apps first; in-launcher Media applet code
   stays only until Kenneth proves the standalone
   (replace-as-proven), then it is removed.
+
+- Independent small-app updates + Word Processor menus
+  (2026-12-27, v0.20.24): Kenneth directed apps update
+  independently from the launcher. Each small app has its
+  own version in SmallAppCatalog; every release carries
+  small-apps-manifest.json (name, version, releaseTag,
+  asset per app); Download small apps fetches the manifest
+  from the latest release, compares each app's installed
+  marker to its own version, downloads only changed apps.
+  Fallback without manifest: built-in catalog versions.
+  A release now carries only changed apps' zips plus the
+  manifest. Word Processor 0.20.24 is the first independent
+  move (other six stay 0.20.23): real File/Edit/Format/
+  Tools/Help menu bar and full context menu, after Kenneth
+  heard only "paste 3 of 3" from the bare Cut/Copy/Paste
+  context menu; QuietMenuItem peer reports no position in
+  set so items speak name only.

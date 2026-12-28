@@ -6,11 +6,15 @@ using System.Threading.Tasks;
 
 namespace AccessLauncher;
 
-// Kenneth's button: downloads and sets up all the small apps.
-// Each app comes from the matching Network Launcher GitHub
-// release, installs per-user (no admin), and gets Desktop and
-// Start menu shortcuts. Progress, done, and failure are all
-// announced for NVDA; nothing claims success it did not do.
+// Kenneth's button: downloads and sets up the small apps.
+// Apps update independently from the launcher (2026-12-27):
+// the button fetches small-apps-manifest.json from the latest
+// release, compares each app's own installed version marker
+// to that app's own version, and downloads only the apps
+// that changed. Each installs per-user (no admin) with
+// Desktop and Start menu shortcuts. Progress, done, and
+// failure are all announced for NVDA; nothing claims
+// success it did not do.
 internal static class SmallAppsDownloadService
 {
     private static bool _inProgress;
@@ -26,24 +30,28 @@ internal static class SmallAppsDownloadService
         _inProgress = true;
         try
         {
-            var version = UpdateChecker.CurrentVersion;
             var localAppData = Environment.GetFolderPath(
                 Environment.SpecialFolder.LocalApplicationData);
             var done = new System.Collections.Generic.List<string>();
             var already = new System.Collections.Generic.List<string>();
 
+            announce("Checking each small app for its own update. Please wait.");
+            var manifest = await FetchManifestAsync().ConfigureAwait(true);
             foreach (var app in SmallAppCatalog.All)
             {
-                if (app.IsCurrentVersion(localAppData, version))
+                var entry = manifest.For(app);
+                if (app.IsCurrentVersion(localAppData, entry.Version))
                 {
                     already.Add(app.Name);
                     continue;
                 }
 
-                announce($"Downloading {app.Name}. Please wait.");
-                await DownloadAndSetUpAsync(app, version, localAppData)
+                announce(
+                    $"Downloading {app.Name} version {entry.Version}. " +
+                    "Please wait.");
+                await DownloadAndSetUpAsync(app, entry, localAppData)
                     .ConfigureAwait(true);
-                done.Add(app.Name);
+                done.Add($"{app.Name} version {entry.Version}");
             }
 
             var parts = new System.Collections.Generic.List<string>();
@@ -76,8 +84,29 @@ internal static class SmallAppsDownloadService
         }
     }
 
+    private static async Task<SmallAppManifest> FetchManifestAsync()
+    {
+        try
+        {
+            using var client = new HttpClient();
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(
+                "NetworkLauncher-SmallApps");
+            client.Timeout = TimeSpan.FromSeconds(30);
+            var json = await client.GetStringAsync(
+                SmallAppManifest.LatestUrl).ConfigureAwait(true);
+            return SmallAppManifest.Parse(json) ?? SmallAppManifest.BuiltIn();
+        }
+        catch
+        {
+            // Offline or no manifest yet: built-in per-app
+            // versions still fetch only what changed.
+            return SmallAppManifest.BuiltIn();
+        }
+    }
+
     private static async Task DownloadAndSetUpAsync(
-        SmallAppDefinition app, Version version, string localAppData)
+        SmallAppDefinition app, SmallAppManifestEntry entry,
+        string localAppData)
     {
         var workDir = Path.Combine(
             Path.GetTempPath(), "NetworkLauncherSmallApps", app.Name);
@@ -87,7 +116,7 @@ internal static class SmallAppsDownloadService
         }
 
         Directory.CreateDirectory(workDir);
-        var zipPath = Path.Combine(workDir, app.AssetName(version));
+        var zipPath = Path.Combine(workDir, entry.Asset);
 
         using (var client = new HttpClient())
         {
@@ -95,7 +124,7 @@ internal static class SmallAppsDownloadService
                 "NetworkLauncher-SmallApps");
             client.Timeout = TimeSpan.FromMinutes(10);
             var bytes = await client.GetByteArrayAsync(
-                app.DownloadUrl(version)).ConfigureAwait(true);
+                entry.DownloadUrl).ConfigureAwait(true);
             await File.WriteAllBytesAsync(zipPath, bytes).ConfigureAwait(true);
         }
 
@@ -120,7 +149,7 @@ internal static class SmallAppsDownloadService
 
         await File.WriteAllTextAsync(
             app.VersionMarkerPath(localAppData),
-            version.ToString(3)).ConfigureAwait(true);
+            entry.Version).ConfigureAwait(true);
 
         CreateShortcut(
             app.DesktopShortcutPath(Environment.GetFolderPath(

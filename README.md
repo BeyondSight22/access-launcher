@@ -148,13 +148,15 @@ entries open the installed small apps, or say plainly to use
 Download small apps first. Voice Recorder recordings live in
 Documents\BrailleMER files\Recordings. Each release carries
 the small-app zips the button fetches, named like
-Calculator-v0.20.23-win-x64.zip,
-Voice-Recorder-v0.20.23-win-x64.zip,
-Calendar-v0.20.23-win-x64.zip,
-Contacts-v0.20.23-win-x64.zip,
-File-Manager-v0.20.23-win-x64.zip,
-Word-Processor-v0.20.23-win-x64.zip, and
-Media-Player-v0.20.23-win-x64.zip. Since v0.20.11 every
+Word-Processor-v0.20.24-win-x64.zip. Since v0.20.24 the
+small apps update independently from the launcher: each app
+has its own version, every release carries
+small-apps-manifest.json naming each app's version and the
+release holding its zip, and Download small apps fetches
+the manifest and downloads only the apps whose own version
+changed -- not all seven every release. Unchanged apps keep
+their zip in the release where they last changed. Since
+v0.20.11 every
 zip is many small files, never one huge single-file exe:
 the single-file shape could fail to open in silence.
 

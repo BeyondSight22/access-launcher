@@ -1,25 +1,167 @@
 <Window x:Class="AccessLauncher.WordProcessorMainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AccessLauncher"
         Title="Word Processor"
         Width="1000" Height="700"
         AutomationProperties.Name="Word Processor">
   <Grid Margin="12">
     <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
 
+    <!-- A real menu bar (Kenneth, 2026-12-27: "In the menu, it
+         said paste 3 of 3", there was no menu bar, only the
+         editor's bare Cut/Copy/Paste context menu). Alt F, E,
+         O, T, H open File, Edit, Format, Tools, Help. Each
+         item's spoken name is just its name. -->
+    <Menu x:Name="MenuBar" Grid.Row="0" FontSize="18"
+          AutomationProperties.Name="Menu bar">
+      <MenuItem Header="_File" AutomationProperties.Name="File">
+        <local:QuietMenuItem Header="_New" InputGestureText="Control N"
+                             AutomationProperties.Name="New"
+                             Click="OnMenuNew" />
+        <local:QuietMenuItem Header="_Open" InputGestureText="Control O"
+                             AutomationProperties.Name="Open"
+                             Click="OnMenuOpen" />
+        <local:QuietMenuItem Header="_Save" InputGestureText="Control S"
+                             AutomationProperties.Name="Save"
+                             Click="OnMenuSave" />
+        <local:QuietMenuItem Header="Save _As"
+                             InputGestureText="Control Shift S"
+                             AutomationProperties.Name="Save As"
+                             Click="OnMenuSaveAs" />
+        <Separator />
+        <local:QuietMenuItem Header="_Word Count"
+                             InputGestureText="Control W"
+                             AutomationProperties.Name="Word Count"
+                             Click="OnMenuWordCount" />
+        <Separator />
+        <local:QuietMenuItem Header="E_xit" InputGestureText="Escape"
+                             AutomationProperties.Name="Exit"
+                             Click="OnMenuExit" />
+      </MenuItem>
+      <MenuItem Header="_Edit" AutomationProperties.Name="Edit">
+        <local:QuietMenuItem Header="_Undo" InputGestureText="Control Z"
+                             AutomationProperties.Name="Undo"
+                             Click="OnMenuUndo" />
+        <local:QuietMenuItem Header="_Redo" InputGestureText="Control Y"
+                             AutomationProperties.Name="Redo"
+                             Click="OnMenuRedo" />
+        <Separator />
+        <local:QuietMenuItem Header="Cu_t" InputGestureText="Control X"
+                             AutomationProperties.Name="Cut"
+                             Click="OnMenuCut" />
+        <local:QuietMenuItem Header="_Copy" InputGestureText="Control C"
+                             AutomationProperties.Name="Copy"
+                             Click="OnMenuCopy" />
+        <local:QuietMenuItem Header="_Paste" InputGestureText="Control V"
+                             AutomationProperties.Name="Paste"
+                             Click="OnMenuPaste" />
+        <Separator />
+        <local:QuietMenuItem Header="Select _All"
+                             InputGestureText="Control A"
+                             AutomationProperties.Name="Select All"
+                             Click="OnMenuSelectAll" />
+        <local:QuietMenuItem Header="_Find" InputGestureText="Control F"
+                             AutomationProperties.Name="Find"
+                             Click="OnMenuFind" />
+      </MenuItem>
+      <MenuItem Header="F_ormat" AutomationProperties.Name="Format">
+        <local:QuietMenuItem Header="_Bold" InputGestureText="Control B"
+                             AutomationProperties.Name="Bold"
+                             Click="OnMenuBold" />
+        <local:QuietMenuItem Header="_Italic" InputGestureText="Control I"
+                             AutomationProperties.Name="Italic"
+                             Click="OnMenuItalic" />
+        <local:QuietMenuItem Header="_Underline"
+                             InputGestureText="Control U"
+                             AutomationProperties.Name="Underline"
+                             Click="OnMenuUnderline" />
+        <Separator />
+        <local:QuietMenuItem Header="Heading _1"
+                             InputGestureText="Control 1"
+                             AutomationProperties.Name="Heading 1"
+                             Click="OnMenuHeading1" />
+        <local:QuietMenuItem Header="Heading _2"
+                             InputGestureText="Control 2"
+                             AutomationProperties.Name="Heading 2"
+                             Click="OnMenuHeading2" />
+        <local:QuietMenuItem Header="Heading _3"
+                             InputGestureText="Control 3"
+                             AutomationProperties.Name="Heading 3"
+                             Click="OnMenuHeading3" />
+        <local:QuietMenuItem Header="_Normal Text"
+                             InputGestureText="Control 0"
+                             AutomationProperties.Name="Normal Text"
+                             Click="OnMenuNormalText" />
+      </MenuItem>
+      <MenuItem Header="_Tools" AutomationProperties.Name="Tools">
+        <local:QuietMenuItem Header="_Spell Check"
+                             InputGestureText="F7"
+                             AutomationProperties.Name="Spell Check"
+                             Click="OnMenuSpellCheck" />
+        <local:QuietMenuItem Header="_Word Count"
+                             InputGestureText="Control W"
+                             AutomationProperties.Name="Word Count"
+                             Click="OnMenuWordCount" />
+      </MenuItem>
+      <MenuItem Header="_Help" AutomationProperties.Name="Help">
+        <local:QuietMenuItem Header="_Keyboard Help"
+                             InputGestureText="F1"
+                             AutomationProperties.Name="Keyboard Help"
+                             Click="OnMenuKeyboardHelp" />
+        <local:QuietMenuItem Header="_About Word Processor"
+                             AutomationProperties.Name="About Word Processor"
+                             Click="OnMenuAbout" />
+      </MenuItem>
+    </Menu>
+
     <RichTextBox x:Name="Editor"
+                 Grid.Row="1"
                  FontSize="22"
                  AcceptsReturn="True"
                  AcceptsTab="True"
                  SpellCheck.IsEnabled="True"
                  VerticalScrollBarVisibility="Auto"
-                 AutomationProperties.Name="Document" />
+                 AutomationProperties.Name="Document">
+      <RichTextBox.ContextMenu>
+        <ContextMenu AutomationProperties.Name="Edit menu">
+          <local:QuietMenuItem Header="_Undo" InputGestureText="Control Z"
+                               AutomationProperties.Name="Undo"
+                               Click="OnMenuUndo" />
+          <local:QuietMenuItem Header="_Redo" InputGestureText="Control Y"
+                               AutomationProperties.Name="Redo"
+                               Click="OnMenuRedo" />
+          <Separator />
+          <local:QuietMenuItem Header="Cu_t" InputGestureText="Control X"
+                               AutomationProperties.Name="Cut"
+                               Click="OnMenuCut" />
+          <local:QuietMenuItem Header="_Copy" InputGestureText="Control C"
+                               AutomationProperties.Name="Copy"
+                               Click="OnMenuCopy" />
+          <local:QuietMenuItem Header="_Paste" InputGestureText="Control V"
+                               AutomationProperties.Name="Paste"
+                               Click="OnMenuPaste" />
+          <Separator />
+          <local:QuietMenuItem Header="Select _All"
+                               InputGestureText="Control A"
+                               AutomationProperties.Name="Select All"
+                               Click="OnMenuSelectAll" />
+          <local:QuietMenuItem Header="_Find" InputGestureText="Control F"
+                               AutomationProperties.Name="Find"
+                               Click="OnMenuFind" />
+          <local:QuietMenuItem Header="_Spell Check" InputGestureText="F7"
+                               AutomationProperties.Name="Spell Check"
+                               Click="OnMenuSpellCheck" />
+        </ContextMenu>
+      </RichTextBox.ContextMenu>
+    </RichTextBox>
 
     <TextBlock x:Name="AnnouncementText"
-               Grid.Row="1"
+               Grid.Row="2"
                FontSize="20"
                Margin="0,10,0,0"
                TextWrapping="Wrap"

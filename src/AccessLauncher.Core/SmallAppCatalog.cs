@@ -12,13 +12,29 @@ namespace AccessLauncher;
 public sealed record SmallAppDefinition(
     string Name,
     string ExeName,
-    string ShortcutName)
+    string ShortcutName,
+    // This app's own version, independent of the launcher
+    // (Kenneth, 2026-12-27: apps update independently). It
+    // only moves when this app changes, and equals the
+    // release tag that carries this app's zip.
+    string AppVersion)
 {
-    // Release asset in Kenneth's GitHub repo, named for the
-    // launcher version that offers it, so the button always
-    // fetches the small apps that shipped with that release.
+    public Version Version => System.Version.Parse(AppVersion);
+
+    // Release asset in Kenneth's GitHub repo, named for this
+    // app's own version, not the launcher's.
+    public string AssetName() =>
+        $"{Name.Replace(' ', '-')}-v{AppVersion}-win-x64.zip";
+
     public string AssetName(Version version) =>
         $"{Name.Replace(' ', '-')}-v{version.ToString(3)}-win-x64.zip";
+
+    // The zip lives in the release tagged with this app's
+    // own version, so unchanged apps are never re-fetched
+    // just because the launcher moved.
+    public string DownloadUrl() =>
+        $"https://github.com/{UpdateChecker.Repository}/releases/download/" +
+        $"v{AppVersion}/{AssetName()}";
 
     public string DownloadUrl(Version version) =>
         $"https://github.com/{UpdateChecker.Repository}/releases/download/" +
@@ -48,7 +64,13 @@ public sealed record SmallAppDefinition(
 
     // True when this exact version is already set up, so the
     // button can say so instead of downloading again.
-    public bool IsCurrentVersion(string localApplicationData, Version version)
+    public bool IsCurrentVersion(string localApplicationData, Version version) =>
+        IsCurrentVersion(localApplicationData, version.ToString(3));
+
+    // The marker holds this app's own version, so an app is
+    // current when its marker matches its own latest version,
+    // whatever the launcher version is.
+    public bool IsCurrentVersion(string localApplicationData, string appVersion)
     {
         if (!IsInstalled(localApplicationData))
         {
@@ -57,7 +79,15 @@ public sealed record SmallAppDefinition(
 
         var marker = VersionMarkerPath(localApplicationData);
         return File.Exists(marker) &&
-               File.ReadAllText(marker).Trim() == version.ToString(3);
+               File.ReadAllText(marker).Trim() == appVersion;
+    }
+
+    public string? InstalledVersion(string localApplicationData)
+    {
+        var marker = VersionMarkerPath(localApplicationData);
+        return IsInstalled(localApplicationData) && File.Exists(marker)
+            ? File.ReadAllText(marker).Trim()
+            : null;
     }
 }
 
@@ -96,30 +126,37 @@ public static class SmallAppCatalog
         new SmallAppDefinition(
             Name: "Calculator",
             ExeName: "Calculator.exe",
-            ShortcutName: "Calculator"),
+            ShortcutName: "Calculator",
+            AppVersion: "0.20.23"),
         new SmallAppDefinition(
             Name: "Voice Recorder",
             ExeName: "VoiceRecorder.exe",
-            ShortcutName: "Voice Recorder"),
+            ShortcutName: "Voice Recorder",
+            AppVersion: "0.20.23"),
         new SmallAppDefinition(
             Name: "Calendar",
             ExeName: "Calendar.exe",
-            ShortcutName: "Calendar"),
+            ShortcutName: "Calendar",
+            AppVersion: "0.20.23"),
         new SmallAppDefinition(
             Name: "Contacts",
             ExeName: "Contacts.exe",
-            ShortcutName: "Contacts"),
+            ShortcutName: "Contacts",
+            AppVersion: "0.20.23"),
         new SmallAppDefinition(
             Name: "File Manager",
             ExeName: "FileManager.exe",
-            ShortcutName: "File Manager"),
+            ShortcutName: "File Manager",
+            AppVersion: "0.20.23"),
         new SmallAppDefinition(
             Name: "Word Processor",
             ExeName: "WordProcessor.exe",
-            ShortcutName: "Word Processor"),
+            ShortcutName: "Word Processor",
+            AppVersion: "0.20.24"),
         new SmallAppDefinition(
             Name: "Media Player",
             ExeName: "MediaPlayer.exe",
-            ShortcutName: "Media Player")
+            ShortcutName: "Media Player",
+            AppVersion: "0.20.23")
     };
 }
