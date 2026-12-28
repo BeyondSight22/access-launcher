@@ -344,3 +344,5 @@ binaries are bundled.
   it comes out only after Kenneth proves the standalone
   app. Media Player remains in-launcher until its own-app
   slice.
+
+- Update prompt loop fix (2026-12-27, v0.20.18): Kenneth reported the software update prompt kept looping. Automatic checks now prompt at most once per version per session, remember a declined version, and do not re-prompt a version whose install was attempted but did not take; manual check in Settings still prompts. Versions compare normalized to three parts. The update copy retries and verifies the installed file version instead of failing silently and relaunching the old build.

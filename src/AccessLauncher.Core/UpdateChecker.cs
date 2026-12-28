@@ -16,9 +16,16 @@ public static class UpdateChecker
 {
     public const string Repository = "BeyondSight22/access-launcher";
 
-    public static Version CurrentVersion =>
+    // Normalized to three parts: the assembly version carries a
+    // fourth ".0" (0.20.18.0) while release tags are three parts
+    // (v0.20.18). Comparing them raw makes equal versions look
+    // different, so every comparison goes through Normalize.
+    public static Version CurrentVersion => Normalize(
         System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version
-        ?? new Version(0, 0, 0);
+        ?? new Version(0, 0, 0));
+
+    public static Version Normalize(Version version) =>
+        new(version.Major, version.Minor, Math.Max(version.Build, 0));
 
     public static bool TryParseVersion(string? text, out Version version)
     {
@@ -39,7 +46,43 @@ public static class UpdateChecker
     }
 
     public static bool IsNewer(Version candidate, Version current) =>
-        candidate > current;
+        Normalize(candidate) > Normalize(current);
+
+    // Automatic prompts must never loop: a version the user
+    // declined, or one whose install was already attempted and
+    // did not take (the old build relaunched), is not prompted
+    // again automatically. A manual check from Settings always
+    // prompts, so the user can retry on purpose.
+    public static bool ShouldPrompt(
+        Version candidate,
+        Version current,
+        Version? declinedVersion,
+        Version? attemptedVersion,
+        bool manual)
+    {
+        if (!IsNewer(candidate, current))
+        {
+            return false;
+        }
+
+        if (manual)
+        {
+            return true;
+        }
+
+        var normalized = Normalize(candidate);
+        if (declinedVersion is not null && Normalize(declinedVersion) >= normalized)
+        {
+            return false;
+        }
+
+        if (attemptedVersion is not null && Normalize(attemptedVersion) >= normalized)
+        {
+            return false;
+        }
+
+        return true;
+    }
 
     // Returns null when no newer release is published.
     // Throws HttpRequestException when the check cannot be made.

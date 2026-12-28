@@ -25,11 +25,11 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Voice Recorder", recorder.ShortcutName);
 
         var version = new Version(0, 20, 17);
-        Assert.Equal("Voice-Recorder-v0.20.17-win-x64.zip",
+        Assert.Equal("Voice-Recorder-v0.20.18-win-x64.zip",
             recorder.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.17/Voice-Recorder-v0.20.17-win-x64.zip",
+            "releases/download/v0.20.18/Voice-Recorder-v0.20.18-win-x64.zip",
             recorder.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -199,11 +199,11 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Calendar", calendar.ShortcutName);
 
         var version = new Version(0, 20, 17);
-        Assert.Equal("Calendar-v0.20.17-win-x64.zip",
+        Assert.Equal("Calendar-v0.20.18-win-x64.zip",
             calendar.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.17/Calendar-v0.20.17-win-x64.zip",
+            "releases/download/v0.20.18/Calendar-v0.20.18-win-x64.zip",
             calendar.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -287,11 +287,11 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("Contacts", contacts.ShortcutName);
 
         var version = new Version(0, 20, 17);
-        Assert.Equal("Contacts-v0.20.17-win-x64.zip",
+        Assert.Equal("Contacts-v0.20.18-win-x64.zip",
             contacts.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.17/Contacts-v0.20.17-win-x64.zip",
+            "releases/download/v0.20.18/Contacts-v0.20.18-win-x64.zip",
             contacts.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -381,11 +381,11 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("File Manager", fileManager.ShortcutName);
 
         var version = new Version(0, 20, 17);
-        Assert.Equal("File-Manager-v0.20.17-win-x64.zip",
+        Assert.Equal("File-Manager-v0.20.18-win-x64.zip",
             fileManager.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/access-launcher/" +
-            "releases/download/v0.20.17/File-Manager-v0.20.17-win-x64.zip",
+            "releases/download/v0.20.18/File-Manager-v0.20.18-win-x64.zip",
             fileManager.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",

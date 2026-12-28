@@ -17,6 +17,48 @@ internal static class UpdateService
 {
     private static bool _checkInProgress;
 
+    // Versions already prompted this session: automatic checks
+    // (startup plus the periodic timer) prompt at most once per
+    // version per session.
+    private static readonly System.Collections.Generic.HashSet<string> _promptedThisSession = new();
+
+    private static string StateFile(string name) => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "AccessLauncher", name);
+
+    private static Version? ReadVersionFile(string name)
+    {
+        try
+        {
+            var path = StateFile(name);
+            if (File.Exists(path) &&
+                UpdateChecker.TryParseVersion(File.ReadAllText(path), out var version))
+            {
+                return version;
+            }
+        }
+        catch
+        {
+            // Unreadable state counts as none remembered.
+        }
+
+        return null;
+    }
+
+    private static void WriteVersionFile(string name, Version version)
+    {
+        try
+        {
+            var path = StateFile(name);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, UpdateChecker.Normalize(version).ToString());
+        }
+        catch
+        {
+            // Best effort; session guard still prevents a loop.
+        }
+    }
+
     public static async Task CheckAsync(bool manual)
     {
         if (_checkInProgress)
@@ -60,6 +102,23 @@ internal static class UpdateService
                 return;
             }
 
+            if (!UpdateChecker.ShouldPrompt(
+                    update.Version,
+                    UpdateChecker.CurrentVersion,
+                    ReadVersionFile("declined-update.txt"),
+                    ReadVersionFile("attempted-update.txt"),
+                    manual))
+            {
+                return;
+            }
+
+            if (!manual &&
+                !_promptedThisSession.Add(
+                    UpdateChecker.Normalize(update.Version).ToString()))
+            {
+                return;
+            }
+
             var answer = MessageBox.Show(
                 $"Network Launcher {update.Version} is available. You have {UpdateChecker.CurrentVersion}. Download and install the update now? Network Launcher will restart.",
                 "Software Update Available",
@@ -67,6 +126,10 @@ internal static class UpdateService
                 MessageBoxImage.Question);
             if (answer != MessageBoxResult.Yes)
             {
+                // Remember the decline so automatic checks do not
+                // prompt for this version again. Manual check in
+                // Settings can still install it.
+                WriteVersionFile("declined-update.txt", update.Version);
                 return;
             }
 
@@ -75,6 +138,7 @@ internal static class UpdateService
                 "Software Update",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
+            WriteVersionFile("attempted-update.txt", update.Version);
             await DownloadAndInstallAsync(update).ConfigureAwait(true);
         }
         finally
@@ -131,7 +195,19 @@ internal static class UpdateService
                 "try {",
                 $"  Wait-Process -Id {Environment.ProcessId} -Timeout 120 -ErrorAction SilentlyContinue",
                 "  Start-Sleep -Seconds 1",
-                $"  Copy-Item -Path {Quote(Path.Combine(sourceDir, "*"))} -Destination {Quote(installDir)} -Recurse -Force",
+                // Copy with retries and a hard error if it never
+                // takes: a silent copy failure used to relaunch
+                // the old build, which prompted again, looping.
+                "  $copied = $false",
+                "  for ($attempt = 1; $attempt -le 10 -and -not $copied; $attempt++) {",
+                "    try {",
+                $"      Copy-Item -Path {Quote(Path.Combine(sourceDir, "*"))} -Destination {Quote(installDir)} -Recurse -Force -ErrorAction Stop",
+                "      $copied = $true",
+                "    } catch { Start-Sleep -Seconds 2 }",
+                "  }",
+                "  if (-not $copied) { throw 'Could not copy the update files over the install folder.' }",
+                $"  $installedVersion = (Get-Item {Quote(currentExe)}).VersionInfo.FileVersion",
+                $"  if (-not $installedVersion.StartsWith({Quote(UpdateChecker.Normalize(update.Version).ToString())})) {{ throw \"Update copy did not take: installed file version is $installedVersion.\" }}",
                 // Repair shortcut name/target on the update road
                 // too, so an old "Access Launcher" shortcut is
                 // replaced even before the app next starts.

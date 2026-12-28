@@ -68,6 +68,22 @@ public partial class MainWindow : Window
         updateTimer.Tick += (_, _) =>
         {
             updateTimer.Stop();
+            // Stamp the startup check so the periodic timer does
+            // not check (and prompt) again minutes later.
+            try
+            {
+                var stampPath = System.IO.Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "AccessLauncher", "last-update-check.txt");
+                System.IO.Directory.CreateDirectory(
+                    System.IO.Path.GetDirectoryName(stampPath)!);
+                System.IO.File.WriteAllText(stampPath, DateTime.Now.ToString("o"));
+            }
+            catch
+            {
+                // Stamp is best effort.
+            }
+
             _ = UpdateService.CheckAsync(manual: false);
         };
         updateTimer.Start();
