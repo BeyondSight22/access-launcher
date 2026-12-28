@@ -198,8 +198,8 @@ public sealed class ChoiceAppTests
         Assert.Equal("Microsoft Edge", browser.GetValue());
         Assert.Equal("outlook", draft.MailChoice);
         Assert.Equal("Outlook", mail.GetValue());
-        Assert.Equal("word", draft.WordProcessorChoice);
-        Assert.Equal("Microsoft Word", word.GetValue());
+        Assert.Equal("network-word-processor", draft.WordProcessorChoice);
+        Assert.Equal("Network Word Processor, recommended, free, built in", word.GetValue());
 
         browser.ChangeBy!(-1);
         Assert.Equal(string.Empty, draft.BrowserChoice);
