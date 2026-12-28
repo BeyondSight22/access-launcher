@@ -534,3 +534,19 @@ binaries are bundled.
   A installs or updates all, Escape closes. Removing
   deletes the program folder and Desktop/Start
   shortcuts; data in Documents\BrailleMER files is kept.
+
+- Settings rewritten completely (2026-12-28, v0.20.29):
+  plain question sections in Kenneth's family naming
+  style — How should it talk? How should it look and
+  feel? Which apps should open? (Default apps, all six
+  choices grouped) What about Braille? How do I get
+  online? Are there updates? What about Windows itself?
+  About this computer. Each setting speaks name, current
+  value, and what it is for; Left/Right or Enter/Space
+  changes, Escape goes back, no sounds. All existing
+  settings and storage preserved. Editor switching fixed
+  the same release: the main Home editor entry is a
+  choice entry, so Control comma (O in Classic) switches
+  between Notetastic and the installed Notepad there and
+  in Useful apps, and Default apps cycles it too; the
+  entry reads as the chosen editor.

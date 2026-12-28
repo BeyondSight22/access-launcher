@@ -94,8 +94,9 @@ internal sealed class HomeScreenModule
             SetSelection(0, shouldAnnounce: false);
         }
 
-        // Control comma (Modern) or O (Classic) on Browser,
-        // Mail, or Word Processor changes Kenneth's choice.
+        // Control comma (Modern) or O (Classic) on any choice
+        // entry (Editor, Browser, Mail, Word Processor,
+        // My Memos, My Player) changes Kenneth's choice.
         if (_shellView.HomeScreenSelectedIndex >= 0 &&
             _shellView.HomeScreenSelectedIndex < _activeEntries.Count &&
             _activeEntries[_shellView.HomeScreenSelectedIndex].ChoiceCategory is { } choiceCategory &&
@@ -169,7 +170,7 @@ internal sealed class HomeScreenModule
                 Key.K => "Calculator",
                 Key.C => "My People",
                 Key.V => "My Memos",
-                Key.T => "Notetastic",
+                Key.T => "Editor",
                 _ => null
             },
             "Additional apps" => key switch
@@ -181,7 +182,7 @@ internal sealed class HomeScreenModule
             },
             _ => key switch
             {
-                Key.N => "Notepad",
+                Key.N => "Editor",
                 Key.F => "My Filing Cabinet",
                 Key.B => "Browser",
                 Key.M => "Mail",

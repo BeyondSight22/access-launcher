@@ -60,7 +60,7 @@ internal sealed class SettingsFlowCoordinator
             return true;
         }
 
-        if (e.Key == Key.Enter)
+        if (e.Key == Key.Enter || e.Key == Key.Space)
         {
             if (_view.IsBackButtonFocused(Keyboard.FocusedElement))
             {
@@ -105,6 +105,7 @@ internal sealed class SettingsFlowCoordinator
                 HandleHorizontalChange(delta: 1);
                 return true;
             case Key.Enter:
+            case Key.Space:
                 ActivateCurrentSelection();
                 return true;
             default:

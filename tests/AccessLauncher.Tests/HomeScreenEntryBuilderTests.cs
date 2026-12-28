@@ -20,7 +20,7 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(
             new[]
             {
-                "Notepad",
+                "Editor",
                 "My Filing Cabinet",
                 "Browser",
                 "Mail",
@@ -34,7 +34,11 @@ public sealed class HomeScreenEntryBuilderTests
             entries.Select(entry => entry.Label).ToArray());
         Assert.Equal(10, entries.Count);
 
-        Assert.Equal(HomeScreenEntryId.ExternalApp, entries[0].Id);
+        // Main Home's first entry is the editor choice, so
+        // Control comma (or O in Classic) switches between
+        // Notetastic and Notepad right there.
+        Assert.Equal(HomeScreenEntryId.ChoiceApp, entries[0].Id);
+        Assert.Equal(ChoiceAppCategory.Editor, entries[0].ChoiceCategory);
         Assert.Equal(HomeScreenEntryId.SmallApp, entries[1].Id);
         Assert.Equal("My Filing Cabinet", entries[1].SmallAppName);
         Assert.Equal(ChoiceAppCategory.Browser, entries[2].ChoiceCategory);
@@ -48,7 +52,7 @@ public sealed class HomeScreenEntryBuilderTests
         var useful = entries[5];
         Assert.Equal(HomeScreenEntryId.Submenu, useful.Id);
         Assert.Equal(
-            new[] { "When Is It", "Calculator", "My People", "My Memos", "Notetastic" },
+            new[] { "When Is It", "Calculator", "My People", "My Memos", "Editor" },
             useful.Children.Select(entry => entry.Label).ToArray());
         Assert.All(useful.Children.Take(3), entry =>
         {

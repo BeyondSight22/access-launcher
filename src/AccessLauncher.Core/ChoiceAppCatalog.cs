@@ -94,7 +94,7 @@ public static class ChoiceAppCatalog
         ChoiceAppCategory.WordProcessor => "Word Processor",
         ChoiceAppCategory.Recorder => "My Memos",
         ChoiceAppCategory.Player => "My Player",
-        ChoiceAppCategory.Editor => "Notetastic",
+        ChoiceAppCategory.Editor => "Editor",
         _ => category.ToString()
     };
 

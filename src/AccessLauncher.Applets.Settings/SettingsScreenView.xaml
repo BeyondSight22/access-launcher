@@ -29,7 +29,7 @@
               Background="{DynamicResource ThemeEditorBackground}"
               BorderBrush="{DynamicResource ThemeStatusBorder}"
               BorderThickness="1"
-              AutomationProperties.Name="Settings Categories Region">
+              AutomationProperties.Name="Settings questions region">
         <Grid>
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -37,11 +37,11 @@
           </Grid.RowDefinitions>
 
           <TextBlock Grid.Row="0"
-                     Text="Categories"
+                     Text="Questions"
                      FontSize="20"
                      Foreground="{DynamicResource ThemeForeground}"
                      Margin="0,0,0,8"
-                     AutomationProperties.Name="Settings categories label" />
+                     AutomationProperties.Name="Settings questions label" />
 
           <ListBox x:Name="SettingsCategoryList"
                    Grid.Row="1"
@@ -52,7 +52,7 @@
                    BorderThickness="1"
                    FocusVisualStyle="{x:Null}"
                    SelectionChanged="OnSettingsCategorySelectionChanged"
-                   AutomationProperties.Name="Settings categories list">
+                   AutomationProperties.Name="Settings questions list">
             <ListBox.ItemContainerStyle>
               <Style TargetType="ListBoxItem">
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -79,7 +79,7 @@
 
           <TextBlock x:Name="SettingsCategoryTitleText"
                      Grid.Row="0"
-                     Text="General"
+                     Text="How should it talk?"
                      FontSize="20"
                      Foreground="{DynamicResource ThemeForeground}"
                      Margin="0,0,0,8"

@@ -126,24 +126,24 @@ internal sealed class SettingsModule
 
     public bool HandleInput(KeyEventArgs e)
     {
-        // Classic mode letter commands for the categories:
-        // G General, S Speech, B Braille, W Wi-Fi, T Bluetooth,
-        // A Airplane Mode, U Software Update, C Control Panel,
-        // D About Device. A letter opens that category's options.
+        // Classic mode letter commands for the question
+        // sections: T How should it talk, L How should it
+        // look and feel, D Which apps should open (Default
+        // apps), B Braille, O online, U updates, W Windows,
+        // A About. A letter opens that section's options.
         if (_session.Current.IsClassicMode &&
             Keyboard.Modifiers == ModifierKeys.None)
         {
             var index = e.Key switch
             {
-                Key.G => 0,
-                Key.S => 1,
-                Key.B => 2,
-                Key.W => 3,
-                Key.T => 4,
-                Key.A => 5,
-                Key.U => 6,
-                Key.C => 7,
-                Key.D => 8,
+                Key.T => 0,
+                Key.L => 1,
+                Key.D => 2,
+                Key.B => 3,
+                Key.O => 4,
+                Key.U => 5,
+                Key.W => 6,
+                Key.A => 7,
                 _ => -1
             };
             if (index >= 0 && _state.TryJumpToCategory(index))

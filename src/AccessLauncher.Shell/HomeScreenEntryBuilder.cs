@@ -55,7 +55,12 @@ internal static class HomeScreenEntryBuilder
 
         var entries = new List<HomeScreenEntry>
         {
-            HomeScreenEntry.ExternalApp("Notepad"),
+            // The editor choice sits on main Home: Notetastic or
+            // the installed Notepad, whichever Kenneth chose.
+            // Control comma (or O in Classic) switches editors
+            // right here; before a choice, Enter asks.
+            HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Editor,
+                () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Editor)),
             HomeScreenEntry.ForSmallApp("My Filing Cabinet"),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Browser,
                 () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Browser)),

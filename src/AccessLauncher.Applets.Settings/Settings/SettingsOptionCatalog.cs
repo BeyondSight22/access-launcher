@@ -11,20 +11,21 @@ namespace AccessLauncher;
 
 internal static class SettingsOptionCatalog
 {
-    // Kenneth's Access Launcher settings list, in his order.
-    // Braille stays marked unavailable for now, until PC Braille
-    // key input is figured out.
+    // Kenneth's Settings rewrite (2026-12-28): plain
+    // questions, in the family naming style (How's My
+    // Computer, When Is It). Same settings underneath;
+    // Braille stays marked unavailable for now, until PC
+    // Braille key input is figured out.
     public static IReadOnlyList<string> Categories { get; } =
     [
-        "General",
-        "Speech Settings",
-        "Braille",
-        "Wi-Fi",
-        "Bluetooth",
-        "Airplane Mode",
-        "Software Update",
-        "Control Panel",
-        "About Device"
+        "How should it talk?",
+        "How should it look and feel?",
+        "Which apps should open?",
+        "What about Braille?",
+        "How do I get online?",
+        "Are there updates?",
+        "What about Windows itself?",
+        "About this computer"
     ];
 
     public static IEnumerable<SettingsOptionEntry> GetOptionsForCategory(
@@ -38,15 +39,14 @@ internal static class SettingsOptionCatalog
 
         return categoryIndex switch
         {
-            0 => GetGeneralOptions(draft),
-            1 => GetSpeechOptions(draft),
-            2 => GetBrailleOptions(draft),
-            3 => GetWifiOptions(),
-            4 => GetBluetoothOptions(),
-            5 => GetAirplaneModeOptions(),
-            6 => GetSoftwareUpdateOptions(draft),
-            7 => GetControlPanelOptions(draft, resetToDefaults, availableThemeNames ?? DefaultThemeNames),
-            8 => GetAboutDeviceOptions(),
+            0 => GetTalkOptions(draft),
+            1 => GetLookAndFeelOptions(draft, availableThemeNames ?? DefaultThemeNames),
+            2 => GetDefaultAppsOptions(draft),
+            3 => GetBrailleOptions(draft),
+            4 => GetOnlineOptions(),
+            5 => GetSoftwareUpdateOptions(draft),
+            6 => GetWindowsOptions(draft, resetToDefaults),
+            7 => GetAboutOptions(),
             _ => Enumerable.Empty<SettingsOptionEntry>()
         };
     }
@@ -406,21 +406,24 @@ internal static class SettingsOptionCatalog
         ];
     }
 
-    private static IEnumerable<SettingsOptionEntry> GetControlPanelOptions(
+    private static IEnumerable<SettingsOptionEntry> GetWindowsOptions(
         AppSettings draft,
-        Action resetToDefaults,
-        IReadOnlyList<string> themeNames)
+        Action resetToDefaults)
     {
         return new[]
             {
                 OpenWindowsSettingsOption("Open Windows Settings", "ms-settings:"),
                 OpenProgramOption("Open classic Control Panel", "control.exe")
             }
-            .Concat(GetControlPanelAppOptions(draft, themeNames))
             .Concat(GetAdvancedOptions(resetToDefaults));
     }
 
-    private static IEnumerable<SettingsOptionEntry> GetAboutDeviceOptions()
+    private static IEnumerable<SettingsOptionEntry> GetOnlineOptions() =>
+        GetWifiOptions()
+            .Concat(GetBluetoothOptions())
+            .Concat(GetAirplaneModeOptions());
+
+    private static IEnumerable<SettingsOptionEntry> GetAboutOptions()
     {
         var version = UpdateChecker.CurrentVersion.ToString();
         return
@@ -477,33 +480,73 @@ internal static class SettingsOptionCatalog
         }
     }
 
-    private static IEnumerable<SettingsOptionEntry> GetGeneralOptions(AppSettings draft)
+    // "How should it talk?" Voice guidance, the Windows
+    // voice, what gets announced, and the screen reader
+    // whose settings Braille and speech open in.
+    private static IEnumerable<SettingsOptionEntry> GetTalkOptions(AppSettings draft)
     {
-        return
+        return GetSpeechOptions(draft).Concat(
         [
             new SettingsOptionEntry
             {
                 Label = "Screen reader",
-                Hint = "Left and Right to choose your screen reader. Braille and other screen settings open in this screen reader's settings. Save settings to apply.",
+                Hint = "Which screen reader you use. Braille and other screen settings open in this screen reader's settings. Left and Right to choose. Save settings to apply.",
                 GetValue = () => draft.ScreenReader,
                 ChangeBy = delta =>
                     draft.ScreenReader = CycleString(ScreenReaderSettings.Choices, draft.ScreenReader, delta)
             },
             new SettingsOptionEntry
             {
-                Label = "Interface mode",
-                Hint = "Left and Right to choose Modern, like now, or Classic, like the old note takers: one menu at a time with letter commands. Save settings to apply.",
-                GetValue = () => draft.IsClassicMode ? "Classic" : "Modern",
-                ChangeBy = delta =>
-                    draft.InterfaceMode = CycleString(["Modern", "Classic"], draft.InterfaceMode, delta)
+                Label = "Open screen reader settings",
+                Hint = "Opens the chosen screen reader's own settings. Press Enter.",
+                GetValue = () => draft.ScreenReader,
+                ChangeBy = _ => ShowResult(
+                    "Screen reader settings",
+                    ScreenReaderSettings.OpenSettings(draft.ScreenReader, braille: false))
             },
-            // Kenneth, 2026-12-28: all choose-your-apps live
-            // together under Default apps in General settings.
+            new SettingsOptionEntry
+            {
+                Label = "Start screen reader",
+                Hint = "Starts the chosen screen reader if it is not running. Press Enter.",
+                GetValue = () => draft.ScreenReader,
+                ChangeBy = _ => ShowResult(
+                    "Screen reader",
+                    ScreenReaderSettings.Start(draft.ScreenReader))
+            }
+        ]);
+    }
+
+    // "How should it look and feel?" Modern or Classic
+    // keys, and the theme.
+    private static IEnumerable<SettingsOptionEntry> GetLookAndFeelOptions(
+        AppSettings draft,
+        IReadOnlyList<string> themeNames)
+    {
+        return new[]
+            {
+                new SettingsOptionEntry
+                {
+                    Label = "Interface mode",
+                    Hint = "Modern is lists you arrow through. Classic is like the old note takers: one menu at a time with letter commands. Left and Right to choose. Save settings to apply.",
+                    GetValue = () => draft.IsClassicMode ? "Classic" : "Modern",
+                    ChangeBy = delta =>
+                        draft.InterfaceMode = CycleString(["Modern", "Classic"], draft.InterfaceMode, delta)
+                }
+            }
+            .Concat(GetControlPanelAppOptions(draft, themeNames));
+    }
+
+    // "Which apps should open?" Kenneth, 2026-12-28: all
+    // choose-your-apps live together under Default apps.
+    private static IEnumerable<SettingsOptionEntry> GetDefaultAppsOptions(AppSettings draft)
+    {
+        return
+        [
             new SettingsOptionEntry
             {
                 Label = "Default apps",
-                Hint = "Choose which app opens for each job: browser, mail, word processor, recorder, player, and editor. Left and Right on each choice below. Save settings to apply.",
-                GetValue = () => "Browser, Mail, Word Processor, My Memos, My Player, Notetastic",
+                Hint = "Choose which app opens for each job: browser, mail, word processor, recorder, player, and editor. Left and Right or Enter on each choice below. Save settings to apply.",
+                GetValue = () => "Browser, Mail, Word Processor, My Memos, My Player, Editor",
                 ChangeBy = _ => { }
             },
             ChoiceAppOption(
@@ -529,25 +572,7 @@ internal static class SettingsOptionCatalog
             ChoiceAppOption(
                 ChoiceAppCategory.Editor,
                 () => draft.EditorChoice,
-                value => draft.EditorChoice = value),
-            new SettingsOptionEntry
-            {
-                Label = "Open screen reader settings",
-                Hint = "Press Enter to open the chosen screen reader's settings.",
-                GetValue = () => draft.ScreenReader,
-                ChangeBy = _ => ShowResult(
-                    "Screen reader settings",
-                    ScreenReaderSettings.OpenSettings(draft.ScreenReader, braille: false))
-            },
-            new SettingsOptionEntry
-            {
-                Label = "Start screen reader",
-                Hint = "Press Enter to start the chosen screen reader.",
-                GetValue = () => draft.ScreenReader,
-                ChangeBy = _ => ShowResult(
-                    "Screen reader",
-                    ScreenReaderSettings.Start(draft.ScreenReader))
-            }
+                value => draft.EditorChoice = value)
         ];
     }
 
