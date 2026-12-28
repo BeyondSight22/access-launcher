@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PublishSingleFile>false</PublishSingleFile>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>TheTravelDesk</AssemblyName>
+    <RootNamespace>AccessLauncher</RootNamespace>
+    <Version>0.20.34</Version>
+    <AssemblyVersion>0.20.34.0</AssemblyVersion>
+    <FileVersion>0.20.34.0</FileVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The Travel Desk (Kenneth, 2026-12-28): offline trip
+         planner. Booking stays in the booking app; exact
+         words export to a text file for the phone. -->
+    <ProjectReference Include="..\AccessLauncher.Core\AccessLauncher.Core.csproj" />
+  </ItemGroup>
+</Project>

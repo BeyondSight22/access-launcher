@@ -50,9 +50,9 @@ public sealed class HomeScreenEntryBuilderTests
         var useful = entries[4];
         Assert.Equal(HomeScreenEntryId.Submenu, useful.Id);
         Assert.Equal(
-            new[] { "When Is It", "The Calculation Machine", "My People", "My Memos", "Editor" },
+            new[] { "When Is It", "The Calculation Machine", "My People", "My Memos", "Editor", "The Travel Desk" },
             useful.Children.Select(entry => entry.Label).ToArray());
-        Assert.All(useful.Children.Take(3), entry =>
+        Assert.All(useful.Children.Where((_, i) => i < 3 || i == 5), entry =>
         {
             Assert.Equal(HomeScreenEntryId.SmallApp, entry.Id);
             Assert.Equal(entry.Label, entry.SmallAppName);

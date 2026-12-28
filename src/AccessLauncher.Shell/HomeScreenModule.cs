@@ -171,6 +171,7 @@ internal sealed class HomeScreenModule
                 Key.C => "My People",
                 Key.V => "My Memos",
                 Key.T => "Editor",
+                Key.R => "The Travel Desk",
                 _ => null
             },
             "Additional apps" => key switch

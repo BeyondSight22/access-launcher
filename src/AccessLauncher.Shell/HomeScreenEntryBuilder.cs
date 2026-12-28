@@ -40,7 +40,9 @@ internal static class HomeScreenEntryBuilder
                 "Record important notes and memos by voice, and play them back later."),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Editor,
                 () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Editor),
-                "Write and keep plain text files, quick and simple.")
+                "Write and keep plain text files, quick and simple."),
+            HomeScreenEntry.ForSmallApp("The Travel Desk",
+                "Plan a trip, an Uber ride or a vacation, and carry the exact words to your phone.")
         };
 
         var additional = new List<HomeScreenEntry>

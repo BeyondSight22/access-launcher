@@ -97,6 +97,11 @@ for in the way a person would actually say it:
   compose, reply, search, delete, attachments. App-password
   sign-in only; Gmail browser OAuth sign-in is not supported.
   Password stored encrypted by Windows for your user only.
+- **The Travel Desk** — plan a trip offline, an Uber ride
+  or a vacation; booking stays in the app you book with,
+  and the exact words export to a text file in
+  Documents\\BrailleMER files\\Travel Desk to carry to your
+  phone (Kenneth, 2026-12-28)
 - **The Calculation Machine** — work out numbers, money, and
   everyday math; Kenneth's own name (was Calculator)
 - **The Control Room** — settings rewritten completely as plain

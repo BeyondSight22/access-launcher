@@ -1,0 +1,46 @@
+<Window x:Class="AccessLauncher.TravelDeskMainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="The Travel Desk" Width="950" Height="750"
+        AutomationProperties.Name="The Travel Desk">
+  <DockPanel>
+    <Menu DockPanel.Dock="Top" AutomationProperties.Name="The Travel Desk menu">
+      <MenuItem Header="_Trips" AutomationProperties.Name="Trips">
+        <MenuItem Header="_New Trip" AutomationProperties.Name="New Trip" Click="OnNew" />
+        <MenuItem Header="_Save Trip" AutomationProperties.Name="Save Trip" Click="OnSave" />
+        <MenuItem Header="_Delete Trip" AutomationProperties.Name="Delete Trip" Click="OnDelete" />
+        <MenuItem Header="E_xport Text File for Phone" AutomationProperties.Name="Export Text File for Phone" Click="OnExport" />
+        <MenuItem Header="_Copy Trip Text" AutomationProperties.Name="Copy Trip Text" Click="OnCopy" />
+        <MenuItem Header="E_xit" AutomationProperties.Name="Exit" Click="OnExit" />
+      </MenuItem>
+      <MenuItem Header="_Help" AutomationProperties.Name="Help">
+        <MenuItem Header="_Keyboard Help" AutomationProperties.Name="Keyboard Help" Click="OnHelp" />
+      </MenuItem>
+    </Menu>
+    <TextBlock x:Name="AnnouncementText" DockPanel.Dock="Bottom" FontSize="20" Margin="12,6" TextWrapping="Wrap" AutomationProperties.Name="Announcement" AutomationProperties.LiveSetting="Assertive" />
+    <Grid Margin="12">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="320"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <ListBox x:Name="TripList" Margin="0,0,12,0" FontSize="20" SelectionChanged="OnSelectionChanged" AutomationProperties.Name="Trips" />
+      <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+      <Label Content="Trip title" Target="{Binding ElementName=TitleBox}" />
+      <TextBox x:Name="TitleBox" Margin="0,0,0,8" FontSize="20"  AutomationProperties.Name="Trip title" />
+      <Label Content="Destination" Target="{Binding ElementName=DestinationBox}" />
+      <TextBox x:Name="DestinationBox" Margin="0,0,0,8" FontSize="20"  AutomationProperties.Name="Destination" />
+      <Label Content="Date" Target="{Binding ElementName=DateBox}" />
+      <TextBox x:Name="DateBox" Margin="0,0,0,8" FontSize="20"  AutomationProperties.Name="Date" />
+      <Label Content="Time" Target="{Binding ElementName=TimeBox}" />
+      <TextBox x:Name="TimeBox" Margin="0,0,0,8" FontSize="20"  AutomationProperties.Name="Time" />
+      <Label Content="Ride or flight" Target="{Binding ElementName=TransportBox}" />
+      <TextBox x:Name="TransportBox" Margin="0,0,0,8" FontSize="20"  AutomationProperties.Name="Ride or flight" />
+      <Label Content="Hotel" Target="{Binding ElementName=HotelBox}" />
+      <TextBox x:Name="HotelBox" Margin="0,0,0,8" FontSize="20"  AutomationProperties.Name="Hotel" />
+      <Label Content="Notes" Target="{Binding ElementName=NotesBox}" />
+      <TextBox x:Name="NotesBox" Margin="0,0,0,8" FontSize="20" AcceptsReturn="True" TextWrapping="Wrap" Height="70" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Notes" />
+      <Label Content="Exact words for booking app" Target="{Binding ElementName=ExactWordsBox}" />
+      <TextBox x:Name="ExactWordsBox" Margin="0,0,0,8" FontSize="20" AcceptsReturn="True" TextWrapping="Wrap" Height="70" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Exact words for booking app" />
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>

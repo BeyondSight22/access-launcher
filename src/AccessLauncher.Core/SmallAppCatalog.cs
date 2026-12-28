@@ -177,6 +177,11 @@ public static class SmallAppCatalog
             Name: "The Reading Room",
             ExeName: "TheReadingRoom.exe",
             ShortcutName: "The Reading Room",
-            AppVersion: "0.20.33")
+            AppVersion: "0.20.33"),
+        new SmallAppDefinition(
+            Name: "The Travel Desk",
+            ExeName: "TheTravelDesk.exe",
+            ShortcutName: "The Travel Desk",
+            AppVersion: "0.20.34")
     };
 }

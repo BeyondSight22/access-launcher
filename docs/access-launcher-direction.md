@@ -584,3 +584,10 @@ value, and what it is for.
   heavy video/social domains announce and open in the
   system default browser, YouTube quick site marked
   "opens in your real browser".
+
+- The Travel Desk (2026-12-28, v0.20.34): Kenneth approved
+  a trip planner as a Useful small app, Uber ride or
+  vacation. Offline plan; booking done in the booking app;
+  exact words in a text file exported to Documents\
+  BrailleMER files\Travel Desk for phone handoff. Twelfth
+  small app, Useful apps entry with description, Classic R.
