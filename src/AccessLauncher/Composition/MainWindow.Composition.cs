@@ -21,7 +21,6 @@ public partial class MainWindow
                 AppletScreens = new Dictionary<AppletId, FrameworkElement>
                 {
                     { AppletId.Settings, SettingsScreen },
-                    { AppletId.SystemMonitor, SystemMonitorScreen },
                 },
                 HomeScreenList = HomeScreenList,
                 StatusRegion = StatusRegion,
@@ -55,10 +54,6 @@ public partial class MainWindow
             {
                 RestoreFocusForActiveScreen = () => _navigationController.RestoreFocusForActiveScreen(),
                 CloseWindow = Close,
-            },
-            SystemMonitor = new MainWindowSystemMonitorInputs
-            {
-                ScreenView = SystemMonitorScreen,
             },
         };
     }

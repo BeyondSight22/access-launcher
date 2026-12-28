@@ -112,9 +112,9 @@ public sealed class TrustedAppletRegistrationLoaderTests
         var pluginDirectory = CreateTempDirectory();
         try
         {
-            var assemblyFileName = "AccessLauncher.Applets.SystemMonitor.dll";
+            var assemblyFileName = "AccessLauncher.Core.dll";
             var targetAssemblyPath = Path.Combine(pluginDirectory, assemblyFileName);
-            File.Copy(typeof(SystemMonitorScreenView).Assembly.Location, targetAssemblyPath, overwrite: true);
+            File.Copy(typeof(SystemHealth).Assembly.Location, targetAssemblyPath, overwrite: true);
 
             var allowlistPath = Path.Combine(pluginDirectory, TrustedAppletRegistrationLoader.DefaultAllowlistFileName);
             File.WriteAllLines(allowlistPath, new[]

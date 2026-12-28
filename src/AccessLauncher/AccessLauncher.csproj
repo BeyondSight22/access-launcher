@@ -19,7 +19,6 @@
     <ProjectReference Include="..\AccessLauncher.Core\AccessLauncher.Core.csproj" />
     <ProjectReference Include="..\AccessLauncher.Shell\AccessLauncher.Shell.csproj" />
     <ProjectReference Include="..\AccessLauncher.Applets.Settings\AccessLauncher.Applets.Settings.csproj" />
-    <ProjectReference Include="..\AccessLauncher.Applets.SystemMonitor\AccessLauncher.Applets.SystemMonitor.csproj" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>

@@ -15,7 +15,6 @@ internal sealed class MainWindowCompositionInputs
     public required MainWindowMenuActionsInputs MenuActions { get; init; }
     public required MainWindowNavigationInputs Navigation { get; init; }
     public required MainWindowExitInputs Exit { get; init; }
-    public required MainWindowSystemMonitorInputs SystemMonitor { get; init; }
 }
 
 internal sealed class MainWindowCoreInputs
@@ -66,11 +65,6 @@ internal sealed class MainWindowExitInputs
 {
     public required Action RestoreFocusForActiveScreen { get; init; }
     public required Action CloseWindow { get; init; }
-}
-
-internal sealed class MainWindowSystemMonitorInputs
-{
-    public required SystemMonitorScreenView ScreenView { get; init; }
 }
 
 

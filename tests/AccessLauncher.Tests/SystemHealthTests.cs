@@ -42,7 +42,7 @@ public sealed class SystemHealthTests
         Assert.Equal("How's My Computer", app.Name);
         Assert.Equal("HowsMyComputer.exe", app.ExeName);
         Assert.Equal("How's My Computer", app.ShortcutName);
-        Assert.Equal("Hows-My-Computer-v0.20.27-win-x64.zip", app.AssetName());
-        Assert.Equal("0.20.27", app.AppVersion);
+        Assert.Equal("Hows-My-Computer-v0.20.28-win-x64.zip", app.AssetName());
+        Assert.Equal("0.20.28", app.AppVersion);
     }
 }

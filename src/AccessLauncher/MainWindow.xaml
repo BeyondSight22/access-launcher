@@ -4,7 +4,6 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:settings="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.Settings"
-        xmlns:sysmonitor="clr-namespace:AccessLauncher;assembly=AccessLauncher.Applets.SystemMonitor"
         mc:Ignorable="d"
         Title="Network Launcher"
         Width="1200"
@@ -58,7 +57,6 @@
     <settings:SettingsScreenView x:Name="SettingsScreen" Visibility="Collapsed" />
 
 
-    <sysmonitor:SystemMonitorScreenView x:Name="SystemMonitorScreen" Visibility="Collapsed" />
 
 
     <Border Grid.Row="1"

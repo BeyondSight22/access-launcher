@@ -7,7 +7,6 @@ public enum AppletId
 {
     Settings,
     Calculator,
-    SystemMonitor,
     MediaPlayer,
     Calendar,
     Files,

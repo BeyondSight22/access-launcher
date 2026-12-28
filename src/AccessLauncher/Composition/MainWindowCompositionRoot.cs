@@ -48,7 +48,6 @@ internal static class MainWindowCompositionRoot
         IAppletRegistration[] builtInAppletRegistrations =
         {
             new SettingsAppletRegistration(settingsModule: settingsModule),
-            new SystemMonitorAppletRegistration(screenView: inputs.SystemMonitor.ScreenView),
         };
         var pluginDirectoryPath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

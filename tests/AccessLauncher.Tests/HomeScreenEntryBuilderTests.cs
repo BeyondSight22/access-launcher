@@ -13,7 +13,6 @@ public sealed class HomeScreenEntryBuilderTests
             new TestApplet(new AppletDescriptor(AppletId.MediaPlayer, "My Player")),
             new TestApplet(new AppletDescriptor(AppletId.Settings, "Settings")),
             new TestApplet(new AppletDescriptor(AppletId.Files, "File Manager")),
-            new TestApplet(new AppletDescriptor(AppletId.SystemMonitor, "System Monitor")),
         });
 
         var entries = HomeScreenEntryBuilder.Build(registry);
@@ -108,7 +107,6 @@ public sealed class HomeScreenEntryBuilderTests
         var registry = new AppletRegistry(new IApplet[]
         {
             new TestApplet(new AppletDescriptor(AppletId.Settings, "Settings")),
-            new TestApplet(new AppletDescriptor(AppletId.SystemMonitor, "System Monitor")),
         });
         string? browser = null;
         var entries = HomeScreenEntryBuilder.Build(

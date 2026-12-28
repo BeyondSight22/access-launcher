@@ -33,7 +33,6 @@ public class CompositionRootTests
                         AppletScreens = new Dictionary<AppletId, FrameworkElement>
                         {
                             { AppletId.Settings, new UserControl() },
-                            { AppletId.SystemMonitor, new UserControl() },
                         },
                         HomeScreenList = new ListBox(),
                         StatusRegion = new Border(),
@@ -67,7 +66,6 @@ public class CompositionRootTests
                         RestoreFocusForActiveScreen = () => { },
                         CloseWindow = () => { },
                     },
-                    SystemMonitor = new MainWindowSystemMonitorInputs { ScreenView = new SystemMonitorScreenView() },
                 };
 
                 var ex = Record.Exception(() => MainWindowCompositionRoot.Create(inputs));

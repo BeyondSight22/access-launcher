@@ -162,6 +162,6 @@ public static class SmallAppCatalog
             Name: "How's My Computer",
             ExeName: "HowsMyComputer.exe",
             ShortcutName: "How's My Computer",
-            AppVersion: "0.20.27")
+            AppVersion: "0.20.28")
     };
 }

@@ -491,3 +491,9 @@ binaries are bundled.
   BeyondSight22/access-launcher to
   BeyondSight22/network-launcher; code/docs/manifest/update
   checker point at the new name, GitHub redirects the old.
+  How's My Computer standalone proven by Kenneth
+  (2026-12-28); in-launcher applet removed in v0.20.28.
+  Kenneth: NVDA did not have enough time to read the
+  status, so the summary now announces once after focus
+  with a short delay, R repeats the status, and the
+  refresh timer slowed to 30 seconds. App version 0.20.28.

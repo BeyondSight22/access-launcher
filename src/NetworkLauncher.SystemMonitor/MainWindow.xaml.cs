@@ -18,9 +18,9 @@ namespace AccessLauncher;
 // plain-language health summary first -- doing fine, or
 // needs attention and why -- then battery, processor,
 // memory, disk, uptime, and network details. Up and Down
-// move through sections, S summary, B battery, C
+// move through sections, R repeat status, S summary, B battery, C
 // processor, M memory, D disk, U uptime, N network jump
-// straight there, F5 refresh, Control C copy the whole
+// straight there, R repeats the status, F5 refresh, Control C copy the whole
 // report, F1 help, Escape closes. No program sounds.
 public partial class SystemMonitorMainWindow : Window
 {
@@ -31,13 +31,33 @@ public partial class SystemMonitorMainWindow : Window
     public SystemMonitorMainWindow()
     {
         InitializeComponent();
-        Refresh(announceSummary: true);
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        Refresh(announceSummary: false);
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
         _timer.Tick += (_, _) => Refresh(announceSummary: false);
         _timer.Start();
         PreviewKeyDown += OnPreviewKeyDown;
         Closing += (_, _) => _timer.Stop();
-        Loaded += (_, _) => SectionList.Focus();
+        Loaded += (_, _) =>
+        {
+            SectionList.Focus();
+            // Kenneth, 2026-12-28: NVDA did not have enough
+            // time to read the status. Announce the summary
+            // once, after focus lands, with a short delay so
+            // the window title and first section do not talk
+            // over it. R repeats it any time.
+            var delay = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromMilliseconds(900)
+            };
+            delay.Tick += (_, _) =>
+            {
+                delay.Stop();
+                Announce("How's My Computer. " +
+                    SystemHealth.Summary(_snapshot) +
+                    " Press R to hear this again.");
+            };
+            delay.Start();
+        };
     }
 
     private void Refresh(bool announceSummary)
@@ -72,9 +92,14 @@ public partial class SystemMonitorMainWindow : Window
         switch (e.Key)
         {
             case Key.F1:
-                Announce("How's My Computer. It tells you first whether your computer is doing fine or needs attention. Up and Down move through sections. S summary, B battery, C processor, M memory, D disk, U uptime, N network. F5 refresh, Control C copy report, Escape closes.");
+                Announce("How's My Computer. It tells you first whether your computer is doing fine or needs attention. Up and Down move through sections. R repeat status, S summary, B battery, C processor, M memory, D disk, U uptime, N network. F5 refresh, Control C copy report, Escape closes.");
                 break;
             case Key.F5: Jump(Math.Max(0, SectionList.SelectedIndex)); break;
+            case Key.R:
+                Refresh(announceSummary: false);
+                Announce("How's My Computer. " +
+                    SystemHealth.Summary(_snapshot));
+                break;
             case Key.S: Jump(0); break;
             case Key.B: Jump(1); break;
             case Key.C: Jump(2); break;
