@@ -87,9 +87,8 @@ to the Home screen from a submenu.
    V Voice Recorder
 7. Additional apps — apps that are not part of the main
    launcher, and shall not be applets: Media Player (its
-   own small Windows app; the in-launcher Media applet code
-   stays only until Kenneth proves the standalone, then it
-   is removed), Date and Time, and System Monitor. Date and
+   own small Windows app; Kenneth proved the standalone
+   and the in-launcher applet was removed in v0.20.25), Date and Time, and System Monitor. Date and
    Time and System Monitor remain only until their own-app
    slices. App Launcher and MIDI Player are removed.
    Podcasts, Internet Radio, and Braille TV belong here
@@ -136,8 +135,8 @@ apps), File Manager the fifth (v0.20.17, proven by
 Kenneth; applet replaced v0.20.19), Word Processor the
 sixth (v0.20.22, after QUILL for All installed but did
 not work for Kenneth), Media Player the seventh
-(v0.20.22; in-launcher applet stays until the standalone
-is proven). Contacts live in the same shared database the
+(v0.20.22; Kenneth proved the standalone and the
+in-launcher applet was removed in v0.20.25). Contacts live in the same shared database the
 launcher used, so existing contacts carry over; there is
 no in-launcher Contacts applet. Calendar events live in
 Documents\BrailleMER files\Calendar data, in the standalone app. Applets are replaced by small apps as each one is
