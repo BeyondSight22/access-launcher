@@ -310,7 +310,7 @@ public sealed class SmallAppCatalogTests
                 Path.Combine(localAppData, "Microsoft", "Windows",
                     "Start Menu", "Programs")));
         Assert.Equal(
-            "Contacts is not set up yet. " +
+            "My People is not set up yet. " +
             "Press Enter on Download small apps first, then try again.",
             SmallAppCatalog.NotSetUpAnnouncement("My People"));
         Assert.Equal("Opening My People.",
@@ -422,7 +422,7 @@ public sealed class SmallAppCatalogTests
             repoRoot, "src", "NetworkLauncher.FileManager",
             "App.xaml.cs"));
 
-        Assert.Contains("<AssemblyName>FileManager</AssemblyName>", project);
+        Assert.Contains("<AssemblyName>MyFilingCabinet</AssemblyName>", project);
         Assert.Contains("<PublishSingleFile>false</PublishSingleFile>", project);
         Assert.Contains("AccessLauncher.Applets.Files", project);
         Assert.Contains("Title=\"My Filing Cabinet\"", window);
@@ -471,7 +471,7 @@ public sealed class SmallAppCatalogTests
             Path.Combine(localAppData, "Programs",
                 "Network Launcher Small Apps", "The Writing Desk"),
             wordProcessor.InstallDirectory(localAppData));
-        Assert.EndsWith("WordProcessor.exe",
+        Assert.EndsWith("TheWritingDesk.exe",
             wordProcessor.ExePath(localAppData));
         Assert.EndsWith("Word Processor.lnk",
             wordProcessor.DesktopShortcutPath(
@@ -495,10 +495,10 @@ public sealed class SmallAppCatalogTests
             repoRoot, "src", "NetworkLauncher.WordProcessor",
             "App.xaml.cs"));
 
-        Assert.Contains("<AssemblyName>WordProcessor</AssemblyName>", project);
+        Assert.Contains("<AssemblyName>TheWritingDesk</AssemblyName>", project);
         Assert.Contains("<PublishSingleFile>false</PublishSingleFile>", project);
         Assert.Contains("DocumentFormat.OpenXml", project);
-        Assert.Contains("Title=\"Word Processor\"", window);
+        Assert.Contains("Title=\"The Writing Desk\"", window);
         Assert.Contains("SpellCheck.IsEnabled", window);
         Assert.Contains("DocxConverter", code);
         Assert.Contains("CheckSpelling", code);

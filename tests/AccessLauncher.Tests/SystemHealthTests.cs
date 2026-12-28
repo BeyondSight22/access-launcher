@@ -38,7 +38,7 @@ public sealed class SystemHealthTests
     [Fact]
     public void Catalog_EighthIsHowsMyComputer()
     {
-        var app = SmallAppCatalog.All[^1];
+        var app = SmallAppCatalog.All[7];
         Assert.Equal("How's My Computer", app.Name);
         Assert.Equal("HowsMyComputer.exe", app.ExeName);
         Assert.Equal("How's My Computer", app.ShortcutName);
