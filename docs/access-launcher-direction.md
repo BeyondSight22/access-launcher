@@ -503,3 +503,8 @@ binaries are bundled.
   recommended, free, built in", exe TheWritingDesk.exe,
   app version 0.20.28, old Word Processor shortcut
   removed on startup.
+  Kenneth chose File Manager -> "My Filing Cabinet"
+  (2026-12-28): renamed everywhere heard/seen, exe
+  MyFilingCabinet.exe, app version 0.20.28, old File
+  Manager shortcut removed on startup. Classic F still
+  opens it.

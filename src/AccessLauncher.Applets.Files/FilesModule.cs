@@ -12,7 +12,7 @@ using System.Windows.Input;
 
 namespace AccessLauncher;
 
-// File Manager v1: an easy-to-understand file manager.
+// My Filing Cabinet v1: an easy-to-understand file manager.
 // Up and Down move through folders first, then files.
 // Enter opens a folder, or opens a file in its default app.
 // Backspace goes up one folder, then to the list of drives.
@@ -164,7 +164,7 @@ internal sealed class FilesModule
         // Classic mode letter actions from the file list, like
         // the old note takers: S search, R rename, D delete
         // (press twice), N new folder, C copy, X cut, V paste,
-        // B battery, U up one folder, O File Manager settings.
+        // B battery, U up one folder, O My Filing Cabinet settings.
         if (_menuMode() && modifiers == ModifierKeys.None)
         {
             switch (key)
@@ -492,7 +492,7 @@ internal sealed class FilesModule
         }
         catch
         {
-            // Internal clipboard still works for paste in File Manager.
+            // Internal clipboard still works for paste in My Filing Cabinet.
         }
 
         _announce?.Invoke(cut
@@ -985,12 +985,12 @@ internal sealed class FilesModule
 
     private sealed record FileEntry(string Name, string FullPath, bool IsFolder, string DisplayText);
 
-    // File Manager has its own settings, like every applet will:
+    // My Filing Cabinet has its own settings, like every applet will:
     // Control comma in Modern mode, O in Classic.
     private void ShowFileManagerSettings()
     {
         AppletSettingsDialog.Show(
-            "File Manager Settings",
+            "My Filing Cabinet Settings",
             new[]
             {
                 new AppletSettingOption

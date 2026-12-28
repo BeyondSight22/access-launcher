@@ -16,7 +16,7 @@ public partial class FileManagerApp : Application
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             ReportCrash(args.ExceptionObject as Exception,
-                "File Manager hit a serious problem and may close.");
+                "My Filing Cabinet hit a serious problem and may close.");
         TaskScheduler.UnobservedTaskException += (_, args) =>
         {
             LogCrash(args.Exception);
@@ -29,7 +29,7 @@ public partial class FileManagerApp : Application
         }
         catch (Exception ex)
         {
-            ReportCrash(ex, "File Manager could not start.");
+            ReportCrash(ex, "My Filing Cabinet could not start.");
             Shutdown(1);
         }
     }
@@ -40,8 +40,8 @@ public partial class FileManagerApp : Application
         LogCrash(e.Exception);
         e.Handled = true;
         MessageBox.Show(
-            $"Something went wrong, but File Manager is still running. {e.Exception.Message}",
-            "File Manager",
+            $"Something went wrong, but My Filing Cabinet is still running. {e.Exception.Message}",
+            "My Filing Cabinet",
             MessageBoxButton.OK,
             MessageBoxImage.Warning);
     }
@@ -55,7 +55,7 @@ public partial class FileManagerApp : Application
                 $"{headline} {exception?.Message} " +
                 $"Details were saved to {logPath}. " +
                 "Please tell Leonardo what this message says.",
-                "File Manager",
+                "My Filing Cabinet",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }

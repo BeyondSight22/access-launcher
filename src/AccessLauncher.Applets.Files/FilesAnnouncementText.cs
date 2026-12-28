@@ -6,15 +6,15 @@ internal static class FilesAnnouncementText
     {
         var items = itemCount == 1 ? "1 item" : $"{itemCount} items";
         return firstItem == null
-            ? $"File Manager. {folderName}. {items}. Folder is empty."
-            : $"File Manager. {folderName}. {items}. {firstItem} selected.";
+            ? $"My Filing Cabinet. {folderName}. {items}. Folder is empty."
+            : $"My Filing Cabinet. {folderName}. {items}. {firstItem} selected.";
     }
 
     public static string DrivesOpened(int driveCount, string? firstItem)
     {
         return firstItem == null
-            ? "File Manager. Drives. No drives found."
-            : $"File Manager. Drives. {driveCount} drive(s). {firstItem} selected.";
+            ? "My Filing Cabinet. Drives. No drives found."
+            : $"My Filing Cabinet. Drives. {driveCount} drive(s). {firstItem} selected.";
     }
 
     public static string OpeningFile(string fileName)

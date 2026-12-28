@@ -108,7 +108,7 @@ internal sealed class HomeScreenModule
         }
 
         // Classic mode, like the old note takers: a letter opens
-        // its item directly. N Notepad, F File Manager,
+        // its item directly. N Notepad, F My Filing Cabinet,
         // B Browser, M Mail, W Word
         // Processor, U Useful apps, A Additional apps,
         // D Download small apps, S Settings, X Power and
@@ -181,7 +181,7 @@ internal sealed class HomeScreenModule
             _ => key switch
             {
                 Key.N => "Notepad",
-                Key.F => "File Manager",
+                Key.F => "My Filing Cabinet",
                 Key.B => "Browser",
                 Key.M => "Mail",
                 Key.W => "Word Processor",

@@ -12,7 +12,7 @@ public sealed class HomeScreenEntryBuilderTests
         {
             new TestApplet(new AppletDescriptor(AppletId.MediaPlayer, "My Player")),
             new TestApplet(new AppletDescriptor(AppletId.Settings, "Settings")),
-            new TestApplet(new AppletDescriptor(AppletId.Files, "File Manager")),
+            new TestApplet(new AppletDescriptor(AppletId.Files, "My Filing Cabinet")),
         });
 
         var entries = HomeScreenEntryBuilder.Build(registry);
@@ -21,7 +21,7 @@ public sealed class HomeScreenEntryBuilderTests
             new[]
             {
                 "Notepad",
-                "File Manager",
+                "My Filing Cabinet",
                 "Browser",
                 "Mail",
                 "Word Processor",
@@ -36,7 +36,7 @@ public sealed class HomeScreenEntryBuilderTests
 
         Assert.Equal(HomeScreenEntryId.ExternalApp, entries[0].Id);
         Assert.Equal(HomeScreenEntryId.SmallApp, entries[1].Id);
-        Assert.Equal("File Manager", entries[1].SmallAppName);
+        Assert.Equal("My Filing Cabinet", entries[1].SmallAppName);
         Assert.Equal(ChoiceAppCategory.Browser, entries[2].ChoiceCategory);
         Assert.Equal(ChoiceAppCategory.Mail, entries[3].ChoiceCategory);
         Assert.Equal(ChoiceAppCategory.WordProcessor, entries[4].ChoiceCategory);
@@ -89,7 +89,7 @@ public sealed class HomeScreenEntryBuilderTests
     {
         var registry = new AppletRegistry(new IApplet[]
         {
-            new TestApplet(new AppletDescriptor(AppletId.Files, "File Manager")),
+            new TestApplet(new AppletDescriptor(AppletId.Files, "My Filing Cabinet")),
             new TestApplet(new AppletDescriptor(AppletId.MediaPlayer, "My Player")),
             new TestApplet(new AppletDescriptor(AppletId.Settings, "Settings"))
         });

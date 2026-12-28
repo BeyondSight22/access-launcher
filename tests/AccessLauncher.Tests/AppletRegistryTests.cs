@@ -42,9 +42,9 @@ public sealed class AppletRegistryTests
         var filesApplet = new TestApplet(
             new AppletDescriptor(
                 id: AppletId.Files,
-                label: "File Manager label",
-                screenHintText: "File Manager.",
-                helpText: "File Manager help."));
+                label: "My Filing Cabinet label",
+                screenHintText: "My Filing Cabinet.",
+                helpText: "My Filing Cabinet help."));
         var settingsApplet = new TestApplet(
             new AppletDescriptor(
                 id: AppletId.Settings,
@@ -55,7 +55,7 @@ public sealed class AppletRegistryTests
 
         var labels = registry.GetDescriptorsInRegistrationOrder().Select(descriptor => descriptor.Label).ToArray();
 
-        Assert.Equal(new[] { "File Manager label", "Settings label" }, labels);
+        Assert.Equal(new[] { "My Filing Cabinet label", "Settings label" }, labels);
     }
 
     private sealed class TestApplet : IApplet

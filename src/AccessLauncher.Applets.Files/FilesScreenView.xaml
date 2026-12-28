@@ -11,12 +11,12 @@
     </Grid.RowDefinitions>
 
     <TextBlock Grid.Row="0"
-               Text="File Manager"
+               Text="My Filing Cabinet"
                FontSize="36"
                FontWeight="Bold"
                Foreground="{DynamicResource ThemeHeaderForeground}"
                Margin="0,0,0,8"
-               AutomationProperties.Name="File Manager Header" />
+               AutomationProperties.Name="My Filing Cabinet Header" />
 
     <TextBlock x:Name="CurrentFolderText"
                Grid.Row="1"
@@ -45,7 +45,7 @@
              BorderThickness="2"
              Padding="8"
              FocusVisualStyle="{x:Null}"
-             AutomationProperties.Name="File Manager list">
+             AutomationProperties.Name="My Filing Cabinet list">
       <ListBox.ItemContainerStyle>
         <Style TargetType="ListBoxItem">
           <Setter Property="HorizontalContentAlignment" Value="Stretch" />

@@ -6,7 +6,7 @@ namespace AccessLauncher;
 
 // Builds Kenneth's Network Launcher home screen (2026-12-27
 // rearrangement). Normal note taker apps sit on the main Home
-// screen: Notepad, File Manager, Browser, Mail, and Word
+// screen: Notepad, My Filing Cabinet, Browser, Mail, and Word
 // Processor. Kenneth's rule: if an app is useful and lets
 // people do things like taking important notes, it goes
 // under Useful apps, with a spoken description of what it
@@ -53,7 +53,7 @@ internal static class HomeScreenEntryBuilder
         var entries = new List<HomeScreenEntry>
         {
             HomeScreenEntry.ExternalApp("Notepad"),
-            HomeScreenEntry.ForSmallApp("File Manager"),
+            HomeScreenEntry.ForSmallApp("My Filing Cabinet"),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Browser,
                 () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Browser)),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Mail,

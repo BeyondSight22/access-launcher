@@ -32,7 +32,7 @@ public sealed class AppSettings
     // updates and prompts: "Hourly", "Daily", or "Weekly".
     public string UpdateCheckInterval { get; set; } = "Daily";
 
-    // How File Manager labels items: "Every item" (Folder: name /
+    // How My Filing Cabinet labels items: "Every item" (Folder: name /
     // File: name on each), "First of each kind" (only the
     // first folder and first file carry the label, marking
     // where each group begins), or "Never" (plain names, like

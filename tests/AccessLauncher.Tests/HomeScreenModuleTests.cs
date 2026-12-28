@@ -17,7 +17,7 @@ public sealed class HomeScreenModuleTests
                 var utilityChild = HomeScreenEntry.ForApplet(new AppletDescriptor(AppletId.Files, "Placeholder Utility"));
                 var entries = new List<HomeScreenEntry>
                 {
-                    HomeScreenEntry.ForApplet(new AppletDescriptor(AppletId.Files, "File Manager")),
+                    HomeScreenEntry.ForApplet(new AppletDescriptor(AppletId.Files, "My Filing Cabinet")),
                     HomeScreenEntry.ForApplet(new AppletDescriptor(AppletId.Settings, "Settings")),
                     HomeScreenEntry.Submenu("Utilities", new[] { utilityChild }),
                     HomeScreenEntry.Exit(),
@@ -46,7 +46,7 @@ public sealed class HomeScreenModuleTests
                     showExitPrompt: () => exitPromptCount++,
                     announce: announcements.Add);
 
-                // Activate File Manager
+                // Activate My Filing Cabinet
                 module.ShowHomeScreen(0, shouldAnnounce: false);
                 Assert.True(module.HandleInput(Key.Enter));
 

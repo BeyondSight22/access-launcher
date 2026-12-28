@@ -6,7 +6,7 @@ using System.Windows.Input;
 
 namespace AccessLauncher;
 
-// File Manager as its own small Windows app, fifth of the
+// My Filing Cabinet as its own small Windows app, fifth of the
 // small apps Network Launcher downloads and sets up. It runs
 // the exact Files module Kenneth used in the launcher: Up and
 // Down move through folders and files, Enter opens, .docx and
@@ -16,8 +16,8 @@ namespace AccessLauncher;
 // F6 search box and list, F5 refresh, Delete twice Recycle
 // Bin, F2 rename, Control C copy, Control X cut, Control V
 // paste, Control Shift N new folder, Control B battery,
-// Control comma File Manager Settings (Classic O), F1 help,
-// Escape clears search or closes File Manager. Settings and
+// Control comma My Filing Cabinet Settings (Classic O), F1 help,
+// Escape clears search or closes My Filing Cabinet. Settings and
 // the Word Processor choice come from the same shared
 // settings database as the launcher. The in-launcher File
 // Manager applet stays until Kenneth proves this standalone
@@ -88,7 +88,7 @@ public partial class FileManagerMainWindow : Window
         if (e.Key == Key.F1 && Keyboard.Modifiers == ModifierKeys.None)
         {
             Announce(
-                "File Manager. Up and Down move through folders " +
+                "My Filing Cabinet. Up and Down move through folders " +
                 "and files, Enter opens the selected folder or " +
                 "file, and .docx and .rtf files open in your " +
                 "chosen Word Processor, Backspace goes up one " +
@@ -101,8 +101,8 @@ public partial class FileManagerMainWindow : Window
                 "Control X cuts, Control V pastes here, Control " +
                 "Shift N creates a new folder, Control B " +
                 "announces battery status, Control comma opens " +
-                "File Manager Settings (Classic O), Escape " +
-                "clears search or closes File Manager.");
+                "My Filing Cabinet Settings (Classic O), Escape " +
+                "clears search or closes My Filing Cabinet.");
             e.Handled = true;
             return;
         }

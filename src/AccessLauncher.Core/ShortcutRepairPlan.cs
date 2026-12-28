@@ -23,7 +23,8 @@ public static class ShortcutRepairPlan
         // Renamed small apps (Kenneth, 2026-12-28).
         "Voice Recorder",
         "Media Player",
-        "Word Processor"
+        "Word Processor",
+        "File Manager"
     };
 
     public static IReadOnlyList<string> ShortcutsToCreate(

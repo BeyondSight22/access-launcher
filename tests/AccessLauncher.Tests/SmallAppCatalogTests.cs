@@ -376,30 +376,30 @@ public sealed class SmallAppCatalogTests
     public void Catalog_FifthIsFileManager()
     {
         var fileManager = SmallAppCatalog.All[4];
-        Assert.Equal("File Manager", fileManager.Name);
-        Assert.Equal("FileManager.exe", fileManager.ExeName);
-        Assert.Equal("File Manager", fileManager.ShortcutName);
+        Assert.Equal("My Filing Cabinet", fileManager.Name);
+        Assert.Equal("MyFilingCabinet.exe", fileManager.ExeName);
+        Assert.Equal("My Filing Cabinet", fileManager.ShortcutName);
 
         var version = new Version(0, 20, 23);
-        Assert.Equal("File-Manager-v0.20.23-win-x64.zip",
+        Assert.Equal("My-Filing-Cabinet-v0.20.23-win-x64.zip",
             fileManager.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/network-launcher/" +
-            "releases/download/v0.20.23/File-Manager-v0.20.23-win-x64.zip",
+            "releases/download/v0.20.23/My-Filing-Cabinet-v0.20.23-win-x64.zip",
             fileManager.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
             "AppData", "Local");
         Assert.Equal(
             Path.Combine(localAppData, "Programs",
-                "Network Launcher Small Apps", "File Manager"),
+                "Network Launcher Small Apps", "My Filing Cabinet"),
             fileManager.InstallDirectory(localAppData));
-        Assert.EndsWith("FileManager.exe",
+        Assert.EndsWith("MyFilingCabinet.exe",
             fileManager.ExePath(localAppData));
-        Assert.EndsWith("File Manager.lnk",
+        Assert.EndsWith("My Filing Cabinet.lnk",
             fileManager.DesktopShortcutPath(
                 Path.Combine("C:", "Users", "Kenneth", "Desktop")));
-        Assert.EndsWith("File Manager.lnk",
+        Assert.EndsWith("My Filing Cabinet.lnk",
             fileManager.StartMenuShortcutPath(
                 Path.Combine(localAppData, "Microsoft", "Windows",
                     "Start Menu", "Programs")));
@@ -425,7 +425,7 @@ public sealed class SmallAppCatalogTests
         Assert.Contains("<AssemblyName>FileManager</AssemblyName>", project);
         Assert.Contains("<PublishSingleFile>false</PublishSingleFile>", project);
         Assert.Contains("AccessLauncher.Applets.Files", project);
-        Assert.Contains("Title=\"File Manager\"", window);
+        Assert.Contains("Title=\"My Filing Cabinet\"", window);
         Assert.Contains("FilesModule", code);
         Assert.Contains("ChoiceAppCategory.WordProcessor", code);
         Assert.Contains("NoteStorage.GetDefaultDatabasePath()", code);
@@ -435,9 +435,9 @@ public sealed class SmallAppCatalogTests
     [Fact]
     public void Launcher_NoLongerRegistersFileManagerApplet()
     {
-        // Kenneth proved the standalone File Manager
+        // Kenneth proved the standalone My Filing Cabinet
         // (2026-12-27) and directed replacing the in-app
-        // applet; Home File Manager launches the small app.
+        // applet; Home My Filing Cabinet launches the small app.
         var repoRoot = FindRepositoryRoot();
         var root = File.ReadAllText(Path.Combine(repoRoot, "src",
             "AccessLauncher", "Composition",

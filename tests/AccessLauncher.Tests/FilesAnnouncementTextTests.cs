@@ -6,7 +6,7 @@ public sealed class FilesAnnouncementTextTests
     public void FolderOpened_AnnouncesCountAndFirstItem()
     {
         Assert.Equal(
-            "File Manager. Documents. 3 items. Folder: Work selected.",
+            "My Filing Cabinet. Documents. 3 items. Folder: Work selected.",
             FilesAnnouncementText.FolderOpened("Documents", 3, "Folder: Work"));
     }
 
@@ -14,7 +14,7 @@ public sealed class FilesAnnouncementTextTests
     public void FolderOpened_EmptyFolder_SaysSo()
     {
         Assert.Equal(
-            "File Manager. Empty. 0 items. Folder is empty.",
+            "My Filing Cabinet. Empty. 0 items. Folder is empty.",
             FilesAnnouncementText.FolderOpened("Empty", 0, null));
     }
 

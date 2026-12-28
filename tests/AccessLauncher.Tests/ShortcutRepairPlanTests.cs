@@ -30,7 +30,7 @@ public sealed class ShortcutRepairPlanTests
         var remove = ShortcutRepairPlan.ShortcutsToRemove(
             Desktop, Programs);
 
-        Assert.Equal(10, remove.Count);
+        Assert.Equal(12, remove.Count);
         Assert.Contains(
             Path.Combine(Desktop, "Access Launcher.lnk"), remove);
         Assert.Contains(

@@ -28,9 +28,9 @@ internal sealed class FilesApplet : IApplet
 
     public AppletDescriptor Descriptor { get; } = new(
         id: AppletId.Files,
-        label: "File Manager",
-        screenHintText: "File Manager.",
-        helpText: "File Manager. Up and Down move through folders and files, Enter opens the selected folder or file, and .docx and .rtf files open in your chosen Word Processor, Backspace goes up one folder, Control N opens the text files folder, Control D opens the Access Documents folder, Control F searches this folder and its subfolders, F6 switches between search box and list, F5 refreshes, Delete twice moves to the Recycle Bin, F2 renames, Control C copies, Control X cuts, Control V pastes here, Control Shift N creates a new folder, Control B announces battery status, Control comma opens File Manager Settings (Classic O), Escape clears search or returns to the home screen.");
+        label: "My Filing Cabinet",
+        screenHintText: "My Filing Cabinet.",
+        helpText: "My Filing Cabinet. Up and Down move through folders and files, Enter opens the selected folder or file, and .docx and .rtf files open in your chosen Word Processor, Backspace goes up one folder, Control N opens the text files folder, Control D opens the Access Documents folder, Control F searches this folder and its subfolders, F6 switches between search box and list, F5 refreshes, Delete twice moves to the Recycle Bin, F2 renames, Control C copies, Control X cuts, Control V pastes here, Control Shift N creates a new folder, Control B announces battery status, Control comma opens My Filing Cabinet Settings (Classic O), Escape clears search or returns to the home screen.");
 
     public void Enter()
     {
