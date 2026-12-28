@@ -350,3 +350,13 @@ binaries are bundled.
 - File Manager applet replaced (2026-12-27, v0.20.19): Kenneth proved the standalone ("That seems to work. Replace the in-app applet."). In-launcher File Manager applet, screen, registration, and launcher project reference removed; Home File Manager launches the installed standalone or announces Download small apps first. Standalone and catalog unchanged.
 
 - QuickMail mail choice (2026-12-27, v0.20.19): Kenneth directed adding QuickMail by Kelly Ford to Mail choices, labeled free, screen-reader-first; detected in per-user/Program Files locations, installed via winget KellyLford.QuickMail if missing.
+
+- Startup crash hardening (2026-12-27, v0.20.20): after the
+  v0.20.19 fresh install Kenneth heard "Something went
+  wrong, but Network Launcher is still running" with an
+  exception fragment he could not read back exactly. No
+  AutomationId is set anywhere in the code. Announcement
+  automation calls, voice-guidance handlers, and startup
+  steps are now guarded so they cannot throw into the
+  dispatcher; only one launcher copy runs at a time; the
+  error box names the exception type and crash log path.

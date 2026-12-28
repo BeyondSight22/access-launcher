@@ -126,9 +126,16 @@ public partial class CalculatorMainWindow : Window
     private void SetResult(string message)
     {
         ResultText.Text = message;
-        AutomationProperties.SetName(ResultText, message);
-        var peer = FrameworkElementAutomationPeer.FromElement(ResultText)
-                   ?? FrameworkElementAutomationPeer.CreatePeerForElement(ResultText);
-        peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        try
+        {
+    AutomationProperties.SetName(ResultText, message);
+            var peer = FrameworkElementAutomationPeer.FromElement(ResultText)
+                       ?? FrameworkElementAutomationPeer.CreatePeerForElement(ResultText);
+            peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        }
+        catch
+        {
+            // Announcement automation is best effort; never crash.
+        }
     }
 }

@@ -32,8 +32,39 @@ public partial class MainWindow : Window
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        VoiceGuidanceListSpeaker.Attach(this, () => _settingsSession.Current);
-        _startupFlowCoordinator.HandleLoaded();
+        try
+        {
+            VoiceGuidanceListSpeaker.Attach(this, () => _settingsSession.Current);
+        }
+        catch
+        {
+            // Voice guidance must never block startup.
+        }
+
+        try
+        {
+            _startupFlowCoordinator.HandleLoaded();
+        }
+        catch (Exception ex)
+        {
+            // A startup-step failure must not leave a dead
+            // window: log it and keep the home screen usable.
+            try
+            {
+                var folder = System.IO.Path.Combine(
+                    Environment.GetFolderPath(
+                        Environment.SpecialFolder.LocalApplicationData),
+                    "AccessLauncher");
+                System.IO.Directory.CreateDirectory(folder);
+                System.IO.File.AppendAllText(
+                    System.IO.Path.Combine(folder, "crash.log"),
+                    $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} Startup: {ex}\r\n\r\n");
+            }
+            catch
+            {
+                // Logging is best effort.
+            }
+        }
         BringToFront();
 
         // After an update the app is relaunched by a helper

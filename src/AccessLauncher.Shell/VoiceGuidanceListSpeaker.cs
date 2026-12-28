@@ -30,9 +30,16 @@ internal static class VoiceGuidanceListSpeaker
             System.Windows.Controls.Primitives.Selector.SelectionChangedEvent,
             new SelectionChangedEventHandler((sender, _) =>
             {
-                if (sender is ListBox listBox)
+                try
                 {
-                    SpeakSelection(listBox, settings);
+                    if (sender is ListBox listBox)
+                    {
+                        SpeakSelection(listBox, settings);
+                    }
+                }
+                catch
+                {
+                    // Voice guidance must never crash the app.
                 }
             }));
 
@@ -43,6 +50,8 @@ internal static class VoiceGuidanceListSpeaker
             FrameworkElement.LoadedEvent,
             new RoutedEventHandler((sender, _) =>
             {
+                try
+                {
                 if (sender is Window window &&
                     settings() is { VoiceGuidanceEnabled: true } speech &&
                     window is not MainWindowMarker)
@@ -53,6 +62,11 @@ internal static class VoiceGuidanceListSpeaker
                         SpeechService.Speak(
                             text, speech.SpeechVoice, speech.SpeechRate, speech.SpeechVolume);
                     }
+                }
+                }
+                catch
+                {
+                    // Voice guidance must never crash the app.
                 }
             }));
     }

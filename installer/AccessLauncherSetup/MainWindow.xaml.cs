@@ -16,7 +16,7 @@ public partial class MainWindow : Window
     private const string AppName = "Network Launcher";
     // Install folder keeps the old name so updates land in place.
     private const string InstallFolderName = "Access Launcher";
-    private const string AppVersion = "0.20.19";
+    private const string AppVersion = "0.20.20";
 
     public MainWindow()
     {
@@ -57,10 +57,17 @@ public partial class MainWindow : Window
     private void SetStatus(string message)
     {
         StatusText.Text = message;
-        AutomationProperties.SetName(StatusText, message);
-        var peer = FrameworkElementAutomationPeer.FromElement(StatusText)
-                   ?? FrameworkElementAutomationPeer.CreatePeerForElement(StatusText);
-        peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        try
+        {
+    AutomationProperties.SetName(StatusText, message);
+            var peer = FrameworkElementAutomationPeer.FromElement(StatusText)
+                       ?? FrameworkElementAutomationPeer.CreatePeerForElement(StatusText);
+            peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        }
+        catch
+        {
+            // Announcement automation is best effort; never crash.
+        }
     }
 
     private static string Install()

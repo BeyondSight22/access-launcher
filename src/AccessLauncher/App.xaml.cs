@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
@@ -8,6 +9,10 @@ namespace AccessLauncher;
 
 public partial class App : Application
 {
+    // One launcher at a time: a second copy fighting the
+    // first over settings and files can throw at startup.
+    private static Mutex? _singleInstanceMutex;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         // Handlers first, before anything that can fail: a
@@ -25,6 +30,22 @@ public partial class App : Application
 
         try
         {
+            _singleInstanceMutex = new Mutex(
+                initiallyOwned: true,
+                "NetworkLauncherSingleInstance",
+                out var isFirstInstance);
+            if (!isFirstInstance)
+            {
+                MessageBox.Show(
+                    "Network Launcher is already running. " +
+                    "Alt+Tab to it instead of opening a second copy.",
+                    "Network Launcher",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                Shutdown(0);
+                return;
+            }
+
             base.OnStartup(e);
             ThemeManager.Apply(ThemeDefinition.Dark(), Resources);
             ShortcutRepairService.Repair();
@@ -40,13 +61,23 @@ public partial class App : Application
     private void OnDispatcherUnhandledException(
         object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        LogCrash(e.Exception);
+        var logPath = LogCrash(e.Exception);
         e.Handled = true;
-        MessageBox.Show(
-            $"Something went wrong, but Network Launcher is still running. {e.Exception.Message}",
-            "Network Launcher",
-            MessageBoxButton.OK,
-            MessageBoxImage.Warning);
+        try
+        {
+            MessageBox.Show(
+                "Something went wrong, but Network Launcher is still running. " +
+                $"{e.Exception.GetType().Name}: {e.Exception.Message} " +
+                $"Details were saved to {logPath}. " +
+                "Press Enter to close this message and keep using Network Launcher.",
+                "Network Launcher",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+        catch
+        {
+            // Even the report must not throw.
+        }
     }
 
     private static void ReportCrash(Exception? exception, string headline)

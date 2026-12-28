@@ -96,10 +96,17 @@ public partial class VoiceRecorderMainWindow : Window
     private void Announce(string message)
     {
         AnnouncementText.Text = message;
-        AutomationProperties.SetName(AnnouncementText, message);
-        var peer = FrameworkElementAutomationPeer.FromElement(AnnouncementText)
-                   ?? FrameworkElementAutomationPeer.CreatePeerForElement(
-                       AnnouncementText);
-        peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        try
+        {
+    AutomationProperties.SetName(AnnouncementText, message);
+            var peer = FrameworkElementAutomationPeer.FromElement(AnnouncementText)
+                       ?? FrameworkElementAutomationPeer.CreatePeerForElement(
+                           AnnouncementText);
+            peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        }
+        catch
+        {
+            // Announcement automation is best effort; never crash.
+        }
     }
 }

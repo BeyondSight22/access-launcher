@@ -38,19 +38,32 @@ internal sealed class StatusAnnouncer
                 normalizedMessage, speech.SpeechVoice, speech.SpeechRate, speech.SpeechVolume);
         }
         _statusText.Text = normalizedMessage;
-        AutomationProperties.SetName(_statusText, normalizedMessage);
-        if (force)
-        {
-            AutomationProperties.SetLiveSetting(_statusText, AutomationLiveSetting.Assertive);
-        }
 
-        if (!force && !_shouldRaiseLiveRegion())
+        // UI Automation calls must never crash the app: an
+        // automation failure at startup (v0.20.20 report) left
+        // Kenneth with an error box instead of the greeting.
+        // The status text is already set, so NVDA can still
+        // read it even if the automation calls fail.
+        try
         {
-            return;
-        }
+            AutomationProperties.SetName(_statusText, normalizedMessage);
+            if (force)
+            {
+                AutomationProperties.SetLiveSetting(_statusText, AutomationLiveSetting.Assertive);
+            }
 
-        var peer = FrameworkElementAutomationPeer.FromElement(_statusText)
-                   ?? FrameworkElementAutomationPeer.CreatePeerForElement(_statusText);
-        peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+            if (!force && !_shouldRaiseLiveRegion())
+            {
+                return;
+            }
+
+            var peer = FrameworkElementAutomationPeer.FromElement(_statusText)
+                       ?? FrameworkElementAutomationPeer.CreatePeerForElement(_statusText);
+            peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        }
+        catch
+        {
+            // Announcement automation is best effort.
+        }
     }
 }
