@@ -85,6 +85,11 @@ for in the way a person would actually say it:
 - **Notetastic** — write and keep plain text files, quick and
   simple; Kenneth's own name for the editor brought back as a
   small app
+- **The Reading Room** — browser brought back as its own
+  small app: address or search words, quick sites, bookmarks,
+  history, pages read line by line with links to follow.
+  Plain limit: basic pages and links, not a full browser
+  replacement.
 - **My Mailbox** — mail brought back as its own small app,
   everything the same: folders, messages, reading line by line,
   compose, reply, search, delete, attachments. App-password
@@ -113,7 +118,8 @@ Escape returns to the Home screen from a submenu.
 
 1. **My Filing Cabinet** — opens the standalone small app, or
    says plainly to use the App installer first. Classic F.
-2. **Browser** — your choice, asked on first use: Microsoft Edge,
+2. **Browser** — your choice, asked on first use: The Reading
+   Room (recommended, free, built in), Microsoft Edge,
    Google Chrome, Mozilla Firefox, or Brave. Classic B.
 3. **Mail** — your choice: My Mailbox (recommended, free,
    built in), Outlook, Mozilla Thunderbird, or QuickMail

@@ -566,3 +566,14 @@ value, and what it is for.
   Kenneth's direction. No code change.
 
 - My Mailbox (2026-12-28, v0.20.31): Kenneth directed mail brought back as small app, everything same, name My Mailbox. Recovered old Mail applet IMAP/SMTP functionality standalone; choice app recommended first alongside Outlook/Thunderbird/QuickMail; App installer catalog/manifest tenth app. Plain limit app-password only, OAuth Gmail unsupported; password DPAPI local only.
+
+- The Reading Room (2026-12-28, v0.20.32): Kenneth approved
+  browser brought back as its own small app, name The
+  Reading Room (reflects what it can do: reads pages line
+  by line, links to follow). Recovered old Browser applet
+  (WebView2, quick sites, bookmarks, history, settings)
+  standalone; choice app recommended first alongside
+  Edge/Chrome/Firefox/Brave; App installer catalog/manifest
+  eleventh app. Plain limit: basic pages and links, not a
+  full browser replacement. Bookmarks/history stay in old
+  Browser folder so they restore.

@@ -17,7 +17,7 @@ public sealed class SmallAppManifestTests
         Assert.Equal("0.20.28",
             SmallAppCatalog.Find("The Writing Desk")!.AppVersion);
         foreach (var app in SmallAppCatalog.All.Where(
-                     a => a.Name != "The Writing Desk" && a.Name != "How's My Computer" && a.Name != "My Memos" && a.Name != "My Player" && a.Name != "My Filing Cabinet" && a.Name != "My People" && a.Name != "When Is It" && a.Name != "Notetastic" && a.Name != "The Calculation Machine" && a.Name != "My Mailbox"))
+                     a => a.Name != "The Writing Desk" && a.Name != "How's My Computer" && a.Name != "My Memos" && a.Name != "My Player" && a.Name != "My Filing Cabinet" && a.Name != "My People" && a.Name != "When Is It" && a.Name != "Notetastic" && a.Name != "The Calculation Machine" && a.Name != "My Mailbox" && a.Name != "The Reading Room"))
         {
             Assert.Equal("0.20.23", app.AppVersion);
         }
@@ -81,7 +81,7 @@ public sealed class SmallAppManifestTests
 
             var changed = SmallAppManifest.BuiltIn()
                 .ChangedApps(localAppData);
-            Assert.Equal(10, changed.Count);
+            Assert.Equal(11, changed.Count);
             Assert.Contains(changed, a => a.Name == "The Writing Desk");
             Assert.Contains(changed, a => a.Name == "How's My Computer");
             Assert.Contains(changed, a => a.Name == "My Memos");
@@ -92,6 +92,7 @@ public sealed class SmallAppManifestTests
             Assert.Contains(changed, a => a.Name == "Notetastic");
             Assert.Contains(changed, a => a.Name == "The Calculation Machine");
             Assert.Contains(changed, a => a.Name == "My Mailbox");
+            Assert.Contains(changed, a => a.Name == "The Reading Room");
         }
         finally
         {

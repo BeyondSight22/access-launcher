@@ -12,7 +12,7 @@ public sealed class ChoiceAppTests
     public void Catalog_HasKennethsBrowserMailAndWordProcessorChoices()
     {
         Assert.Equal(
-            new[] { "Microsoft Edge", "Google Chrome", "Mozilla Firefox", "Brave" },
+            new[] { "The Reading Room", "Microsoft Edge", "Google Chrome", "Mozilla Firefox", "Brave" },
             ChoiceAppCatalog.ForCategory(ChoiceAppCategory.Browser)
                 .Select(app => app.Label).ToArray());
         Assert.Equal(
@@ -124,7 +124,7 @@ public sealed class ChoiceAppTests
             ["vlc"] = "VideoLAN.VLC"
         };
 
-        Assert.Equal(expected.Count + 8, ChoiceAppCatalog.All.Count);
+        Assert.Equal(expected.Count + 9, ChoiceAppCatalog.All.Count);
         foreach (var app in ChoiceAppCatalog.All.Where(
                      app => app.Id != "quill-for-all" &&
                      app.Id != "network-word-processor" &&
@@ -133,7 +133,8 @@ public sealed class ChoiceAppTests
                      app.Id != "windows-media-player" &&
                      app.Id != "notetastic" &&
                      app.Id != "notepad" &&
-                     app.Id != "my-mailbox"))
+                     app.Id != "my-mailbox" &&
+                     app.Id != "the-reading-room"))
         {
             Assert.Equal(expected[app.Id], app.WingetId);
             Assert.Contains("--exact --id " + app.WingetId, app.WingetInstallArguments);
@@ -222,8 +223,8 @@ public sealed class ChoiceAppTests
         mail.ChangeBy!(1);
         word.ChangeBy!(1);
 
-        Assert.Equal("edge", draft.BrowserChoice);
-        Assert.Equal("Microsoft Edge", browser.GetValue());
+        Assert.Equal("the-reading-room", draft.BrowserChoice);
+        Assert.Equal("The Reading Room, recommended, free, built in", browser.GetValue());
         Assert.Equal("my-mailbox", draft.MailChoice);
         Assert.Equal("My Mailbox, recommended, free, built in", mail.GetValue());
         Assert.Equal("network-word-processor", draft.WordProcessorChoice);

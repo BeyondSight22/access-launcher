@@ -101,7 +101,7 @@ public static class ChoiceAppCatalog
     public static string CategoryPrompt(ChoiceAppCategory category) => category switch
     {
         ChoiceAppCategory.Browser =>
-            "Choose your browser. Up and Down to move, Enter to choose, Escape to cancel.",
+            "Choose your browser. The Reading Room is recommended, free, and built in. Up and Down to move, Enter to choose, Escape to cancel.",
         ChoiceAppCategory.Mail =>
             "Choose your mail app. My Mailbox is recommended, free, and built in. Up and Down to move, Enter to choose, Escape to cancel.",
         ChoiceAppCategory.WordProcessor =>
@@ -158,6 +158,21 @@ public static class ChoiceAppCatalog
 
     public static IReadOnlyList<ChoiceAppDefinition> All { get; } =
     [
+        new(
+            ChoiceAppCategory.Browser, "the-reading-room",
+            "The Reading Room", "TheReadingRoom.exe",
+            [
+                @"{LocalAppData}\Programs\Network Launcher Small Apps\The Reading Room\TheReadingRoom.exe"
+            ],
+            null, null,
+            "https://github.com/BeyondSight22/network-launcher/releases",
+            InstallNote:
+                "The Reading Room is Kenneth's own browser " +
+                "small app. Press Enter on App installer to " +
+                "set it up. Plain limit: basic pages and " +
+                "links, not a full browser replacement.",
+            Recommendation: "recommended, free, built in",
+            SmallAppName: "The Reading Room"),
         new(
             ChoiceAppCategory.Browser, "edge", "Microsoft Edge", "msedge.exe",
             [

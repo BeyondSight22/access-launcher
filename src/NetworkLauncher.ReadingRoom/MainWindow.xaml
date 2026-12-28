@@ -1,0 +1,56 @@
+<Window x:Class="AccessLauncher.TheReadingRoomMainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="The Reading Room" Width="1100" Height="750"
+        AutomationProperties.Name="The Reading Room">
+  <DockPanel>
+    <Menu DockPanel.Dock="Top" AutomationProperties.Name="The Reading Room menu">
+      <MenuItem Header="_Page" AutomationProperties.Name="Page">
+        <MenuItem Header="_Address" AutomationProperties.Name="Address" Click="OnAddress" />
+        <MenuItem Header="_Back" AutomationProperties.Name="Back" Click="OnBack" />
+        <MenuItem Header="_Forward" AutomationProperties.Name="Forward" Click="OnForward" />
+        <MenuItem Header="_Reload" AutomationProperties.Name="Reload" Click="OnReload" />
+        <MenuItem Header="_Quick Sites" AutomationProperties.Name="Quick Sites" Click="OnQuickSites" />
+        <MenuItem Header="Page _Title" AutomationProperties.Name="Page Title" Click="OnTitle" />
+        <MenuItem Header="S_ettings" AutomationProperties.Name="Settings" Click="OnSettings" />
+        <MenuItem Header="E_xit" AutomationProperties.Name="Exit" Click="OnExit" />
+      </MenuItem>
+      <MenuItem Header="_Bookmarks" AutomationProperties.Name="Bookmarks">
+        <MenuItem Header="_Bookmark This Page" AutomationProperties.Name="Bookmark This Page" Click="OnBookmark" />
+        <MenuItem Header="_Show Bookmarks" AutomationProperties.Name="Show Bookmarks" Click="OnShowBookmarks" />
+        <MenuItem Header="Show _History" AutomationProperties.Name="Show History" Click="OnShowHistory" />
+      </MenuItem>
+      <MenuItem Header="_Help" AutomationProperties.Name="Help">
+        <MenuItem Header="_Keyboard Help" AutomationProperties.Name="Keyboard Help" Click="OnHelp" />
+        <MenuItem Header="_About The Reading Room" AutomationProperties.Name="About The Reading Room" Click="OnAbout" />
+      </MenuItem>
+    </Menu>
+    <TextBlock x:Name="AnnouncementText" DockPanel.Dock="Bottom" FontSize="20" Margin="12,6" TextWrapping="Wrap" AutomationProperties.Name="Announcement" AutomationProperties.LiveSetting="Assertive" />
+    <Grid Margin="20">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="280" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="The Reading Room" FontSize="36" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.Name="The Reading Room Header" />
+      <TextBox x:Name="AddressBox" Grid.Row="1" Grid.ColumnSpan="2" FontSize="22" Padding="8" Margin="0,0,0,8" AutomationProperties.Name="Address box. Type an address or search words, then press Enter." />
+      <TextBlock x:Name="StatusText" Grid.Row="2" Grid.ColumnSpan="2" FontSize="18" Margin="0,0,0,8" TextWrapping="Wrap" AutomationProperties.Name="The Reading Room status" AutomationProperties.LiveSetting="Assertive" />
+      <ListBox x:Name="SitesList" Grid.Row="3" Grid.Column="0" FontSize="22" Padding="8" Margin="0,0,10,0" FocusVisualStyle="{x:Null}" AutomationProperties.Name="Quick sites list. Enter opens the selected site here in The Reading Room.">
+        <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding}" />
+          </Style>
+        </ListBox.ItemContainerStyle>
+      </ListBox>
+      <wv2:WebView2 x:Name="WebView" Grid.Row="3" Grid.Column="1" AutomationProperties.Name="Web page" />
+    </Grid>
+  </DockPanel>
+</Window>

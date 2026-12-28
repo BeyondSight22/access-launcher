@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PublishSingleFile>false</PublishSingleFile>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>TheReadingRoom</AssemblyName>
+    <RootNamespace>AccessLauncher</RootNamespace>
+    <Version>0.20.32</Version>
+    <AssemblyVersion>0.20.32.0</AssemblyVersion>
+    <FileVersion>0.20.32.0</FileVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The Reading Room (Kenneth, 2026-12-28): browser
+         brought back as standalone small app, recovered
+         from the old Browser applet (WebView2 engine).
+         Plain limit: basic pages and links, not a full
+         browser replacement. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+    <ProjectReference Include="..\AccessLauncher.Core\AccessLauncher.Core.csproj" />
+    <ProjectReference Include="..\AccessLauncher.Shell\AccessLauncher.Shell.csproj" />
+  </ItemGroup>
+</Project>

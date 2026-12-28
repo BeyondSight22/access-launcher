@@ -172,6 +172,11 @@ public static class SmallAppCatalog
             Name: "My Mailbox",
             ExeName: "MyMailbox.exe",
             ShortcutName: "My Mailbox",
-            AppVersion: "0.20.31")
+            AppVersion: "0.20.31"),
+        new SmallAppDefinition(
+            Name: "The Reading Room",
+            ExeName: "TheReadingRoom.exe",
+            ShortcutName: "The Reading Room",
+            AppVersion: "0.20.32")
     };
 }
