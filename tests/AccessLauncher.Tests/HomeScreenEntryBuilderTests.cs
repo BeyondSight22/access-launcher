@@ -50,14 +50,19 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(
             new[] { "Calendar", "Calculator", "Contacts", "My Memos" },
             useful.Children.Select(entry => entry.Label).ToArray());
-        Assert.All(useful.Children, entry =>
+        Assert.All(useful.Children.Take(3), entry =>
         {
             Assert.Equal(HomeScreenEntryId.SmallApp, entry.Id);
             Assert.Equal(entry.Label, entry.SmallAppName);
+        });
+        Assert.All(useful.Children, entry =>
+        {
             Assert.Null(entry.AppletId);
             Assert.False(string.IsNullOrWhiteSpace(entry.Description));
             Assert.Equal($"{entry.Label}. {entry.Description}", entry.ToString());
         });
+        Assert.Equal(HomeScreenEntryId.ChoiceApp, useful.Children[3].Id);
+        Assert.Equal(ChoiceAppCategory.Recorder, useful.Children[3].ChoiceCategory);
         Assert.Contains("important notes", useful.Children[3].Description);
 
         var additional = entries[6];
@@ -65,7 +70,7 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(
             new[] { "My Player", "Date and Time", "How's My Computer" },
             additional.Children.Select(entry => entry.Label).ToArray());
-        Assert.Equal(HomeScreenEntryId.SmallApp, additional.Children[0].Id);
+        Assert.Equal(HomeScreenEntryId.ChoiceApp, additional.Children[0].Id);
         Assert.Equal(ChoiceAppCategory.Player, additional.Children[0].ChoiceCategory);
         Assert.Null(additional.Children[0].AppletId);
         // Date and Time is an announce shortcut, not an applet.
@@ -96,7 +101,7 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(
             new[] { "My Player", "Date and Time", "How's My Computer" },
             additional.Children.Select(entry => entry.Label).ToArray());
-        Assert.Equal(HomeScreenEntryId.SmallApp, additional.Children[0].Id);
+        Assert.Equal(HomeScreenEntryId.ChoiceApp, additional.Children[0].Id);
         Assert.Equal(HomeScreenEntryId.AnnounceDateTime, additional.Children[1].Id);
         Assert.Equal(HomeScreenEntryId.SmallApp, additional.Children[2].Id);
     }

@@ -113,13 +113,18 @@ public sealed class ChoiceAppTests
             ["quickmail"] = "KellyLford.QuickMail",
             ["word"] = "Microsoft.Office",
             ["libreoffice-writer"] = "TheDocumentFoundation.LibreOffice",
-            ["onlyoffice"] = "ONLYOFFICE.DesktopEditors"
+            ["onlyoffice"] = "ONLYOFFICE.DesktopEditors",
+            ["windows-sound-recorder"] = "9WZDNCRFHWKN",
+            ["vlc"] = "VideoLAN.VLC"
         };
 
-        Assert.Equal(expected.Count + 2, ChoiceAppCatalog.All.Count);
+        Assert.Equal(expected.Count + 5, ChoiceAppCatalog.All.Count);
         foreach (var app in ChoiceAppCatalog.All.Where(
                      app => app.Id != "quill-for-all" &&
-                     app.Id != "network-word-processor"))
+                     app.Id != "network-word-processor" &&
+                     app.Id != "my-memos" &&
+                     app.Id != "my-player" &&
+                     app.Id != "windows-media-player"))
         {
             Assert.Equal(expected[app.Id], app.WingetId);
             Assert.Contains("--exact --id " + app.WingetId, app.WingetInstallArguments);

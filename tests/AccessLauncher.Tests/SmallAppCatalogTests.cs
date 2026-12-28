@@ -25,11 +25,11 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("My Memos", recorder.ShortcutName);
 
         var version = new Version(0, 20, 23);
-        Assert.Equal("My-Memos-v0.20.28-win-x64.zip",
+        Assert.Equal("My-Memos-v0.20.23-win-x64.zip",
             recorder.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/network-launcher/" +
-            "releases/download/v0.20.28/My-Memos-v0.20.28-win-x64.zip",
+            "releases/download/v0.20.23/My-Memos-v0.20.23-win-x64.zip",
             recorder.DownloadUrl(version));
 
         var localAppData = Path.Combine("C:", "Users", "Kenneth",
@@ -183,7 +183,7 @@ public sealed class SmallAppCatalogTests
             repoRoot, "src", "NetworkLauncher.VoiceRecorder",
             "MainWindow.xaml.cs"));
 
-        Assert.Contains("<AssemblyName>VoiceRecorder</AssemblyName>", project);
+        Assert.Contains("<AssemblyName>MyMemos</AssemblyName>", project);
         Assert.Contains("AccessLauncher.Applets.VoiceRecorder", project);
         Assert.Contains("Title=\"My Memos\"", window);
         Assert.Contains("VoiceRecorderModule", code);
@@ -527,11 +527,11 @@ public sealed class SmallAppCatalogTests
         Assert.Equal("My Player", mediaPlayer.Name);
         Assert.Equal("MyPlayer.exe", mediaPlayer.ExeName);
         var version = new Version(0, 20, 23);
-        Assert.Equal("My-Player-v0.20.28-win-x64.zip",
+        Assert.Equal("My-Player-v0.20.23-win-x64.zip",
             mediaPlayer.AssetName(version));
         Assert.Equal(
             "https://github.com/BeyondSight22/network-launcher/" +
-            "releases/download/v0.20.28/My-Player-v0.20.28-win-x64.zip",
+            "releases/download/v0.20.23/My-Player-v0.20.23-win-x64.zip",
             mediaPlayer.DownloadUrl(version));
     }
 
@@ -548,7 +548,7 @@ public sealed class SmallAppCatalogTests
         var app = File.ReadAllText(Path.Combine(
             repoRoot, "src", "NetworkLauncher.MediaPlayer",
             "App.xaml.cs"));
-        Assert.Contains("<AssemblyName>MediaPlayer</AssemblyName>", project);
+        Assert.Contains("<AssemblyName>MyPlayer</AssemblyName>", project);
         Assert.Contains("<PublishSingleFile>false</PublishSingleFile>", project);
         Assert.Contains("AccessLauncher.Applets.MediaPlayer", project);
         Assert.Contains("MediaPlayerModule", code);
