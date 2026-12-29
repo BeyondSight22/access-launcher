@@ -37,6 +37,7 @@ internal static class ShellFeatureFactory
         ChoiceAppService? choiceApps = null)
     {
         var audioIcons = new AudioIconPlayer();
+        var systemScan = new SystemScanService(statusAnnouncer.Announce);
         return new HomeScreenModule(
             shellView,
             mainMenuEntries,
@@ -49,6 +50,7 @@ internal static class ShellFeatureFactory
             openNotepad: choiceApps is null ? null : choiceApps.OpenNotepad,
             openChoiceApp: choiceApps is null ? null : category => choiceApps.Open(category),
             changeChoiceApp: choiceApps is null ? null : choiceApps.ChangeChoice,
+            runSystemScan: systemScan.Start,
             landedOnEntry: audioIcons.Schedule,
             cancelAudioIcon: audioIcons.Cancel);
     }

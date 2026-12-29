@@ -217,7 +217,23 @@ Escape returns to the Home screen from a submenu.
 7. **Additional apps** — My Player, Date and Time (announces the
    date and time), and How's My Computer. Classic A; inside, P
    My Player, T Date and Time, H How's My Computer.
-8. **App installer** — its own small app, opened from here;
+8. **System Utilities** — System Utils for short, a section for
+   looking after Windows itself, **Dominic Wysokinski's idea**
+   (v0.20.49), credited here as he asked. First item:
+   **System scan** — Enter runs Windows' built-in SFC check
+   (`sfc /scannow`) silently in the background and the result
+   is announced in plain words when it finishes: healthy,
+   damaged files repaired, or damaged files Windows could not
+   repair. Plain limits: Windows asks administrator permission
+   first (say Yes to its prompt, or no scan runs), a scan can
+   take many minutes, and you can keep using the launcher
+   while it runs; pressing Enter again says how long it has
+   been going instead of starting a second scan. The full SFC
+   output is saved in Documents\BrailleMER files\System
+   Utilities\Last system scan.txt, so the plain-words result
+   never hides what Windows actually said. Classic Y; inside,
+   S System scan.
+9. **App installer** — its own small app, opened from here;
    the launcher sets it up or updates it first. Checklist of
    the small apps: Up and Down move, Space or Enter installs
    or removes the selected app, A installs or updates all,
@@ -227,8 +243,8 @@ Escape returns to the Home screen from a submenu.
    Entertainment; Control F searches by name, Enter shows
    matches, Escape clears search. App installer cannot
    remove or update itself while open. Classic I.
-9. **The Control Room** — the plain-question settings. Classic C.
-10. **Power and Exit** — Shut Down, Lock, Exit to Windows.
+10. **The Control Room** — the plain-question settings. Classic C.
+11. **Power and Exit** — Shut Down, Lock, Exit to Windows.
    Classic X.
 
 ## Your apps, your choice
@@ -298,7 +314,9 @@ Filing Cabinet, a page turning for The Reading Room, a
 letterbox for My Mailbox, a fountain pen writing at The
 Writing Desk, calendar pages flipping, calculator buttons, a
 doorbell for My People, a padlock for My Passwords Notebook,
-wind and rain for Weather by Ear, and so on for every entry.
+wind and rain for Weather by Ear, a ratchet wrench for
+System Utilities and a hard disk working for System scan,
+and so on for every entry.
 The first version (v0.20.42) synthesized imitations in code;
 Kenneth's verdict was plain — "They're supposed to sound like
 what they are" — so v0.20.43 replaced every one with a real

@@ -43,6 +43,8 @@ public enum AudioIconKind
     Player,
     DateAndTime,
     Computer,
+    SystemUtilities,
+    SystemScan,
     BrowserExternal,
     MailExternal,
     WordProcessorExternal,
@@ -125,6 +127,8 @@ public static class AudioIconPolicy
             "My Player" => AudioIconKind.Player,
             "Date and Time" => AudioIconKind.DateAndTime,
             "How's My Computer" => AudioIconKind.Computer,
+            "System Utilities" => AudioIconKind.SystemUtilities,
+            "System scan" => AudioIconKind.SystemScan,
             _ => AudioIconKind.Generic
         };
     }

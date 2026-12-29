@@ -17,6 +17,7 @@ internal sealed class HomeScreenModule
     private readonly Action<ChoiceAppCategory> _changeChoiceApp;
     private readonly Func<bool> _menuMode;
     private readonly Func<DateTime> _now;
+    private readonly Action? _runSystemScan;
     private readonly Action<HomeScreenEntry>? _landedOnEntry;
     private readonly Action? _cancelAudioIcon;
 
@@ -37,6 +38,7 @@ internal sealed class HomeScreenModule
         Action<ChoiceAppCategory>? openChoiceApp = null,
         Action<ChoiceAppCategory>? changeChoiceApp = null,
         Func<DateTime>? now = null,
+        Action? runSystemScan = null,
         Action<HomeScreenEntry>? landedOnEntry = null,
         Action? cancelAudioIcon = null)
     {
@@ -57,6 +59,7 @@ internal sealed class HomeScreenModule
         _changeChoiceApp = changeChoiceApp ?? _openChoiceApp;
         _menuMode = menuMode ?? (() => false);
         _now = now ?? (() => DateTime.Now);
+        _runSystemScan = runSystemScan;
         _landedOnEntry = landedOnEntry;
         _cancelAudioIcon = cancelAudioIcon;
         _activeEntries = _rootEntries;
@@ -194,6 +197,11 @@ internal sealed class HomeScreenModule
                 Key.H => "How's My Computer",
                 _ => null
             },
+            "System Utilities" => key switch
+            {
+                Key.S => "System scan",
+                _ => null
+            },
             _ => key switch
             {
                 Key.F => "My Filing Cabinet",
@@ -203,6 +211,7 @@ internal sealed class HomeScreenModule
                 Key.U => "Useful apps",
                 Key.G => "Games",
                 Key.A => "Additional apps",
+                Key.Y => "System Utilities",
                 Key.I => "App installer",
                 Key.C => "The Control Room",
                 Key.S => "The Control Room",
@@ -287,6 +296,19 @@ internal sealed class HomeScreenModule
                 {
                     _openChoiceApp(category);
                     _shellView.UpdateHomeScreenItems(_activeEntries);
+                }
+                return;
+            case HomeScreenEntryId.SystemScan:
+                // Dominic's scan: runs silently in the
+                // background, result announced when done,
+                // and the list stays where it is.
+                if (_runSystemScan is null)
+                {
+                    _announce("System scan is not available yet.");
+                }
+                else
+                {
+                    _runSystemScan();
                 }
                 return;
             case HomeScreenEntryId.AnnounceDateTime:

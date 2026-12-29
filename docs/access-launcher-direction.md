@@ -834,3 +834,30 @@ new name instead of listing twice. App installer moves to
 v0.20.48 too, so its list carries the new names; launcher,
 setup, Bop It Audio Game, and Audio Simon move to v0.20.48;
 other small apps unchanged.
+
+## v0.20.49 (2026-12-29): System Utilities, Dominic's idea
+
+Kenneth's online friend Dominic Wysokinski sent ideas and
+asked to be credited for them; Kenneth said yes to building
+the first one. Dominic's idea: a System Utilities section
+(System Utils for short), first item a system scan using
+Windows' built-in SFC, Enter runs it silently in the
+background and the results are told once finished. Shipped:
+System Utilities is a Home submenu after Additional apps
+(Classic Y; inside, S System scan) -- it looks after the
+computer itself, so it is neither Useful nor Additional.
+System scan announces that Windows will ask permission and
+the scan can take many minutes, runs `sfc /scannow` elevated
+and hidden in the background (output to a file, since an
+elevated process cannot pipe it back), keeps the launcher
+responsive, refuses a second scan while one runs (Enter
+again says how long it has been going), and announces the
+result in plain words: healthy, repaired, could not repair,
+could not run, or an honest unknown with the exit code. The
+full SFC output is saved in Documents\BrailleMER files\
+System Utilities\Last system scan.txt. Saying No at the
+Windows permission prompt cancels plainly. Audio icons: a
+real CC0 ratchet wrench for System Utilities and a real CC0
+hard disk working for System scan. Credit to Dominic
+Wysokinski in the README, the entry description, and help.
+Launcher and setup move to v0.20.49; small apps unchanged.

@@ -13,7 +13,8 @@ internal enum HomeScreenEntryId
     ExternalApp,
     ChoiceApp,
     Placeholder,
-    AnnounceDateTime
+    AnnounceDateTime,
+    SystemScan
 }
 
 internal sealed class HomeScreenEntry
@@ -138,6 +139,18 @@ internal sealed class HomeScreenEntry
     {
         return new HomeScreenEntry(
             HomeScreenEntryId.AnnounceDateTime, label, appletId: null);
+    }
+
+    // Dominic Wysokinski's idea (2026-12-29): System
+    // Utilities, first item a system scan. Enter runs
+    // Windows' SFC silently in the background and the
+    // result is announced when it finishes; the entry
+    // stays on the list, like Date and Time.
+    public static HomeScreenEntry SystemScanEntry(string description)
+    {
+        return new HomeScreenEntry(
+            HomeScreenEntryId.SystemScan, "System scan",
+            appletId: null, description: description);
     }
 
     public static HomeScreenEntry Exit(string label = "Exit")

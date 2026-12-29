@@ -66,6 +66,22 @@ internal static class HomeScreenEntryBuilder
                 "Play Audio Simon by ear: listen to the tones, then play them back on keys 1 to 4.")
         };
 
+        // System Utilities (Dominic Wysokinski's idea,
+        // 2026-12-29; System Utils for short): a section
+        // for looking after Windows itself. First item is
+        // his system scan. It sits on Home after Additional
+        // apps: it is neither a Useful app that gets a job
+        // done nor entertainment, it looks after the
+        // computer the launcher runs on.
+        var systemUtilities = new List<HomeScreenEntry>
+        {
+            HomeScreenEntry.SystemScanEntry(
+                "Check Windows system files with SFC and repair " +
+                "problems it finds. Idea by Dominic Wysokinski. " +
+                "Windows will ask permission, and it can take a " +
+                "long while.")
+        };
+
         var additional = new List<HomeScreenEntry>
         {
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Player,
@@ -96,6 +112,7 @@ internal static class HomeScreenEntryBuilder
             HomeScreenEntry.Submenu("Useful apps", useful),
             HomeScreenEntry.Submenu("Games", games),
             HomeScreenEntry.Submenu("Additional apps", additional),
+            HomeScreenEntry.Submenu("System Utilities", systemUtilities),
         };
         entries.Add(HomeScreenEntry.ForSmallApp("App installer"));
         entries.Add(AppletOrPlaceholder(appletRegistry, AppletId.Settings, "The Control Room"));
