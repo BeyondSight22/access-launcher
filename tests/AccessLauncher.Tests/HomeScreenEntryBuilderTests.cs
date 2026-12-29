@@ -28,12 +28,13 @@ public sealed class HomeScreenEntryBuilderTests
                 "Useful apps",
                 "Games",
                 "Additional apps",
+                "System Utilities",
                 "App installer",
                 "The Control Room",
                 "Power and Exit"
             },
             entries.Select(entry => entry.Label).ToArray());
-        Assert.Equal(10, entries.Count);
+        Assert.Equal(11, entries.Count);
 
         // Notetastic/editor lives only under Useful apps
         // (Kenneth: it was in two places, Useful apps stays).
@@ -44,11 +45,19 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(ChoiceAppCategory.Browser, entries[1].ChoiceCategory);
         Assert.Equal(ChoiceAppCategory.Mail, entries[2].ChoiceCategory);
         Assert.Equal(ChoiceAppCategory.WordProcessor, entries[3].ChoiceCategory);
-        Assert.Equal(HomeScreenEntryId.SmallApp, entries[7].Id);
-        Assert.Equal("App installer", entries[7].SmallAppName);
-        Assert.Equal(AppletId.Settings, entries[8].AppletId);
-        Assert.Equal(HomeScreenEntryId.Exit, entries[9].Id);
-        Assert.All(entries.Where((_, i) => i != 8), entry => Assert.Null(entry.AppletId));
+        Assert.Equal(HomeScreenEntryId.SmallApp, entries[8].Id);
+        Assert.Equal("App installer", entries[8].SmallAppName);
+        Assert.Equal(AppletId.Settings, entries[9].AppletId);
+        Assert.Equal(HomeScreenEntryId.Exit, entries[10].Id);
+        Assert.All(entries.Where((_, i) => i != 9), entry => Assert.Null(entry.AppletId));
+        // System Utilities (Dominic Wysokinski's idea): first
+        // item System scan, credited in its description.
+        var systemUtilities = entries[7];
+        Assert.Equal(HomeScreenEntryId.Submenu, systemUtilities.Id);
+        Assert.Equal(new[] { "System scan" },
+            systemUtilities.Children.Select(entry => entry.Label).ToArray());
+        Assert.Equal(HomeScreenEntryId.SystemScan, systemUtilities.Children[0].Id);
+        Assert.Contains("Dominic Wysokinski", systemUtilities.Children[0].Description);
         var games = entries[5];
         Assert.Equal(HomeScreenEntryId.Submenu, games.Id);
         Assert.Equal(new[] { "Bop It Audio Game", "Audio Simon" },
@@ -105,7 +114,7 @@ public sealed class HomeScreenEntryBuilderTests
 
         var entries = HomeScreenEntryBuilder.Build(registry);
 
-        Assert.Equal(10, entries.Count);
+        Assert.Equal(11, entries.Count);
         var additional = entries.Single(entry => entry.Label == "Additional apps");
         Assert.Equal(
             new[] { "My Player", "Date and Time", "How's My Computer" },
