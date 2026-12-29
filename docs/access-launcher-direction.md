@@ -861,3 +861,27 @@ real CC0 ratchet wrench for System Utilities and a real CC0
 hard disk working for System scan. Credit to Dominic
 Wysokinski in the README, the entry description, and help.
 Launcher and setup move to v0.20.49; small apps unchanged.
+
+## v0.20.50 (2026-12-29): Braille Settings add-on downloads itself
+
+Kenneth: "Have the NVDA addon to open braille settings
+download when attempting to change those settings from the
+launcher." Shipped: in The Control Room, What about
+Braille?, Open Braille settings with NVDA chosen now checks
+the brailleSettings add-on first. If it is missing or
+disabled, Network Launcher downloads Braille Settings
+0.1.0 from its GitHub release in the background and opens
+the .nvda-addon file so NVDA's own installer prompt speaks
+(choose Install; Windows may ask permission first). NVDA
+cannot use a new add-on until it restarts, so the launcher
+watches for the add-on to land enabled and a new NVDA
+process to appear, waits a few seconds for it to load, then
+retries NVDA+Alt+Shift+B to open Braille settings. Plain
+limits: the install prompt and restart are NVDA's, not the
+launcher's; if the download fails, the install is canceled,
+the add-on stays disabled, or NVDA is not restarted within
+ten minutes, the launcher says so plainly and gives the
+manual road (NVDA+N, Preferences, Settings, Braille), and
+pressing Enter again retries. Description updated (README
+and this doc). Launcher and setup move to v0.20.50; small
+apps and manifest unchanged.

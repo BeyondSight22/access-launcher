@@ -69,24 +69,93 @@ public sealed class SettingsOptionCatalogTests
     }
 
     [Fact]
-    public void OpenBrailleSettings_NvdaWithoutAddon_SaysSoPlainly()
+    public void OpenBrailleSettings_NvdaWithoutAddon_DownloadsAndRetries()
     {
+        // Kenneth, 2026-12-29: the add-on should download
+        // when he tries to change Braille settings from the
+        // launcher, then NVDA installs it, restarts, and
+        // the launcher retries opening Braille settings.
+        var installed = false;
+        var nvdaIds = new[] { 1 };
+        var sent = false;
         ScreenReaderSettings.NvdaRunningForTests = () => true;
-        ScreenReaderSettings.BrailleSettingsAddonInstalledForTests = () => false;
+        ScreenReaderSettings.BrailleSettingsAddonInstalledForTests = () => installed;
+        ScreenReaderSettings.NvdaProcessIdsForTests = () => nvdaIds;
+        ScreenReaderSettings.DownloadAndOpenAddonForTests = () =>
+        {
+            // NVDA installed the add-on and restarted.
+            installed = true;
+            nvdaIds = [2];
+            return System.Threading.Tasks.Task.FromResult<string?>(null);
+        };
         ScreenReaderSettings.SendBrailleSettingsKeysForTests = () =>
-            throw new InvalidOperationException("Must not send without the add-on.");
+        {
+            sent = true;
+            return true;
+        };
+        ScreenReaderSettings.AddonWatchPollForTests = TimeSpan.FromMilliseconds(5);
+        ScreenReaderSettings.AddonWatchSettleForTests = TimeSpan.FromMilliseconds(5);
         try
         {
             var result = ScreenReaderSettings.OpenSettings("NVDA", braille: true);
 
-            Assert.Contains("Braille Settings add-on is not installed", result);
+            Assert.Contains("downloading it now", result);
+            Assert.Contains("choose Install", result);
+            Assert.Contains("Restart NVDA", result);
             Assert.Contains("NVDA plus N", result);
+            Assert.True(
+                SpinWait.SpinUntil(() => sent, TimeSpan.FromSeconds(5)),
+                "The key should be retried after install and restart.");
+            Assert.True(SpinWait.SpinUntil(
+                () => !ScreenReaderSettings.AddonDownloadInProgressForTests,
+                TimeSpan.FromSeconds(5)));
         }
         finally
         {
             ScreenReaderSettings.NvdaRunningForTests = null;
             ScreenReaderSettings.BrailleSettingsAddonInstalledForTests = null;
             ScreenReaderSettings.SendBrailleSettingsKeysForTests = null;
+            ScreenReaderSettings.DownloadAndOpenAddonForTests = null;
+            ScreenReaderSettings.NvdaProcessIdsForTests = null;
+            ScreenReaderSettings.AddonWatchPollForTests = TimeSpan.FromSeconds(2);
+            ScreenReaderSettings.AddonWatchSettleForTests = TimeSpan.FromSeconds(4);
+        }
+    }
+
+    [Fact]
+    public void OpenBrailleSettings_AddonDownloadFails_SaysSoWithManualRoad()
+    {
+        string? notified = null;
+        ScreenReaderSettings.NvdaRunningForTests = () => true;
+        ScreenReaderSettings.BrailleSettingsAddonInstalledForTests = () => false;
+        ScreenReaderSettings.NvdaProcessIdsForTests = () => [1];
+        ScreenReaderSettings.DownloadAndOpenAddonForTests = () =>
+            System.Threading.Tasks.Task.FromResult<string?>(
+                "Downloading the Braille Settings add-on failed. No connection.");
+        ScreenReaderSettings.SendBrailleSettingsKeysForTests = () =>
+            throw new InvalidOperationException("Must not send without the add-on.");
+        try
+        {
+            var result = ScreenReaderSettings.OpenSettings(
+                "NVDA", braille: true, notifyLater: message => notified = message);
+
+            Assert.Contains("downloading it now", result);
+            Assert.True(
+                SpinWait.SpinUntil(() => notified is not null, TimeSpan.FromSeconds(5)),
+                "A failed download should be reported.");
+            Assert.Contains("failed", notified);
+            Assert.Contains("NVDA plus N", notified);
+            Assert.True(SpinWait.SpinUntil(
+                () => !ScreenReaderSettings.AddonDownloadInProgressForTests,
+                TimeSpan.FromSeconds(5)));
+        }
+        finally
+        {
+            ScreenReaderSettings.NvdaRunningForTests = null;
+            ScreenReaderSettings.BrailleSettingsAddonInstalledForTests = null;
+            ScreenReaderSettings.SendBrailleSettingsKeysForTests = null;
+            ScreenReaderSettings.DownloadAndOpenAddonForTests = null;
+            ScreenReaderSettings.NvdaProcessIdsForTests = null;
         }
     }
 

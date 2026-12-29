@@ -145,8 +145,13 @@ for in the way a person would actually say it:
   does not lag; rows say Checking... until they fill in. In
   What about Braille?, Open Braille settings calls the Braille
   Settings NVDA add-on (NVDA+Alt+Shift+B) to open NVDA's
-  Braille settings directly; if that add-on is not installed,
-  it says so plainly and gives the NVDA menu road instead
+  Braille settings directly. If that add-on is missing or
+  disabled, Network Launcher downloads it (Braille Settings
+  0.1.0) and opens it so NVDA asks to install it; Windows may
+  ask permission, and NVDA must restart when it asks, after
+  which Network Launcher tries opening Braille settings again.
+  If the download or install does not finish, it says so and
+  gives the NVDA menu road instead
 - **Bop It Audio Game** — Kenneth's Bop It NVDA add-on game as
   its own small Windows app (v0.20.48), first in the Games
   category, same window and settings as the add-on: Sound

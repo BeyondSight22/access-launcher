@@ -2,7 +2,10 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace AccessLauncher;
 
@@ -14,7 +17,8 @@ internal static class ScreenReaderSettings
 
     // Returns a message to show, or null when the settings
     // dialog itself opened and will speak for itself.
-    public static string? OpenSettings(string screenReader, bool braille)
+    public static string? OpenSettings(
+        string screenReader, bool braille, Action<string>? notifyLater = null)
     {
         return screenReader switch
         {
@@ -23,7 +27,7 @@ internal static class ScreenReaderSettings
                 "ms-settings:easeofaccess-narrator",
                 "Opening Narrator settings in Windows Settings."),
             "None" => "No screen reader is chosen. Choose one in General settings first.",
-            _ => OpenNvdaSettings(braille)
+            _ => OpenNvdaSettings(braille, notifyLater)
         };
     }
 
@@ -32,6 +36,13 @@ internal static class ScreenReaderSettings
     internal static Func<bool>? NvdaRunningForTests;
     internal static Func<bool>? BrailleSettingsAddonInstalledForTests;
     internal static Func<bool>? SendBrailleSettingsKeysForTests;
+    // Returns an error message, or null when the downloaded
+    // add-on was opened for NVDA to install.
+    internal static Func<Task<string?>>? DownloadAndOpenAddonForTests;
+    internal static Func<int[]>? NvdaProcessIdsForTests;
+    internal static TimeSpan AddonWatchPollForTests = TimeSpan.FromSeconds(2);
+    internal static TimeSpan AddonWatchSettleForTests = TimeSpan.FromSeconds(4);
+    internal static TimeSpan AddonWatchTimeoutForTests = TimeSpan.FromMinutes(10);
 
     public static string Start(string screenReader)
     {
@@ -50,7 +61,8 @@ internal static class ScreenReaderSettings
         };
     }
 
-    private static string? OpenNvdaSettings(bool braille)
+    private static string? OpenNvdaSettings(
+        bool braille, Action<string>? notifyLater)
     {
         if (!braille)
         {
@@ -68,6 +80,33 @@ internal static class ScreenReaderSettings
         // not just speak the menu road.
         const string manualRoad =
             "Or press NVDA plus N, then Preferences, then Settings, then Braille.";
+
+        // Kenneth, 2026-12-29: if the add-on is missing or
+        // disabled, download it when he tries to change
+        // Braille settings from the launcher, instead of
+        // only speaking the manual road.
+        var addonInstalled = BrailleSettingsAddonInstalledForTests?.Invoke()
+            ?? IsBrailleSettingsAddonInstalled();
+        if (!addonInstalled)
+        {
+            if (Interlocked.Exchange(ref _addonDownloadInProgress, 1) == 1)
+            {
+                return "The Braille Settings add-on is already being " +
+                       "downloaded. When NVDA asks, choose Install, " +
+                       "then restart NVDA when it asks.";
+            }
+
+            _ = DownloadInstallAndRetryAsync(notifyLater);
+            return "The Braille Settings add-on is not installed or " +
+                   "is disabled, so Network Launcher is downloading " +
+                   "it now. When NVDA asks, choose Install. Windows " +
+                   "may ask permission first; say Yes. Restart NVDA " +
+                   "when it asks, and Network Launcher will then try " +
+                   "opening Braille settings again. If it does not " +
+                   "open, press Enter on Open Braille settings again. " +
+                   manualRoad;
+        }
+
         var running = NvdaRunningForTests?.Invoke() ?? NvdaLauncher.IsRunning();
         if (!running)
         {
@@ -79,22 +118,165 @@ internal static class ScreenReaderSettings
                   "then press Enter on Open Braille settings again.";
         }
 
-        var addonInstalled = BrailleSettingsAddonInstalledForTests?.Invoke()
-            ?? IsBrailleSettingsAddonInstalled();
-        if (!addonInstalled)
-        {
-            return "The Braille Settings add-on is not installed, so " +
-                   "Network Launcher cannot open NVDA Braille settings " +
-                   "directly. Install the Braille Settings add-on, " +
-                   "restart NVDA, then try again. " + manualRoad;
-        }
-
         var sent = SendBrailleSettingsKeysForTests?.Invoke()
             ?? SendNvdaAltShiftB();
         return sent
             ? null
             : "Network Launcher could not send the Braille Settings " +
               "add-on its key. " + manualRoad;
+    }
+
+    private static int _addonDownloadInProgress;
+
+    internal static bool AddonDownloadInProgressForTests =>
+        Volatile.Read(ref _addonDownloadInProgress) == 1;
+
+    internal const string BrailleSettingsAddonDownloadUrl =
+        "https://github.com/BeyondSight22/braille-settings-nvda/" +
+        "releases/download/v0.1.0/brailleSettings-0.1.0.nvda-addon";
+
+    // Downloads the add-on in the background, opens it so
+    // NVDA's own installer prompt speaks, then watches for
+    // the add-on to land enabled and NVDA to restart (a new
+    // NVDA process), and retries the Braille settings key.
+    // NVDA cannot use a new add-on until it restarts, so
+    // sending the key before the restart would do nothing.
+    private static async Task DownloadInstallAndRetryAsync(
+        Action<string>? notifyLater)
+    {
+        const string manualRoad =
+            "Or press NVDA plus N, then Preferences, then Settings, then Braille.";
+        try
+        {
+            var nvdaBefore = NvdaProcessIdsForTests?.Invoke()
+                ?? NvdaProcessIds();
+            var error = DownloadAndOpenAddonForTests is not null
+                ? await DownloadAndOpenAddonForTests().ConfigureAwait(false)
+                : await DownloadAndOpenAddonAsync().ConfigureAwait(false);
+            if (error is not null)
+            {
+                notifyLater?.Invoke(error + " " + manualRoad);
+                return;
+            }
+
+            var deadline = DateTime.UtcNow + AddonWatchTimeoutForTests;
+            while (DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(AddonWatchPollForTests).ConfigureAwait(false);
+                var installed = BrailleSettingsAddonInstalledForTests?.Invoke()
+                    ?? IsBrailleSettingsAddonInstalled();
+                if (!installed)
+                {
+                    continue;
+                }
+
+                var nvdaNow = NvdaProcessIdsForTests?.Invoke()
+                    ?? NvdaProcessIds();
+                var restarted = nvdaNow.Length > 0 &&
+                    nvdaNow.Any(id => !nvdaBefore.Contains(id));
+                if (!restarted)
+                {
+                    continue;
+                }
+
+                // Give the restarted NVDA time to load the
+                // add-on before sending its key.
+                await Task.Delay(AddonWatchSettleForTests).ConfigureAwait(false);
+                var sent = SendBrailleSettingsKeysForTests?.Invoke()
+                    ?? SendNvdaAltShiftB();
+                if (!sent)
+                {
+                    notifyLater?.Invoke(
+                        "The Braille Settings add-on is installed, but " +
+                        "Network Launcher could not send it its key. " +
+                        "Press Enter on Open Braille settings again. " +
+                        manualRoad);
+                }
+                return;
+            }
+
+            notifyLater?.Invoke(
+                "Network Launcher did not see the Braille Settings " +
+                "add-on installed and NVDA restarted. If you " +
+                "installed it, restart NVDA, make sure the add-on " +
+                "is enabled in NVDA's Add-on Store, then press " +
+                "Enter on Open Braille settings again. " + manualRoad);
+        }
+        catch (Exception ex)
+        {
+            notifyLater?.Invoke(
+                "Downloading the Braille Settings add-on failed. " +
+                ex.Message + " " + manualRoad);
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _addonDownloadInProgress, 0);
+        }
+    }
+
+    private static async Task<string?> DownloadAndOpenAddonAsync()
+    {
+        var folder = Path.Combine(
+            Path.GetTempPath(), "NetworkLauncherBrailleSettings");
+        var path = Path.Combine(folder, "brailleSettings-0.1.0.nvda-addon");
+        try
+        {
+            Directory.CreateDirectory(folder);
+            using var http = new HttpClient
+            {
+                Timeout = TimeSpan.FromSeconds(60)
+            };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("NetworkLauncher");
+            var bytes = await http.GetByteArrayAsync(
+                BrailleSettingsAddonDownloadUrl).ConfigureAwait(false);
+            // An .nvda-addon is a zip; anything else means the
+            // download did not arrive as the add-on.
+            if (bytes.Length < 4 || bytes[0] != (byte)'P' || bytes[1] != (byte)'K')
+            {
+                return "The Braille Settings add-on download did not " +
+                       "arrive as an add-on file, so it was not opened.";
+            }
+
+            await File.WriteAllBytesAsync(path, bytes).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            return "Downloading the Braille Settings add-on failed. " +
+                   ex.Message;
+        }
+
+        try
+        {
+            // Opening the file hands it to NVDA's own add-on
+            // installer, whose prompt NVDA speaks itself.
+            using var process = Process.Start(new ProcessStartInfo
+            {
+                FileName = path,
+                UseShellExecute = true
+            });
+            return process is null
+                ? $"The downloaded add-on could not be opened. It is saved at {path}."
+                : null;
+        }
+        catch (Exception ex)
+        {
+            return "The downloaded add-on could not be opened for " +
+                   $"NVDA to install. {ex.Message} It is saved at {path}.";
+        }
+    }
+
+    private static int[] NvdaProcessIds()
+    {
+        try
+        {
+            return Process.GetProcessesByName("nvda")
+                .Select(process => process.Id)
+                .ToArray();
+        }
+        catch
+        {
+            return [];
+        }
     }
 
     private static bool IsBrailleSettingsAddonInstalled()

@@ -750,7 +750,7 @@ internal static class SettingsOptionCatalog
             {
                 Label = "Open Braille settings",
                 Hint = draft.ScreenReader == "NVDA"
-                    ? "Press Enter to open NVDA Braille settings through the Braille Settings add-on."
+                    ? "Press Enter to open NVDA Braille settings through the Braille Settings add-on. If the add-on is missing or disabled, Network Launcher downloads it and NVDA asks to install it."
                     : $"Press Enter to open Braille settings in {draft.ScreenReader}.",
                 GetValue = () => draft.ScreenReader,
                 ChangeBy = _ =>
@@ -759,7 +759,10 @@ internal static class SettingsOptionCatalog
                     // opened itself; a message box on top of it
                     // would only get in NVDA's way.
                     var result = ScreenReaderSettings.OpenSettings(
-                        draft.ScreenReader, braille: true);
+                        draft.ScreenReader, braille: true,
+                        notifyLater: message =>
+                            Application.Current?.Dispatcher.BeginInvoke(
+                                () => ShowResult("Braille settings", message)));
                     if (result is not null)
                     {
                         ShowResult("Braille settings", result);
