@@ -116,7 +116,11 @@ for in the way a person would actually say it:
   online? Are there updates? What about Windows itself? About
   this computer (was Settings). The online section's Wi-Fi and
   Bluetooth checks run in the background, so arrowing into it
-  does not lag; rows say Checking... until they fill in
+  does not lag; rows say Checking... until they fill in. In
+  What about Braille?, Open Braille settings calls the Braille
+  Settings NVDA add-on (NVDA+Alt+Shift+B) to open NVDA's
+  Braille settings directly; if that add-on is not installed,
+  it says so plainly and gives the NVDA menu road instead
 - **App installer** — its own small app: choose which small
   apps you want, install or remove each one, A installs or
   updates all (was Download small apps). It never updates or
@@ -222,7 +226,8 @@ in Modern mode, O for options in Classic mode. Voice guidance,
 for people who do not use a screen reader, is off by default so
 it does not talk over one, and turns on in The Control Room, How
 should it talk? Braille settings open in the chosen screen
-reader's own settings, where they belong.
+reader's own settings, where they belong — for NVDA, through
+the Braille Settings add-on, straight to the Braille category.
 
 ## BrailleMER, stated plainly
 

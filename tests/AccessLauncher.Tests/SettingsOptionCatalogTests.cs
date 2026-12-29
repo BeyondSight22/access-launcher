@@ -38,6 +38,59 @@ public sealed class SettingsOptionCatalogTests
     }
 
     [Fact]
+    public void OpenBrailleSettings_NvdaWithAddon_SendsAddonKey()
+    {
+        // Kenneth, 2026-12-28: What about Braille? should
+        // call the Braille Settings add-on (NVDA+Alt+Shift+B)
+        // to open NVDA Braille settings directly.
+        var sent = false;
+        ScreenReaderSettings.NvdaRunningForTests = () => true;
+        ScreenReaderSettings.BrailleSettingsAddonInstalledForTests = () => true;
+        ScreenReaderSettings.SendBrailleSettingsKeysForTests = () =>
+        {
+            sent = true;
+            return true;
+        };
+        try
+        {
+            var result = ScreenReaderSettings.OpenSettings("NVDA", braille: true);
+
+            Assert.True(sent);
+            // Null: the NVDA dialog opened and speaks itself;
+            // no message box on top of it.
+            Assert.Null(result);
+        }
+        finally
+        {
+            ScreenReaderSettings.NvdaRunningForTests = null;
+            ScreenReaderSettings.BrailleSettingsAddonInstalledForTests = null;
+            ScreenReaderSettings.SendBrailleSettingsKeysForTests = null;
+        }
+    }
+
+    [Fact]
+    public void OpenBrailleSettings_NvdaWithoutAddon_SaysSoPlainly()
+    {
+        ScreenReaderSettings.NvdaRunningForTests = () => true;
+        ScreenReaderSettings.BrailleSettingsAddonInstalledForTests = () => false;
+        ScreenReaderSettings.SendBrailleSettingsKeysForTests = () =>
+            throw new InvalidOperationException("Must not send without the add-on.");
+        try
+        {
+            var result = ScreenReaderSettings.OpenSettings("NVDA", braille: true);
+
+            Assert.Contains("Braille Settings add-on is not installed", result);
+            Assert.Contains("NVDA plus N", result);
+        }
+        finally
+        {
+            ScreenReaderSettings.NvdaRunningForTests = null;
+            ScreenReaderSettings.BrailleSettingsAddonInstalledForTests = null;
+            ScreenReaderSettings.SendBrailleSettingsKeysForTests = null;
+        }
+    }
+
+    [Fact]
     public void AboutThisComputer_ShowsVersion()
     {
         var options = SettingsOptionCatalog

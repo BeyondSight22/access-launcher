@@ -634,3 +634,16 @@ value, and what it is for.
   shows while refreshing. Wi-Fi/Bluetooth actions mark the
   snapshot for refresh. Launcher-only release; small apps
   and manifest unchanged.
+
+- Open Braille settings calls the add-on (2026-12-28,
+  v0.20.38): Kenneth clarified the What about Braille?
+  option for NVDA should call the Braille Settings add-on
+  to open NVDA Braille settings. Enter on Open Braille
+  settings now sends NVDA+Alt+Shift+B when NVDA is running
+  and the brailleSettings add-on is installed and not
+  disabled; NVDA's dialog opens on Braille and speaks for
+  itself, no message box on top. If the add-on is missing,
+  it says so plainly and gives the NVDA menu road. If NVDA
+  is not running, it starts NVDA and asks for Enter again
+  once loaded. Other screen readers later, per Kenneth.
+  Launcher-only release; small apps and manifest unchanged.

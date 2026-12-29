@@ -638,9 +638,15 @@ internal static class SettingsOptionCatalog
                 Label = "Open screen reader settings",
                 Hint = "Opens the chosen screen reader's own settings. Press Enter.",
                 GetValue = () => draft.ScreenReader,
-                ChangeBy = _ => ShowResult(
-                    "Screen reader settings",
-                    ScreenReaderSettings.OpenSettings(draft.ScreenReader, braille: false))
+                ChangeBy = _ =>
+                {
+                    var result = ScreenReaderSettings.OpenSettings(
+                        draft.ScreenReader, braille: false);
+                    if (result is not null)
+                    {
+                        ShowResult("Screen reader settings", result);
+                    }
+                }
             },
             new SettingsOptionEntry
             {
@@ -743,11 +749,22 @@ internal static class SettingsOptionCatalog
             new SettingsOptionEntry
             {
                 Label = "Open Braille settings",
-                Hint = $"Press Enter to open Braille settings in {draft.ScreenReader}.",
+                Hint = draft.ScreenReader == "NVDA"
+                    ? "Press Enter to open NVDA Braille settings through the Braille Settings add-on."
+                    : $"Press Enter to open Braille settings in {draft.ScreenReader}.",
                 GetValue = () => draft.ScreenReader,
-                ChangeBy = _ => ShowResult(
-                    "Braille settings",
-                    ScreenReaderSettings.OpenSettings(draft.ScreenReader, braille: true))
+                ChangeBy = _ =>
+                {
+                    // Null means NVDA's Braille settings dialog
+                    // opened itself; a message box on top of it
+                    // would only get in NVDA's way.
+                    var result = ScreenReaderSettings.OpenSettings(
+                        draft.ScreenReader, braille: true);
+                    if (result is not null)
+                    {
+                        ShowResult("Braille settings", result);
+                    }
+                }
             },
             UnavailableOption("Braille typing"),
             UnavailableOption("Dot firmness"),
