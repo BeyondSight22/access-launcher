@@ -16,7 +16,7 @@ namespace AccessLauncher;
 // or updates all, Escape closes. Removing an app deletes
 // its program folder and shortcuts; its data in
 // Documents\BrailleMER files is kept.
-public sealed class AppInstallerDialog : Window
+internal sealed class AppInstallerDialog : Window
 {
     private readonly ListBox _list;
     private readonly TextBlock _announcement;
