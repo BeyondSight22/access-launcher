@@ -16,7 +16,7 @@ namespace AccessLauncher;
 // or updates all, Escape closes. Removing an app deletes
 // its program folder and shortcuts; its data in
 // Documents\BrailleMER files is kept.
-internal sealed class AppInstallerDialog : Window
+public sealed class AppInstallerDialog : Window
 {
     private readonly ListBox _list;
     private readonly TextBlock _announcement;
@@ -37,7 +37,9 @@ internal sealed class AppInstallerDialog : Window
             Text = "App installer. Up and Down to move. " +
                 "Space or Enter installs or removes the " +
                 "selected app. A installs or updates all. " +
-                "Escape closes. Removing an app keeps its data.",
+                "Escape closes. Removing an app keeps its data. " +
+                "App installer updates from the Network " +
+                "Launcher Home screen.",
             FontSize = 20,
             Margin = new Thickness(12),
             TextWrapping = TextWrapping.Wrap
@@ -78,6 +80,16 @@ internal sealed class AppInstallerDialog : Window
     private static string ItemText(SmallAppDefinition app)
     {
         var installed = app.InstalledVersion(LocalAppData());
+        if (SmallAppCatalog.IsAppInstaller(app))
+        {
+            return installed is null
+                ? "App installer, this app. It updates from " +
+                  "the Network Launcher Home screen."
+                : $"App installer, this app, installed, " +
+                  $"version {installed}. It updates from the " +
+                  "Network Launcher Home screen and cannot " +
+                  "remove itself while open.";
+        }
         return installed is null
             ? $"{app.Name}, not installed. Space installs it."
             : $"{app.Name}, installed, version {installed}. " +
@@ -121,6 +133,11 @@ internal sealed class AppInstallerDialog : Window
                 e.Handled = true;
                 var app = SelectedApp();
                 var index = _list.SelectedIndex;
+                if (SmallAppCatalog.IsAppInstaller(app))
+                {
+                    Announce(ItemText(app));
+                    return;
+                }
                 if (app.IsInstalled(LocalAppData()))
                 {
                     SmallAppsDownloadService.Remove(app, Announce);
