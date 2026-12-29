@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -36,6 +37,8 @@ internal sealed class SettingsViewAdapter
     }
 
     public int CategorySelectedIndex => _categoryList.SelectedIndex;
+
+    public void Post(Action action) => _dispatcher.BeginInvoke(action);
 
     public int OptionSelectedIndex => _optionsList.SelectedIndex;
 

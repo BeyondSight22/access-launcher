@@ -15,10 +15,10 @@ internal sealed class SettingsOptionListBuilder
         _resetSettingsFromCatalog = resetSettingsFromCatalog ?? throw new ArgumentNullException(nameof(resetSettingsFromCatalog));
     }
 
-    public IReadOnlyList<SettingsOptionEntry> Build(int categoryIndex)
+    public IReadOnlyList<SettingsOptionEntry> Build(int categoryIndex, Action? onlineOptionsLoaded = null)
     {
         return SettingsOptionCatalog
-            .GetOptionsForCategory(categoryIndex, _session.Draft, _resetSettingsFromCatalog)
+            .GetOptionsForCategory(categoryIndex, _session.Draft, _resetSettingsFromCatalog, onlineOptionsLoaded: onlineOptionsLoaded)
             .ToList();
     }
 

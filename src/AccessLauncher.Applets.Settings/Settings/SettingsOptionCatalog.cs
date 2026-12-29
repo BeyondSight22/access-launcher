@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -32,7 +33,8 @@ internal static class SettingsOptionCatalog
         int categoryIndex,
         AppSettings draft,
         Action resetToDefaults,
-        IReadOnlyList<string>? availableThemeNames = null)
+        IReadOnlyList<string>? availableThemeNames = null,
+        Action? onlineOptionsLoaded = null)
     {
         ArgumentNullException.ThrowIfNull(draft);
         ArgumentNullException.ThrowIfNull(resetToDefaults);
@@ -43,7 +45,7 @@ internal static class SettingsOptionCatalog
             1 => GetLookAndFeelOptions(draft, availableThemeNames ?? DefaultThemeNames),
             2 => GetDefaultAppsOptions(draft),
             3 => GetBrailleOptions(draft),
-            4 => GetOnlineOptions(),
+            4 => GetOnlineOptions(onlineOptionsLoaded),
             5 => GetSoftwareUpdateOptions(draft),
             6 => GetWindowsOptions(draft, resetToDefaults),
             7 => GetAboutOptions(),
@@ -219,21 +221,31 @@ internal static class SettingsOptionCatalog
         return options;
     }
 
-    private static IEnumerable<SettingsOptionEntry> GetWifiOptions()
+    private static IEnumerable<SettingsOptionEntry> GetWifiOptions(OnlineSnapshot? snapshot)
     {
         var options = new List<SettingsOptionEntry>
         {
-            ReadOnlyOption("Wi-Fi status", SystemSettings.WifiStatus()),
+            ReadOnlyOption("Wi-Fi status", snapshot?.WifiStatus ?? "Checking..."),
             new()
             {
                 Label = "Disconnect from Wi-Fi",
                 Hint = "Press Enter to disconnect.",
                 GetValue = () => "Press Enter",
-                ChangeBy = _ => ShowResult("Wi-Fi", SystemSettings.WifiDisconnect())
+                ChangeBy = _ =>
+                {
+                    ShowResult("Wi-Fi", SystemSettings.WifiDisconnect());
+                    InvalidateOnlineSnapshot();
+                }
             }
         };
 
-        var networks = SystemSettings.WifiNetworks();
+        if (snapshot is null)
+        {
+            options.Add(ReadOnlyOption("Available networks", "Checking..."));
+            return options;
+        }
+
+        var networks = snapshot.Networks;
         if (networks.Count == 0)
         {
             options.Add(ReadOnlyOption("Available networks", "None found. Check Wi-Fi is on."));
@@ -266,6 +278,7 @@ internal static class SettingsOptionCatalog
                     }
 
                     ShowResult("Wi-Fi", result);
+                    InvalidateOnlineSnapshot();
                 }
             });
         }
@@ -273,9 +286,9 @@ internal static class SettingsOptionCatalog
         return options;
     }
 
-    private static IEnumerable<SettingsOptionEntry> GetBluetoothOptions()
+    private static IEnumerable<SettingsOptionEntry> GetBluetoothOptions(OnlineSnapshot? snapshot)
     {
-        var devices = SystemSettings.BluetoothDevices();
+        var devices = snapshot?.BluetoothDevices;
         var options = new List<SettingsOptionEntry>
         {
             new()
@@ -292,9 +305,11 @@ internal static class SettingsOptionCatalog
             },
             ReadOnlyOption(
                 "Bluetooth devices",
-                devices.Count == 0 ? "None found" : $"{devices.Count} found. Enter on a device removes its pairing.")
+                devices is null
+                    ? "Checking..."
+                    : devices.Count == 0 ? "None found" : $"{devices.Count} found. Enter on a device removes its pairing.")
         };
-        foreach (var device in devices)
+        foreach (var device in devices ?? Array.Empty<string>())
         {
             var captured = device;
             options.Add(new SettingsOptionEntry
@@ -314,6 +329,7 @@ internal static class SettingsOptionCatalog
         try
         {
             var result = await BluetoothPairing.PairNewDeviceAsync();
+            InvalidateOnlineSnapshot();
             ShowResult("Bluetooth", result);
         }
         catch (Exception ex)
@@ -327,6 +343,7 @@ internal static class SettingsOptionCatalog
         try
         {
             var result = await BluetoothPairing.UnpairAsync(name);
+            InvalidateOnlineSnapshot();
             ShowResult("Bluetooth", result);
         }
         catch (Exception ex)
@@ -335,11 +352,11 @@ internal static class SettingsOptionCatalog
         }
     }
 
-    private static IEnumerable<SettingsOptionEntry> GetAirplaneModeOptions()
+    private static IEnumerable<SettingsOptionEntry> GetAirplaneModeOptions(OnlineSnapshot? snapshot)
     {
         return
         [
-            ReadOnlyOption("Airplane mode", SystemSettings.AirplaneModeStatus()),
+            ReadOnlyOption("Airplane mode", snapshot?.AirplaneModeStatus ?? "Checking..."),
             ReadOnlyOption(
                 "About airplane mode",
                 "Windows controls the radios. Turn airplane mode on or off with the keyboard radio key, or in Control Panel, Windows Settings.")
@@ -418,10 +435,131 @@ internal static class SettingsOptionCatalog
             .Concat(GetAdvancedOptions(resetToDefaults));
     }
 
-    private static IEnumerable<SettingsOptionEntry> GetOnlineOptions() =>
-        GetWifiOptions()
-            .Concat(GetBluetoothOptions())
-            .Concat(GetAirplaneModeOptions());
+    // "How do I get online?" used to run three netsh calls
+    // and a PowerShell Bluetooth scan on the UI thread every
+    // time the section was entered, so arrowing from Braille
+    // to online lagged for seconds before NVDA could speak
+    // (Kenneth, 2026-12-28). The checks now run in the
+    // background into a cached snapshot: entering the section
+    // is instant, rows say Checking... the first time, then
+    // fill in silently. A stale snapshot is shown while a
+    // refresh runs, so selection never jumps.
+    internal sealed record OnlineSnapshot(
+        string WifiStatus,
+        IReadOnlyList<SystemSettings.WifiNetwork> Networks,
+        IReadOnlyList<string> BluetoothDevices,
+        string AirplaneModeStatus);
+
+    private static readonly object OnlineSnapshotLock = new();
+    private static readonly TimeSpan OnlineSnapshotLifetime = TimeSpan.FromSeconds(30);
+    private static OnlineSnapshot? _onlineSnapshot;
+    private static DateTime _onlineSnapshotLoadedAt;
+    private static bool _onlineSnapshotLoading;
+    private static bool _onlineSnapshotRefreshRequested;
+    private static Action? _onlineOptionsLoaded;
+
+    // Test seam: lets tests prove entering the section does
+    // not wait on the checks, without running netsh.
+    internal static Func<OnlineSnapshot> OnlineSnapshotLoaderForTests { get; set; } =
+        LoadOnlineSnapshot;
+
+    internal static void ResetOnlineSnapshotForTests()
+    {
+        lock (OnlineSnapshotLock)
+        {
+            _onlineSnapshot = null;
+            _onlineSnapshotLoading = false;
+            _onlineSnapshotRefreshRequested = false;
+            _onlineOptionsLoaded = null;
+        }
+
+        OnlineSnapshotLoaderForTests = LoadOnlineSnapshot;
+    }
+
+    private static IEnumerable<SettingsOptionEntry> GetOnlineOptions(Action? onLoaded)
+    {
+        OnlineSnapshot? snapshot;
+        lock (OnlineSnapshotLock)
+        {
+            snapshot = _onlineSnapshot;
+            var stale = snapshot is null ||
+                        _onlineSnapshotRefreshRequested ||
+                        DateTime.UtcNow - _onlineSnapshotLoadedAt > OnlineSnapshotLifetime;
+            if (stale)
+            {
+                if (onLoaded is not null)
+                {
+                    _onlineOptionsLoaded = onLoaded;
+                }
+
+                if (!_onlineSnapshotLoading)
+                {
+                    _onlineSnapshotLoading = true;
+                    _onlineSnapshotRefreshRequested = false;
+                    _ = LoadOnlineSnapshotAsync();
+                }
+            }
+        }
+
+        return GetWifiOptions(snapshot)
+            .Concat(GetBluetoothOptions(snapshot))
+            .Concat(GetAirplaneModeOptions(snapshot))
+            .ToList();
+    }
+
+    private static void InvalidateOnlineSnapshot()
+    {
+        lock (OnlineSnapshotLock)
+        {
+            _onlineSnapshotRefreshRequested = true;
+        }
+    }
+
+    private static OnlineSnapshot LoadOnlineSnapshot() => new(
+        SystemSettings.WifiStatus(),
+        SystemSettings.WifiNetworks(),
+        SystemSettings.BluetoothDevices(),
+        SystemSettings.AirplaneModeStatus());
+
+    private static async Task LoadOnlineSnapshotAsync()
+    {
+        OnlineSnapshot snapshot;
+        try
+        {
+            snapshot = await Task.Run(() => OnlineSnapshotLoaderForTests());
+        }
+        catch
+        {
+            snapshot = new OnlineSnapshot(
+                "Unknown", Array.Empty<SystemSettings.WifiNetwork>(),
+                Array.Empty<string>(), "Unknown");
+        }
+
+        Action? onLoaded;
+        bool loadAgain;
+        lock (OnlineSnapshotLock)
+        {
+            _onlineSnapshot = snapshot;
+            _onlineSnapshotLoadedAt = DateTime.UtcNow;
+            loadAgain = _onlineSnapshotRefreshRequested;
+            _onlineSnapshotRefreshRequested = false;
+            _onlineSnapshotLoading = loadAgain;
+            onLoaded = _onlineOptionsLoaded;
+            if (!loadAgain)
+            {
+                _onlineOptionsLoaded = null;
+            }
+        }
+
+        if (loadAgain)
+        {
+            _ = LoadOnlineSnapshotAsync();
+        }
+        else
+        {
+            onLoaded?.Invoke();
+        }
+    }
 
     private static IEnumerable<SettingsOptionEntry> GetAboutOptions()
     {

@@ -152,7 +152,19 @@ internal sealed class SettingsViewStateCoordinator
     public void RebuildOptions(bool announceSelection)
     {
         _optionEntries.Clear();
-        _optionEntries.AddRange(_optionListBuilder.Build(_controller.CategoryIndex));
+        _optionEntries.AddRange(_optionListBuilder.Build(
+            _controller.CategoryIndex,
+            onlineOptionsLoaded: () => _view.Post(() =>
+            {
+                // Online checks finished in the background.
+                // Fill the rows in silently, keeping the
+                // selected option where it was; NVDA is not
+                // interrupted mid-section.
+                if (_controller.CategoryIndex == 4)
+                {
+                    RebuildOptions(announceSelection: false);
+                }
+            })));
         SettingsOptionListBuilder.PopulateVisibleRows(_optionEntries, _visibleOptionRows);
 
         _view.SetCategoryTitle(_categories[_controller.CategoryIndex]);

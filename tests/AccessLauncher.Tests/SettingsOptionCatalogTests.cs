@@ -1,4 +1,6 @@
+using System;
 using System.Linq;
+using System.Threading;
 
 namespace AccessLauncher.Tests;
 
@@ -87,5 +89,53 @@ public sealed class SettingsOptionCatalogTests
         Assert.Contains("Voice guidance", labels);
         Assert.Contains("Announce status messages", labels);
         Assert.Contains("Screen reader", labels);
+    }
+
+    [Fact]
+    public void HowDoIGetOnline_DoesNotWaitForWifiAndBluetoothChecks()
+    {
+        // Kenneth, 2026-12-28: lag arrowing from Braille to
+        // online. Entering the section must return at once
+        // with Checking... rows while the netsh/PowerShell
+        // checks run in the background, then fill in.
+        SettingsOptionCatalog.ResetOnlineSnapshotForTests();
+        using var releaseLoader = new ManualResetEventSlim(false);
+        using var loaded = new ManualResetEventSlim(false);
+        SettingsOptionCatalog.OnlineSnapshotLoaderForTests = () =>
+        {
+            releaseLoader.Wait(TimeSpan.FromSeconds(10));
+            return new SettingsOptionCatalog.OnlineSnapshot(
+                "Connected to Home", Array.Empty<SystemSettings.WifiNetwork>(),
+                new[] { "Headphones" }, "Off");
+        };
+        try
+        {
+            var options = SettingsOptionCatalog
+                .GetOptionsForCategory(
+                    4, new AppSettings(), () => { },
+                    onlineOptionsLoaded: () => loaded.Set())
+                .ToArray();
+
+            Assert.Equal("Wi-Fi status", options[0].Label);
+            Assert.Equal("Checking...", options[0].GetValue());
+            Assert.Contains(options, option =>
+                option.Label == "Bluetooth devices" &&
+                option.GetValue() == "Checking...");
+
+            releaseLoader.Set();
+            Assert.True(loaded.Wait(TimeSpan.FromSeconds(10)));
+
+            var filled = SettingsOptionCatalog
+                .GetOptionsForCategory(4, new AppSettings(), () => { })
+                .ToArray();
+            Assert.Equal("Connected to Home", filled[0].GetValue());
+            Assert.Contains(filled, option =>
+                option.Label == "Headphones");
+        }
+        finally
+        {
+            releaseLoader.Set();
+            SettingsOptionCatalog.ResetOnlineSnapshotForTests();
+        }
     }
 }

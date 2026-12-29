@@ -621,3 +621,16 @@ value, and what it is for.
   updates from Home and cannot remove itself while open. If
   its update fails but an older copy is installed, that copy
   opens and the failure is announced.
+
+- Control Room online lag fix (2026-12-28, v0.20.37):
+  Kenneth reported a lag arrowing from What about Braille?
+  to How do I get online? Cause: entering the online
+  section ran three netsh calls and a PowerShell Bluetooth
+  scan synchronously on the UI thread before NVDA could
+  announce the section. Those checks now run in the
+  background into a 30-second cached snapshot; entering is
+  instant, rows say Checking... first time then fill in
+  silently with selection preserved, and a stale snapshot
+  shows while refreshing. Wi-Fi/Bluetooth actions mark the
+  snapshot for refresh. Launcher-only release; small apps
+  and manifest unchanged.

@@ -114,7 +114,9 @@ for in the way a person would actually say it:
   questions: How should it talk? How should it look and feel?
   Which apps should open? What about Braille? How do I get
   online? Are there updates? What about Windows itself? About
-  this computer (was Settings)
+  this computer (was Settings). The online section's Wi-Fi and
+  Bluetooth checks run in the background, so arrowing into it
+  does not lag; rows say Checking... until they fill in
 - **App installer** — its own small app: choose which small
   apps you want, install or remove each one, A installs or
   updates all (was Download small apps). It never updates or
