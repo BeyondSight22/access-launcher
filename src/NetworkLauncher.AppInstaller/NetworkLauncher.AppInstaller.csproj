@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PublishSingleFile>false</PublishSingleFile>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>AppInstaller</AssemblyName>
+    <RootNamespace>AccessLauncher</RootNamespace>
+    <Version>0.20.36</Version>
+    <AssemblyVersion>0.20.36.0</AssemblyVersion>
+    <FileVersion>0.20.36.0</FileVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- App installer is its own small app (Kenneth,
+         2026-12-28): checklist install/remove/update all.
+         It never updates or removes itself while open; the
+         launcher updates it from Home before opening. -->
+    <ProjectReference Include="..\AccessLauncher.Shell\AccessLauncher.Shell.csproj" />
+  </ItemGroup>
+</Project>
