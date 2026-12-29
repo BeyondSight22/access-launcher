@@ -183,8 +183,8 @@ internal sealed class HomeScreenModule
             },
             "Games" => key switch
             {
-                Key.B => "Bop It Game",
-                Key.S => "Simon Game",
+                Key.B => "Bop It Audio Game",
+                Key.S => "Audio Simon",
                 _ => null
             },
             "Additional apps" => key switch

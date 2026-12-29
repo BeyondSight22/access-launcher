@@ -103,7 +103,10 @@ public static class AudioIconPolicy
             "The Writing Desk" => AudioIconKind.WritingDesk,
             "Useful apps" => AudioIconKind.UsefulApps,
             "Games" => AudioIconKind.Games,
+            "Bop It Audio Game" => AudioIconKind.BopIt,
+            // Old names still resolve (renamed 2026-12-29).
             "Bop It Game" => AudioIconKind.BopIt,
+            "Audio Simon" => AudioIconKind.Simon,
             "Simon Game" => AudioIconKind.Simon,
             "Additional apps" => AudioIconKind.AdditionalApps,
             "App installer" => AudioIconKind.AppInstaller,

@@ -167,6 +167,11 @@ internal static class SmallAppsDownloadService
             {
                 if (File.Exists(shortcut)) File.Delete(shortcut);
             }
+            // A renamed app's old folder and shortcuts go too
+            // (Bop It Game / Simon Game, renamed 2026-12-29),
+            // so removing the new name leaves nothing behind
+            // under the old one. Data is still kept.
+            RemovePreviousNameRemains(app, localAppData);
             announce($"{app.Name} removed. Its data is kept.");
         }
         catch (Exception ex)
@@ -292,6 +297,46 @@ internal static class SmallAppsDownloadService
             app.StartMenuShortcutPath(Environment.GetFolderPath(
                 Environment.SpecialFolder.Programs)),
             app.ExePath(localAppData), installDir);
+
+        // Installing under a new name retires the old name's
+        // folder and shortcuts (renamed games, 2026-12-29).
+        RemovePreviousNameRemains(app, localAppData);
+    }
+
+    private static void RemovePreviousNameRemains(
+        SmallAppDefinition app, string localAppData)
+    {
+        var previous = SmallAppCatalog.PreviousNameFor(app.Name);
+        if (previous is null) return;
+        try
+        {
+            var oldDir = Path.Combine(localAppData, "Programs",
+                "Network Launcher Small Apps", previous);
+            if (Directory.Exists(oldDir) &&
+                !string.Equals(oldDir,
+                    app.InstallDirectory(localAppData),
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                Directory.Delete(oldDir, recursive: true);
+            }
+            foreach (var folder in new[]
+            {
+                Environment.GetFolderPath(
+                    Environment.SpecialFolder.DesktopDirectory),
+                Environment.GetFolderPath(
+                    Environment.SpecialFolder.Programs)
+            })
+            {
+                var shortcut = Path.Combine(
+                    folder, previous + ".lnk");
+                if (File.Exists(shortcut)) File.Delete(shortcut);
+            }
+        }
+        catch
+        {
+            // Migration cleanup is a kindness; the new name
+            // is already installed either way.
+        }
     }
 
     private static string? FindExe(string directory, string exeName)

@@ -10,7 +10,7 @@ using System.Windows.Threading;
 
 namespace AccessLauncher;
 
-// Bop It Game (Kenneth, 2026-12-29): his Bop It NVDA
+// Bop It Audio Game (Kenneth, 2026-12-29): his Bop It NVDA
 // add-on 0.4.0 as its own small Windows app, in the Games
 // category. Same game: the voice says a command, answer
 // with the key before time runs out, faster every round.
@@ -23,7 +23,7 @@ public partial class BopItGameMainWindow : Window
 {
     private readonly string _folder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-        "BrailleMER files", "Bop It Game");
+        "BrailleMER files", "Bop It Audio Game");
     private readonly DispatcherTimer _timer = new();
     private DispatcherTimer? _delay;
     private readonly Random _random = new();
@@ -38,6 +38,7 @@ public partial class BopItGameMainWindow : Window
     public BopItGameMainWindow()
     {
         InitializeComponent();
+        MigrateOldSettings();
         LoadSettings();
         _loading = false;
         BuildCommandButtons();
@@ -67,6 +68,27 @@ public partial class BopItGameMainWindow : Window
         SoundBox.SelectedIndex == 1 ? "realistic" : "default";
     private string SettingsPath =>
         Path.Combine(_folder, "settings.txt");
+
+    // Renamed 2026-12-29 (was Bop It Game): settings and
+    // high score saved under the old name carry over.
+    private void MigrateOldSettings()
+    {
+        try
+        {
+            var oldSettings = Path.Combine(
+                Environment.GetFolderPath(
+                    Environment.SpecialFolder.MyDocuments),
+                "BrailleMER files", "Bop It Game",
+                "settings.txt");
+            if (!File.Exists(SettingsPath) &&
+                File.Exists(oldSettings))
+            {
+                Directory.CreateDirectory(_folder);
+                File.Copy(oldSettings, SettingsPath);
+            }
+        }
+        catch { /* Starting fresh beats not starting. */ }
+    }
 
     private void LoadSettings()
     {
@@ -298,11 +320,16 @@ public partial class BopItGameMainWindow : Window
     }
 
     private void OnHelp(object sender, RoutedEventArgs e) =>
-        Announce("Bop It Game. Press Start, then answer each " +
+        Announce("Bop It Audio Game. Press Start, then answer each " +
             "command before time runs out. " +
             BopItGameLogic.HelpText(Extreme) +
             " Settings before Start: Sound set, Mode, " +
-            "Speak help at start. Escape closes.");
+            "Speak help at start. Escape closes. " +
+            "The bop it game for this launcher is not a " +
+            "game by Hasbro, and Bop it is copyrighted by " +
+            "Hasbro. This version is only a fan made " +
+            "version, and is audio only, but not physical " +
+            "in any way.");
 
     private void OnExit(object sender, RoutedEventArgs e) => Close();
 

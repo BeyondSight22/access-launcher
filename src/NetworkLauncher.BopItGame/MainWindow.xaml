@@ -1,8 +1,8 @@
 <Window x:Class="AccessLauncher.BopItGameMainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Bop It Game" Width="800" Height="760"
-        AutomationProperties.Name="Bop It Game">
+        Title="Bop It Audio Game" Width="800" Height="760"
+        AutomationProperties.Name="Bop It Audio Game">
   <DockPanel>
     <TextBlock x:Name="AnnouncementText" DockPanel.Dock="Bottom" FontSize="20" Margin="12,6" TextWrapping="Wrap" AutomationProperties.Name="Announcement" AutomationProperties.LiveSetting="Assertive" />
     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -10,6 +10,7 @@
         <TextBlock x:Name="CommandText" FontSize="28" Margin="0,0,0,8" Text="Ready. Press Start." AutomationProperties.Name="Command" />
         <TextBlock x:Name="ScoreText" FontSize="20" Margin="0,0,0,8" AutomationProperties.Name="Score" />
         <TextBlock FontSize="20" Margin="0,0,0,12" TextWrapping="Wrap" Text="Space bop, T twist, P pull, S spin, F flick, Escape close." />
+        <TextBlock FontSize="20" Margin="0,0,0,12" TextWrapping="Wrap" Text="The bop it game for this launcher is not a game by Hasbro, and Bop it is copyrighted by Hasbro. This version is only a fan made version, and is audio only, but not physical in any way." AutomationProperties.Name="About Bop It Audio Game" />
         <!-- Settings, in the same order as Kenneth's NVDA
              add-on 0.4.0 window: Sound set, Mode, Speak
              help at start, then Start. Start is focused on

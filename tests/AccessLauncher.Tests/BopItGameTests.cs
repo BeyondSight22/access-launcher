@@ -1,17 +1,17 @@
 namespace AccessLauncher.Tests;
 
-// Bop It Game + App installer categories/search
+// Bop It Audio Game + App installer categories/search
 // (Kenneth, 2026-12-29).
 public sealed class BopItGameTests
 {
     [Fact]
     public void Catalog_BopItGameIsInGames()
     {
-        var app = SmallAppCatalog.Find("Bop It Game")!;
-        Assert.Equal("BopItGame.exe", app.ExeName);
-        Assert.Equal("0.20.45", app.AppVersion);
+        var app = SmallAppCatalog.Find("Bop It Audio Game")!;
+        Assert.Equal("BopItAudioGame.exe", app.ExeName);
+        Assert.Equal("0.20.48", app.AppVersion);
         Assert.Equal(SmallAppCategories.Games, app.Category);
-        Assert.Equal("Bop-It-Game-v0.20.45-win-x64.zip",
+        Assert.Equal("Bop-It-Audio-Game-v0.20.48-win-x64.zip",
             app.AssetName());
     }
 
@@ -20,7 +20,7 @@ public sealed class BopItGameTests
     {
         var games = SmallAppFilter.Apply(
             SmallAppCatalog.All, "Games", null);
-        Assert.Equal(new[] { "Bop It Game", "Simon Game" },
+        Assert.Equal(new[] { "Bop It Audio Game", "Audio Simon" },
             games.Select(a => a.Name).ToArray());
 
         var entertainment = SmallAppFilter.Apply(
@@ -35,8 +35,17 @@ public sealed class BopItGameTests
 
         var search = SmallAppFilter.Apply(
             SmallAppCatalog.All, "All", "bop");
-        Assert.Equal(new[] { "Bop It Game" },
+        Assert.Equal(new[] { "Bop It Audio Game" },
             search.Select(a => a.Name).ToArray());
+
+        // Renamed 2026-12-29: the old name still finds it,
+        // in search and in the catalog.
+        var oldSearch = SmallAppFilter.Apply(
+            SmallAppCatalog.All, "All", "Bop It Game");
+        Assert.Equal(new[] { "Bop It Audio Game" },
+            oldSearch.Select(a => a.Name).ToArray());
+        Assert.Equal("Bop It Audio Game",
+            SmallAppCatalog.Find("Bop It Game")!.Name);
 
         Assert.Empty(SmallAppFilter.Apply(
             SmallAppCatalog.All, "Games", "weather"));
@@ -89,6 +98,6 @@ public sealed class BopItGameTests
         Assert.Equal(AudioIconKind.Games,
             AudioIconPolicy.Resolve("Games", null, false));
         Assert.Equal(AudioIconKind.BopIt,
-            AudioIconPolicy.Resolve("Bop It Game", null, false));
+            AudioIconPolicy.Resolve("Bop It Audio Game", null, false));
     }
 }

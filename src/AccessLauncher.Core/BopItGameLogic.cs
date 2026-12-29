@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace AccessLauncher;
 
-// Bop It Game logic (Kenneth, 2026-12-29): his Bop It
+// Bop It Audio Game logic (Kenneth, 2026-12-29): his Bop It
 // NVDA add-on 0.4.0 as its own small Windows app. Same
 // game he tested: Space bop, T twist, P pull; Extreme
 // adds S spin and F flick and runs faster. Sounds are the

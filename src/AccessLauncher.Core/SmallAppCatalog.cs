@@ -137,7 +137,13 @@ public static class SmallAppFilter
              app.Name.Contains(text,
                  StringComparison.OrdinalIgnoreCase) ||
              app.Category.Contains(text,
-                 StringComparison.OrdinalIgnoreCase)))
+                 StringComparison.OrdinalIgnoreCase) ||
+             // Renamed games (Kenneth, 2026-12-29): searching
+             // the old name still finds the app.
+             (SmallAppCatalog.PreviousNameFor(app.Name) is
+                 { } previous &&
+              previous.Contains(text,
+                  StringComparison.OrdinalIgnoreCase))))
             .ToArray();
     }
 
@@ -158,11 +164,47 @@ public static class SmallAppFilter
 
 public static class SmallAppCatalog
 {
+    // Renamed small apps (Kenneth, 2026-12-29): Bop It Game
+    // became Bop It Audio Game and Simon Game became Audio
+    // Simon. The old names still resolve -- in search, in an
+    // older manifest, and for shortcut/install-folder
+    // migration -- so nothing already set up is stranded
+    // under the old name.
+    public static IReadOnlyDictionary<string, string>
+        PreviousNames { get; } =
+        new Dictionary<string, string>(
+            StringComparer.OrdinalIgnoreCase)
+        {
+            ["Bop It Audio Game"] = "Bop It Game",
+            ["Audio Simon"] = "Simon Game"
+        };
+
+    public static string? PreviousNameFor(string name) =>
+        PreviousNames.TryGetValue(name, out var previous)
+            ? previous
+            : null;
+
+    // The current name for a name that may be an old one.
+    public static string CanonicalName(string name)
+    {
+        foreach (var pair in PreviousNames)
+        {
+            if (string.Equals(pair.Value, name,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return pair.Key;
+            }
+        }
+
+        return name;
+    }
+
     public static SmallAppDefinition? Find(string name)
     {
+        var canonical = CanonicalName(name);
         foreach (var app in All)
         {
-            if (string.Equals(app.Name, name,
+            if (string.Equals(app.Name, canonical,
                     StringComparison.OrdinalIgnoreCase))
             {
                 return app;
@@ -259,7 +301,7 @@ public static class SmallAppCatalog
             Name: "App installer",
             ExeName: "AppInstaller.exe",
             ShortcutName: "App installer",
-            AppVersion: "0.20.44"),
+            AppVersion: "0.20.48"),
         // My Shopping List (Kenneth, 2026-12-28): first of
         // the four Useful examples he approved, add/check/
         // remove with quantities, text export for phone.
@@ -286,22 +328,22 @@ public static class SmallAppCatalog
             ExeName: "WeatherByEar.exe",
             ShortcutName: "Weather by Ear",
             AppVersion: "0.20.41"),
-        // Bop It Game (Kenneth, 2026-12-29): his NVDA
+        // Bop It Audio Game (Kenneth, 2026-12-29): his NVDA
         // add-on game as its own small Windows app, first
         // app in the new Games category.
         new SmallAppDefinition(
-            Name: "Bop It Game",
-            ExeName: "BopItGame.exe",
-            ShortcutName: "Bop It Game",
-            AppVersion: "0.20.45",
+            Name: "Bop It Audio Game",
+            ExeName: "BopItAudioGame.exe",
+            ShortcutName: "Bop It Audio Game",
+            AppVersion: "0.20.48",
             Category: SmallAppCategories.Games),
-        // Simon Game (Kenneth, 2026-12-29): an audio Simon
+        // Audio Simon (Kenneth, 2026-12-29): an audio Simon
         // game, second app in the Games category.
         new SmallAppDefinition(
-            Name: "Simon Game",
-            ExeName: "SimonGame.exe",
-            ShortcutName: "Simon Game",
-            AppVersion: "0.20.47",
+            Name: "Audio Simon",
+            ExeName: "AudioSimon.exe",
+            ShortcutName: "Audio Simon",
+            AppVersion: "0.20.48",
             Category: SmallAppCategories.Games)
     };
 

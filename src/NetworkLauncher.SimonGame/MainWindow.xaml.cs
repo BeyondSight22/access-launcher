@@ -11,7 +11,7 @@ using System.Windows.Input;
 
 namespace AccessLauncher;
 
-// Simon Game (Kenneth, 2026-12-29): an audio Simon game as
+// Audio Simon (Kenneth, 2026-12-29): an audio Simon game as
 // its own small Windows app, in the Games category. Listen
 // to the tones, then play them back on keys 1 to 4; the
 // sequence grows by one every round, and like a normal
@@ -20,14 +20,14 @@ namespace AccessLauncher;
 // starting pace). No time limit on your
 // turn, and R hears the sequence again. Speed, speak pad
 // names, help-at-start, and high score are remembered in
-// Documents\BrailleMER files\Simon Game. Tones are
+// Documents\BrailleMER files\Audio Simon. Tones are
 // generated in code, not samples from an actual game, so
 // nothing copyrighted rides along.
 public partial class SimonGameMainWindow : Window
 {
     private readonly string _folder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-        "BrailleMER files", "Simon Game");
+        "BrailleMER files", "Audio Simon");
     private readonly Random _random = new();
     private readonly List<int> _sequence = new();
     private bool _playing;
@@ -43,6 +43,7 @@ public partial class SimonGameMainWindow : Window
     public SimonGameMainWindow()
     {
         InitializeComponent();
+        MigrateOldSettings();
         LoadSettings();
         _loading = false;
         BuildPadButtons();
@@ -67,6 +68,27 @@ public partial class SimonGameMainWindow : Window
     private bool SpeakPads => SpeakPadsCheck.IsChecked == true;
     private string SettingsPath =>
         Path.Combine(_folder, "settings.txt");
+
+    // Renamed 2026-12-29 (was Simon Game): settings and
+    // high score saved under the old name carry over.
+    private void MigrateOldSettings()
+    {
+        try
+        {
+            var oldSettings = Path.Combine(
+                Environment.GetFolderPath(
+                    Environment.SpecialFolder.MyDocuments),
+                "BrailleMER files", "Simon Game",
+                "settings.txt");
+            if (!File.Exists(SettingsPath) &&
+                File.Exists(oldSettings))
+            {
+                Directory.CreateDirectory(_folder);
+                File.Copy(oldSettings, SettingsPath);
+            }
+        }
+        catch { /* Starting fresh beats not starting. */ }
+    }
 
     private void LoadSettings()
     {
@@ -300,7 +322,7 @@ public partial class SimonGameMainWindow : Window
         }
         if (e.Key == Key.F1)
         {
-            Announce("Simon Game. " + SimonGameLogic.HelpText() +
+            Announce("Audio Simon. " + SimonGameLogic.HelpText() +
                 " Settings before Start: Speed, Speak pad names, " +
                 "Speak help at start. Escape closes.");
             e.Handled = true;

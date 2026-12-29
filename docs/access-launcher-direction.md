@@ -806,3 +806,31 @@ name wait eases down with the stages so the speedup is
 heard even with Speak pad names on. Description updated
 (README and this doc). Launcher, setup, and Simon Game
 move to v0.20.47; other small apps unchanged.
+
+## v0.20.48 (2026-12-29): Bop It Audio Game and Audio Simon
+
+Kenneth: "The bop it game is not an official Hasbro game,
+but it's a fan project that is an audio only (not physical)
+version of the game. Bop it is copyrighted by Hasbro. Put
+that in the description. Rename Simon to Audio Simon, and
+rename Bop it to Bop it Audio game." Shipped: Bop It Game
+renamed Bop It Audio Game and Simon Game renamed Audio
+Simon everywhere heard or seen -- launcher Games submenu
+(Classic B and S inside Games, unchanged), App installer
+list, categories, and search, audio-icon names, window
+titles, help, shortcuts, exe and asset names, and the
+manifest. The description wording is Kenneth's exact
+words: "The bop it game for this launcher is not a game by
+Hasbro, and Bop it is copyrighted by Hasbro. This version
+is only a fan made version, and is audio only, but not
+physical in any way." It is in the README description, the
+Games description, and the game's own window and F1 help. Migration: old-name shortcuts are
+removed by shortcut repair, installing under the new name
+retires the old install folder and shortcuts, settings and
+high scores saved under the old name carry over, and
+searching or looking up an old name still finds the renamed
+app; an older manifest naming the old app files under the
+new name instead of listing twice. App installer moves to
+v0.20.48 too, so its list carries the new names; launcher,
+setup, Bop It Audio Game, and Audio Simon move to v0.20.48;
+other small apps unchanged.

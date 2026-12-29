@@ -27,7 +27,10 @@ public static class ShortcutRepairPlan
         "File Manager",
         "Contacts",
         "Calendar",
-        "Calculator"
+        "Calculator",
+        // Renamed games (Kenneth, 2026-12-29).
+        "Bop It Game",
+        "Simon Game"
     };
 
     public static IReadOnlyList<string> ShortcutsToCreate(

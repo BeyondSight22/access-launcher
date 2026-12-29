@@ -96,10 +96,20 @@ public sealed class SmallAppManifest
                     continue;
                 }
 
-                entries[name] = new SmallAppManifestEntry(
-                    name, version, tag, asset, exeName,
-                    Text(item, "shortcutName"),
-                    Text(item, "category"));
+                // A manifest from before a rename names the
+                // old app; file it under the current name so
+                // it does not list twice beside the renamed
+                // app, and its shortcut is the new name.
+                var canonical =
+                    SmallAppCatalog.CanonicalName(name);
+                entries[canonical] =
+                    new SmallAppManifestEntry(
+                        canonical, version, tag, asset, exeName,
+                        string.Equals(canonical, name,
+                            StringComparison.OrdinalIgnoreCase)
+                            ? Text(item, "shortcutName")
+                            : canonical,
+                        Text(item, "category"));
             }
 
             return entries.Count > 0 ? new SmallAppManifest(entries) : null;

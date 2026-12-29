@@ -16,7 +16,7 @@ public partial class BopItGameApp : Application
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             ReportCrash(args.ExceptionObject as Exception,
-                "Bop It Game hit a serious problem and may close.");
+                "Bop It Audio Game hit a serious problem and may close.");
         TaskScheduler.UnobservedTaskException += (_, args) =>
         {
             LogCrash(args.Exception);
@@ -29,7 +29,7 @@ public partial class BopItGameApp : Application
         }
         catch (Exception ex)
         {
-            ReportCrash(ex, "Bop It Game could not start.");
+            ReportCrash(ex, "Bop It Audio Game could not start.");
             Shutdown(1);
         }
     }
@@ -40,8 +40,8 @@ public partial class BopItGameApp : Application
         LogCrash(e.Exception);
         e.Handled = true;
         MessageBox.Show(
-            $"Something went wrong, but Bop It Game is still running. {e.Exception.Message}",
-            "Bop It Game",
+            $"Something went wrong, but Bop It Audio Game is still running. {e.Exception.Message}",
+            "Bop It Audio Game",
             MessageBoxButton.OK,
             MessageBoxImage.Warning);
     }
@@ -55,7 +55,7 @@ public partial class BopItGameApp : Application
                 $"{headline} {exception?.Message} " +
                 $"Details were saved to {logPath}. " +
                 "Please tell Leonardo what this message says.",
-                "Bop It Game",
+                "Bop It Audio Game",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }

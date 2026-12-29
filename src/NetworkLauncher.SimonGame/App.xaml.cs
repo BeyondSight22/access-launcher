@@ -16,7 +16,7 @@ public partial class SimonGameApp : Application
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             ReportCrash(args.ExceptionObject as Exception,
-                "Simon Game hit a serious problem and may close.");
+                "Audio Simon hit a serious problem and may close.");
         TaskScheduler.UnobservedTaskException += (_, args) =>
         {
             LogCrash(args.Exception);
@@ -29,7 +29,7 @@ public partial class SimonGameApp : Application
         }
         catch (Exception ex)
         {
-            ReportCrash(ex, "Simon Game could not start.");
+            ReportCrash(ex, "Audio Simon could not start.");
             Shutdown(1);
         }
     }
@@ -40,8 +40,8 @@ public partial class SimonGameApp : Application
         LogCrash(e.Exception);
         e.Handled = true;
         MessageBox.Show(
-            $"Something went wrong, but Simon Game is still running. {e.Exception.Message}",
-            "Simon Game",
+            $"Something went wrong, but Audio Simon is still running. {e.Exception.Message}",
+            "Audio Simon",
             MessageBoxButton.OK,
             MessageBoxImage.Warning);
     }
@@ -55,7 +55,7 @@ public partial class SimonGameApp : Application
                 $"{headline} {exception?.Message} " +
                 $"Details were saved to {logPath}. " +
                 "Please tell Leonardo what this message says.",
-                "Simon Game",
+                "Audio Simon",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }

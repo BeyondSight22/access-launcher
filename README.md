@@ -147,17 +147,20 @@ for in the way a person would actually say it:
   Settings NVDA add-on (NVDA+Alt+Shift+B) to open NVDA's
   Braille settings directly; if that add-on is not installed,
   it says so plainly and gives the NVDA menu road instead
-- **Bop It Game** — Kenneth's Bop It NVDA add-on game as
-  its own small Windows app (v0.20.45), first in the Games
+- **Bop It Audio Game** — Kenneth's Bop It NVDA add-on game as
+  its own small Windows app (v0.20.48), first in the Games
   category, same window and settings as the add-on: Sound
   set (Default or Realistic), Mode (Classic or Extreme),
   and Speak help at start, all saved, before the Start
   button (Shift+Tab from Start). Space bop, T twist, P
   pull, Extreme adds S spin and F flick, faster every
   round, high score saved. Its sounds are generated, not
-  samples from an actual game.
-- **Simon Game** — an audio Simon game as its own small
-  Windows app (v0.20.47), second in the Games category:
+  samples from an actual game. The bop it game for this
+  launcher is not a game by Hasbro, and Bop it is
+  copyrighted by Hasbro. This version is only a fan made
+  version, and is audio only, but not physical in any way.
+- **Audio Simon** — an audio Simon game as its own small
+  Windows app (v0.20.48), second in the Games category:
   listen to the tones, then play them back on keys 1 to 4
   (1 Green highest, 2 Red, 3 Yellow, 4 Blue lowest), the
   sequence growing by one every round. Like a normal
@@ -209,8 +212,8 @@ Escape returns to the Home screen from a submenu.
    T editor, R The Travel Desk, S My Shopping List,
    B The Bill Keeper, P My Passwords Notebook,
    W Weather by Ear.
-6. **Games** — Bop It Game and Simon Game. Classic G;
-   inside, B Bop It Game, S Simon Game.
+6. **Games** — Bop It Audio Game and Audio Simon. Classic G;
+   inside, B Bop It Audio Game, S Audio Simon.
 7. **Additional apps** — My Player, Date and Time (announces the
    date and time), and How's My Computer. Classic A; inside, P
    My Player, T Date and Time, H How's My Computer.
