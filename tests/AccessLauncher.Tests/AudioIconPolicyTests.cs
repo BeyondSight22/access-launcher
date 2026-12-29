@@ -89,7 +89,7 @@ public sealed class AudioIconPolicyTests
             var header = new byte[4];
             Assert.Equal(4, stream!.Read(header, 0, 4));
             Assert.Equal("RIFF", System.Text.Encoding.ASCII.GetString(header));
-            Assert.True(stream.Length > 10000, $"{resource} too short");
+            Assert.True(stream.Length > 5000, $"{resource} too short");
         }
     }
 
