@@ -43,7 +43,8 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(ChoiceAppCategory.Browser, entries[1].ChoiceCategory);
         Assert.Equal(ChoiceAppCategory.Mail, entries[2].ChoiceCategory);
         Assert.Equal(ChoiceAppCategory.WordProcessor, entries[3].ChoiceCategory);
-        Assert.Equal(HomeScreenEntryId.DownloadSmallApps, entries[6].Id);
+        Assert.Equal(HomeScreenEntryId.SmallApp, entries[6].Id);
+        Assert.Equal("App installer", entries[6].SmallAppName);
         Assert.Equal(AppletId.Settings, entries[7].AppletId);
         Assert.Equal(HomeScreenEntryId.Exit, entries[8].Id);
         Assert.All(entries.Where((_, i) => i != 7), entry => Assert.Null(entry.AppletId));
