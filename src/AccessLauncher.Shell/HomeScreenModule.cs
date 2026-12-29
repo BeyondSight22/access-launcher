@@ -169,6 +169,9 @@ internal sealed class HomeScreenModule
                 Key.T => "Editor",
                 Key.R => "The Travel Desk",
                 Key.S => "My Shopping List",
+                Key.B => "The Bill Keeper",
+                Key.P => "My Passwords Notebook",
+                Key.W => "Weather by Ear",
                 _ => null
             },
             "Additional apps" => key switch

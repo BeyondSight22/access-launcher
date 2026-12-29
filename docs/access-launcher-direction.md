@@ -47,10 +47,16 @@ brought back, reading pages; heavy sites open in a real
 browser), My Mailbox (mail brought back), The Travel Desk
 (trip planner, exact words exported for the phone), My
 Shopping List (add/check/remove with quantities, text
-export for the phone), The
+export for the phone), The Bill Keeper (bills, amounts,
+due words, paid marking, still-to-pay total, text export;
+offline, pays nothing), My Passwords Notebook (passwords
+encrypted locally with a master password, no account, no
+recovery if forgotten, auto-lock), Weather by Ear
+(plain-words Open-Meteo weather, online only, place and
+units remembered), The
 Control Room (Settings rewritten as plain questions), App
 installer (Download small apps, now a choose/install/remove
-checklist, data kept). Fourteen small apps in the App installer.
+checklist, data kept). Seventeen small apps in the App installer.
 
 Choice apps: Browser, Mail, Word Processor, My Memos, My Player,
 and editor ask on first use, save the choice, list entry reads as
@@ -63,7 +69,7 @@ changed apps download) so one fix does not re-download all.
 Many-small-files packaging only; failures speak, never silence.
 No program sounds.
 
-## Home screen (9 items, v0.20.39)
+## Home screen (9 items, v0.20.41)
 
 1. My Filing Cabinet (Classic F)
 2. Browser — choice app (Classic B)
@@ -72,7 +78,9 @@ No program sounds.
    (Classic W)
 5. Useful apps — When Is It, The Calculation Machine, My People,
    My Memos, editor Notetastic/Notepad, The Travel Desk,
-   My Shopping List (Classic U; inside L/K/C/V/T/R/S)
+   My Shopping List, The Bill Keeper, My Passwords
+   Notebook, Weather by Ear (Classic U; inside
+   L/K/C/V/T/R/S/B/P/W)
 6. Additional apps — My Player, Date and Time announce shortcut,
    How's My Computer (Classic A). Podcasts, Internet Radio,
    Braille TV only once 1.0 beta comes out, not listed yet
@@ -674,3 +682,25 @@ value, and what it is for.
   installer itself moved to v0.20.40 so the launcher
   updates Kenneth's stale copy before opening it. Space or
   Enter on a not-installed app installs it.
+
+- The other three Useful apps (2026-12-28, v0.20.41):
+  Kenneth, after My Shopping List worked, said the other
+  ones could be done one at a time or all at once; built
+  all at once. The Bill Keeper fifteenth, My Passwords
+  Notebook sixteenth, Weather by Ear seventeenth in
+  catalog/manifest, Useful apps entries with descriptions,
+  Classic B/P/W. Bill Keeper: plain amount/due words,
+  Space marks paid, still-to-pay count and total spoken,
+  new round unmarks all, Bills.txt export for the phone,
+  offline, pays nothing. Passwords Notebook: master
+  password set twice (8+ characters), PBKDF2-SHA256 +
+  AES-256-GCM encrypted vault in Documents\BrailleMER
+  files\Passwords Notebook, list never speaks a password,
+  Control Shift C copies it, show-password toggle,
+  Control L locks, auto-lock after 5 quiet minutes, no
+  account/server/recovery, plain limit stated at setup.
+  Weather by Ear: Open-Meteo geocoding + forecast, no key,
+  plain lines now/today/week with condition words, feels
+  like, humidity, wind compass, rain chance, sunrise and
+  sunset; place and Fahrenheit/Celsius remembered and
+  refetched on open; online only, says so plainly offline.

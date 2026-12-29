@@ -43,7 +43,13 @@ internal static class HomeScreenEntryBuilder
             HomeScreenEntry.ForSmallApp("The Travel Desk",
                 "Plan a trip, an Uber ride or a vacation, and carry the exact words to your phone."),
             HomeScreenEntry.ForSmallApp("My Shopping List",
-                "Keep what you need to buy, check items off, and carry the list to your phone.")
+                "Keep what you need to buy, check items off, and carry the list to your phone."),
+            HomeScreenEntry.ForSmallApp("The Bill Keeper",
+                "Keep track of your bills, amounts, and due dates, and mark them paid."),
+            HomeScreenEntry.ForSmallApp("My Passwords Notebook",
+                "Keep your passwords in one notebook, locked with your own master password."),
+            HomeScreenEntry.ForSmallApp("Weather by Ear",
+                "Hear the weather in plain words: right now, today, and the week ahead.")
         };
 
         var additional = new List<HomeScreenEntry>

@@ -1,0 +1,38 @@
+<Window x:Class="AccessLauncher.WeatherByEarMainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Weather by Ear" Width="950" Height="750"
+        AutomationProperties.Name="Weather by Ear">
+  <DockPanel>
+    <Menu DockPanel.Dock="Top" AutomationProperties.Name="Weather by Ear menu">
+      <MenuItem Header="_Weather" AutomationProperties.Name="Weather">
+        <MenuItem Header="_Get Weather" AutomationProperties.Name="Get Weather" Click="OnGetWeather" />
+        <MenuItem Header="_Refresh" AutomationProperties.Name="Refresh" Click="OnGetWeather" />
+        <MenuItem Header="Switch _Units, Fahrenheit or Celsius" AutomationProperties.Name="Switch Units, Fahrenheit or Celsius" Click="OnSwitchUnits" />
+        <MenuItem Header="_Copy Weather Text" AutomationProperties.Name="Copy Weather Text" Click="OnCopy" />
+        <MenuItem Header="E_xit" AutomationProperties.Name="Exit" Click="OnExit" />
+      </MenuItem>
+      <MenuItem Header="_Help" AutomationProperties.Name="Help">
+        <MenuItem Header="_Keyboard Help" AutomationProperties.Name="Keyboard Help" Click="OnHelp" />
+      </MenuItem>
+    </Menu>
+    <TextBlock x:Name="AnnouncementText" DockPanel.Dock="Bottom" FontSize="20" Margin="12,6" TextWrapping="Wrap" AutomationProperties.Name="Announcement" AutomationProperties.LiveSetting="Assertive" />
+    <Grid Margin="12">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <Label Content="Place, city or town" Target="{Binding ElementName=PlaceBox}" />
+      <TextBox x:Name="PlaceBox" Grid.Row="1" Margin="0,0,0,8" FontSize="20" AutomationProperties.Name="Place, city or town" />
+      <Button x:Name="GetButton" Grid.Row="2" Content="Get Weather" FontSize="20" Padding="16,6"
+              HorizontalAlignment="Left" Margin="0,0,0,12" Click="OnGetWeather"
+              AutomationProperties.Name="Get Weather" />
+      <TextBox x:Name="ReportBox" Grid.Row="3" FontSize="20" IsReadOnly="True"
+               TextWrapping="Wrap" AcceptsReturn="True"
+               VerticalScrollBarVisibility="Auto"
+               AutomationProperties.Name="Weather report" />
+    </Grid>
+  </DockPanel>
+</Window>

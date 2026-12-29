@@ -18,7 +18,7 @@ public sealed class SmallAppCatalogTests
     [Fact]
     public void Catalog_SecondIsVoiceRecorder()
     {
-        Assert.Equal(14, SmallAppCatalog.All.Count);
+        Assert.Equal(17, SmallAppCatalog.All.Count);
         var recorder = SmallAppCatalog.All[1];
         Assert.Equal("My Memos", recorder.Name);
         Assert.Equal("MyMemos.exe", recorder.ExeName);

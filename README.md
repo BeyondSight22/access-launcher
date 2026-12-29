@@ -43,7 +43,7 @@ As of v0.20.36 there are no applets left in the launcher at
 all, and no way to load one: the old applet plugin loader is
 gone too. The only screen inside the launcher itself is
 **The Control Room**, its own settings, because settings are
-launcher-specific. Everything else — fourteen small apps, App installer included — is its own Windows program.
+launcher-specific. Everything else — seventeen small apps, App installer included — is its own Windows program.
 
 ## What counts as useful
 
@@ -113,6 +113,27 @@ for in the way a person would actually say it:
   and export a plain text file in
   Documents\BrailleMER files\Shopping List to carry to your
   phone (Kenneth, 2026-12-28)
+- **The Bill Keeper** — keep track of bills with amounts,
+  due words like the 1st of the month, and how often; mark
+  each one paid, hear what is still to pay and the total,
+  start a new round each month, and export a plain text
+  file in Documents\BrailleMER files\Bill Keeper to carry
+  to your phone. Offline; it does not pay anything or talk
+  to a bank (Kenneth, 2026-12-28)
+- **My Passwords Notebook** — passwords in one notebook,
+  encrypted on your computer with your own master
+  password; the list never speaks a password, copying is
+  its own key, and it locks itself after 5 quiet minutes.
+  Local only, no account, no server. Plain limit: if you
+  forget the master password, the notebook cannot be
+  opened by anyone, and there is no recovery road
+  (Kenneth, 2026-12-28)
+- **Weather by Ear** — plain-words weather from
+  Open-Meteo, no account or key: right now, today, and
+  the week ahead, read line by line. Your place and units
+  are remembered. Plain limit: online only; with no
+  connection it says so instead of guessing
+  (Kenneth, 2026-12-28)
 - **The Calculation Machine** — work out numbers, money, and
   everyday math; Kenneth's own name (was Calculator)
 - **The Control Room** — settings rewritten completely as plain
@@ -157,10 +178,13 @@ Escape returns to the Home screen from a submenu.
    (free, screen-reader-first, from Community Access). Classic W.
 5. **Useful apps** — When Is It, The Calculation Machine,
    My People, My Memos, the editor (Notetastic or Notepad),
-   The Travel Desk, and My Shopping List, each speaking what
-   it is really for. Classic U; inside, L When Is It, K The
-   Calculation Machine, C My People, V My Memos, T editor,
-   R The Travel Desk, S My Shopping List.
+   The Travel Desk, My Shopping List, The Bill Keeper, My
+   Passwords Notebook, and Weather by Ear, each speaking
+   what it is really for. Classic U; inside, L When Is It,
+   K The Calculation Machine, C My People, V My Memos,
+   T editor, R The Travel Desk, S My Shopping List,
+   B The Bill Keeper, P My Passwords Notebook,
+   W Weather by Ear.
 6. **Additional apps** — My Player, Date and Time (announces the
    date and time), and How's My Computer. Classic A; inside, P
    My Player, T Date and Time, H How's My Computer.

@@ -1,0 +1,62 @@
+<Window x:Class="AccessLauncher.PasswordsNotebookMainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="My Passwords Notebook" Width="950" Height="750"
+        AutomationProperties.Name="My Passwords Notebook">
+  <DockPanel>
+    <Menu DockPanel.Dock="Top" AutomationProperties.Name="My Passwords Notebook menu">
+      <MenuItem Header="_Notebook" AutomationProperties.Name="Notebook">
+        <MenuItem Header="_Add Entry" AutomationProperties.Name="Add Entry" Click="OnAdd" />
+        <MenuItem Header="_Save Entry" AutomationProperties.Name="Save Entry" Click="OnSave" />
+        <MenuItem Header="_Copy Password" AutomationProperties.Name="Copy Password" Click="OnCopyPassword" />
+        <MenuItem Header="Copy _User Name" AutomationProperties.Name="Copy User Name" Click="OnCopyUsername" />
+        <MenuItem Header="_Remove Entry" AutomationProperties.Name="Remove Entry" Click="OnRemove" />
+        <MenuItem Header="_Lock Notebook" AutomationProperties.Name="Lock Notebook" Click="OnLock" />
+        <MenuItem Header="E_xit" AutomationProperties.Name="Exit" Click="OnExit" />
+      </MenuItem>
+      <MenuItem Header="_Help" AutomationProperties.Name="Help">
+        <MenuItem Header="_Keyboard Help" AutomationProperties.Name="Keyboard Help" Click="OnHelp" />
+      </MenuItem>
+    </Menu>
+    <TextBlock x:Name="AnnouncementText" DockPanel.Dock="Bottom" FontSize="20" Margin="12,6" TextWrapping="Wrap" AutomationProperties.Name="Announcement" AutomationProperties.LiveSetting="Assertive" />
+    <Grid Margin="12">
+      <StackPanel x:Name="LockPanel">
+        <TextBlock x:Name="LockHeading" FontSize="24" TextWrapping="Wrap" Margin="0,0,0,12"
+                   Text="My Passwords Notebook is locked." AutomationProperties.Name="Lock heading" />
+        <TextBlock x:Name="LockNote" FontSize="20" TextWrapping="Wrap" Margin="0,0,0,12"
+                   Text="Type your master password, then press Enter."
+                   AutomationProperties.Name="Lock note" />
+        <Label Content="Master password" Target="{Binding ElementName=MasterBox}" />
+        <PasswordBox x:Name="MasterBox" Margin="0,0,0,8" FontSize="20" AutomationProperties.Name="Master password" />
+        <StackPanel x:Name="ConfirmPanel" Visibility="Collapsed">
+          <Label Content="Master password again" Target="{Binding ElementName=ConfirmBox}" />
+          <PasswordBox x:Name="ConfirmBox" Margin="0,0,0,8" FontSize="20" AutomationProperties.Name="Master password again" />
+        </StackPanel>
+        <Button x:Name="UnlockButton" Content="Unlock" FontSize="20" Padding="16,6"
+                HorizontalAlignment="Left" Click="OnUnlock"
+                AutomationProperties.Name="Unlock" />
+      </StackPanel>
+      <Grid x:Name="EntriesPanel" Visibility="Collapsed">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="380"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <ListBox x:Name="EntryList" Margin="0,0,12,0" FontSize="20" SelectionChanged="OnSelectionChanged" AutomationProperties.Name="Password entries" />
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+        <Label Content="Name" Target="{Binding ElementName=NameBox}" />
+        <TextBox x:Name="NameBox" Margin="0,0,0,8" FontSize="20" AutomationProperties.Name="Name" />
+        <Label Content="User name" Target="{Binding ElementName=UsernameBox}" />
+        <TextBox x:Name="UsernameBox" Margin="0,0,0,8" FontSize="20" AutomationProperties.Name="User name" />
+        <Label Content="Password" Target="{Binding ElementName=PasswordBox}" />
+        <PasswordBox x:Name="PasswordBox" Margin="0,0,0,8" FontSize="20" AutomationProperties.Name="Password" />
+        <TextBox x:Name="PasswordTextBox" Margin="0,0,0,8" FontSize="20" Visibility="Collapsed" AutomationProperties.Name="Password shown" />
+        <CheckBox x:Name="RevealBox" Margin="0,0,0,8" FontSize="20" Content="Show password" AutomationProperties.Name="Show password"
+                  Checked="OnRevealChanged" Unchecked="OnRevealChanged" />
+        <Label Content="Website" Target="{Binding ElementName=WebsiteBox}" />
+        <TextBox x:Name="WebsiteBox" Margin="0,0,0,8" FontSize="20" AutomationProperties.Name="Website" />
+        <Label Content="Note" Target="{Binding ElementName=NoteBox}" />
+        <TextBox x:Name="NoteBox" Margin="0,0,0,8" FontSize="20" AutomationProperties.Name="Note" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</Window>

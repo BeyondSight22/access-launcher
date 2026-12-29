@@ -45,5 +45,8 @@
       <ProjectReference Include="..\..\src\NetworkLauncher.Mailbox\NetworkLauncher.Mailbox.csproj" ReferenceOutputAssembly="false" />
       <ProjectReference Include="..\..\src\NetworkLauncher.TravelDesk\NetworkLauncher.TravelDesk.csproj" ReferenceOutputAssembly="false" />
       <ProjectReference Include="..\..\src\NetworkLauncher.ShoppingList\NetworkLauncher.ShoppingList.csproj" ReferenceOutputAssembly="false" />
+      <ProjectReference Include="..\..\src\NetworkLauncher.BillKeeper\NetworkLauncher.BillKeeper.csproj" ReferenceOutputAssembly="false" />
+      <ProjectReference Include="..\..\src\NetworkLauncher.PasswordsNotebook\NetworkLauncher.PasswordsNotebook.csproj" ReferenceOutputAssembly="false" />
+      <ProjectReference Include="..\..\src\NetworkLauncher.WeatherByEar\NetworkLauncher.WeatherByEar.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

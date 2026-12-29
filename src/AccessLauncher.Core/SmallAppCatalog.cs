@@ -200,7 +200,25 @@ public static class SmallAppCatalog
             Name: "My Shopping List",
             ExeName: "MyShoppingList.exe",
             ShortcutName: "My Shopping List",
-            AppVersion: "0.20.39")
+            AppVersion: "0.20.39"),
+        // The other three Useful examples Kenneth approved
+        // 2026-12-28, built all at once at his direction
+        // after My Shopping List worked (v0.20.41).
+        new SmallAppDefinition(
+            Name: "The Bill Keeper",
+            ExeName: "TheBillKeeper.exe",
+            ShortcutName: "The Bill Keeper",
+            AppVersion: "0.20.41"),
+        new SmallAppDefinition(
+            Name: "My Passwords Notebook",
+            ExeName: "MyPasswordsNotebook.exe",
+            ShortcutName: "My Passwords Notebook",
+            AppVersion: "0.20.41"),
+        new SmallAppDefinition(
+            Name: "Weather by Ear",
+            ExeName: "WeatherByEar.exe",
+            ShortcutName: "Weather by Ear",
+            AppVersion: "0.20.41")
     };
 
     public static bool IsAppInstaller(SmallAppDefinition app) =>

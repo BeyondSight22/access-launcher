@@ -1,0 +1,43 @@
+<Window x:Class="AccessLauncher.BillKeeperMainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="The Bill Keeper" Width="950" Height="750"
+        AutomationProperties.Name="The Bill Keeper">
+  <DockPanel>
+    <Menu DockPanel.Dock="Top" AutomationProperties.Name="The Bill Keeper menu">
+      <MenuItem Header="_Bills" AutomationProperties.Name="Bills">
+        <MenuItem Header="_Add Bill" AutomationProperties.Name="Add Bill" Click="OnAdd" />
+        <MenuItem Header="_Save Bill" AutomationProperties.Name="Save Bill" Click="OnSave" />
+        <MenuItem Header="_Mark Paid or Not Paid" AutomationProperties.Name="Mark Paid or Not Paid" Click="OnTogglePaid" />
+        <MenuItem Header="_Remove Bill" AutomationProperties.Name="Remove Bill" Click="OnRemove" />
+        <MenuItem Header="Start a _New Round, Unmark All Paid" AutomationProperties.Name="Start a New Round, Unmark All Paid" Click="OnNewRound" />
+        <MenuItem Header="E_xport Text File for Phone" AutomationProperties.Name="Export Text File for Phone" Click="OnExport" />
+        <MenuItem Header="_Copy Bills Text" AutomationProperties.Name="Copy Bills Text" Click="OnCopy" />
+        <MenuItem Header="E_xit" AutomationProperties.Name="Exit" Click="OnExit" />
+      </MenuItem>
+      <MenuItem Header="_Help" AutomationProperties.Name="Help">
+        <MenuItem Header="_Keyboard Help" AutomationProperties.Name="Keyboard Help" Click="OnHelp" />
+      </MenuItem>
+    </Menu>
+    <TextBlock x:Name="AnnouncementText" DockPanel.Dock="Bottom" FontSize="20" Margin="12,6" TextWrapping="Wrap" AutomationProperties.Name="Announcement" AutomationProperties.LiveSetting="Assertive" />
+    <Grid Margin="12">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="380"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <ListBox x:Name="BillList" Margin="0,0,12,0" FontSize="20" SelectionChanged="OnSelectionChanged" AutomationProperties.Name="Bills" />
+      <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+      <Label Content="Bill" Target="{Binding ElementName=NameBox}" />
+      <TextBox x:Name="NameBox" Margin="0,0,0,8" FontSize="20" AutomationProperties.Name="Bill" />
+      <Label Content="Amount" Target="{Binding ElementName=AmountBox}" />
+      <TextBox x:Name="AmountBox" Margin="0,0,0,8" FontSize="20" AutomationProperties.Name="Amount" />
+      <Label Content="Due" Target="{Binding ElementName=DueBox}" />
+      <TextBox x:Name="DueBox" Margin="0,0,0,8" FontSize="20" AutomationProperties.Name="Due" />
+      <Label Content="How often" Target="{Binding ElementName=HowOftenBox}" />
+      <TextBox x:Name="HowOftenBox" Margin="0,0,0,8" FontSize="20" AutomationProperties.Name="How often" />
+      <Label Content="Note" Target="{Binding ElementName=NoteBox}" />
+      <TextBox x:Name="NoteBox" Margin="0,0,0,8" FontSize="20" AutomationProperties.Name="Note" />
+      <CheckBox x:Name="PaidBox" Margin="0,8,0,8" FontSize="20" Content="Paid this time" AutomationProperties.Name="Paid this time" />
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>
