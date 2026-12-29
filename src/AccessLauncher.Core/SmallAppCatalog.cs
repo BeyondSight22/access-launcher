@@ -182,6 +182,20 @@ public static class SmallAppCatalog
             Name: "The Travel Desk",
             ExeName: "TheTravelDesk.exe",
             ShortcutName: "The Travel Desk",
-            AppVersion: "0.20.34")
+            AppVersion: "0.20.34"),
+        // App installer is its own small app too (Kenneth,
+        // 2026-12-28). It is in the catalog and manifest so
+        // the launcher can set it up and update it before
+        // opening it; it never updates or removes itself
+        // while it is open.
+        new SmallAppDefinition(
+            Name: "App installer",
+            ExeName: "AppInstaller.exe",
+            ShortcutName: "App installer",
+            AppVersion: "0.20.36")
     };
+
+    public static bool IsAppInstaller(SmallAppDefinition app) =>
+        string.Equals(app.Name, "App installer",
+            StringComparison.OrdinalIgnoreCase);
 }
