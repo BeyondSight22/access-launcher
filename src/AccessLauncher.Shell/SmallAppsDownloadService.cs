@@ -15,7 +15,7 @@ namespace AccessLauncher;
 // Desktop and Start menu shortcuts. Progress, done, and
 // failure are all announced for NVDA; nothing claims
 // success it did not do.
-internal static class SmallAppsDownloadService
+public static class SmallAppsDownloadService
 {
     private static bool _inProgress;
 
@@ -39,6 +39,13 @@ internal static class SmallAppsDownloadService
             var manifest = await FetchManifestAsync().ConfigureAwait(true);
             foreach (var app in SmallAppCatalog.All)
             {
+                // Never overwrite the running App installer:
+                // it updates from the launcher Home screen,
+                // before it opens.
+                if (SmallAppCatalog.IsAppInstaller(app))
+                {
+                    continue;
+                }
                 var entry = manifest.For(app);
                 if (app.IsCurrentVersion(localAppData, entry.Version))
                 {
@@ -88,6 +95,16 @@ internal static class SmallAppsDownloadService
     public static async Task InstallOneAsync(
         SmallAppDefinition app, Action<string> announce)
     {
+        if (SmallAppCatalog.IsAppInstaller(app) &&
+            System.Diagnostics.Process.GetCurrentProcess()
+                .ProcessName.Contains("AppInstaller",
+                    StringComparison.OrdinalIgnoreCase))
+        {
+            announce("App installer cannot update itself " +
+                "while open. Close it and press Enter on " +
+                "App installer on the Home screen.");
+            return;
+        }
         if (_inProgress)
         {
             announce("An app is already downloading. Please wait.");
@@ -125,6 +142,12 @@ internal static class SmallAppsDownloadService
     public static void Remove(
         SmallAppDefinition app, Action<string> announce)
     {
+        if (SmallAppCatalog.IsAppInstaller(app))
+        {
+            announce("App installer cannot remove itself " +
+                "while open.");
+            return;
+        }
         try
         {
             var localAppData = Environment.GetFolderPath(
@@ -150,6 +173,47 @@ internal static class SmallAppsDownloadService
         {
             announce($"{app.Name} could not be removed. " +
                 $"Close it if it is open, then try again. {ex.Message}");
+        }
+    }
+
+    // Launcher bootstrap for the standalone App installer:
+    // set it up or update it before opening, while it is not
+    // running, so self-update never overwrites a live exe.
+    // If the update fails but an older copy is installed,
+    // open that copy and say so plainly.
+    public static async Task<bool> EnsureAppInstallerAsync(
+        Action<string> announce)
+    {
+        var app = SmallAppCatalog.Find("App installer")!;
+        var localAppData = Environment.GetFolderPath(
+            Environment.SpecialFolder.LocalApplicationData);
+        try
+        {
+            var manifest = await FetchManifestAsync()
+                .ConfigureAwait(true);
+            var entry = manifest.For(app);
+            if (app.IsCurrentVersion(localAppData, entry.Version))
+            {
+                return true;
+            }
+            announce(app.IsInstalled(localAppData)
+                ? $"Updating App installer to version {entry.Version}. Please wait."
+                : $"Setting up App installer version {entry.Version}. Please wait.");
+            await DownloadAndSetUpAsync(app, entry, localAppData)
+                .ConfigureAwait(true);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            if (app.IsInstalled(localAppData))
+            {
+                announce("App installer could not update. " +
+                    $"Opening the installed version. {ex.Message}");
+                return true;
+            }
+            announce("App installer could not be set up. " +
+                $"Check your internet connection and try again. {ex.Message}");
+            return false;
         }
     }
 
