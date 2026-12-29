@@ -46,3 +46,7 @@ in character.
 Games.wav and BopIt.wav (v0.20.44) are the generated bop
 thump from Kenneth's Bop It Game NVDA add-on, made for
 him, not a sample from an actual game and not copyrighted.
+
+Simon.wav (v0.20.46) is the four generated Simon Game
+tones in a row, made in code, not a sample from an actual
+game and not copyrighted.

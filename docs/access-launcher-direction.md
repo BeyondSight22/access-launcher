@@ -772,3 +772,23 @@ sounds), defaults, and saved settings as add-on 0.4.0.
 Launcher, setup, and Bop It Game move to v0.20.45; other
 small apps unchanged. Kenneth then confirmed removing
 the Bop It NVDA add-on from its repo.
+
+## v0.20.46 (2026-12-29): Simon Game
+
+Kenneth ordered next, after Bop It: a Simon game that is
+audio. Shipped: Simon Game standalone small app
+(nineteenth), second in the Games category and Games
+submenu (Classic S inside Games). Four pads with
+generated tones, high to low -- 1 Green, 2 Red, 3 Yellow,
+4 Blue -- listen to the sequence, play it back, sequence
+grows by one every round, R hears it again, no time limit
+on your turn, high score saved in
+Documents\BrailleMER files\Simon Game. Settings before
+Start (Shift+Tab from Start, like Bop It Game): Speed
+(Normal or Fast), Speak pad names (on by default; name
+spoken before its tone, off is tones only), Speak help at
+start, all saved. Audio icon is the four generated Simon
+tones in a row, not a copyrighted sample. Description
+updated as new things come out (Kenneth's standing
+direction, 2026-12-29). Launcher, setup, and Simon Game
+move to v0.20.46; other small apps unchanged.

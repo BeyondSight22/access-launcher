@@ -294,6 +294,14 @@ public static class SmallAppCatalog
             ExeName: "BopItGame.exe",
             ShortcutName: "Bop It Game",
             AppVersion: "0.20.45",
+            Category: SmallAppCategories.Games),
+        // Simon Game (Kenneth, 2026-12-29): an audio Simon
+        // game, second app in the Games category.
+        new SmallAppDefinition(
+            Name: "Simon Game",
+            ExeName: "SimonGame.exe",
+            ShortcutName: "Simon Game",
+            AppVersion: "0.20.46",
             Category: SmallAppCategories.Games)
     };
 

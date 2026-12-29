@@ -43,7 +43,7 @@ As of v0.20.36 there are no applets left in the launcher at
 all, and no way to load one: the old applet plugin loader is
 gone too. The only screen inside the launcher itself is
 **The Control Room**, its own settings, because settings are
-launcher-specific. Everything else — eighteen small apps, App installer included — is its own Windows program.
+launcher-specific. Everything else — nineteen small apps, App installer included — is its own Windows program.
 
 ## What counts as useful
 
@@ -156,6 +156,16 @@ for in the way a person would actually say it:
   pull, Extreme adds S spin and F flick, faster every
   round, high score saved. Its sounds are generated, not
   samples from an actual game.
+- **Simon Game** — an audio Simon game as its own small
+  Windows app (v0.20.46), second in the Games category:
+  listen to the tones, then play them back on keys 1 to 4
+  (1 Green highest, 2 Red, 3 Yellow, 4 Blue lowest), the
+  sequence growing by one every round. R hears the
+  sequence again, no time limit on your turn, high score
+  saved. Settings before Start (Shift+Tab from Start):
+  Speed (Normal or Fast), Speak pad names, and Speak help
+  at start, all saved. Its tones are generated, not
+  samples from an actual game.
 - **App installer** — its own small app: choose which small
   apps you want, install or remove each one, A installs or
   updates all (was Download small apps). Categories
@@ -196,7 +206,8 @@ Escape returns to the Home screen from a submenu.
    T editor, R The Travel Desk, S My Shopping List,
    B The Bill Keeper, P My Passwords Notebook,
    W Weather by Ear.
-6. **Games** — Bop It Game. Classic G; inside, B Bop It Game.
+6. **Games** — Bop It Game and Simon Game. Classic G;
+   inside, B Bop It Game, S Simon Game.
 7. **Additional apps** — My Player, Date and Time (announces the
    date and time), and How's My Computer. Classic A; inside, P
    My Player, T Date and Time, H How's My Computer.

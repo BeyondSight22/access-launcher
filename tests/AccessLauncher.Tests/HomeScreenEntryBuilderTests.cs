@@ -51,7 +51,7 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.All(entries.Where((_, i) => i != 8), entry => Assert.Null(entry.AppletId));
         var games = entries[5];
         Assert.Equal(HomeScreenEntryId.Submenu, games.Id);
-        Assert.Equal(new[] { "Bop It Game" },
+        Assert.Equal(new[] { "Bop It Game", "Simon Game" },
             games.Children.Select(entry => entry.Label).ToArray());
 
         var useful = entries[4];

@@ -20,7 +20,7 @@ public sealed class BopItGameTests
     {
         var games = SmallAppFilter.Apply(
             SmallAppCatalog.All, "Games", null);
-        Assert.Equal(new[] { "Bop It Game" },
+        Assert.Equal(new[] { "Bop It Game", "Simon Game" },
             games.Select(a => a.Name).ToArray());
 
         var entertainment = SmallAppFilter.Apply(

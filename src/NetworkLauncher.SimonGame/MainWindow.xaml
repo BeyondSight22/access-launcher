@@ -1,0 +1,45 @@
+<Window x:Class="AccessLauncher.SimonGameMainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Simon Game" Width="800" Height="760"
+        AutomationProperties.Name="Simon Game">
+  <DockPanel>
+    <TextBlock x:Name="AnnouncementText" DockPanel.Dock="Bottom" FontSize="20" Margin="12,6" TextWrapping="Wrap" AutomationProperties.Name="Announcement" AutomationProperties.LiveSetting="Assertive" />
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="12">
+        <TextBlock x:Name="StatusText" FontSize="28" Margin="0,0,0,8" Text="Ready. Press Start." AutomationProperties.Name="Status" />
+        <TextBlock x:Name="ScoreText" FontSize="20" Margin="0,0,0,8" AutomationProperties.Name="Score" />
+        <TextBlock FontSize="20" Margin="0,0,0,12" TextWrapping="Wrap" Text="1 Green, 2 Red, 3 Yellow, 4 Blue. R hears the sequence again. Escape closes." />
+        <!-- Settings before Start, like Bop It Game: Start is
+             focused on open, so Shift+Tab from Start reaches
+             these settings. -->
+        <GroupBox Header="Settings" FontSize="20" Margin="0,0,0,12"
+                  AutomationProperties.Name="Settings">
+          <StackPanel Margin="8">
+            <Label Content="Speed" Target="{Binding ElementName=SpeedBox}" />
+            <ComboBox x:Name="SpeedBox" TabIndex="0" FontSize="20" Margin="0,0,0,8"
+                      AutomationProperties.Name="Speed"
+                      AutomationProperties.HelpText="Normal speed or Fast speed for playing the sequence."
+                      SelectionChanged="OnSpeedChanged">
+              <ComboBoxItem Content="Normal speed" />
+              <ComboBoxItem Content="Fast speed" />
+            </ComboBox>
+            <CheckBox x:Name="SpeakPadsCheck" TabIndex="1" FontSize="20" Margin="0,0,0,8"
+                      Content="Speak pad names"
+                      AutomationProperties.Name="Speak pad names"
+                      AutomationProperties.HelpText="When on, each pad name is spoken as its tone plays and as you press it. When off, tones only."
+                      Checked="OnSpeakPadsCheck" Unchecked="OnSpeakPadsCheck" />
+            <CheckBox x:Name="HelpCheck" TabIndex="2" FontSize="20" Margin="0,0,0,4"
+                      Content="Speak help at start"
+                      AutomationProperties.Name="Speak help at start"
+                      AutomationProperties.HelpText="When on, the keys are spoken when a game starts."
+                      Checked="OnHelpCheck" Unchecked="OnHelpCheck" />
+          </StackPanel>
+        </GroupBox>
+        <Button x:Name="StartButton" TabIndex="3" Content="Start" FontSize="24" Padding="24,10" HorizontalAlignment="Left" Margin="0,0,0,12" Click="OnStart" AutomationProperties.Name="Start" />
+        <StackPanel x:Name="PadButtons" />
+        <Button x:Name="CloseButton" TabIndex="10" Content="Close" FontSize="20" Padding="16,6" HorizontalAlignment="Left" Margin="0,12,0,0" Click="OnExit" AutomationProperties.Name="Close" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

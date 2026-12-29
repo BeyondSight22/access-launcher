@@ -56,11 +56,14 @@ internal static class HomeScreenEntryBuilder
         };
 
         // Games (Kenneth, 2026-12-29): Bop It Game first,
-        // its own small app in the Games category.
+        // then Simon Game, each its own small app in the
+        // Games category.
         var games = new List<HomeScreenEntry>
         {
             HomeScreenEntry.ForSmallApp("Bop It Game",
-                "Play Bop It by ear: Space bop, T twist, P pull, and in Extreme, S spin and F flick.")
+                "Play Bop It by ear: Space bop, T twist, P pull, and in Extreme, S spin and F flick."),
+            HomeScreenEntry.ForSmallApp("Simon Game",
+                "Play Simon by ear: listen to the tones, then play them back on keys 1 to 4.")
         };
 
         var additional = new List<HomeScreenEntry>
