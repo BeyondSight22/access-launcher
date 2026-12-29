@@ -43,7 +43,7 @@ As of v0.20.36 there are no applets left in the launcher at
 all, and no way to load one: the old applet plugin loader is
 gone too. The only screen inside the launcher itself is
 **The Control Room**, its own settings, because settings are
-launcher-specific. Everything else — eighteen small apps, App installer included — is its own Windows program.
+launcher-specific. Everything else — nineteen small apps, App installer included — is its own Windows program.
 
 ## What counts as useful
 
@@ -152,6 +152,17 @@ for in the way a person would actually say it:
   which Network Launcher tries opening Braille settings again.
   If the download or install does not finish, it says so and
   gives the NVDA menu road instead
+- **Response** — Kenneth's own copyright-free reaction
+  game as its own small Windows app (v0.20.53), in the
+  Games category: the game calls a command and you answer
+  with the matching key before time runs out, and the
+  time allowed shrinks as your score climbs. Basic mode:
+  Space Tap, T Twist, U Tug. Advanced mode adds W Twirl
+  and G Toggle and starts quicker. Settings before Start
+  (Shift+Tab from Start): Sound set (Default or
+  Realistic), Mode (Basic or Advanced), and Speak help at
+  start, all saved, with a saved high score. Its sounds
+  are generated, not samples.
 - **Audio Simon** — an audio Simon game as its own small
   Windows app (v0.20.48), in the Games category:
   listen to the tones, then play them back on keys 1 to 4
@@ -205,10 +216,8 @@ Escape returns to the Home screen from a submenu.
    T editor, R The Travel Desk, S My Shopping List,
    B The Bill Keeper, P My Passwords Notebook,
    W Weather by Ear.
-6. **Games** — Audio Simon. Classic G; inside, S Audio Simon.
-   Bop It Audio Game is not included in Network Launcher: as of
-   v0.20.52 it is a separate full Windows app of its own, so
-   nothing about it rides along with the launcher or BrailleMER.
+6. **Games** — Response and Audio Simon. Classic G; inside,
+   R Response, S Audio Simon.
 7. **Additional apps** — My Player, Date and Time (announces the
    date and time), and How's My Computer. Classic A; inside, P
    My Player, T Date and Time, H How's My Computer.

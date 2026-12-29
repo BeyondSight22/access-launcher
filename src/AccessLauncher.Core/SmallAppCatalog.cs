@@ -310,7 +310,7 @@ public static class SmallAppCatalog
             Name: "App installer",
             ExeName: "AppInstaller.exe",
             ShortcutName: "App installer",
-            AppVersion: "0.20.52"),
+            AppVersion: "0.20.53"),
         // My Shopping List (Kenneth, 2026-12-28): first of
         // the four Useful examples he approved, add/check/
         // remove with quantities, text export for phone.
@@ -338,15 +338,23 @@ public static class SmallAppCatalog
             ShortcutName: "Weather by Ear",
             AppVersion: "0.20.41"),
         // Audio Simon (Kenneth, 2026-12-29): an audio Simon
-        // game, in the Games category. Bop It Audio Game is
-        // not a small app anymore: Kenneth removed it from
-        // the launcher (v0.20.52) and made it a separate
-        // full Windows app, so it is not included here.
+        // game, in the Games category.
         new SmallAppDefinition(
             Name: "Audio Simon",
             ExeName: "AudioSimon.exe",
             ShortcutName: "Audio Simon",
             AppVersion: "0.20.48",
+            Category: SmallAppCategories.Games),
+        // Response (Kenneth, 2026-12-29): Kenneth's own
+        // copyright-free reaction game, its own small app
+        // in the Games category, independent updates.
+        // Basic: Tap, Twist, Tug. Advanced adds Twirl and
+        // Toggle.
+        new SmallAppDefinition(
+            Name: "Response",
+            ExeName: "Response.exe",
+            ShortcutName: "Response",
+            AppVersion: "0.20.53",
             Category: SmallAppCategories.Games)
     };
 

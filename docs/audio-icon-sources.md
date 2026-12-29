@@ -42,6 +42,7 @@ in character.
 | EditorExternal | Typing on a keyboard | SamsterBirdies | https://freesound.org/people/SamsterBirdies/sounds/489424/ |
 | Generic | Button click | Kolombooo | https://freesound.org/people/Kolombooo/sounds/629020/ |
 | SystemUtilities | Ratchet Wrench Slow Multiple | Rudmer_Rotteveel | https://freesound.org/people/Rudmer_Rotteveel/sounds/591528/ |
+| Response | Finger Snap 01 | chaosportal | https://freesound.org/people/chaosportal/sounds/137105/ |
 | SystemScan | hard disk drive IBM (1999) | viertelnachvier | https://freesound.org/people/viertelnachvier/sounds/321502/ |
 
 

@@ -21,7 +21,7 @@ public sealed class GamesCategoryTests
     {
         var games = SmallAppFilter.Apply(
             SmallAppCatalog.All, "Games", null);
-        Assert.Equal(new[] { "Audio Simon" },
+        Assert.Equal(new[] { "Audio Simon", "Response" },
             games.Select(a => a.Name).ToArray());
 
         var entertainment = SmallAppFilter.Apply(
@@ -89,5 +89,7 @@ public sealed class GamesCategoryTests
             AudioIconPolicy.Resolve("Games", null, false));
         Assert.Equal(AudioIconKind.Simon,
             AudioIconPolicy.Resolve("Audio Simon", null, false));
+        Assert.Equal(AudioIconKind.Response,
+            AudioIconPolicy.Resolve("Response", null, false));
     }
 }

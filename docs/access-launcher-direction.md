@@ -931,3 +931,28 @@ now Bop It Audio Game 1.0.0, a separate full Windows app
 in its own repository (BeyondSight22/bop-it-audio-game)
 with its own setup program, not part of Network Launcher
 or BrailleMER.
+
+## v0.20.53 (2026-12-29): Response, Kenneth's own game
+
+Kenneth asked for the reaction game reworked to be
+copyright free, with its own name and commands that have
+nothing to do with the old ones. Shipped as **Response**,
+its own small Windows app in the Games category with
+independent updates (App installer Games, search finds
+it; Classic G then R in the launcher Games submenu).
+Commands Kenneth picked: Tap, Twist, Tug; Advanced mode
+adds Twirl and Toggle. Modes are Basic and Advanced.
+Keys: Space Tap, T Twist, U Tug, W Twirl, G Toggle.
+Answer each command before time runs out; the time
+allowed shrinks as the score climbs, Advanced quicker.
+Settings before Start (Shift+Tab from Start): Sound set
+(Default or Realistic, sample Tap on change), Mode, and
+Speak help at start, all saved in
+Documents\BrailleMER files\Response with the high score.
+Sounds generated in code. Audio icon is a real CC0
+finger-snap recording (chaosportal, Freesound 137105),
+credited in docs/audio-icon-sources.md. Description
+updated (README, help, entry description, this doc,
+repo description): nineteen small apps. Launcher, setup,
+App installer, and Response move to v0.20.53; Audio Simon
+and the other small apps unchanged.

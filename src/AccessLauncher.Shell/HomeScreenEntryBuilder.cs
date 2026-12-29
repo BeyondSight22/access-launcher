@@ -55,13 +55,14 @@ internal static class HomeScreenEntryBuilder
                 "Hear the weather in plain words: right now, today, and the week ahead.")
         };
 
-        // Games (Kenneth, 2026-12-29): Audio Simon, its own
-        // small app in the Games category. Bop It Audio Game
-        // was removed from the launcher the same day and is
-        // a separate full Windows app instead, not included
-        // here.
+        // Games (Kenneth, 2026-12-29): Response and Audio
+        // Simon, each its own small app in the Games
+        // category. Response is Kenneth's own copyright-
+        // free reaction game.
         var games = new List<HomeScreenEntry>
         {
+            HomeScreenEntry.ForSmallApp("Response",
+                "Play Response: answer each command before time runs out. Space Tap, T Twist, U Tug; Advanced adds W Twirl and G Toggle."),
             HomeScreenEntry.ForSmallApp("Audio Simon",
                 "Play Audio Simon by ear: listen to the tones, then play them back on keys 1 to 4.")
         };

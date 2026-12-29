@@ -186,6 +186,7 @@ internal sealed class HomeScreenModule
             },
             "Games" => key switch
             {
+                Key.R => "Response",
                 Key.S => "Audio Simon",
                 _ => null
             },
