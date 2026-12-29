@@ -186,7 +186,6 @@ internal sealed class HomeScreenModule
             },
             "Games" => key switch
             {
-                Key.B => "Bop It Audio Game",
                 Key.S => "Audio Simon",
                 _ => null
             },

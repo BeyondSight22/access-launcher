@@ -164,20 +164,29 @@ public static class SmallAppFilter
 
 public static class SmallAppCatalog
 {
-    // Renamed small apps (Kenneth, 2026-12-29): Bop It Game
-    // became Bop It Audio Game and Simon Game became Audio
-    // Simon. The old names still resolve -- in search, in an
-    // older manifest, and for shortcut/install-folder
-    // migration -- so nothing already set up is stranded
-    // under the old name.
+    // Renamed small apps (Kenneth, 2026-12-29): Simon Game
+    // became Audio Simon. The old name still resolves -- in
+    // search, in an older manifest, and for shortcut/
+    // install-folder migration -- so nothing already set up
+    // is stranded under the old name.
     public static IReadOnlyDictionary<string, string>
         PreviousNames { get; } =
         new Dictionary<string, string>(
             StringComparer.OrdinalIgnoreCase)
         {
-            ["Bop It Audio Game"] = "Bop It Game",
             ["Audio Simon"] = "Simon Game"
         };
+
+    // Retired small apps (Kenneth, 2026-12-29): Bop It
+    // Audio Game was removed from the launcher and made a
+    // separate full Windows app. An older manifest naming
+    // it must not bring it back into App installer.
+    public static IReadOnlyList<string> RetiredNames { get; } =
+        new[] { "Bop It Audio Game", "Bop It Game" };
+
+    public static bool IsRetired(string name) =>
+        RetiredNames.Any(n => string.Equals(
+            n, name, StringComparison.OrdinalIgnoreCase));
 
     public static string? PreviousNameFor(string name) =>
         PreviousNames.TryGetValue(name, out var previous)
@@ -301,7 +310,7 @@ public static class SmallAppCatalog
             Name: "App installer",
             ExeName: "AppInstaller.exe",
             ShortcutName: "App installer",
-            AppVersion: "0.20.48"),
+            AppVersion: "0.20.52"),
         // My Shopping List (Kenneth, 2026-12-28): first of
         // the four Useful examples he approved, add/check/
         // remove with quantities, text export for phone.
@@ -328,17 +337,11 @@ public static class SmallAppCatalog
             ExeName: "WeatherByEar.exe",
             ShortcutName: "Weather by Ear",
             AppVersion: "0.20.41"),
-        // Bop It Audio Game (Kenneth, 2026-12-29): his NVDA
-        // add-on game as its own small Windows app, first
-        // app in the new Games category.
-        new SmallAppDefinition(
-            Name: "Bop It Audio Game",
-            ExeName: "BopItAudioGame.exe",
-            ShortcutName: "Bop It Audio Game",
-            AppVersion: "0.20.48",
-            Category: SmallAppCategories.Games),
         // Audio Simon (Kenneth, 2026-12-29): an audio Simon
-        // game, second app in the Games category.
+        // game, in the Games category. Bop It Audio Game is
+        // not a small app anymore: Kenneth removed it from
+        // the launcher (v0.20.52) and made it a separate
+        // full Windows app, so it is not included here.
         new SmallAppDefinition(
             Name: "Audio Simon",
             ExeName: "AudioSimon.exe",

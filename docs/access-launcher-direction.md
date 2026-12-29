@@ -908,3 +908,26 @@ errors land in an error dialog. The saved report file
 stays. Description updated (README, help, entry
 description, this doc). Launcher and setup move to
 v0.20.51; small apps and manifest unchanged.
+
+## v0.20.52 (2026-12-29): Bop It Audio Game removed, separate app
+
+Kenneth: "Remove the bop it game, and make it a full windows
+app instead. I don't want it included, and if I were going
+to make a profit off the BrailleMER, I don't want to get in
+trouble." Shipped: Bop It Audio Game removed from Games,
+the App installer catalog and manifest, the audio icons,
+and this description (its Hasbro fan-made wording now lives
+only in the separate app). An older manifest naming it is
+filtered out as retired, so App installer cannot bring it
+back; App installer moves to v0.20.52 so the launcher
+updates it before opening. On startup the launcher removes
+the copy it had set up (small-apps install folders and
+shortcuts pointing into them; a shortcut to the separate
+app is left alone), keeping settings/high-score data in
+Documents for the separate app to carry over. Games holds
+Audio Simon only, and the Games audio icon is now the
+Audio Simon tones. Eighteen small apps. The game itself is
+now Bop It Audio Game 1.0.0, a separate full Windows app
+in its own repository (BeyondSight22/bop-it-audio-game)
+with its own setup program, not part of Network Launcher
+or BrailleMER.

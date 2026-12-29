@@ -1,7 +1,7 @@
 namespace AccessLauncher.Tests;
 
 // Audio Simon (Kenneth, 2026-12-29): audio Simon as its own
-// small app, second in the Games category.
+// small app, in the Games category.
 public sealed class SimonGameTests
 {
     [Fact]

@@ -87,7 +87,9 @@ public sealed class SmallAppManifest
                 var tag = Text(item, "releaseTag");
                 var asset = Text(item, "asset");
                 var exeName = Text(item, "exeName");
-                if (name is null || version is null ||
+                if (name is null ||
+                    SmallAppCatalog.IsRetired(name) ||
+                    version is null ||
                     tag is null || asset is null ||
                     (SmallAppCatalog.Find(name) is null &&
                      exeName is null) ||

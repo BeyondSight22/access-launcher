@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace AccessLauncher;
 
 // Audio Simon logic (Kenneth, 2026-12-29): an audio Simon
-// game as its own small Windows app, in the Games category,
-// after Bop It Audio Game. Four pads, each with its own generated
+// game as its own small Windows app, in the Games category.
+// Four pads, each with its own generated
 // tone -- no samples from an actual game, so nothing
 // copyrighted rides along. Listen to the sequence, then
 // play it back on keys 1 to 4. The sequence grows by one

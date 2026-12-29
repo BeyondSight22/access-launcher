@@ -60,7 +60,7 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Contains("Dominic Wysokinski", systemUtilities.Children[0].Description);
         var games = entries[5];
         Assert.Equal(HomeScreenEntryId.Submenu, games.Id);
-        Assert.Equal(new[] { "Bop It Audio Game", "Audio Simon" },
+        Assert.Equal(new[] { "Audio Simon" },
             games.Children.Select(entry => entry.Label).ToArray());
 
         var useful = entries[4];

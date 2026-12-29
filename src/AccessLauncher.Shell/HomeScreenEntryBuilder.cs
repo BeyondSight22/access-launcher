@@ -55,13 +55,13 @@ internal static class HomeScreenEntryBuilder
                 "Hear the weather in plain words: right now, today, and the week ahead.")
         };
 
-        // Games (Kenneth, 2026-12-29): Bop It Audio Game first,
-        // then Audio Simon, each its own small app in the
-        // Games category.
+        // Games (Kenneth, 2026-12-29): Audio Simon, its own
+        // small app in the Games category. Bop It Audio Game
+        // was removed from the launcher the same day and is
+        // a separate full Windows app instead, not included
+        // here.
         var games = new List<HomeScreenEntry>
         {
-            HomeScreenEntry.ForSmallApp("Bop It Audio Game",
-                "Play Bop It by ear: Space bop, T twist, P pull, and in Extreme, S spin and F flick. The bop it game for this launcher is not a game by Hasbro, and Bop it is copyrighted by Hasbro. This version is only a fan made version, and is audio only, but not physical in any way."),
             HomeScreenEntry.ForSmallApp("Audio Simon",
                 "Play Audio Simon by ear: listen to the tones, then play them back on keys 1 to 4.")
         };

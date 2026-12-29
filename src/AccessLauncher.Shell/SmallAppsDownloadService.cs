@@ -168,7 +168,7 @@ internal static class SmallAppsDownloadService
                 if (File.Exists(shortcut)) File.Delete(shortcut);
             }
             // A renamed app's old folder and shortcuts go too
-            // (Bop It Game / Simon Game, renamed 2026-12-29),
+            // (Simon Game, renamed 2026-12-29),
             // so removing the new name leaves nothing behind
             // under the old one. Data is still kept.
             RemovePreviousNameRemains(app, localAppData);

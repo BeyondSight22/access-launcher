@@ -49,6 +49,7 @@ public partial class App : Application
             base.OnStartup(e);
             ThemeManager.Apply(ThemeDefinition.Dark(), Resources);
             ShortcutRepairService.Repair();
+            RetiredSmallAppCleanupService.CleanUp();
         }
         catch (Exception ex)
         {

@@ -1,18 +1,19 @@
 namespace AccessLauncher.Tests;
 
-// Bop It Audio Game + App installer categories/search
-// (Kenneth, 2026-12-29).
-public sealed class BopItGameTests
+// Games category + App installer categories/search
+// (Kenneth, 2026-12-29). Bop It Audio Game was removed
+// from the launcher the same day (v0.20.52) and is a
+// separate full Windows app, not included here.
+public sealed class GamesCategoryTests
 {
     [Fact]
-    public void Catalog_BopItGameIsInGames()
+    public void Catalog_BopItAudioGameIsRetired()
     {
-        var app = SmallAppCatalog.Find("Bop It Audio Game")!;
-        Assert.Equal("BopItAudioGame.exe", app.ExeName);
-        Assert.Equal("0.20.48", app.AppVersion);
-        Assert.Equal(SmallAppCategories.Games, app.Category);
-        Assert.Equal("Bop-It-Audio-Game-v0.20.48-win-x64.zip",
-            app.AssetName());
+        Assert.Null(SmallAppCatalog.Find("Bop It Audio Game"));
+        Assert.Null(SmallAppCatalog.Find("Bop It Game"));
+        Assert.True(SmallAppCatalog.IsRetired("Bop It Audio Game"));
+        Assert.DoesNotContain(SmallAppCatalog.All,
+            a => a.Name.Contains("Bop It"));
     }
 
     [Fact]
@@ -20,7 +21,7 @@ public sealed class BopItGameTests
     {
         var games = SmallAppFilter.Apply(
             SmallAppCatalog.All, "Games", null);
-        Assert.Equal(new[] { "Bop It Audio Game", "Audio Simon" },
+        Assert.Equal(new[] { "Audio Simon" },
             games.Select(a => a.Name).ToArray());
 
         var entertainment = SmallAppFilter.Apply(
@@ -32,20 +33,14 @@ public sealed class BopItGameTests
         var all = SmallAppFilter.Apply(
             SmallAppCatalog.All, "All", null);
         Assert.Equal(SmallAppCatalog.All.Count, all.Count);
+        Assert.Empty(SmallAppFilter.Apply(
+            SmallAppCatalog.All, "All", "bop"));
 
-        var search = SmallAppFilter.Apply(
-            SmallAppCatalog.All, "All", "bop");
-        Assert.Equal(new[] { "Bop It Audio Game" },
-            search.Select(a => a.Name).ToArray());
-
-        // Renamed 2026-12-29: the old name still finds it,
-        // in search and in the catalog.
+        // Renamed 2026-12-29: Simon's old name still finds it.
         var oldSearch = SmallAppFilter.Apply(
-            SmallAppCatalog.All, "All", "Bop It Game");
-        Assert.Equal(new[] { "Bop It Audio Game" },
+            SmallAppCatalog.All, "All", "Simon Game");
+        Assert.Equal(new[] { "Audio Simon" },
             oldSearch.Select(a => a.Name).ToArray());
-        Assert.Equal("Bop It Audio Game",
-            SmallAppCatalog.Find("Bop It Game")!.Name);
 
         Assert.Empty(SmallAppFilter.Apply(
             SmallAppCatalog.All, "Games", "weather"));
@@ -65,7 +60,7 @@ public sealed class BopItGameTests
     }
 
     [Fact]
-    public void Manifest_CategoryRidesAlong()
+    public void Manifest_CategoryRidesAlongAndRetiredStaysOut()
     {
         var manifest = SmallAppManifest.Parse(
             "{\"apps\":[{\"name\":\"Future Game\"," +
@@ -73,31 +68,26 @@ public sealed class BopItGameTests
             "\"asset\":\"Future-Game-v0.20.99-win-x64.zip\"," +
             "\"exeName\":\"FutureGame.exe\"," +
             "\"shortcutName\":\"Future Game\"," +
+            "\"category\":\"Games\"}," +
+            "{\"name\":\"Bop It Audio Game\"," +
+            "\"version\":\"0.20.48\",\"releaseTag\":\"v0.20.48\"," +
+            "\"asset\":\"Bop-It-Audio-Game-v0.20.48-win-x64.zip\"," +
+            "\"exeName\":\"BopItAudioGame.exe\"," +
+            "\"shortcutName\":\"Bop It Audio Game\"," +
             "\"category\":\"Games\"}]}")!;
         var future = manifest.Definitions()
             .Single(a => a.Name == "Future Game");
         Assert.Equal(SmallAppCategories.Games, future.Category);
+        Assert.DoesNotContain(manifest.Definitions(),
+            a => a.Name.Contains("Bop It"));
     }
 
     [Fact]
-    public void Logic_ClassicExtremeAndSpeed()
-    {
-        Assert.Equal(3, BopItGameLogic.Commands(false).Count);
-        Assert.Equal(5, BopItGameLogic.Commands(true).Count);
-        Assert.Equal(3000,
-            BopItGameLogic.TimeLimitMilliseconds(0, false));
-        Assert.Equal(900,
-            BopItGameLogic.TimeLimitMilliseconds(100, false));
-        Assert.Equal(700,
-            BopItGameLogic.TimeLimitMilliseconds(100, true));
-    }
-
-    [Fact]
-    public void AudioIcon_GamesAndBopIt()
+    public void AudioIcon_GamesAndSimon()
     {
         Assert.Equal(AudioIconKind.Games,
             AudioIconPolicy.Resolve("Games", null, false));
-        Assert.Equal(AudioIconKind.BopIt,
-            AudioIconPolicy.Resolve("Bop It Audio Game", null, false));
+        Assert.Equal(AudioIconKind.Simon,
+            AudioIconPolicy.Resolve("Audio Simon", null, false));
     }
 }
