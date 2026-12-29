@@ -39,12 +39,11 @@ Calendar, Contacts, File Manager, Media Player, and System
 Monitor. Things that did not earn their place were removed
 outright: Braille Practice Mode, App Launcher, and MIDI Player.
 
-As of v0.20.35 there are no applets left in the launcher at
+As of v0.20.36 there are no applets left in the launcher at
 all, and no way to load one: the old applet plugin loader is
 gone too. The only screen inside the launcher itself is
 **The Control Room**, its own settings, because settings are
-launcher-specific. Everything else — twelve small apps in the
-App installer — is its own Windows program.
+launcher-specific. Everything else — thirteen small apps, App installer included — is its own Windows program.
 
 ## What counts as useful
 
@@ -116,8 +115,11 @@ for in the way a person would actually say it:
   Which apps should open? What about Braille? How do I get
   online? Are there updates? What about Windows itself? About
   this computer (was Settings)
-- **App installer** — choose which small apps you want, install
-  or remove each one (was Download small apps)
+- **App installer** — its own small app: choose which small
+  apps you want, install or remove each one, A installs or
+  updates all (was Download small apps). It never updates or
+  removes itself while open; the launcher updates it from the
+  Home screen before opening it
 
 Date and Time is not an app at all anymore: its entry under
 Additional apps is a shortcut that announces the current date and
@@ -151,11 +153,14 @@ Escape returns to the Home screen from a submenu.
 6. **Additional apps** — My Player, Date and Time (announces the
    date and time), and How's My Computer. Classic A; inside, P
    My Player, T Date and Time, H How's My Computer.
-7. **App installer** — a checklist of the small apps: Up and Down
-   move, Space or Enter installs or removes the selected app, A
-   installs or updates all, Escape closes. Removing an app
-   deletes its program folder and shortcuts; your data in
-   Documents\BrailleMER files is kept. Classic I.
+7. **App installer** — its own small app, opened from here;
+   the launcher sets it up or updates it first. Checklist of
+   the small apps: Up and Down move, Space or Enter installs
+   or removes the selected app, A installs or updates all,
+   Escape closes. Removing an app deletes its program folder
+   and shortcuts; your data in Documents\BrailleMER files is
+   kept. App installer cannot remove or update itself while
+   open. Classic I.
 8. **The Control Room** — the plain-question settings. Classic C.
 9. **Power and Exit** — Shut Down, Lock, Exit to Windows.
    Classic X.
@@ -197,8 +202,8 @@ The small apps update independently from the launcher, because
 re-downloading every app for one app's fix wastes people's time
 and bandwidth. Each app has its own version; every release
 carries `small-apps-manifest.json` naming each app's version and
-the release holding its zip; the App installer fetches the
-manifest and downloads only the apps whose own version changed.
+the release holding its zip; the App installer, itself a small app in the manifest,
+fetches it and downloads only the apps whose own version changed.
 
 Every zip is many small files, never one huge single-file exe:
 that shape once failed to open for Kenneth in complete silence,
