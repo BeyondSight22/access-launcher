@@ -293,7 +293,7 @@ public static class SmallAppCatalog
             Name: "Bop It Game",
             ExeName: "BopItGame.exe",
             ShortcutName: "Bop It Game",
-            AppVersion: "0.20.44",
+            AppVersion: "0.20.45",
             Category: SmallAppCategories.Games)
     };
 

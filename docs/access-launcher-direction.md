@@ -755,3 +755,20 @@ App installer, Control F searches by name. Audio icons
 for Games and Bop It Game use the generated bop thump
 from Kenneth's add-on, not a copyrighted sample. Simon
 audio game is next, after Kenneth tests this slice.
+
+## v0.20.45 (2026-12-29): Bop It Game settings like the add-on
+
+Kenneth tested v0.20.44 and said it did not behave like
+the add-on and had no settings like the add-on game. The
+settings were in the window but before Start in tab order
+with no heading, so they were not findable. Fixed: a
+labeled Settings group in the add-on's exact order (Sound
+set, Mode, Speak help at start), explicit tab order,
+scrollable window, opening announcement names Shift+Tab
+for settings, no help spoken on open regardless of the
+Speak help setting, timers stopped on restart/close.
+Same commands, timing, sounds (byte-identical generated
+sounds), defaults, and saved settings as add-on 0.4.0.
+Launcher, setup, and Bop It Game move to v0.20.45; other
+small apps unchanged. Kenneth then confirmed removing
+the Bop It NVDA add-on from its repo.

@@ -148,10 +148,14 @@ for in the way a person would actually say it:
   Braille settings directly; if that add-on is not installed,
   it says so plainly and gives the NVDA menu road instead
 - **Bop It Game** — Kenneth's Bop It NVDA add-on game as
-  its own small Windows app (v0.20.44), first in the Games
-  category: Space bop, T twist, P pull, Extreme adds S spin
-  and F flick, faster every round, high score saved. Its
-  sounds are generated, not samples from an actual game.
+  its own small Windows app (v0.20.45), first in the Games
+  category, same window and settings as the add-on: Sound
+  set (Default or Realistic), Mode (Classic or Extreme),
+  and Speak help at start, all saved, before the Start
+  button (Shift+Tab from Start). Space bop, T twist, P
+  pull, Extreme adds S spin and F flick, faster every
+  round, high score saved. Its sounds are generated, not
+  samples from an actual game.
 - **App installer** — its own small app: choose which small
   apps you want, install or remove each one, A installs or
   updates all (was Download small apps). Categories

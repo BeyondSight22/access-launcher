@@ -9,9 +9,9 @@ public sealed class BopItGameTests
     {
         var app = SmallAppCatalog.Find("Bop It Game")!;
         Assert.Equal("BopItGame.exe", app.ExeName);
-        Assert.Equal("0.20.44", app.AppVersion);
+        Assert.Equal("0.20.45", app.AppVersion);
         Assert.Equal(SmallAppCategories.Games, app.Category);
-        Assert.Equal("Bop-It-Game-v0.20.44-win-x64.zip",
+        Assert.Equal("Bop-It-Game-v0.20.45-win-x64.zip",
             app.AssetName());
     }
 

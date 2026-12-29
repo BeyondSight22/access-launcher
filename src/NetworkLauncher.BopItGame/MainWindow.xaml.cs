@@ -25,6 +25,7 @@ public partial class BopItGameMainWindow : Window
         Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
         "BrailleMER files", "Bop It Game");
     private readonly DispatcherTimer _timer = new();
+    private DispatcherTimer? _delay;
     private readonly Random _random = new();
     private bool _playing;
     private bool _loading = true;
@@ -46,10 +47,19 @@ public partial class BopItGameMainWindow : Window
         Loaded += (_, _) =>
         {
             StartButton.Focus();
-            Announce("Bop It Game. Press Start. " +
-                BopItGameLogic.HelpText(Extreme));
+            // Start is focused first, like the add-on; say
+            // where the settings are so they are findable.
+            Announce("Ready. Press Start. " +
+                "Shift+Tab for settings: Sound set, Mode, " +
+                "Speak help at start.");
         };
-        Closed += (_, _) => _timer.Stop();
+        Closed += (_, _) =>
+        {
+            _playing = false;
+            _timer.Stop();
+            _delay?.Stop();
+            SaveSettings();
+        };
     }
 
     private bool Extreme => ModeBox.SelectedIndex == 1;
@@ -85,7 +95,8 @@ public partial class BopItGameMainWindow : Window
                         break;
                     case "speakHelp":
                         HelpCheck.IsChecked =
-                            parts[1].Trim() != "false";
+                            !parts[1].Trim().Equals("false",
+                                StringComparison.OrdinalIgnoreCase);
                         break;
                 }
             }
@@ -110,11 +121,13 @@ public partial class BopItGameMainWindow : Window
     private void BuildCommandButtons()
     {
         CommandButtons.Children.Clear();
+        var tabIndex = 4;
         foreach (var command in BopItGameLogic.Extreme)
         {
             var key = command.Key;
             var button = new Button
             {
+                TabIndex = tabIndex++,
                 Content = $"{command.Name} ({command.Key})",
                 FontSize = 20,
                 Padding = new Thickness(16, 6, 16, 6),
@@ -133,7 +146,10 @@ public partial class BopItGameMainWindow : Window
 
     private void OnStart(object sender, RoutedEventArgs e)
     {
+        _timer.Stop();
+        _delay?.Stop();
         _playing = true;
+        _current = null;
         _score = 0;
         UpdateScore();
         Play("start");
@@ -141,16 +157,16 @@ public partial class BopItGameMainWindow : Window
         Announce(HelpCheck.IsChecked == true
             ? "Get ready. " + BopItGameLogic.HelpText(Extreme)
             : "Get ready");
-        var delay = new DispatcherTimer
+        _delay = new DispatcherTimer
         {
             Interval = TimeSpan.FromMilliseconds(1200)
         };
-        delay.Tick += (_, _) =>
+        _delay.Tick += (_, _) =>
         {
-            delay.Stop();
+            _delay.Stop();
             Next();
         };
-        delay.Start();
+        _delay.Start();
     }
 
     private void Next()
@@ -181,16 +197,16 @@ public partial class BopItGameMainWindow : Window
             // correctly, like a normal Bop It (Kenneth,
             // add-on 0.2.1).
             Play(_current.Sound);
-            var delay = new DispatcherTimer
+            _delay = new DispatcherTimer
             {
                 Interval = TimeSpan.FromMilliseconds(450)
             };
-            delay.Tick += (_, _) =>
+            _delay.Tick += (_, _) =>
             {
-                delay.Stop();
+                _delay.Stop();
                 Next();
             };
-            delay.Start();
+            _delay.Start();
         }
         else
         {
@@ -201,6 +217,7 @@ public partial class BopItGameMainWindow : Window
     private void End(string reason)
     {
         _timer.Stop();
+        _delay?.Stop();
         _playing = false;
         _current = null;
         string text;
@@ -228,6 +245,12 @@ public partial class BopItGameMainWindow : Window
         if (e.Key == Key.Escape)
         {
             Close();
+            e.Handled = true;
+            return;
+        }
+        if (e.Key == Key.F1)
+        {
+            OnHelp(sender, e);
             e.Handled = true;
             return;
         }
@@ -278,7 +301,8 @@ public partial class BopItGameMainWindow : Window
         Announce("Bop It Game. Press Start, then answer each " +
             "command before time runs out. " +
             BopItGameLogic.HelpText(Extreme) +
-            " Escape closes.");
+            " Settings before Start: Sound set, Mode, " +
+            "Speak help at start. Escape closes.");
 
     private void OnExit(object sender, RoutedEventArgs e) => Close();
 
