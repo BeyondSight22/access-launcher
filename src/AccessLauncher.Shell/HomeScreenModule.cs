@@ -181,6 +181,11 @@ internal sealed class HomeScreenModule
                 Key.W => "Weather by Ear",
                 _ => null
             },
+            "Games" => key switch
+            {
+                Key.B => "Bop It Game",
+                _ => null
+            },
             "Additional apps" => key switch
             {
                 Key.P => "My Player",
@@ -195,6 +200,7 @@ internal sealed class HomeScreenModule
                 Key.M => "Mail",
                 Key.W => "Word Processor",
                 Key.U => "Useful apps",
+                Key.G => "Games",
                 Key.A => "Additional apps",
                 Key.I => "App installer",
                 Key.C => "The Control Room",

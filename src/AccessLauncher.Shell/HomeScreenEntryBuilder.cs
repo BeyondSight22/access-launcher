@@ -55,6 +55,14 @@ internal static class HomeScreenEntryBuilder
                 "Hear the weather in plain words: right now, today, and the week ahead.")
         };
 
+        // Games (Kenneth, 2026-12-29): Bop It Game first,
+        // its own small app in the Games category.
+        var games = new List<HomeScreenEntry>
+        {
+            HomeScreenEntry.ForSmallApp("Bop It Game",
+                "Play Bop It by ear: Space bop, T twist, P pull, and in Extreme, S spin and F flick.")
+        };
+
         var additional = new List<HomeScreenEntry>
         {
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Player,
@@ -83,6 +91,7 @@ internal static class HomeScreenEntryBuilder
                 () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.WordProcessor),
                 chosenIsBuiltIn: () => chosenChoiceIsBuiltIn?.Invoke(ChoiceAppCategory.WordProcessor) ?? false),
             HomeScreenEntry.Submenu("Useful apps", useful),
+            HomeScreenEntry.Submenu("Games", games),
             HomeScreenEntry.Submenu("Additional apps", additional),
         };
         entries.Add(HomeScreenEntry.ForSmallApp("App installer"));

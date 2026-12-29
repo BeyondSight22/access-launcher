@@ -63,6 +63,6 @@ public sealed class WeatherByEarTests
         Assert.Equal("WeatherByEar.exe", app.ExeName);
         Assert.Equal("0.20.41", app.AppVersion);
         Assert.Equal("Weather-by-Ear-v0.20.41-win-x64.zip", app.AssetName());
-        Assert.Equal(17, SmallAppCatalog.All.Count);
+        Assert.Equal(18, SmallAppCatalog.All.Count);
     }
 }

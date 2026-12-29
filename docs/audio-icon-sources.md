@@ -41,3 +41,8 @@ in character.
 | PlayerExternal | Record Player Needle is dropped & Vinyl crackling | Breviceps | https://freesound.org/people/Breviceps/sounds/556722/ |
 | EditorExternal | Typing on a keyboard | SamsterBirdies | https://freesound.org/people/SamsterBirdies/sounds/489424/ |
 | Generic | Button click | Kolombooo | https://freesound.org/people/Kolombooo/sounds/629020/ |
+
+
+Games.wav and BopIt.wav (v0.20.44) are the generated bop
+thump from Kenneth's Bop It Game NVDA add-on, made for
+him, not a sample from an actual game and not copyrighted.

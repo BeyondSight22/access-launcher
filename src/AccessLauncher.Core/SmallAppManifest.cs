@@ -26,7 +26,11 @@ public sealed record SmallAppManifestEntry(
     // My Shopping List never showed in his App installer,
     // whose compiled-in catalog predated it).
     string? ExeName = null,
-    string? ShortcutName = null)
+    string? ShortcutName = null,
+    // Category rides along too (Kenneth, 2026-12-29), so an
+    // older App installer can still sort a new game under
+    // Games. Missing reads as Utilities.
+    string? Category = null)
 {
     public string DownloadUrl =>
         $"https://github.com/{UpdateChecker.Repository}/releases/download/" +
@@ -56,7 +60,8 @@ public sealed class SmallAppManifest
         {
             entries[app.Name] = new SmallAppManifestEntry(
                 app.Name, app.AppVersion, "v" + app.AppVersion,
-                app.AssetName(), app.ExeName, app.ShortcutName);
+                app.AssetName(), app.ExeName, app.ShortcutName,
+                app.Category);
         }
 
         return new SmallAppManifest(entries);
@@ -93,7 +98,8 @@ public sealed class SmallAppManifest
 
                 entries[name] = new SmallAppManifestEntry(
                     name, version, tag, asset, exeName,
-                    Text(item, "shortcutName"));
+                    Text(item, "shortcutName"),
+                    Text(item, "category"));
             }
 
             return entries.Count > 0 ? new SmallAppManifest(entries) : null;
@@ -138,7 +144,9 @@ public sealed class SmallAppManifest
                 AppVersion = entry.Version,
                 ExeName = entry.ExeName ?? app.ExeName,
                 ShortcutName =
-                    entry.ShortcutName ?? app.ShortcutName
+                    entry.ShortcutName ?? app.ShortcutName,
+                Category = SmallAppCategories.Normalize(
+                    entry.Category ?? app.Category)
             });
             seen.Add(app.Name);
         }
@@ -154,7 +162,8 @@ public sealed class SmallAppManifest
             definitions.Add(new SmallAppDefinition(
                 entry.Name, entry.ExeName,
                 entry.ShortcutName ?? entry.Name,
-                entry.Version));
+                entry.Version,
+                SmallAppCategories.Normalize(entry.Category)));
             seen.Add(entry.Name);
         }
 

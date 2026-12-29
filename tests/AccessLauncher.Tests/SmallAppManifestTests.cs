@@ -81,7 +81,7 @@ public sealed class SmallAppManifestTests
 
             var changed = SmallAppManifest.BuiltIn()
                 .ChangedApps(localAppData);
-            Assert.Equal(17, changed.Count);
+            Assert.Equal(18, changed.Count);
             Assert.Contains(changed, a => a.Name == "The Writing Desk");
             Assert.Contains(changed, a => a.Name == "How's My Computer");
             Assert.Contains(changed, a => a.Name == "My Memos");

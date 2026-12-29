@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace AccessLauncher;
 
@@ -17,7 +18,12 @@ public sealed record SmallAppDefinition(
     // (Kenneth, 2026-12-27: apps update independently). It
     // only moves when this app changes, and equals the
     // release tag that carries this app's zip.
-    string AppVersion)
+    string AppVersion,
+    // App installer category (Kenneth, 2026-12-29):
+    // Games, Utilities, or Entertainment. All shows every
+    // app. Older manifests without a category read as
+    // Utilities.
+    string Category = SmallAppCategories.Utilities)
 {
     public Version Version => System.Version.Parse(AppVersion);
 
@@ -91,6 +97,65 @@ public sealed record SmallAppDefinition(
     }
 }
 
+public static class SmallAppCategories
+{
+    public const string All = "All";
+    public const string Games = "Games";
+    public const string Utilities = "Utilities";
+    public const string Entertainment = "Entertainment";
+
+    // Kenneth's order, 2026-12-29: games, utilities,
+    // entertainment, and all. All last in his words; the
+    // installer starts on All so nothing is hidden first.
+    public static IReadOnlyList<string> Cycle { get; } =
+        new[] { All, Games, Utilities, Entertainment };
+
+    public static string Normalize(string? category) =>
+        Cycle.FirstOrDefault(c => string.Equals(
+            c, category, StringComparison.OrdinalIgnoreCase))
+        ?? Utilities;
+}
+
+// Category plus search filtering for App installer
+// (Kenneth, 2026-12-29: categories like games, utilities,
+// entertainment, and all, and a search feature).
+public static class SmallAppFilter
+{
+    public static IReadOnlyList<SmallAppDefinition> Apply(
+        IEnumerable<SmallAppDefinition> apps,
+        string? category,
+        string? search)
+    {
+        var wanted = SmallAppCategories.Normalize(category);
+        var text = (search ?? string.Empty).Trim();
+        return apps.Where(app =>
+            (wanted == SmallAppCategories.All ||
+             string.Equals(
+                 SmallAppCategories.Normalize(app.Category),
+                 wanted, StringComparison.OrdinalIgnoreCase)) &&
+            (text.Length == 0 ||
+             app.Name.Contains(text,
+                 StringComparison.OrdinalIgnoreCase) ||
+             app.Category.Contains(text,
+                 StringComparison.OrdinalIgnoreCase)))
+            .ToArray();
+    }
+
+    public static string NextCategory(string? category)
+    {
+        var current = SmallAppCategories.Normalize(category);
+        var cycle = SmallAppCategories.Cycle;
+        for (var i = 0; i < cycle.Count; i++)
+        {
+            if (cycle[i] == current)
+            {
+                return cycle[(i + 1) % cycle.Count];
+            }
+        }
+        return SmallAppCategories.All;
+    }
+}
+
 public static class SmallAppCatalog
 {
     public static SmallAppDefinition? Find(string name)
@@ -157,7 +222,8 @@ public static class SmallAppCatalog
             Name: "My Player",
             ExeName: "MyPlayer.exe",
             ShortcutName: "My Player",
-            AppVersion: "0.20.28"),
+            AppVersion: "0.20.28",
+            Category: SmallAppCategories.Entertainment),
         new SmallAppDefinition(
             Name: "How's My Computer",
             ExeName: "HowsMyComputer.exe",
@@ -177,7 +243,8 @@ public static class SmallAppCatalog
             Name: "The Reading Room",
             ExeName: "TheReadingRoom.exe",
             ShortcutName: "The Reading Room",
-            AppVersion: "0.20.33"),
+            AppVersion: "0.20.33",
+            Category: SmallAppCategories.Entertainment),
         new SmallAppDefinition(
             Name: "The Travel Desk",
             ExeName: "TheTravelDesk.exe",
@@ -192,7 +259,7 @@ public static class SmallAppCatalog
             Name: "App installer",
             ExeName: "AppInstaller.exe",
             ShortcutName: "App installer",
-            AppVersion: "0.20.40"),
+            AppVersion: "0.20.44"),
         // My Shopping List (Kenneth, 2026-12-28): first of
         // the four Useful examples he approved, add/check/
         // remove with quantities, text export for phone.
@@ -218,7 +285,16 @@ public static class SmallAppCatalog
             Name: "Weather by Ear",
             ExeName: "WeatherByEar.exe",
             ShortcutName: "Weather by Ear",
-            AppVersion: "0.20.41")
+            AppVersion: "0.20.41"),
+        // Bop It Game (Kenneth, 2026-12-29): his NVDA
+        // add-on game as its own small Windows app, first
+        // app in the new Games category.
+        new SmallAppDefinition(
+            Name: "Bop It Game",
+            ExeName: "BopItGame.exe",
+            ShortcutName: "Bop It Game",
+            AppVersion: "0.20.44",
+            Category: SmallAppCategories.Games)
     };
 
     public static bool IsAppInstaller(SmallAppDefinition app) =>

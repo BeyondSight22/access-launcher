@@ -43,7 +43,7 @@ As of v0.20.36 there are no applets left in the launcher at
 all, and no way to load one: the old applet plugin loader is
 gone too. The only screen inside the launcher itself is
 **The Control Room**, its own settings, because settings are
-launcher-specific. Everything else — seventeen small apps, App installer included — is its own Windows program.
+launcher-specific. Everything else — eighteen small apps, App installer included — is its own Windows program.
 
 ## What counts as useful
 
@@ -147,9 +147,16 @@ for in the way a person would actually say it:
   Settings NVDA add-on (NVDA+Alt+Shift+B) to open NVDA's
   Braille settings directly; if that add-on is not installed,
   it says so plainly and gives the NVDA menu road instead
+- **Bop It Game** — Kenneth's Bop It NVDA add-on game as
+  its own small Windows app (v0.20.44), first in the Games
+  category: Space bop, T twist, P pull, Extreme adds S spin
+  and F flick, faster every round, high score saved. Its
+  sounds are generated, not samples from an actual game.
 - **App installer** — its own small app: choose which small
   apps you want, install or remove each one, A installs or
-  updates all (was Download small apps). It never updates or
+  updates all (was Download small apps). Categories
+  (v0.20.44): C cycles All, Games, Utilities, and
+  Entertainment; Control F searches by name. It never updates or
   removes itself while open; the launcher updates it from the
   Home screen before opening it. It learns about new small apps from the release manifest, so an app added after App installer itself was built still shows in its list.
 
@@ -185,19 +192,22 @@ Escape returns to the Home screen from a submenu.
    T editor, R The Travel Desk, S My Shopping List,
    B The Bill Keeper, P My Passwords Notebook,
    W Weather by Ear.
-6. **Additional apps** — My Player, Date and Time (announces the
+6. **Games** — Bop It Game. Classic G; inside, B Bop It Game.
+7. **Additional apps** — My Player, Date and Time (announces the
    date and time), and How's My Computer. Classic A; inside, P
    My Player, T Date and Time, H How's My Computer.
-7. **App installer** — its own small app, opened from here;
+8. **App installer** — its own small app, opened from here;
    the launcher sets it up or updates it first. Checklist of
    the small apps: Up and Down move, Space or Enter installs
    or removes the selected app, A installs or updates all,
    Escape closes. Removing an app deletes its program folder
    and shortcuts; your data in Documents\BrailleMER files is
-   kept. App installer cannot remove or update itself while
-   open. Classic I.
-8. **The Control Room** — the plain-question settings. Classic C.
-9. **Power and Exit** — Shut Down, Lock, Exit to Windows.
+   kept. C cycles category All, Games, Utilities,
+   Entertainment; Control F searches by name, Enter shows
+   matches, Escape clears search. App installer cannot
+   remove or update itself while open. Classic I.
+9. **The Control Room** — the plain-question settings. Classic C.
+10. **Power and Exit** — Shut Down, Lock, Exit to Windows.
    Classic X.
 
 ## Your apps, your choice

@@ -739,3 +739,19 @@ value, and what it is for.
   plain shape of their kind (browser click and whoosh,
   envelope slide, typewriter, keyboard keys). Launcher and
   setup move to v0.20.43; small apps unchanged.
+
+
+## v0.20.44 (2026-12-29): Bop It Game, Games category, search
+
+Kenneth ordered: Bop It NVDA add-on game as its own app,
+into App installer under a new Games category; App
+installer categories Games, Utilities, Entertainment,
+and All; a search feature in App installer. Shipped:
+Bop It Game standalone small app (eighteenth), Games
+submenu on Home (Classic G, B inside), category field in
+catalog and manifest (My Player and The Reading Room are
+Entertainment, the rest Utilities), C cycles category in
+App installer, Control F searches by name. Audio icons
+for Games and Bop It Game use the generated bop thump
+from Kenneth's add-on, not a copyrighted sample. Simon
+audio game is next, after Kenneth tests this slice.
