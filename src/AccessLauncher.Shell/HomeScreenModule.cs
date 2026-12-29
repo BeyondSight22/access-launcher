@@ -11,7 +11,6 @@ internal sealed class HomeScreenModule
     private readonly Action<AppletId> _openApplet;
     private readonly Action _showExitPrompt;
     private readonly Action<string> _announce;
-    private readonly Action _downloadSmallApps;
     private readonly Action<string> _launchSmallApp;
     private readonly Action _openNotepad;
     private readonly Action<ChoiceAppCategory> _openChoiceApp;
@@ -31,7 +30,6 @@ internal sealed class HomeScreenModule
         Action showExitPrompt,
         Action<string> announce,
         Func<bool>? menuMode = null,
-        Action? downloadSmallApps = null,
         Action<string>? launchSmallApp = null,
         Action? openNotepad = null,
         Action<ChoiceAppCategory>? openChoiceApp = null,
@@ -43,8 +41,6 @@ internal sealed class HomeScreenModule
         _openApplet = openApplet ?? throw new ArgumentNullException(nameof(openApplet));
         _showExitPrompt = showExitPrompt ?? throw new ArgumentNullException(nameof(showExitPrompt));
         _announce = announce ?? throw new ArgumentNullException(nameof(announce));
-        _downloadSmallApps = downloadSmallApps
-            ?? (() => _announce("App installer is not available yet."));
         _launchSmallApp = launchSmallApp
             ?? (name => _announce(
                 $"{name} is not set up yet. " +
@@ -266,9 +262,6 @@ internal sealed class HomeScreenModule
             case HomeScreenEntryId.AnnounceDateTime:
                 // Shortcut, not an applet: announce and stay.
                 _announce(DateTimeAnnouncement.Format(_now()));
-                return;
-            case HomeScreenEntryId.DownloadSmallApps:
-                _downloadSmallApps();
                 return;
             case HomeScreenEntryId.Exit:
                 _showExitPrompt();
