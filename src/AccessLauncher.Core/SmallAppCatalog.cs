@@ -301,7 +301,7 @@ public static class SmallAppCatalog
             Name: "Simon Game",
             ExeName: "SimonGame.exe",
             ShortcutName: "Simon Game",
-            AppVersion: "0.20.46",
+            AppVersion: "0.20.47",
             Category: SmallAppCategories.Games)
     };
 

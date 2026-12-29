@@ -9,9 +9,9 @@ public sealed class SimonGameTests
     {
         var app = SmallAppCatalog.Find("Simon Game")!;
         Assert.Equal("SimonGame.exe", app.ExeName);
-        Assert.Equal("0.20.46", app.AppVersion);
+        Assert.Equal("0.20.47", app.AppVersion);
         Assert.Equal(SmallAppCategories.Games, app.Category);
-        Assert.Equal("Simon-Game-v0.20.46-win-x64.zip",
+        Assert.Equal("Simon-Game-v0.20.47-win-x64.zip",
             app.AssetName());
     }
 
@@ -35,6 +35,41 @@ public sealed class SimonGameTests
                 .Distinct().Count());
         Assert.True(SimonGameLogic.ToneMilliseconds(true) <
                     SimonGameLogic.ToneMilliseconds(false));
+    }
+
+    [Fact]
+    public void Logic_SpeedsUpAfterSeveralSequences()
+    {
+        // Like a normal Simon: starting pace for the first
+        // sequences, then quicker stages at 5, 9, 13, 17,
+        // on both Speed settings.
+        foreach (var fast in new[] { false, true })
+        {
+            Assert.Equal(
+                SimonGameLogic.ToneMilliseconds(fast, 1),
+                SimonGameLogic.ToneMilliseconds(fast, 4));
+            Assert.True(SimonGameLogic.ToneMilliseconds(fast, 5) <
+                        SimonGameLogic.ToneMilliseconds(fast, 4));
+            Assert.True(SimonGameLogic.ToneMilliseconds(fast, 9) <
+                        SimonGameLogic.ToneMilliseconds(fast, 5));
+            Assert.True(SimonGameLogic.ToneMilliseconds(fast, 13) <
+                        SimonGameLogic.ToneMilliseconds(fast, 9));
+            Assert.True(SimonGameLogic.ToneMilliseconds(fast, 17) <
+                        SimonGameLogic.ToneMilliseconds(fast, 13));
+            Assert.Equal(
+                SimonGameLogic.ToneMilliseconds(fast, 17),
+                SimonGameLogic.ToneMilliseconds(fast, 30));
+            Assert.True(SimonGameLogic.GapMilliseconds(fast, 17) <
+                        SimonGameLogic.GapMilliseconds(fast, 1));
+            // Fast stays quicker than Normal at every stage.
+            Assert.True(SimonGameLogic.ToneMilliseconds(true, 17) <
+                        SimonGameLogic.ToneMilliseconds(false, 17));
+        }
+        Assert.True(SimonGameLogic.IsSpeedUpRound(5));
+        Assert.True(SimonGameLogic.IsSpeedUpRound(9));
+        Assert.False(SimonGameLogic.IsSpeedUpRound(6));
+        Assert.True(SimonGameLogic.NameMilliseconds(17) <
+                    SimonGameLogic.NameMilliseconds(1));
     }
 
     [Fact]

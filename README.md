@@ -157,10 +157,13 @@ for in the way a person would actually say it:
   round, high score saved. Its sounds are generated, not
   samples from an actual game.
 - **Simon Game** — an audio Simon game as its own small
-  Windows app (v0.20.46), second in the Games category:
+  Windows app (v0.20.47), second in the Games category:
   listen to the tones, then play them back on keys 1 to 4
   (1 Green highest, 2 Red, 3 Yellow, 4 Blue lowest), the
-  sequence growing by one every round. R hears the
+  sequence growing by one every round. Like a normal
+  Simon, the playback speeds up after several sequences --
+  quicker at rounds 5, 9, 13, and 17, and the game says
+  "Speeding up" when it does. R hears the
   sequence again, no time limit on your turn, high score
   saved. Settings before Start (Shift+Tab from Start):
   Speed (Normal or Fast), Speak pad names, and Speak help

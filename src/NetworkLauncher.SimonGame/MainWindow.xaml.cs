@@ -14,7 +14,10 @@ namespace AccessLauncher;
 // Simon Game (Kenneth, 2026-12-29): an audio Simon game as
 // its own small Windows app, in the Games category. Listen
 // to the tones, then play them back on keys 1 to 4; the
-// sequence grows by one every round. No time limit on your
+// sequence grows by one every round, and like a normal
+// Simon the playback speeds up after several sequences
+// (rounds 5, 9, 13, and 17; the Speed setting is the
+// starting pace). No time limit on your
 // turn, and R hears the sequence again. Speed, speak pad
 // names, help-at-start, and high score are remembered in
 // Documents\BrailleMER files\Simon Game. Tones are
@@ -166,7 +169,9 @@ public partial class SimonGameMainWindow : Window
     {
         _sequence.Add(_random.Next(1, SimonGameLogic.Pads.Count + 1));
         await PlaySequence(generation,
-            $"Round {_sequence.Count}. Listen.");
+            $"Round {_sequence.Count}. Listen." +
+            (SimonGameLogic.IsSpeedUpRound(_sequence.Count)
+                ? " Speeding up." : ""));
     }
 
     private async Task PlaySequence(int generation, string lead)
@@ -188,14 +193,18 @@ public partial class SimonGameMainWindow : Window
                 // not talk over the tone it names.
                 StatusText.Text = $"{pad.Number} {pad.Name}";
                 Announce($"{pad.Number} {pad.Name}");
-                await Task.Delay(650);
+                await Task.Delay(SimonGameLogic
+                    .NameMilliseconds(_sequence.Count));
                 if (!Current(generation)) return;
             }
             PlayTone(pad.Frequency,
-                SimonGameLogic.ToneMilliseconds(Fast));
+                SimonGameLogic.ToneMilliseconds(
+                    Fast, _sequence.Count));
             await Task.Delay(
-                SimonGameLogic.ToneMilliseconds(Fast) +
-                SimonGameLogic.GapMilliseconds(Fast));
+                SimonGameLogic.ToneMilliseconds(
+                    Fast, _sequence.Count) +
+                SimonGameLogic.GapMilliseconds(
+                    Fast, _sequence.Count));
         }
         if (!Current(generation)) return;
         _listening = false;
@@ -224,7 +233,8 @@ public partial class SimonGameMainWindow : Window
 
         var pressed = SimonGameLogic.Pad(number);
         PlayTone(pressed.Frequency,
-            SimonGameLogic.ToneMilliseconds(Fast));
+            SimonGameLogic.ToneMilliseconds(
+                Fast, _sequence.Count));
         if (number != _sequence[_inputIndex])
         {
             var expected = SimonGameLogic.Pad(_sequence[_inputIndex]);

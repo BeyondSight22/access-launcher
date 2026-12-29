@@ -792,3 +792,17 @@ tones in a row, not a copyrighted sample. Description
 updated as new things come out (Kenneth's standing
 direction, 2026-12-29). Launcher, setup, and Simon Game
 move to v0.20.46; other small apps unchanged.
+
+## v0.20.47 (2026-12-29): Simon speeds up
+
+Kenneth, testing Simon Game: "A normal simon speeds up
+after several sequences. Try memicing that." Shipped:
+playback now speeds up in stages like a normal Simon, at
+sequence lengths 5, 9, 13, and 17, and the game announces
+"Speeding up" on the first round of each quicker stage.
+The Speed setting (Normal or Fast) is the starting pace;
+both settings speed up from there, and the spoken pad
+name wait eases down with the stages so the speedup is
+heard even with Speak pad names on. Description updated
+(README and this doc). Launcher, setup, and Simon Game
+move to v0.20.47; other small apps unchanged.
