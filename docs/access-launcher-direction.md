@@ -67,9 +67,9 @@ should open? Notepad is only the installed Windows Notepad.
 Small apps update independently (own versions, manifest, only
 changed apps download) so one fix does not re-download all.
 Many-small-files packaging only; failures speak, never silence.
-Skeuomorphic audio icons on every list entry (v0.20.42).
+Skeuomorphic audio icons on every list entry: real CC0 recordings (v0.20.43; synthesized v0.20.42 rejected by Kenneth).
 
-## Home screen (9 items, v0.20.42)
+## Home screen (9 items, v0.20.43)
 
 1. My Filing Cabinet (Classic F)
 2. Browser — choice app (Classic B)
@@ -717,9 +717,18 @@ value, and what it is for.
   when NVDA finishes, so built-in delay is estimated from
   name length (350 ms + 60 ms a character, clamped
   600-2500 ms); Kenneth's NVDA test decides. Moving on or
-  opening an app cancels a waiting sound. Sounds are
-  synthesized in code (noise and tones, deterministic), no
-  downloaded or bundled sound files, nothing to license:
+  opening an app cancels a waiting sound. First shipped
+  v0.20.42 with sounds synthesized in code; Kenneth's verdict
+  the same day: "I don't think that sounds too like what I
+  wanted. They're supposed to sound like what they are." So
+  v0.20.43 replaced every sound with a short trim of a real
+  recording -- Creative Commons 0 (CC0) from Freesound,
+  license verified on each sound's page, loudness-matched,
+  embedded as AudioIcons/*.wav in the Shell assembly; makers
+  credited in docs/audio-icon-sources.md (CC0 requires no
+  credit). The idea, in Kenneth's framing: skeuomorphism
+  with sound and speech -- names say what the app does, and
+  the sound plays like the icon would show visually:
   filing cabinet drawer, page turn, mailbox flap, pen
   scratch, toolbox clink, spare drawer, package tape,
   control-room switches and hum, power switch, calendar
@@ -729,4 +738,4 @@ value, and what it is for.
   clock ticks and chime, fan hum; outside choices get the
   plain shape of their kind (browser click and whoosh,
   envelope slide, typewriter, keyboard keys). Launcher and
-  setup move to v0.20.42; small apps unchanged.
+  setup move to v0.20.43; small apps unchanged.

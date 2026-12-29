@@ -8,4 +8,9 @@
   <ItemGroup>
     <ProjectReference Include="..\AccessLauncher.Core\AccessLauncher.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Real CC0 recordings for the skeuomorphic audio icons;
+         sources in docs/audio-icon-sources.md. -->
+    <EmbeddedResource Include="AudioIcons\*.wav" />
+  </ItemGroup>
 </Project>

@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Windows.Input;
 using AccessLauncher;
 
@@ -70,6 +71,25 @@ public sealed class AudioIconPolicyTests
                 Assert.NotEqual(AudioIconKind.Generic,
                     AudioIconPolicy.Resolve(child.Label, child.ChoiceCategory, !child.IsBuiltIn));
             }
+        }
+    }
+
+
+    [Fact]
+    public void EveryKindHasARealRecordingEmbedded()
+    {
+        // v0.20.43: real CC0 recordings, not synthesized
+        // imitations. Every kind must carry its WAV.
+        var shell = Assembly.Load("AccessLauncher.Shell");
+        foreach (var kind in Enum.GetValues<AudioIconKind>())
+        {
+            var resource = $"AccessLauncher.Shell.AudioIcons.{kind}.wav";
+            using var stream = shell.GetManifestResourceStream(resource);
+            Assert.True(stream is not null, $"Missing {resource}");
+            var header = new byte[4];
+            Assert.Equal(4, stream!.Read(header, 0, 4));
+            Assert.Equal("RIFF", System.Text.Encoding.ASCII.GetString(header));
+            Assert.True(stream.Length > 10000, $"{resource} too short");
         }
     }
 

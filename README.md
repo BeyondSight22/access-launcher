@@ -249,17 +249,41 @@ this repository's releases at startup and from The Control Room,
 Are there updates?, prompts before installing, and remembers a
 declined version instead of nagging.
 
-Skeuomorphic audio icons (Kenneth, 2026-12-29): every app on
-the lists has a short sound that plays like its icon would
-show visually — a filing cabinet drawer, a turning page for
-The Reading Room, a mailbox flap, pen on paper at The Writing
-Desk. Built-in apps sound immediately after the screen reader
-finishes reading the name Kenneth chose (estimated from the
-name's length; the launcher cannot know exactly when NVDA
-finishes). Apps not originally made for the launcher — outside
-choices like Edge or Word — wait 5 seconds after they are
-landed on. Moving on cancels a waiting sound. All sounds are
-synthesized in code; no sound files are downloaded or bundled.
+## Skeuomorphism, with sound and speech
+
+Skeuomorphism is the old design idea that a thing should look
+like what it does, so you know how to use it before anyone
+explains it: a notes app that looked like a paper notebook, a
+calendar that looked like a desk calendar. Kenneth's names do
+that work in words — My Filing Cabinet, The Writing Desk, When
+Is It — and on 2026-12-29 he directed the same idea in audio:
+the sound plays like the icon would show visually. Sound as
+the icon, speech as the name; together they say what the app
+is before it opens.
+
+So every app on the lists has a short **real recording** of
+the thing itself: a filing cabinet drawer sliding for My
+Filing Cabinet, a page turning for The Reading Room, a
+letterbox for My Mailbox, a fountain pen writing at The
+Writing Desk, calendar pages flipping, calculator buttons, a
+doorbell for My People, a padlock for My Passwords Notebook,
+wind and rain for Weather by Ear, and so on for every entry.
+The first version (v0.20.42) synthesized imitations in code;
+Kenneth's verdict was plain — "They're supposed to sound like
+what they are" — so v0.20.43 replaced every one with a real
+recording. All recordings are Creative Commons 0 (CC0) from
+Freesound, trimmed short and loudness-matched; CC0 needs no
+credit, and the makers are credited anyway in
+[docs/audio-icon-sources.md](docs/audio-icon-sources.md).
+
+Timing is Kenneth's rule: built-in apps sound immediately
+after the screen reader finishes reading the name he chose
+(estimated from the name's length; the launcher cannot know
+exactly when NVDA finishes, so his test decides the fit).
+Apps not originally made for the launcher — outside choices
+like Edge or Word — wait 5 seconds after they are landed on.
+Moving on, or opening an app, cancels a waiting sound, so
+arrowing quickly stays quiet.
 Announcements are short and say the new value. Each small app keeps its own settings: Control comma
 in Modern mode, O for options in Classic mode. Voice guidance,
 for people who do not use a screen reader, is off by default so
