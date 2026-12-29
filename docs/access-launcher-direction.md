@@ -61,7 +61,7 @@ changed apps download) so one fix does not re-download all.
 Many-small-files packaging only; failures speak, never silence.
 No program sounds.
 
-## Home screen (9 items, v0.20.35)
+## Home screen (9 items, v0.20.36)
 
 1. My Filing Cabinet (Classic F)
 2. Browser — choice app (Classic B)
@@ -74,7 +74,8 @@ No program sounds.
 6. Additional apps — My Player, Date and Time announce shortcut,
    How's My Computer (Classic A). Podcasts, Internet Radio,
    Braille TV only once 1.0 beta comes out, not listed yet
-7. App installer — choose/install/remove small apps (Classic I)
+7. App installer — its own small app; launcher sets it up/
+   updates it before opening, checklist inside (Classic I)
 8. The Control Room — plain-question settings (Classic C)
 9. Power and Exit (Classic X)
 
@@ -610,3 +611,13 @@ value, and what it is for.
   code the standalone small apps run is not applet code and
   stays with them. Twelve small apps, Home 9 items, Useful
   apps now lists The Travel Desk in the description too.
+
+- App installer standalone (2026-12-28, v0.20.36): Kenneth
+  directed the App installer can be its own app. Thirteenth
+  small app in catalog and manifest, Home entry launches it,
+  launcher bootstraps/updates it before opening so it never
+  overwrites itself while running. Checklist install/remove,
+  A installs or updates all other apps; its own entry says it
+  updates from Home and cannot remove itself while open. If
+  its update fails but an older copy is installed, that copy
+  opens and the failure is announced.
