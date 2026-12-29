@@ -662,3 +662,15 @@ value, and what it is for.
   exports Shopping List.txt (still-to-get first, checked
   after) to Documents\BrailleMER files\Shopping List for
   phone handoff; Control Shift C copies. Offline.
+
+- App installer stale catalog fix (2026-12-28, v0.20.40):
+  Kenneth, up to date on v0.20.39, could not install My
+  Shopping List because it never showed in App installer:
+  the standalone App installer (v0.20.36) listed only its
+  compiled-in catalog, and its version never moved, so it
+  never updated. The manifest now carries each app's exe
+  and shortcut names, App installer lists manifest
+  definitions (catalog order, then newer apps), and App
+  installer itself moved to v0.20.40 so the launcher
+  updates Kenneth's stale copy before opening it. Space or
+  Enter on a not-installed app installs it.

@@ -37,7 +37,7 @@ internal static class SmallAppsDownloadService
 
             announce("Checking each small app for its own update. Please wait.");
             var manifest = await FetchManifestAsync().ConfigureAwait(true);
-            foreach (var app in SmallAppCatalog.All)
+            foreach (var app in manifest.Definitions())
             {
                 // Never overwrite the running App installer:
                 // it updates from the launcher Home screen,
@@ -217,7 +217,7 @@ internal static class SmallAppsDownloadService
         }
     }
 
-    private static async Task<SmallAppManifest> FetchManifestAsync()
+    internal static async Task<SmallAppManifest> FetchManifestAsync()
     {
         try
         {

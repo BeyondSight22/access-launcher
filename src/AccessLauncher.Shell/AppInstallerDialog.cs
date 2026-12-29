@@ -21,6 +21,8 @@ internal sealed class AppInstallerDialog : Window
     private readonly ListBox _list;
     private readonly TextBlock _announcement;
     private readonly Action<string> _announceOutside;
+    private IReadOnlyList<SmallAppDefinition> _apps =
+        SmallAppCatalog.All;
     private bool _busy;
 
     public AppInstallerDialog(Action<string> announceOutside)
@@ -66,10 +68,39 @@ internal sealed class AppInstallerDialog : Window
         Content = panel;
 
         RefreshList(0);
-        Loaded += (_, _) =>
+        Loaded += async (_, _) =>
         {
             _list.Focus();
             Announce("App installer. " + ItemText(SelectedApp()));
+            // Learn apps added since this App installer was
+            // built: the manifest names them, the compiled-in
+            // catalog cannot (My Shopping List, 2026-12-28).
+            var selected = SelectedApp().Name;
+            var manifest = await SmallAppsDownloadService
+                .FetchManifestAsync();
+            var definitions = manifest.Definitions();
+            if (definitions.Count == _apps.Count)
+            {
+                _apps = definitions;
+                return;
+            }
+
+            _apps = definitions;
+            var index = 0;
+            for (var i = 0; i < _apps.Count; i++)
+            {
+                if (string.Equals(_apps[i].Name, selected,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    index = i;
+                    break;
+                }
+            }
+
+            RefreshList(index);
+            _list.Focus();
+            Announce($"App list updated. {_apps.Count} small " +
+                "apps. " + ItemText(SelectedApp()));
         };
         PreviewKeyDown += OnPreviewKeyDown;
     }
@@ -98,14 +129,14 @@ internal sealed class AppInstallerDialog : Window
 
     private void RefreshList(int selectIndex)
     {
-        _list.ItemsSource = SmallAppCatalog.All
+        _list.ItemsSource = _apps
             .Select(ItemText).ToArray();
         _list.SelectedIndex = Math.Clamp(
-            selectIndex, 0, SmallAppCatalog.All.Count - 1);
+            selectIndex, 0, _apps.Count - 1);
     }
 
     private SmallAppDefinition SelectedApp() =>
-        SmallAppCatalog.All[Math.Max(0, _list.SelectedIndex)];
+        _apps[Math.Max(0, _list.SelectedIndex)];
 
     private async void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {

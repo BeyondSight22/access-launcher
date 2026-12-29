@@ -130,7 +130,7 @@ for in the way a person would actually say it:
   apps you want, install or remove each one, A installs or
   updates all (was Download small apps). It never updates or
   removes itself while open; the launcher updates it from the
-  Home screen before opening it
+  Home screen before opening it. It learns about new small apps from the release manifest, so an app added after App installer itself was built still shows in its list.
 
 Date and Time is not an app at all anymore: its entry under
 Additional apps is a shortcut that announces the current date and

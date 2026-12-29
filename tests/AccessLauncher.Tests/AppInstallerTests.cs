@@ -11,8 +11,8 @@ public sealed class AppInstallerTests
         var app = SmallAppCatalog.All[12];
         Assert.Equal("App installer", app.Name);
         Assert.Equal("AppInstaller.exe", app.ExeName);
-        Assert.Equal("0.20.36", app.AppVersion);
-        Assert.Equal("App-installer-v0.20.36-win-x64.zip",
+        Assert.Equal("0.20.40", app.AppVersion);
+        Assert.Equal("App-installer-v0.20.40-win-x64.zip",
             app.AssetName());
         Assert.True(SmallAppCatalog.IsAppInstaller(app));
     }
@@ -22,8 +22,8 @@ public sealed class AppInstallerTests
     {
         var entry = SmallAppManifest.BuiltIn().For(
             SmallAppCatalog.Find("App installer")!);
-        Assert.Equal("0.20.36", entry.Version);
-        Assert.Contains("releases/download/v0.20.36/",
+        Assert.Equal("0.20.40", entry.Version);
+        Assert.Contains("releases/download/v0.20.40/",
             entry.DownloadUrl);
     }
 }

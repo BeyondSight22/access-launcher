@@ -19,7 +19,14 @@ public sealed record SmallAppManifestEntry(
     string Name,
     string Version,
     string ReleaseTag,
-    string Asset)
+    string Asset,
+    // Exe and shortcut names ride in the manifest so a
+    // standalone App installer built before an app existed
+    // can still list and install it (Kenneth, 2026-12-28:
+    // My Shopping List never showed in his App installer,
+    // whose compiled-in catalog predated it).
+    string? ExeName = null,
+    string? ShortcutName = null)
 {
     public string DownloadUrl =>
         $"https://github.com/{UpdateChecker.Repository}/releases/download/" +
@@ -49,7 +56,7 @@ public sealed class SmallAppManifest
         {
             entries[app.Name] = new SmallAppManifestEntry(
                 app.Name, app.AppVersion, "v" + app.AppVersion,
-                app.AssetName());
+                app.AssetName(), app.ExeName, app.ShortcutName);
         }
 
         return new SmallAppManifest(entries);
@@ -74,16 +81,19 @@ public sealed class SmallAppManifest
                 var version = Text(item, "version");
                 var tag = Text(item, "releaseTag");
                 var asset = Text(item, "asset");
+                var exeName = Text(item, "exeName");
                 if (name is null || version is null ||
                     tag is null || asset is null ||
-                    SmallAppCatalog.Find(name) is null ||
+                    (SmallAppCatalog.Find(name) is null &&
+                     exeName is null) ||
                     !System.Version.TryParse(version, out _))
                 {
                     continue;
                 }
 
                 entries[name] = new SmallAppManifestEntry(
-                    name, version, tag, asset);
+                    name, version, tag, asset, exeName,
+                    Text(item, "shortcutName"));
             }
 
             return entries.Count > 0 ? new SmallAppManifest(entries) : null;
@@ -108,6 +118,48 @@ public sealed class SmallAppManifest
             : new SmallAppManifestEntry(
                 app.Name, app.AppVersion, "v" + app.AppVersion,
                 app.AssetName());
+
+    // Every app this manifest knows, as installable
+    // definitions: built-in catalog order first, then any
+    // app the manifest names that this build predates.
+    // App installer lists these, not just its compiled-in
+    // catalog, so a new small app shows up there without
+    // waiting for App installer itself to be rebuilt.
+    public IReadOnlyList<SmallAppDefinition> Definitions()
+    {
+        var definitions = new List<SmallAppDefinition>();
+        var seen = new HashSet<string>(
+            StringComparer.OrdinalIgnoreCase);
+        foreach (var app in SmallAppCatalog.All)
+        {
+            var entry = For(app);
+            definitions.Add(app with
+            {
+                AppVersion = entry.Version,
+                ExeName = entry.ExeName ?? app.ExeName,
+                ShortcutName =
+                    entry.ShortcutName ?? app.ShortcutName
+            });
+            seen.Add(app.Name);
+        }
+
+        foreach (var entry in _entries.Values)
+        {
+            if (seen.Contains(entry.Name) ||
+                entry.ExeName is null)
+            {
+                continue;
+            }
+
+            definitions.Add(new SmallAppDefinition(
+                entry.Name, entry.ExeName,
+                entry.ShortcutName ?? entry.Name,
+                entry.Version));
+            seen.Add(entry.Name);
+        }
+
+        return definitions;
+    }
 
     // Only the apps whose own version moved (or that are not
     // set up yet) need downloading.

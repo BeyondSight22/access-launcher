@@ -116,7 +116,39 @@ public sealed class SmallAppManifestTests
             Assert.Equal(app.AppVersion, entry.Version);
             Assert.Equal(app.AssetName(), entry.Asset);
             Assert.Equal("v" + app.AppVersion, entry.ReleaseTag);
+            Assert.Equal(app.ExeName, entry.ExeName);
+            Assert.Equal(app.ShortcutName, entry.ShortcutName);
         }
+    }
+
+    [Fact]
+    public void Manifest_DefinitionsIncludeAppsNewerThanBuild()
+    {
+        // Kenneth, 2026-12-28: My Shopping List never showed
+        // in App installer because its compiled-in catalog
+        // predated the app. The manifest must be able to
+        // teach an older App installer about a newer app.
+        var manifest = SmallAppManifest.Parse(
+            "{\"apps\":[{\"name\":\"Future App\"," +
+            "\"version\":\"0.21.0\",\"releaseTag\":\"v0.21.0\"," +
+            "\"asset\":\"Future-App-v0.21.0-win-x64.zip\"," +
+            "\"exeName\":\"FutureApp.exe\"," +
+            "\"shortcutName\":\"Future App\"}]}");
+        Assert.NotNull(manifest);
+        var definitions = manifest!.Definitions();
+        Assert.Equal(SmallAppCatalog.All.Count + 1,
+            definitions.Count);
+        var future = definitions[^1];
+        Assert.Equal("Future App", future.Name);
+        Assert.Equal("FutureApp.exe", future.ExeName);
+        Assert.Equal("0.21.0", future.AppVersion);
+        // Without an exe name an unknown app cannot install,
+        // so it stays out.
+        var noExe = SmallAppManifest.Parse(
+            "{\"apps\":[{\"name\":\"Future App\"," +
+            "\"version\":\"0.21.0\",\"releaseTag\":\"v0.21.0\"," +
+            "\"asset\":\"Future-App-v0.21.0-win-x64.zip\"}]}");
+        Assert.Null(noExe);
     }
 
     [Fact]
