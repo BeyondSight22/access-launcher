@@ -70,7 +70,7 @@ internal static class HomeScreenEntryBuilder
             HomeScreenEntry.Submenu("Useful apps", useful),
             HomeScreenEntry.Submenu("Additional apps", additional),
         };
-        entries.Add(HomeScreenEntry.DownloadSmallApps());
+        entries.Add(HomeScreenEntry.ForSmallApp("App installer"));
         entries.Add(AppletOrPlaceholder(appletRegistry, AppletId.Settings, "The Control Room"));
         entries.Add(HomeScreenEntry.Exit("Power and Exit"));
         return entries;
