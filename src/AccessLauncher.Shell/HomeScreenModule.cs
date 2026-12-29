@@ -17,6 +17,8 @@ internal sealed class HomeScreenModule
     private readonly Action<ChoiceAppCategory> _changeChoiceApp;
     private readonly Func<bool> _menuMode;
     private readonly Func<DateTime> _now;
+    private readonly Action<HomeScreenEntry>? _landedOnEntry;
+    private readonly Action? _cancelAudioIcon;
 
     private IReadOnlyList<HomeScreenEntry> _activeEntries;
     private bool _inSubmenu;
@@ -34,7 +36,9 @@ internal sealed class HomeScreenModule
         Action? openNotepad = null,
         Action<ChoiceAppCategory>? openChoiceApp = null,
         Action<ChoiceAppCategory>? changeChoiceApp = null,
-        Func<DateTime>? now = null)
+        Func<DateTime>? now = null,
+        Action<HomeScreenEntry>? landedOnEntry = null,
+        Action? cancelAudioIcon = null)
     {
         _shellView = shellView ?? throw new ArgumentNullException(nameof(shellView));
         _rootEntries = entries ?? throw new ArgumentNullException(nameof(entries));
@@ -53,6 +57,8 @@ internal sealed class HomeScreenModule
         _changeChoiceApp = changeChoiceApp ?? _openChoiceApp;
         _menuMode = menuMode ?? (() => false);
         _now = now ?? (() => DateTime.Now);
+        _landedOnEntry = landedOnEntry;
+        _cancelAudioIcon = cancelAudioIcon;
         _activeEntries = _rootEntries;
     }
 
@@ -149,6 +155,7 @@ internal sealed class HomeScreenModule
                     ReturnToRootMenu();
                     return true;
                 }
+                _cancelAudioIcon?.Invoke();
                 _showExitPrompt();
                 return true;
             default:
@@ -232,10 +239,22 @@ internal sealed class HomeScreenModule
         // reads the newly selected item, and voice guidance
         // speaks it with its position. Announcing here as well
         // read every item twice.
+        //
+        // Audio icon (Kenneth, 2026-12-29): landing on an
+        // entry schedules its skeuomorphic sound. Built-in
+        // apps sound after the name is read (estimated);
+        // outside choice apps wait 5 seconds. Moving again
+        // replaces the waiting sound.
+        if (selectedIndex < _activeEntries.Count)
+        {
+            _landedOnEntry?.Invoke(_activeEntries[selectedIndex]);
+        }
     }
 
     private void ActivateSelection()
     {
+        // Opening something cancels its waiting audio icon.
+        _cancelAudioIcon?.Invoke();
         var selectedIndex = _shellView.HomeScreenSelectedIndex < 0 ? 0 : _shellView.HomeScreenSelectedIndex;
         var selectedEntry = _activeEntries[selectedIndex];
 

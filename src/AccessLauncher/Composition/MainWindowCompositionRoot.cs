@@ -66,6 +66,8 @@ internal static class MainWindowCompositionRoot
         var mainMenuEntries = HomeScreenEntryBuilder.Build(
             appletRegistry,
             category => ChoiceAppCatalog.HomeLabel(
+                category, core.SettingsSession.Current),
+            category => ChoiceAppCatalog.ChosenIsBuiltIn(
                 category, core.SettingsSession.Current));
         var helpTextProvider = new HelpTextProvider(appletRegistry);
         var mainMenuModule = ShellFeatureFactory.CreateHomeScreenModule(

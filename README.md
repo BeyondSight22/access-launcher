@@ -249,8 +249,18 @@ this repository's releases at startup and from The Control Room,
 Are there updates?, prompts before installing, and remembers a
 declined version instead of nagging.
 
-No program sounds, anywhere. Announcements are short and say the
-new value. Each small app keeps its own settings: Control comma
+Skeuomorphic audio icons (Kenneth, 2026-12-29): every app on
+the lists has a short sound that plays like its icon would
+show visually — a filing cabinet drawer, a turning page for
+The Reading Room, a mailbox flap, pen on paper at The Writing
+Desk. Built-in apps sound immediately after the screen reader
+finishes reading the name Kenneth chose (estimated from the
+name's length; the launcher cannot know exactly when NVDA
+finishes). Apps not originally made for the launcher — outside
+choices like Edge or Word — wait 5 seconds after they are
+landed on. Moving on cancels a waiting sound. All sounds are
+synthesized in code; no sound files are downloaded or bundled.
+Announcements are short and say the new value. Each small app keeps its own settings: Control comma
 in Modern mode, O for options in Classic mode. Voice guidance,
 for people who do not use a screen reader, is off by default so
 it does not talk over one, and turns on in The Control Room, How

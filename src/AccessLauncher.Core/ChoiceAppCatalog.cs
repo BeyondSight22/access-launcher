@@ -136,6 +136,17 @@ public static class ChoiceAppCatalog
         Find(category, ChosenId(category, settings))?.Label
         ?? CategoryLabel(category);
 
+    // True when the chosen app is one of Kenneth's own
+    // small apps made for the launcher. Before any choice,
+    // and for outside apps (Edge, Word, VLC...), false:
+    // those were not originally made for the launcher, so
+    // their audio icon waits 5 seconds (Kenneth,
+    // 2026-12-29).
+    public static bool ChosenIsBuiltIn(
+        ChoiceAppCategory category, AppSettings settings) =>
+        Find(category, ChosenId(category, settings))?.SmallAppName
+            is not null;
+
     public static string CategoryChoiceTitle(ChoiceAppCategory category) => category switch
     {
         ChoiceAppCategory.Recorder => "Choose your recorder",

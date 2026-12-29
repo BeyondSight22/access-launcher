@@ -24,7 +24,8 @@ internal static class HomeScreenEntryBuilder
 {
     public static IReadOnlyList<HomeScreenEntry> Build(
         AppletRegistry appletRegistry,
-        Func<ChoiceAppCategory, string?>? chosenChoiceLabel = null)
+        Func<ChoiceAppCategory, string?>? chosenChoiceLabel = null,
+        Func<ChoiceAppCategory, bool>? chosenChoiceIsBuiltIn = null)
     {
         var useful = new List<HomeScreenEntry>
         {
@@ -36,10 +37,12 @@ internal static class HomeScreenEntryBuilder
                 "Keep people's names, phone numbers, and email addresses in one place."),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Recorder,
                 () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Recorder),
-                "Record important notes and memos by voice, and play them back later."),
+                "Record important notes and memos by voice, and play them back later.",
+                () => chosenChoiceIsBuiltIn?.Invoke(ChoiceAppCategory.Recorder) ?? false),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Editor,
                 () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Editor),
-                "Write and keep plain text files, quick and simple."),
+                "Write and keep plain text files, quick and simple.",
+                () => chosenChoiceIsBuiltIn?.Invoke(ChoiceAppCategory.Editor) ?? false),
             HomeScreenEntry.ForSmallApp("The Travel Desk",
                 "Plan a trip, an Uber ride or a vacation, and carry the exact words to your phone."),
             HomeScreenEntry.ForSmallApp("My Shopping List",
@@ -55,7 +58,8 @@ internal static class HomeScreenEntryBuilder
         var additional = new List<HomeScreenEntry>
         {
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Player,
-                () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Player)),
+                () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Player),
+                chosenIsBuiltIn: () => chosenChoiceIsBuiltIn?.Invoke(ChoiceAppCategory.Player) ?? false),
             HomeScreenEntry.DateAndTimeShortcut(),
             // Its own small app (2026-12-28).
             HomeScreenEntry.ForSmallApp("How's My Computer")
@@ -70,11 +74,14 @@ internal static class HomeScreenEntryBuilder
             // Default apps in The Control Room does too.
             HomeScreenEntry.ForSmallApp("My Filing Cabinet"),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Browser,
-                () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Browser)),
+                () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Browser),
+                chosenIsBuiltIn: () => chosenChoiceIsBuiltIn?.Invoke(ChoiceAppCategory.Browser) ?? false),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Mail,
-                () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Mail)),
+                () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Mail),
+                chosenIsBuiltIn: () => chosenChoiceIsBuiltIn?.Invoke(ChoiceAppCategory.Mail) ?? false),
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.WordProcessor,
-                () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.WordProcessor)),
+                () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.WordProcessor),
+                chosenIsBuiltIn: () => chosenChoiceIsBuiltIn?.Invoke(ChoiceAppCategory.WordProcessor) ?? false),
             HomeScreenEntry.Submenu("Useful apps", useful),
             HomeScreenEntry.Submenu("Additional apps", additional),
         };

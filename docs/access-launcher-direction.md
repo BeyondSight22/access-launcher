@@ -67,9 +67,9 @@ should open? Notepad is only the installed Windows Notepad.
 Small apps update independently (own versions, manifest, only
 changed apps download) so one fix does not re-download all.
 Many-small-files packaging only; failures speak, never silence.
-No program sounds.
+Skeuomorphic audio icons on every list entry (v0.20.42).
 
-## Home screen (9 items, v0.20.41)
+## Home screen (9 items, v0.20.42)
 
 1. My Filing Cabinet (Classic F)
 2. Browser — choice app (Classic B)
@@ -704,3 +704,29 @@ value, and what it is for.
   like, humidity, wind compass, rain chance, sunrise and
   sunset; place and Fahrenheit/Celsius remembered and
   refetched on open; online only, says so plainly offline.
+
+- Skeuomorphic audio icons (2026-12-29, v0.20.42): Kenneth
+  asked whether the names do what skeuomorphism did for
+  icons, then directed the same with audio: sounds play
+  like an icon would show visually, all apps. He clarified
+  his earlier no-sounds rule was from the previous project.
+  Timing in his words: outside apps "wait 5 seconds after
+  they're landed on"; built-ins play "immediately after
+  the screen reader finishes reading the name I chose for
+  the app." Plain limit: the launcher cannot know exactly
+  when NVDA finishes, so built-in delay is estimated from
+  name length (350 ms + 60 ms a character, clamped
+  600-2500 ms); Kenneth's NVDA test decides. Moving on or
+  opening an app cancels a waiting sound. Sounds are
+  synthesized in code (noise and tones, deterministic), no
+  downloaded or bundled sound files, nothing to license:
+  filing cabinet drawer, page turn, mailbox flap, pen
+  scratch, toolbox clink, spare drawer, package tape,
+  control-room switches and hum, power switch, calendar
+  pages, calculator keys, doorbell, record click and hiss,
+  pencil scribble, suitcase latches, shopping-list paper,
+  register bell, lock clicks, wind and rain, play note,
+  clock ticks and chime, fan hum; outside choices get the
+  plain shape of their kind (browser click and whoosh,
+  envelope slide, typewriter, keyboard keys). Launcher and
+  setup move to v0.20.42; small apps unchanged.

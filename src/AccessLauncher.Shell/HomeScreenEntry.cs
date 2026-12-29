@@ -20,8 +20,10 @@ internal sealed class HomeScreenEntry
 {
     private readonly string _label;
     private readonly Func<string?>? _labelProvider;
+    private readonly Func<bool>? _builtInChoiceProvider;
 
-    private HomeScreenEntry(HomeScreenEntryId id, string label, AppletId? appletId, IReadOnlyList<HomeScreenEntry>? children = null, string? announcementText = null, string? smallAppName = null, ChoiceAppCategory? choiceCategory = null, string? description = null, Func<string?>? labelProvider = null)
+    private HomeScreenEntry(HomeScreenEntryId id, string label, AppletId? appletId, IReadOnlyList<HomeScreenEntry>? children = null, string? announcementText = null, string? smallAppName = null, ChoiceAppCategory? choiceCategory = null, string? description = null, Func<string?>? labelProvider = null,
+        Func<bool>? builtInChoiceProvider = null)
     {
         if (string.IsNullOrWhiteSpace(label))
         {
@@ -47,6 +49,7 @@ internal sealed class HomeScreenEntry
         SmallAppName = smallAppName;
         ChoiceCategory = choiceCategory;
         Description = description;
+        _builtInChoiceProvider = builtInChoiceProvider;
     }
 
     public static HomeScreenEntry ForApplet(AppletDescriptor descriptor)
@@ -114,7 +117,8 @@ internal sealed class HomeScreenEntry
     public static HomeScreenEntry ChoiceApp(
         ChoiceAppCategory category,
         Func<string?>? chosenLabel = null,
-        string? description = null)
+        string? description = null,
+        Func<bool>? chosenIsBuiltIn = null)
     {
         return new HomeScreenEntry(
             HomeScreenEntryId.ChoiceApp,
@@ -122,7 +126,8 @@ internal sealed class HomeScreenEntry
             appletId: null,
             choiceCategory: category,
             description: description,
-            labelProvider: chosenLabel);
+            labelProvider: chosenLabel,
+            builtInChoiceProvider: chosenIsBuiltIn);
     }
 
     // Kenneth, 2026-12-28: Date and Time is not an applet.
@@ -157,6 +162,15 @@ internal sealed class HomeScreenEntry
     public string? SmallAppName { get; }
 
     public ChoiceAppCategory? ChoiceCategory { get; }
+
+    // True when this entry is one of Kenneth's own apps
+    // made for the launcher. A choice entry counts only
+    // when the chosen app is his built-in small app; an
+    // outside choice (or no choice yet) is not, so its
+    // audio icon waits 5 seconds (Kenneth, 2026-12-29).
+    public bool IsBuiltIn =>
+        Id != HomeScreenEntryId.ChoiceApp ||
+        (_builtInChoiceProvider?.Invoke() ?? false);
 
     // What the app is really for, spoken with the entry so
     // Useful apps describe themselves (Kenneth, 2026-12-27).
