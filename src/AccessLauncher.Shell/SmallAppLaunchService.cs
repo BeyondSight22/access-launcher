@@ -10,9 +10,20 @@ namespace AccessLauncher;
 // silently.
 internal static class SmallAppLaunchService
 {
-    public static void Launch(string name, Action<string> announce)
+    public static async void Launch(string name, Action<string> announce)
     {
         var app = SmallAppCatalog.Find(name);
+        // App installer is standalone now: the launcher sets
+        // it up or updates it first, then opens it.
+        if (app is not null && SmallAppCatalog.IsAppInstaller(app))
+        {
+            if (!await SmallAppsDownloadService
+                    .EnsureAppInstallerAsync(announce)
+                    .ConfigureAwait(true))
+            {
+                return;
+            }
+        }
         var localAppData = Environment.GetFolderPath(
             Environment.SpecialFolder.LocalApplicationData);
         if (app is null || !app.IsInstalled(localAppData))
