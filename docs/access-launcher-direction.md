@@ -885,3 +885,26 @@ manual road (NVDA+N, Preferences, Settings, Braille), and
 pressing Enter again retries. Description updated (README
 and this doc). Launcher and setup move to v0.20.50; small
 apps and manifest unchanged.
+
+## v0.20.51 (2026-12-29): SFC progress window, Dominic's follow-up
+
+Dominic Wysokinski sent a second document: the SFC scan
+was done well, but after accepting the User Account
+Control prompt a separate window should pop up with a
+progress bar, once finished a dialog should display the
+final command output/report, and an error should pop up a
+dialog too. Kenneth said yes, credited to Dominic.
+Shipped: the progress window opens when the elevated scan
+actually starts (that is, after permission is accepted),
+its bar reads the percent SFC writes into its output file
+(indeterminate until SFC first reports), and only the 25,
+50, 75, and 90 percent milestones are announced so NVDA
+is not chattered at. Closing the progress window does not
+stop the scan. On finish the window closes and a dialog
+shows the plain-words result with the full final SFC
+output in a read-only box the arrow keys read line by
+line; failures, a cancelled permission prompt, and scan
+errors land in an error dialog. The saved report file
+stays. Description updated (README, help, entry
+description, this doc). Launcher and setup move to
+v0.20.51; small apps and manifest unchanged.

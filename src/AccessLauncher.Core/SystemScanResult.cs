@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 
 namespace AccessLauncher;
 
@@ -76,6 +77,32 @@ public static class SystemScanResult
             $"one of the usual ones (exit code {exitCode}). " +
             "The full scan report is saved in Documents, " +
             "BrailleMER files, System Utilities.";
+    }
+
+    // Dominic's follow-up (2026-12-29): a progress window
+    // after the permission prompt. SFC writes lines like
+    // "Verification 42% complete." to its output file as it
+    // goes; the last percentage in the file is how far it
+    // has got. No percentage yet means unknown, not zero.
+    public static int? ParseProgressPercent(string? sfcOutput)
+    {
+        if (string.IsNullOrEmpty(sfcOutput)) return null;
+        var matches = Regex.Matches(sfcOutput, @"(\d{1,3})\s*%");
+        if (matches.Count == 0) return null;
+        var percent = int.Parse(matches[^1].Groups[1].Value);
+        return Math.Clamp(percent, 0, 100);
+    }
+
+    // Whether the finished scan should land in an error
+    // dialog rather than a plain report dialog: healthy
+    // and repaired are success; everything else (could not
+    // repair, could not run, busy, no permission, unknown
+    // wording) is an error worth a dialog of its own.
+    public static bool IsFailure(string? sfcOutput, int exitCode)
+    {
+        var output = sfcOutput ?? string.Empty;
+        return !Contains(output, "successfully repaired") &&
+               !Contains(output, "did not find any integrity violations");
     }
 
     private static bool Contains(string text, string phrase) =>

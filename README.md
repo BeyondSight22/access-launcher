@@ -226,14 +226,21 @@ Escape returns to the Home screen from a submenu.
    looking after Windows itself, **Dominic Wysokinski's idea**
    (v0.20.49), credited here as he asked. First item:
    **System scan** — Enter runs Windows' built-in SFC check
-   (`sfc /scannow`) silently in the background and the result
-   is announced in plain words when it finishes: healthy,
-   damaged files repaired, or damaged files Windows could not
-   repair. Plain limits: Windows asks administrator permission
-   first (say Yes to its prompt, or no scan runs), a scan can
-   take many minutes, and you can keep using the launcher
-   while it runs; pressing Enter again says how long it has
-   been going instead of starting a second scan. The full SFC
+   (`sfc /scannow`). Once you accept the Windows permission
+   prompt, a separate window with a progress bar opens
+   (Dominic's follow-up idea, v0.20.51; only quarter
+   milestones are announced, so NVDA is not chattered at).
+   When the scan finishes, a dialog shows the result in
+   plain words — healthy, damaged files repaired, or
+   damaged files Windows could not repair — with the full
+   final SFC output in a box the arrow keys can read; an
+   error gets an error dialog instead. Plain limits:
+   Windows asks administrator permission first (say Yes to
+   its prompt, or no scan runs), a scan can take many
+   minutes, closing the progress window does not stop it,
+   and you can keep using the launcher while it runs;
+   pressing Enter again says how long it has been going
+   instead of starting a second scan. The full SFC
    output is saved in Documents\BrailleMER files\System
    Utilities\Last system scan.txt, so the plain-words result
    never hides what Windows actually said. Classic Y; inside,

@@ -78,8 +78,8 @@ internal static class HomeScreenEntryBuilder
             HomeScreenEntry.SystemScanEntry(
                 "Check Windows system files with SFC and repair " +
                 "problems it finds. Idea by Dominic Wysokinski. " +
-                "Windows will ask permission, and it can take a " +
-                "long while.")
+                "Windows will ask permission, then a progress " +
+                "window opens, and it can take a long while.")
         };
 
         var additional = new List<HomeScreenEntry>

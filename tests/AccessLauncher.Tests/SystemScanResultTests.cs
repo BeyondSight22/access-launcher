@@ -53,6 +53,30 @@ public sealed class SystemScanResultTests
     }
 
     [Fact]
+    public void ProgressPercentReadsTheLastPercentage()
+    {
+        Assert.Equal(42, SystemScanResult.ParseProgressPercent(
+            "Verification 10% complete.\rVerification 42% complete."));
+        Assert.Null(SystemScanResult.ParseProgressPercent(
+            "Beginning system scan."));
+        Assert.Null(SystemScanResult.ParseProgressPercent(null));
+        Assert.Equal(100, SystemScanResult.ParseProgressPercent(
+            "Verification 100% complete."));
+    }
+
+    [Fact]
+    public void FailureDecidesTheErrorDialog()
+    {
+        Assert.False(SystemScanResult.IsFailure(
+            "did not find any integrity violations", 0));
+        Assert.False(SystemScanResult.IsFailure(
+            "successfully repaired them", 0));
+        Assert.True(SystemScanResult.IsFailure(
+            "unable to fix some of them", 0));
+        Assert.True(SystemScanResult.IsFailure("something else", 3));
+    }
+
+    [Fact]
     public void SystemUtilitiesEntriesHaveTheirSounds()
     {
         Assert.Equal(AudioIconKind.SystemUtilities,
