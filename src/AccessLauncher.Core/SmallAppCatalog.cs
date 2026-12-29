@@ -192,7 +192,15 @@ public static class SmallAppCatalog
             Name: "App installer",
             ExeName: "AppInstaller.exe",
             ShortcutName: "App installer",
-            AppVersion: "0.20.36")
+            AppVersion: "0.20.36"),
+        // My Shopping List (Kenneth, 2026-12-28): first of
+        // the four Useful examples he approved, add/check/
+        // remove with quantities, text export for phone.
+        new SmallAppDefinition(
+            Name: "My Shopping List",
+            ExeName: "MyShoppingList.exe",
+            ShortcutName: "My Shopping List",
+            AppVersion: "0.20.39")
     };
 
     public static bool IsAppInstaller(SmallAppDefinition app) =>

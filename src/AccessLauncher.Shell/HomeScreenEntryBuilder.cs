@@ -41,7 +41,9 @@ internal static class HomeScreenEntryBuilder
                 () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Editor),
                 "Write and keep plain text files, quick and simple."),
             HomeScreenEntry.ForSmallApp("The Travel Desk",
-                "Plan a trip, an Uber ride or a vacation, and carry the exact words to your phone.")
+                "Plan a trip, an Uber ride or a vacation, and carry the exact words to your phone."),
+            HomeScreenEntry.ForSmallApp("My Shopping List",
+                "Keep what you need to buy, check items off, and carry the list to your phone.")
         };
 
         var additional = new List<HomeScreenEntry>

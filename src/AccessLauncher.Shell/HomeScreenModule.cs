@@ -168,6 +168,7 @@ internal sealed class HomeScreenModule
                 Key.V => "My Memos",
                 Key.T => "Editor",
                 Key.R => "The Travel Desk",
+                Key.S => "My Shopping List",
                 _ => null
             },
             "Additional apps" => key switch

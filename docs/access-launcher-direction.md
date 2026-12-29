@@ -45,10 +45,12 @@ Notetastic (editor brought back, Kenneth's name), The Calculation
 Machine (Calculator, Kenneth's name), The Reading Room (browser
 brought back, reading pages; heavy sites open in a real
 browser), My Mailbox (mail brought back), The Travel Desk
-(trip planner, exact words exported for the phone), The
+(trip planner, exact words exported for the phone), My
+Shopping List (add/check/remove with quantities, text
+export for the phone), The
 Control Room (Settings rewritten as plain questions), App
 installer (Download small apps, now a choose/install/remove
-checklist, data kept). Twelve small apps in the App installer.
+checklist, data kept). Fourteen small apps in the App installer.
 
 Choice apps: Browser, Mail, Word Processor, My Memos, My Player,
 and editor ask on first use, save the choice, list entry reads as
@@ -61,7 +63,7 @@ changed apps download) so one fix does not re-download all.
 Many-small-files packaging only; failures speak, never silence.
 No program sounds.
 
-## Home screen (9 items, v0.20.36)
+## Home screen (9 items, v0.20.39)
 
 1. My Filing Cabinet (Classic F)
 2. Browser — choice app (Classic B)
@@ -69,8 +71,8 @@ No program sounds.
 4. Word Processor — choice app, The Writing Desk recommended
    (Classic W)
 5. Useful apps — When Is It, The Calculation Machine, My People,
-   My Memos, editor Notetastic/Notepad, The Travel Desk
-   (Classic U; inside L/K/C/V/T/R)
+   My Memos, editor Notetastic/Notepad, The Travel Desk,
+   My Shopping List (Classic U; inside L/K/C/V/T/R/S)
 6. Additional apps — My Player, Date and Time announce shortcut,
    How's My Computer (Classic A). Podcasts, Internet Radio,
    Braille TV only once 1.0 beta comes out, not listed yet
@@ -647,3 +649,16 @@ value, and what it is for.
   is not running, it starts NVDA and asks for Enter again
   once loaded. Other screen readers later, per Kenneth.
   Launcher-only release; small apps and manifest unchanged.
+
+- My Shopping List (2026-12-28, v0.20.39): Kenneth approved
+  all four Useful examples (My Shopping List, The Bill
+  Keeper, My Passwords Notebook, Weather by Ear) and said
+  yes to starting with My Shopping List. Standalone small
+  app, fourteenth in catalog/manifest, Useful apps entry
+  with description, Classic S. Add items with quantities
+  (plain words, like 2 bags) and notes, Space/Enter on the
+  list checks off or unchecks, Delete removes with a
+  question, menu removes all checked at once. Control E
+  exports Shopping List.txt (still-to-get first, checked
+  after) to Documents\BrailleMER files\Shopping List for
+  phone handoff; Control Shift C copies. Offline.

@@ -43,7 +43,7 @@ As of v0.20.36 there are no applets left in the launcher at
 all, and no way to load one: the old applet plugin loader is
 gone too. The only screen inside the launcher itself is
 **The Control Room**, its own settings, because settings are
-launcher-specific. Everything else — thirteen small apps, App installer included — is its own Windows program.
+launcher-specific. Everything else — fourteen small apps, App installer included — is its own Windows program.
 
 ## What counts as useful
 
@@ -108,6 +108,11 @@ for in the way a person would actually say it:
   and the exact words export to a text file in
   Documents\\BrailleMER files\\Travel Desk to carry to your
   phone (Kenneth, 2026-12-28)
+- **My Shopping List** — add what you need to buy with
+  quantities, check items off as you get them, remove them,
+  and export a plain text file in
+  Documents\BrailleMER files\Shopping List to carry to your
+  phone (Kenneth, 2026-12-28)
 - **The Calculation Machine** — work out numbers, money, and
   everyday math; Kenneth's own name (was Calculator)
 - **The Control Room** — settings rewritten completely as plain
@@ -152,10 +157,10 @@ Escape returns to the Home screen from a submenu.
    (free, screen-reader-first, from Community Access). Classic W.
 5. **Useful apps** — When Is It, The Calculation Machine,
    My People, My Memos, the editor (Notetastic or Notepad),
-   and The Travel Desk, each speaking what it is really for.
-   Classic U; inside, L When Is It, K The Calculation
-   Machine, C My People, V My Memos, T editor, R The Travel
-   Desk.
+   The Travel Desk, and My Shopping List, each speaking what
+   it is really for. Classic U; inside, L When Is It, K The
+   Calculation Machine, C My People, V My Memos, T editor,
+   R The Travel Desk, S My Shopping List.
 6. **Additional apps** — My Player, Date and Time (announces the
    date and time), and How's My Computer. Classic A; inside, P
    My Player, T Date and Time, H How's My Computer.
