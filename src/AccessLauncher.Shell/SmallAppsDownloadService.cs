@@ -15,7 +15,7 @@ namespace AccessLauncher;
 // Desktop and Start menu shortcuts. Progress, done, and
 // failure are all announced for NVDA; nothing claims
 // success it did not do.
-public static class SmallAppsDownloadService
+internal static class SmallAppsDownloadService
 {
     private static bool _inProgress;
 
