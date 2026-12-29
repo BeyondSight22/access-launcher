@@ -14,10 +14,10 @@ public sealed class HomeScreenModuleTests
         StaTestRunner.Run(
             () =>
             {
-                var utilityChild = HomeScreenEntry.ForApplet(new AppletDescriptor(AppletId.Files, "Placeholder Utility"));
+                var utilityChild = HomeScreenEntry.ForSmallApp("Placeholder Utility");
                 var entries = new List<HomeScreenEntry>
                 {
-                    HomeScreenEntry.ForApplet(new AppletDescriptor(AppletId.Files, "My Filing Cabinet")),
+                    HomeScreenEntry.ForSmallApp("My Filing Cabinet"),
                     HomeScreenEntry.ForApplet(new AppletDescriptor(AppletId.Settings, "The Control Room")),
                     HomeScreenEntry.Submenu("Utilities", new[] { utilityChild }),
                     HomeScreenEntry.Exit(),
@@ -34,15 +34,12 @@ public sealed class HomeScreenModuleTests
                     entries: entries,
                     openApplet: appletId =>
                     {
-                        if (appletId == AppletId.Files)
-                        {
-                            notesOpenCount++;
-                        }
-                        else if (appletId == AppletId.Settings)
+                        if (appletId == AppletId.Settings)
                         {
                             settingsOpenCount++;
                         }
                     },
+                    launchSmallApp: _ => notesOpenCount++,
                     showExitPrompt: () => exitPromptCount++,
                     announce: announcements.Add);
 

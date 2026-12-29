@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Windows.Input;
 
 namespace AccessLauncher;
@@ -27,12 +26,11 @@ internal static class InputFeatureFactory
                 var appletName = appletId.HasValue ? FriendlyName(appletId.Value) : "Home Screen";
                 var helpText = navigationController.GetHelpText();
 
-                // Every applet gets a context menu (Shift+F10 or
-                // the Applications key) with its own actions,
-                // plus Help, Settings, Back to Home Screen, Exit.
-                var actions = AppletActions(appletId);
-                var menuItems = actions.Select(action => action.Label).ToList();
-                menuItems.Add("Help");
+                // Context menu (Shift+F10 or the Applications
+                // key): Help, The Control Room, Back to Home
+                // Screen, Exit. No in-launcher applets remain
+                // to carry their own actions (2026-12-28).
+                var menuItems = new List<string> { "Help" };
                 if (appletId != AppletId.Settings)
                 {
                     menuItems.Add("The Control Room");
@@ -43,14 +41,6 @@ internal static class InputFeatureFactory
 
                 var selected = dialogService.ShowContextMenuDialog(appletName, menuItems, cmd => { });
                 if (string.IsNullOrEmpty(selected)) return;
-
-                var action = actions.FirstOrDefault(a => a.Label == selected);
-                if (action.Label is not null)
-                {
-                    screenRouter.RestoreFocusForActiveScreen();
-                    screenRouter.SendKey(action.Key, action.Modifiers);
-                    return;
-                }
 
                 switch (selected)
                 {
@@ -69,37 +59,10 @@ internal static class InputFeatureFactory
                 }
             });
     }
-    private record struct ContextAction(string Label, Key Key, ModifierKeys Modifiers);
-
     private static string FriendlyName(AppletId id) => id switch
     {
-        AppletId.Files => "My Filing Cabinet",
-        AppletId.Calendar => "When Is It",
-        AppletId.Calculator => "The Calculation Machine",
-        AppletId.VoiceRecorder => "My Memos",
         AppletId.Settings => "The Control Room",
         _ => id.ToString()
     };
 
-    private static List<ContextAction> AppletActions(AppletId? id)
-    {
-        const ModifierKeys ctrl = ModifierKeys.Control;
-        const ModifierKeys none = ModifierKeys.None;
-        return id switch
-        {
-            AppletId.Files =>
-            [
-                new("Search this folder", Key.F, ctrl),
-                new("New folder", Key.N, ctrl | ModifierKeys.Shift),
-                new("Rename", Key.F2, none),
-                new("Copy", Key.C, ctrl),
-                new("Cut", Key.X, ctrl),
-                new("Paste", Key.V, ctrl),
-                new("Delete", Key.Delete, none),
-                new("Battery status", Key.B, ctrl),
-                new("Refresh", Key.F5, none)
-            ],
-            _ => []
-        };
-    }
 }

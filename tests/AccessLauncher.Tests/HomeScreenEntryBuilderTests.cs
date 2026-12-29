@@ -8,11 +8,12 @@ public sealed class HomeScreenEntryBuilderTests
     [Fact]
     public void Build_ReturnsKennethsRearrangedHomeScreenInOrder()
     {
+        // The Control Room is the only in-launcher screen;
+        // every other entry is a small app or a choice
+        // (Kenneth, 2026-12-28: all applets removed).
         var registry = new AppletRegistry(new IApplet[]
         {
-            new TestApplet(new AppletDescriptor(AppletId.MediaPlayer, "My Player")),
             new TestApplet(new AppletDescriptor(AppletId.Settings, "The Control Room")),
-            new TestApplet(new AppletDescriptor(AppletId.Files, "My Filing Cabinet")),
         });
 
         var entries = HomeScreenEntryBuilder.Build(registry);
@@ -45,7 +46,7 @@ public sealed class HomeScreenEntryBuilderTests
         Assert.Equal(HomeScreenEntryId.DownloadSmallApps, entries[6].Id);
         Assert.Equal(AppletId.Settings, entries[7].AppletId);
         Assert.Equal(HomeScreenEntryId.Exit, entries[8].Id);
-        Assert.DoesNotContain(entries, entry => entry.AppletId == AppletId.MediaPlayer);
+        Assert.All(entries.Where((_, i) => i != 7), entry => Assert.Null(entry.AppletId));
 
         var useful = entries[4];
         Assert.Equal(HomeScreenEntryId.Submenu, useful.Id);
@@ -89,12 +90,10 @@ public sealed class HomeScreenEntryBuilderTests
     }
 
     [Fact]
-    public void Build_WithoutAdditionalApplets_AdditionalAppsHasSmallAppsAndDateTimeShortcut()
+    public void Build_AdditionalAppsHasSmallAppsAndDateTimeShortcut()
     {
         var registry = new AppletRegistry(new IApplet[]
         {
-            new TestApplet(new AppletDescriptor(AppletId.Files, "My Filing Cabinet")),
-            new TestApplet(new AppletDescriptor(AppletId.MediaPlayer, "My Player")),
             new TestApplet(new AppletDescriptor(AppletId.Settings, "The Control Room"))
         });
 

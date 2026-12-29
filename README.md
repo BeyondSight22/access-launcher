@@ -39,6 +39,13 @@ Calendar, Contacts, File Manager, Media Player, and System
 Monitor. Things that did not earn their place were removed
 outright: Braille Practice Mode, App Launcher, and MIDI Player.
 
+As of v0.20.35 there are no applets left in the launcher at
+all, and no way to load one: the old applet plugin loader is
+gone too. The only screen inside the launcher itself is
+**The Control Room**, its own settings, because settings are
+launcher-specific. Everything else — twelve small apps in the
+App installer — is its own Windows program.
+
 ## What counts as useful
 
 Kenneth sorts apps by one test. A **Useful app** helps a person
@@ -136,10 +143,11 @@ Escape returns to the Home screen from a submenu.
    Writer (free), ONLYOFFICE Documents (free), or QUILL for All
    (free, screen-reader-first, from Community Access). Classic W.
 5. **Useful apps** — When Is It, The Calculation Machine,
-   My People, My Memos, and the editor (Notetastic or Notepad),
-   each speaking what it is really for. Classic U; inside, L
-   When Is It, K The Calculation Machine, C My People, V My
-   Memos, T editor.
+   My People, My Memos, the editor (Notetastic or Notepad),
+   and The Travel Desk, each speaking what it is really for.
+   Classic U; inside, L When Is It, K The Calculation
+   Machine, C My People, V My Memos, T editor, R The Travel
+   Desk.
 6. **Additional apps** — My Player, Date and Time (announces the
    date and time), and How's My Computer. Classic A; inside, P
    My Player, T Date and Time, H How's My Computer.

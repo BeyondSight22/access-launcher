@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
-using System.Linq;
 
 namespace AccessLauncher;
 
@@ -49,14 +47,6 @@ internal static class MainWindowCompositionRoot
         {
             new SettingsAppletRegistration(settingsModule: settingsModule),
         };
-        var pluginDirectoryPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "AccessLauncher",
-            "applets");
-        var allowlistManifestPath = Path.Combine(pluginDirectoryPath, TrustedAppletRegistrationLoader.DefaultAllowlistFileName);
-        var pluginLoader = new TrustedAppletRegistrationLoader();
-        var pluginDiscoveryResult = pluginLoader.Discover(pluginDirectoryPath, allowlistManifestPath);
-        var startupWarnings = new List<string>(pluginDiscoveryResult.Warnings);
         var registrationContext = new AppletRegistrationContext
         {
             ShellView = shellView,
@@ -65,39 +55,13 @@ internal static class MainWindowCompositionRoot
             Dispatcher = core.Dispatcher,
         };
 
-        AppletRegistry appletRegistry;
-        if (pluginDiscoveryResult.Registrations.Count == 0)
-        {
-            appletRegistry = AppletRegistrationComposer.CreateRegistry(
-                registrations: builtInAppletRegistrations,
-                context: registrationContext);
-        }
-        else
-        {
-            try
-            {
-                appletRegistry = AppletRegistrationComposer.CreateRegistry(
-                    registrations: builtInAppletRegistrations.Concat(pluginDiscoveryResult.Registrations),
-                    context: registrationContext);
-            }
-            catch (Exception ex)
-            {
-                startupWarnings.Add($"Plugin applet composition failed. Falling back to built-in applets only: {ex.Message}");
-                appletRegistry = AppletRegistrationComposer.CreateRegistry(
-                    registrations: builtInAppletRegistrations,
-                    context: registrationContext);
-            }
-        }
-
-        if (startupWarnings.Count > 0)
-        {
-            foreach (var warning in startupWarnings)
-            {
-                Trace.WriteLine($"[AppletPlugin] {warning}");
-            }
-
-            statusAnnouncer.Announce($"Some applet plugins were skipped. {startupWarnings.Count} issue(s) found.");
-        }
+        // No applet plugins (Kenneth, 2026-12-28: all applets
+        // removed from the launcher). The Control Room is the
+        // only in-launcher screen; everything else is a small
+        // Windows app of its own.
+        var appletRegistry = AppletRegistrationComposer.CreateRegistry(
+            registrations: builtInAppletRegistrations,
+            context: registrationContext);
 
         var mainMenuEntries = HomeScreenEntryBuilder.Build(
             appletRegistry,

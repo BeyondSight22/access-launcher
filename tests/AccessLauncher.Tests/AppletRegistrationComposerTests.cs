@@ -6,19 +6,16 @@ namespace AccessLauncher.Tests;
 public sealed class AppletRegistrationComposerTests
 {
     [Fact]
-    public void CreateRegistry_ComposesRegisteredApplets()
+    public void CreateRegistry_ComposesTheControlRoom()
     {
-        var filesApplet = new TestApplet(AppletId.Files);
-        var settingsApplet = new TestApplet(AppletId.Settings);
+        var settingsApplet = new TestApplet(new AppletDescriptor(AppletId.Settings, "The Control Room"));
         var registrations = new IAppletRegistration[]
         {
-            new TestRegistration(filesApplet),
             new TestRegistration(settingsApplet),
         };
 
         var registry = AppletRegistrationComposer.CreateRegistry(registrations, CreateContext());
 
-        Assert.Same(filesApplet, registry.GetRequired(AppletId.Files));
         Assert.Same(settingsApplet, registry.GetRequired(AppletId.Settings));
     }
 
@@ -27,8 +24,8 @@ public sealed class AppletRegistrationComposerTests
     {
         var registrations = new IAppletRegistration[]
         {
-            new TestRegistration(new TestApplet(AppletId.Files)),
-            new TestRegistration(new TestApplet(AppletId.Files)),
+            new TestRegistration(new TestApplet(new AppletDescriptor(AppletId.Settings, "One"))),
+            new TestRegistration(new TestApplet(new AppletDescriptor(AppletId.Settings, "Two"))),
         };
 
         Assert.Throws<InvalidOperationException>(
@@ -62,29 +59,11 @@ public sealed class AppletRegistrationComposerTests
 
     private sealed class TestApplet : IApplet
     {
-        public TestApplet(AppletId id)
-        {
-            Descriptor = new AppletDescriptor(id, id.ToString());
-        }
-
+        public TestApplet(AppletDescriptor descriptor) => Descriptor = descriptor;
         public AppletDescriptor Descriptor { get; }
-
-        public void Enter()
-        {
-        }
-
-        public void RestoreFocus()
-        {
-        }
-
-        public bool CanLeave()
-        {
-            return true;
-        }
-
-        public bool HandleInput(KeyEventArgs e, Key key, ModifierKeys modifiers)
-        {
-            return false;
-        }
+        public void Enter() { }
+        public void RestoreFocus() { }
+        public bool CanLeave() => true;
+        public bool HandleInput(KeyEventArgs e, Key key, ModifierKeys modifiers) => false;
     }
 }

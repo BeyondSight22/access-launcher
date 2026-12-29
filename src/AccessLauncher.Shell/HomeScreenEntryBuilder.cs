@@ -14,8 +14,7 @@ namespace AccessLauncher;
 // Contacts, and My Memos, each its own small app. Apps that are
 // not part of the main launcher sit under Additional apps and
 // shall not be applets: My Player is its own small app
-// there (the in-launcher Media applet code stays only until
-// Kenneth proves the standalone, then it is removed), and
+// there, and
 // Date and Time is a shortcut entry that announces the
 // date and time (Kenneth, 2026-12-28), not an applet.
 // How's My Computer (formerly System Monitor) is its own small app. App Launcher and MIDI Player are removed.
@@ -50,8 +49,7 @@ internal static class HomeScreenEntryBuilder
             HomeScreenEntry.ChoiceApp(ChoiceAppCategory.Player,
                 () => chosenChoiceLabel?.Invoke(ChoiceAppCategory.Player)),
             HomeScreenEntry.DateAndTimeShortcut(),
-            // Its own small app (2026-12-28); the applet code
-            // stays only until Kenneth proves the standalone.
+            // Its own small app (2026-12-28).
             HomeScreenEntry.ForSmallApp("How's My Computer")
         };
 

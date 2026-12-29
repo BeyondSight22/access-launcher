@@ -3,35 +3,33 @@ using System.Windows.Input;
 
 namespace AccessLauncher.Tests;
 
+// The Control Room (Settings) is the only in-launcher screen
+// left; all applets were removed (Kenneth, 2026-12-28).
 public sealed class AppletRegistryTests
 {
     [Fact]
-    public void GetRequired_ReturnsRegisteredApplet()
+    public void GetRequired_ReturnsRegisteredSettings()
     {
-        var filesApplet = new TestApplet(AppletId.Files);
-        var settingsApplet = new TestApplet(AppletId.Settings);
-        var registry = new AppletRegistry(new IApplet[] { filesApplet, settingsApplet });
+        var settingsApplet = new TestApplet(new AppletDescriptor(AppletId.Settings, "The Control Room"));
+        var registry = new AppletRegistry(new IApplet[] { settingsApplet });
 
-        var resolved = registry.GetRequired(AppletId.Settings);
-
-        Assert.Same(settingsApplet, resolved);
+        Assert.Same(settingsApplet, registry.GetRequired(AppletId.Settings));
     }
 
     [Fact]
     public void Constructor_WhenDuplicateIds_ThrowsInvalidOperationException()
     {
-        var firstFilesApplet = new TestApplet(AppletId.Files);
-        var secondFilesApplet = new TestApplet(AppletId.Files);
+        var first = new TestApplet(new AppletDescriptor(AppletId.Settings, "One"));
+        var second = new TestApplet(new AppletDescriptor(AppletId.Settings, "Two"));
 
         Assert.Throws<InvalidOperationException>(
-            () => new AppletRegistry(new IApplet[] { firstFilesApplet, secondFilesApplet }));
+            () => new AppletRegistry(new IApplet[] { first, second }));
     }
 
     [Fact]
     public void GetRequired_WhenMissingId_ThrowsKeyNotFoundException()
     {
-        var filesApplet = new TestApplet(AppletId.Files);
-        var registry = new AppletRegistry(new IApplet[] { filesApplet });
+        var registry = new AppletRegistry(Array.Empty<IApplet>());
 
         Assert.Throws<KeyNotFoundException>(() => registry.GetRequired(AppletId.Settings));
     }
@@ -39,55 +37,26 @@ public sealed class AppletRegistryTests
     [Fact]
     public void GetDescriptorsInRegistrationOrder_ReturnsRegisteredDescriptorLabels()
     {
-        var filesApplet = new TestApplet(
-            new AppletDescriptor(
-                id: AppletId.Files,
-                label: "My Filing Cabinet label",
-                screenHintText: "My Filing Cabinet.",
-                helpText: "My Filing Cabinet help."));
         var settingsApplet = new TestApplet(
             new AppletDescriptor(
                 id: AppletId.Settings,
-                label: "Settings label",
-                screenHintText: "Settings.",
+                label: "The Control Room",
+                screenHintText: "The Control Room.",
                 helpText: "Settings help."));
-        var registry = new AppletRegistry(new IApplet[] { filesApplet, settingsApplet });
+        var registry = new AppletRegistry(new IApplet[] { settingsApplet });
 
         var labels = registry.GetDescriptorsInRegistrationOrder().Select(descriptor => descriptor.Label).ToArray();
 
-        Assert.Equal(new[] { "My Filing Cabinet label", "Settings label" }, labels);
+        Assert.Equal(new[] { "The Control Room" }, labels);
     }
 
     private sealed class TestApplet : IApplet
     {
-        public TestApplet(AppletId id)
-        {
-            Descriptor = new AppletDescriptor(id, id.ToString());
-        }
-
-        public TestApplet(AppletDescriptor descriptor)
-        {
-            Descriptor = descriptor;
-        }
-
+        public TestApplet(AppletDescriptor descriptor) => Descriptor = descriptor;
         public AppletDescriptor Descriptor { get; }
-
-        public void Enter()
-        {
-        }
-
-        public void RestoreFocus()
-        {
-        }
-
-        public bool CanLeave()
-        {
-            return true;
-        }
-
-        public bool HandleInput(KeyEventArgs e, Key key, ModifierKeys modifiers)
-        {
-            return false;
-        }
+        public void Enter() { }
+        public void RestoreFocus() { }
+        public bool CanLeave() => true;
+        public bool HandleInput(KeyEventArgs e, Key key, ModifierKeys modifiers) => false;
     }
 }

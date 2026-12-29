@@ -42,9 +42,13 @@ QUILL installed but did not work for Kenneth), My Filing Cabinet
 How's My Computer (System Monitor, plain-language health summary
 first, R repeats status because NVDA needs time to read it),
 Notetastic (editor brought back, Kenneth's name), The Calculation
-Machine (Calculator, Kenneth's name), The Control Room (Settings
-rewritten as plain questions), App installer (Download small
-apps, now a choose/install/remove checklist, data kept).
+Machine (Calculator, Kenneth's name), The Reading Room (browser
+brought back, reading pages; heavy sites open in a real
+browser), My Mailbox (mail brought back), The Travel Desk
+(trip planner, exact words exported for the phone), The
+Control Room (Settings rewritten as plain questions), App
+installer (Download small apps, now a choose/install/remove
+checklist, data kept). Twelve small apps in the App installer.
 
 Choice apps: Browser, Mail, Word Processor, My Memos, My Player,
 and editor ask on first use, save the choice, list entry reads as
@@ -57,7 +61,7 @@ changed apps download) so one fix does not re-download all.
 Many-small-files packaging only; failures speak, never silence.
 No program sounds.
 
-## Home screen (9 items, v0.20.30)
+## Home screen (9 items, v0.20.35)
 
 1. My Filing Cabinet (Classic F)
 2. Browser — choice app (Classic B)
@@ -65,7 +69,8 @@ No program sounds.
 4. Word Processor — choice app, The Writing Desk recommended
    (Classic W)
 5. Useful apps — When Is It, The Calculation Machine, My People,
-   My Memos, editor Notetastic/Notepad (Classic U)
+   My Memos, editor Notetastic/Notepad, The Travel Desk
+   (Classic U; inside L/K/C/V/T/R)
 6. Additional apps — My Player, Date and Time announce shortcut,
    How's My Computer (Classic A). Podcasts, Internet Radio,
    Braille TV only once 1.0 beta comes out, not listed yet
@@ -590,3 +595,18 @@ value, and what it is for.
   exact words in a text file exported to Documents\
   BrailleMER files\Travel Desk for phone handoff. Twelfth
   small app, Useful apps entry with description, Classic R.
+
+- All applets removed (2026-12-28, v0.20.35): Kenneth directed
+  making sure all applets are removed from the launcher and
+  the description updated. Audit found the last leftovers:
+  dead applet ids and a dead Files context menu in the
+  launcher, unused applet wrapper/registration classes in the
+  shared projects behind My Memos, When Is It, My Filing
+  Cabinet, My Player, and The Calculation Machine, the applet
+  plugin loader that could still load external applets, and
+  the applet scaffolding template. All removed. The Control
+  Room stays as the only in-launcher screen because settings
+  are launcher-specific (Kenneth). The shared module/screen
+  code the standalone small apps run is not applet code and
+  stays with them. Twelve small apps, Home 9 items, Useful
+  apps now lists The Travel Desk in the description too.
