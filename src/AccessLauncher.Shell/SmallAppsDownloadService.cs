@@ -168,7 +168,8 @@ internal static class SmallAppsDownloadService
                 if (File.Exists(shortcut)) File.Delete(shortcut);
             }
             // A renamed app's old folder and shortcuts go too
-            // (Simon Game, renamed 2026-12-29),
+            // (Memory Sequence's old names, renamed
+            // 2026-12-29),
             // so removing the new name leaves nothing behind
             // under the old one. Data is still kept.
             RemovePreviousNameRemains(app, localAppData);
@@ -306,8 +307,9 @@ internal static class SmallAppsDownloadService
     private static void RemovePreviousNameRemains(
         SmallAppDefinition app, string localAppData)
     {
-        var previous = SmallAppCatalog.PreviousNameFor(app.Name);
-        if (previous is null) return;
+        foreach (var previous in
+            SmallAppCatalog.PreviousNamesFor(app.Name))
+        {
         try
         {
             var oldDir = Path.Combine(localAppData, "Programs",
@@ -336,6 +338,7 @@ internal static class SmallAppsDownloadService
         {
             // Migration cleanup is a kindness; the new name
             // is already installed either way.
+        }
         }
     }
 

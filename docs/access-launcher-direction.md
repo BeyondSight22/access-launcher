@@ -956,3 +956,25 @@ updated (README, help, entry description, this doc,
 repo description): nineteen small apps. Launcher, setup,
 App installer, and Response move to v0.20.53; Audio Simon
 and the other small apps unchanged.
+
+## v0.20.54 (2026-12-29): Audio Simon renamed Memory Sequence
+
+Kenneth renamed Audio Simon to **Memory Sequence**.
+Swept everywhere: Games submenu (Classic G, then M;
+S kept from its Audio Simon days), spoken description,
+help text, App installer list/categories/search (both
+old names, Audio Simon and Simon Game, still find it),
+catalog and manifest (Memory-Sequence-v0.20.54-win-x64.zip,
+MemorySequence.exe, Games), shortcut name (old Audio
+Simon and Simon Game shortcuts removed on repair and on
+install/remove), window title and crash messages, audio
+icon (MemorySequence.wav, the same four generated tones),
+and this description/README/repo description. Settings
+and high score carry over from
+Documents\BrailleMER files\Audio Simon (or Simon Game)
+to Documents\BrailleMER files\Memory Sequence on first
+open. An older manifest naming Audio Simon files under
+Memory Sequence instead of listing twice. Launcher,
+setup, App installer, and Memory Sequence move to
+v0.20.54; Response and the other small apps unchanged.
+Nineteen small apps.

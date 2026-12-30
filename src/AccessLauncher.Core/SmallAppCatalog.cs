@@ -140,10 +140,9 @@ public static class SmallAppFilter
                  StringComparison.OrdinalIgnoreCase) ||
              // Renamed games (Kenneth, 2026-12-29): searching
              // the old name still finds the app.
-             (SmallAppCatalog.PreviousNameFor(app.Name) is
-                 { } previous &&
-              previous.Contains(text,
-                  StringComparison.OrdinalIgnoreCase))))
+SmallAppCatalog.PreviousNamesFor(app.Name).Any(
+                 previous => previous.Contains(text,
+                     StringComparison.OrdinalIgnoreCase))))
             .ToArray();
     }
 
@@ -165,16 +164,18 @@ public static class SmallAppFilter
 public static class SmallAppCatalog
 {
     // Renamed small apps (Kenneth, 2026-12-29): Simon Game
-    // became Audio Simon. The old name still resolves -- in
-    // search, in an older manifest, and for shortcut/
-    // install-folder migration -- so nothing already set up
-    // is stranded under the old name.
-    public static IReadOnlyDictionary<string, string>
-        PreviousNames { get; } =
-        new Dictionary<string, string>(
+    // became Audio Simon, then Memory Sequence. Every old
+    // name still resolves -- in search, in an older
+    // manifest, and for shortcut/install-folder migration
+    // -- so nothing already set up is stranded under an
+    // old name.
+    public static IReadOnlyDictionary<string,
+        IReadOnlyList<string>> PreviousNames { get; } =
+        new Dictionary<string, IReadOnlyList<string>>(
             StringComparer.OrdinalIgnoreCase)
         {
-            ["Audio Simon"] = "Simon Game"
+            ["Memory Sequence"] =
+                new[] { "Audio Simon", "Simon Game" }
         };
 
     // Retired small apps (Kenneth, 2026-12-29): Bop It
@@ -188,18 +189,20 @@ public static class SmallAppCatalog
         RetiredNames.Any(n => string.Equals(
             n, name, StringComparison.OrdinalIgnoreCase));
 
-    public static string? PreviousNameFor(string name) =>
+    public static IReadOnlyList<string> PreviousNamesFor(
+        string name) =>
         PreviousNames.TryGetValue(name, out var previous)
             ? previous
-            : null;
+            : Array.Empty<string>();
 
     // The current name for a name that may be an old one.
     public static string CanonicalName(string name)
     {
         foreach (var pair in PreviousNames)
         {
-            if (string.Equals(pair.Value, name,
-                    StringComparison.OrdinalIgnoreCase))
+            if (pair.Value.Any(previous => string.Equals(
+                    previous, name,
+                    StringComparison.OrdinalIgnoreCase)))
             {
                 return pair.Key;
             }
@@ -310,7 +313,7 @@ public static class SmallAppCatalog
             Name: "App installer",
             ExeName: "AppInstaller.exe",
             ShortcutName: "App installer",
-            AppVersion: "0.20.53"),
+            AppVersion: "0.20.54"),
         // My Shopping List (Kenneth, 2026-12-28): first of
         // the four Useful examples he approved, add/check/
         // remove with quantities, text export for phone.
@@ -337,13 +340,13 @@ public static class SmallAppCatalog
             ExeName: "WeatherByEar.exe",
             ShortcutName: "Weather by Ear",
             AppVersion: "0.20.41"),
-        // Audio Simon (Kenneth, 2026-12-29): an audio Simon
-        // game, in the Games category.
+        // Memory Sequence (Kenneth, 2026-12-29): renamed
+        // from Audio Simon, in the Games category.
         new SmallAppDefinition(
-            Name: "Audio Simon",
-            ExeName: "AudioSimon.exe",
-            ShortcutName: "Audio Simon",
-            AppVersion: "0.20.48",
+            Name: "Memory Sequence",
+            ExeName: "MemorySequence.exe",
+            ShortcutName: "Memory Sequence",
+            AppVersion: "0.20.54",
             Category: SmallAppCategories.Games),
         // Response (Kenneth, 2026-12-29): Kenneth's own
         // copyright-free reaction game, its own small app

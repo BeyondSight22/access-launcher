@@ -187,7 +187,10 @@ internal sealed class HomeScreenModule
             "Games" => key switch
             {
                 Key.R => "Response",
-                Key.S => "Audio Simon",
+                // M for Memory Sequence; S kept from its
+                // Audio Simon days.
+                Key.M => "Memory Sequence",
+                Key.S => "Memory Sequence",
                 _ => null
             },
             "Additional apps" => key switch

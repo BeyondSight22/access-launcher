@@ -3,35 +3,36 @@ using System.Collections.Generic;
 
 namespace AccessLauncher;
 
-// Audio Simon logic (Kenneth, 2026-12-29): an audio Simon
-// game as its own small Windows app, in the Games category.
+// Memory Sequence logic (Kenneth, 2026-12-29; renamed
+// from Audio Simon): its own small Windows app, in the
+// Games category.
 // Four pads, each with its own generated
 // tone -- no samples from an actual game, so nothing
 // copyrighted rides along. Listen to the sequence, then
 // play it back on keys 1 to 4. The sequence grows by one
-// every round, and like a normal Simon the playback speeds
+// every round, and the playback speeds
 // up after several sequences (Kenneth, 2026-12-29).
-public sealed record SimonPad(
+public sealed record MemorySequencePad(
     int Number, string Name, string Key, double Frequency);
 
-public static class SimonGameLogic
+public static class MemorySequenceLogic
 {
     // Four clearly separated pitches, high to low, so the
     // pads can be told apart by ear alone.
-    public static IReadOnlyList<SimonPad> Pads { get; } = new[]
+    public static IReadOnlyList<MemorySequencePad> Pads { get; } = new[]
     {
-        new SimonPad(1, "Green", "1", 392.00),
-        new SimonPad(2, "Red", "2", 329.63),
-        new SimonPad(3, "Yellow", "3", 261.63),
-        new SimonPad(4, "Blue", "4", 196.00)
+        new MemorySequencePad(1, "Green", "1", 392.00),
+        new MemorySequencePad(2, "Red", "2", 329.63),
+        new MemorySequencePad(3, "Yellow", "3", 261.63),
+        new MemorySequencePad(4, "Blue", "4", 196.00)
     };
 
-    public static SimonPad Pad(int number) =>
+    public static MemorySequencePad Pad(int number) =>
         Pads[Math.Clamp(number, 1, Pads.Count) - 1];
 
     // Playback pace: each tone, then a short gap before the
     // next. The Speed setting (Normal or Fast) sets the
-    // starting pace; like a normal Simon, playback then
+    // starting pace; playback then
     // speeds up in stages after several sequences -- at
     // sequence lengths 5, 9, 13, and 17 -- so a long game
     // gets quicker as it goes, whichever starting pace was
@@ -102,7 +103,7 @@ public static class SimonGameLogic
     public static string HelpText() =>
         "Listen to the tones, then play them back. " +
         "1 Green, highest. 2 Red. 3 Yellow. 4 Blue, lowest. " +
-        "R hears the sequence again. Like a normal Simon, " +
-        "it speeds up after several sequences, at rounds " +
+        "R hears the sequence again. It speeds up after " +
+        "several sequences, at rounds " +
         "5, 9, 13, and 17. F1 help. Escape closes.";
 }

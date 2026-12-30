@@ -6,7 +6,7 @@ using System.Windows.Threading;
 
 namespace AccessLauncher;
 
-public partial class SimonGameApp : Application
+public partial class MemorySequenceApp : Application
 {
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -16,7 +16,7 @@ public partial class SimonGameApp : Application
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             ReportCrash(args.ExceptionObject as Exception,
-                "Audio Simon hit a serious problem and may close.");
+                "Memory Sequence hit a serious problem and may close.");
         TaskScheduler.UnobservedTaskException += (_, args) =>
         {
             LogCrash(args.Exception);
@@ -29,7 +29,7 @@ public partial class SimonGameApp : Application
         }
         catch (Exception ex)
         {
-            ReportCrash(ex, "Audio Simon could not start.");
+            ReportCrash(ex, "Memory Sequence could not start.");
             Shutdown(1);
         }
     }
@@ -40,8 +40,8 @@ public partial class SimonGameApp : Application
         LogCrash(e.Exception);
         e.Handled = true;
         MessageBox.Show(
-            $"Something went wrong, but Audio Simon is still running. {e.Exception.Message}",
-            "Audio Simon",
+            $"Something went wrong, but Memory Sequence is still running. {e.Exception.Message}",
+            "Memory Sequence",
             MessageBoxButton.OK,
             MessageBoxImage.Warning);
     }
@@ -55,7 +55,7 @@ public partial class SimonGameApp : Application
                 $"{headline} {exception?.Message} " +
                 $"Details were saved to {logPath}. " +
                 "Please tell Leonardo what this message says.",
-                "Audio Simon",
+                "Memory Sequence",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }
@@ -71,7 +71,7 @@ public partial class SimonGameApp : Application
             Environment.GetFolderPath(
                 Environment.SpecialFolder.LocalApplicationData),
             "AccessLauncher");
-        var logPath = Path.Combine(folder, "simon-game-crash.log");
+        var logPath = Path.Combine(folder, "memory-sequence-crash.log");
         try
         {
             Directory.CreateDirectory(folder);

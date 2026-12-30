@@ -1,8 +1,8 @@
-<Window x:Class="AccessLauncher.SimonGameMainWindow"
+<Window x:Class="AccessLauncher.MemorySequenceMainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Audio Simon" Width="800" Height="760"
-        AutomationProperties.Name="Audio Simon">
+        Title="Memory Sequence" Width="800" Height="760"
+        AutomationProperties.Name="Memory Sequence">
   <DockPanel>
     <TextBlock x:Name="AnnouncementText" DockPanel.Dock="Bottom" FontSize="20" Margin="12,6" TextWrapping="Wrap" AutomationProperties.Name="Announcement" AutomationProperties.LiveSetting="Assertive" />
     <ScrollViewer VerticalScrollBarVisibility="Auto">

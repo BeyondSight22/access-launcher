@@ -163,12 +163,12 @@ for in the way a person would actually say it:
   Realistic), Mode (Basic or Advanced), and Speak help at
   start, all saved, with a saved high score. Its sounds
   are generated, not samples.
-- **Audio Simon** — an audio Simon game as its own small
-  Windows app (v0.20.48), in the Games category:
-  listen to the tones, then play them back on keys 1 to 4
-  (1 Green highest, 2 Red, 3 Yellow, 4 Blue lowest), the
-  sequence growing by one every round. Like a normal
-  Simon, the playback speeds up after several sequences --
+- **Memory Sequence** — renamed from Audio Simon
+  (v0.20.54), its own small Windows app in the Games
+  category: listen to the tone sequence, then play it
+  back on keys 1 to 4 (1 Green highest, 2 Red, 3 Yellow,
+  4 Blue lowest), the sequence growing by one every
+  round. The playback speeds up after several sequences --
   quicker at rounds 5, 9, 13, and 17, and the game says
   "Speeding up" when it does. R hears the
   sequence again, no time limit on your turn, high score
@@ -216,8 +216,8 @@ Escape returns to the Home screen from a submenu.
    T editor, R The Travel Desk, S My Shopping List,
    B The Bill Keeper, P My Passwords Notebook,
    W Weather by Ear.
-6. **Games** — Response and Audio Simon. Classic G; inside,
-   R Response, S Audio Simon.
+6. **Games** — Response and Memory Sequence. Classic G; inside,
+   R Response, M Memory Sequence (S still works too).
 7. **Additional apps** — My Player, Date and Time (announces the
    date and time), and How's My Computer. Classic A; inside, P
    My Player, T Date and Time, H How's My Computer.

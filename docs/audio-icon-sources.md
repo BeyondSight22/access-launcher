@@ -46,8 +46,9 @@ in character.
 | SystemScan | hard disk drive IBM (1999) | viertelnachvier | https://freesound.org/people/viertelnachvier/sounds/321502/ |
 
 
-Simon.wav (v0.20.46) is the four generated Audio Simon
-tones in a row, made in code, not a sample from an actual
-game and not copyrighted. Games.wav is the same four tones
+MemorySequence.wav (v0.20.46 as Simon.wav, renamed with
+the game in v0.20.54) is the four generated Memory
+Sequence tones in a row, made in code, not a sample from
+an actual game and not copyrighted. Games.wav is the same four tones
 since v0.20.52, when Bop It Audio Game and its bop-thump
 icon were removed from the launcher.

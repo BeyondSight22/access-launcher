@@ -21,7 +21,7 @@ public sealed class GamesCategoryTests
     {
         var games = SmallAppFilter.Apply(
             SmallAppCatalog.All, "Games", null);
-        Assert.Equal(new[] { "Audio Simon", "Response" },
+        Assert.Equal(new[] { "Memory Sequence", "Response" },
             games.Select(a => a.Name).ToArray());
 
         var entertainment = SmallAppFilter.Apply(
@@ -36,10 +36,10 @@ public sealed class GamesCategoryTests
         Assert.Empty(SmallAppFilter.Apply(
             SmallAppCatalog.All, "All", "bop"));
 
-        // Renamed 2026-12-29: Simon's old name still finds it.
+        // Renamed 2026-12-29: both old names still find it.
         var oldSearch = SmallAppFilter.Apply(
-            SmallAppCatalog.All, "All", "Simon Game");
-        Assert.Equal(new[] { "Audio Simon" },
+            SmallAppCatalog.All, "All", "Audio Simon");
+        Assert.Equal(new[] { "Memory Sequence" },
             oldSearch.Select(a => a.Name).ToArray());
 
         Assert.Empty(SmallAppFilter.Apply(
@@ -83,12 +83,12 @@ public sealed class GamesCategoryTests
     }
 
     [Fact]
-    public void AudioIcon_GamesAndSimon()
+    public void AudioIcon_GamesAndMemorySequence()
     {
         Assert.Equal(AudioIconKind.Games,
             AudioIconPolicy.Resolve("Games", null, false));
-        Assert.Equal(AudioIconKind.Simon,
-            AudioIconPolicy.Resolve("Audio Simon", null, false));
+        Assert.Equal(AudioIconKind.MemorySequence,
+            AudioIconPolicy.Resolve("Memory Sequence", null, false));
         Assert.Equal(AudioIconKind.Response,
             AudioIconPolicy.Resolve("Response", null, false));
     }

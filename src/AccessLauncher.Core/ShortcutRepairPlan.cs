@@ -30,7 +30,8 @@ public static class ShortcutRepairPlan
         "Calculator",
         // Renamed games (Kenneth, 2026-12-29).
         "Bop It Game",
-        "Simon Game"
+        "Simon Game",
+        "Audio Simon"
     };
 
     public static IReadOnlyList<string> ShortcutsToCreate(

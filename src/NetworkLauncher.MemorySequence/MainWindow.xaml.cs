@@ -11,23 +11,25 @@ using System.Windows.Input;
 
 namespace AccessLauncher;
 
-// Audio Simon (Kenneth, 2026-12-29): an audio Simon game as
-// its own small Windows app, in the Games category. Listen
-// to the tones, then play them back on keys 1 to 4; the
-// sequence grows by one every round, and like a normal
-// Simon the playback speeds up after several sequences
+// Memory Sequence (Kenneth, 2026-12-29; renamed from
+// Audio Simon): its own small Windows app, in the Games
+// category. Listen to the tones, then play them back on
+// keys 1 to 4; the sequence grows by one every round, and
+// the playback speeds up after several sequences
 // (rounds 5, 9, 13, and 17; the Speed setting is the
 // starting pace). No time limit on your
 // turn, and R hears the sequence again. Speed, speak pad
 // names, help-at-start, and high score are remembered in
-// Documents\BrailleMER files\Audio Simon. Tones are
+// Documents\BrailleMER files\Memory Sequence (settings
+// from the Audio Simon / Simon Game folders carry over).
+// Tones are
 // generated in code, not samples from an actual game, so
 // nothing copyrighted rides along.
-public partial class SimonGameMainWindow : Window
+public partial class MemorySequenceMainWindow : Window
 {
     private readonly string _folder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-        "BrailleMER files", "Audio Simon");
+        "BrailleMER files", "Memory Sequence");
     private readonly Random _random = new();
     private readonly List<int> _sequence = new();
     private bool _playing;
@@ -40,7 +42,7 @@ public partial class SimonGameMainWindow : Window
     private SoundPlayer? _player;
     private MemoryStream? _stream;
 
-    public SimonGameMainWindow()
+    public MemorySequenceMainWindow()
     {
         InitializeComponent();
         MigrateOldSettings();
@@ -69,22 +71,28 @@ public partial class SimonGameMainWindow : Window
     private string SettingsPath =>
         Path.Combine(_folder, "settings.txt");
 
-    // Renamed 2026-12-29 (was Simon Game): settings and
-    // high score saved under the old name carry over.
+    // Renamed 2026-12-29 (Simon Game, then Audio Simon,
+    // now Memory Sequence): settings and high score saved
+    // under either old name carry over, newest first.
     private void MigrateOldSettings()
     {
         try
         {
-            var oldSettings = Path.Combine(
-                Environment.GetFolderPath(
-                    Environment.SpecialFolder.MyDocuments),
-                "BrailleMER files", "Simon Game",
-                "settings.txt");
-            if (!File.Exists(SettingsPath) &&
-                File.Exists(oldSettings))
+            if (File.Exists(SettingsPath)) return;
+            foreach (var oldName in
+                new[] { "Audio Simon", "Simon Game" })
             {
-                Directory.CreateDirectory(_folder);
-                File.Copy(oldSettings, SettingsPath);
+                var oldSettings = Path.Combine(
+                    Environment.GetFolderPath(
+                        Environment.SpecialFolder.MyDocuments),
+                    "BrailleMER files", oldName,
+                    "settings.txt");
+                if (File.Exists(oldSettings))
+                {
+                    Directory.CreateDirectory(_folder);
+                    File.Copy(oldSettings, SettingsPath);
+                    return;
+                }
             }
         }
         catch { /* Starting fresh beats not starting. */ }
@@ -145,7 +153,7 @@ public partial class SimonGameMainWindow : Window
     {
         PadButtons.Children.Clear();
         var tabIndex = 4;
-        foreach (var pad in SimonGameLogic.Pads)
+        foreach (var pad in MemorySequenceLogic.Pads)
         {
             var number = pad.Number;
             var button = new Button
@@ -177,7 +185,7 @@ public partial class SimonGameMainWindow : Window
         UpdateScore();
         StatusText.Text = "Get ready";
         Announce(HelpCheck.IsChecked == true
-            ? "Get ready. " + SimonGameLogic.HelpText()
+            ? "Get ready. " + MemorySequenceLogic.HelpText()
             : "Get ready");
         await Task.Delay(1200);
         if (!Current(generation)) return;
@@ -189,10 +197,10 @@ public partial class SimonGameMainWindow : Window
 
     private async Task NextRound(int generation)
     {
-        _sequence.Add(_random.Next(1, SimonGameLogic.Pads.Count + 1));
+        _sequence.Add(_random.Next(1, MemorySequenceLogic.Pads.Count + 1));
         await PlaySequence(generation,
             $"Round {_sequence.Count}. Listen." +
-            (SimonGameLogic.IsSpeedUpRound(_sequence.Count)
+            (MemorySequenceLogic.IsSpeedUpRound(_sequence.Count)
                 ? " Speeding up." : ""));
     }
 
@@ -208,24 +216,24 @@ public partial class SimonGameMainWindow : Window
         foreach (var number in _sequence)
         {
             if (!Current(generation)) return;
-            var pad = SimonGameLogic.Pad(number);
+            var pad = MemorySequenceLogic.Pad(number);
             if (SpeakPads)
             {
                 // Name first, then its tone, so speech does
                 // not talk over the tone it names.
                 StatusText.Text = $"{pad.Number} {pad.Name}";
                 Announce($"{pad.Number} {pad.Name}");
-                await Task.Delay(SimonGameLogic
+                await Task.Delay(MemorySequenceLogic
                     .NameMilliseconds(_sequence.Count));
                 if (!Current(generation)) return;
             }
             PlayTone(pad.Frequency,
-                SimonGameLogic.ToneMilliseconds(
+                MemorySequenceLogic.ToneMilliseconds(
                     Fast, _sequence.Count));
             await Task.Delay(
-                SimonGameLogic.ToneMilliseconds(
+                MemorySequenceLogic.ToneMilliseconds(
                     Fast, _sequence.Count) +
-                SimonGameLogic.GapMilliseconds(
+                MemorySequenceLogic.GapMilliseconds(
                     Fast, _sequence.Count));
         }
         if (!Current(generation)) return;
@@ -241,9 +249,9 @@ public partial class SimonGameMainWindow : Window
         {
             // Outside a game the pads still sound, so the
             // tones can be learned before starting.
-            var pad = SimonGameLogic.Pad(number);
+            var pad = MemorySequenceLogic.Pad(number);
             PlayTone(pad.Frequency,
-                SimonGameLogic.ToneMilliseconds(Fast));
+                MemorySequenceLogic.ToneMilliseconds(Fast));
             Announce($"{pad.Number} {pad.Name}. Press Start to play.");
             return;
         }
@@ -253,13 +261,13 @@ public partial class SimonGameMainWindow : Window
             return;
         }
 
-        var pressed = SimonGameLogic.Pad(number);
+        var pressed = MemorySequenceLogic.Pad(number);
         PlayTone(pressed.Frequency,
-            SimonGameLogic.ToneMilliseconds(
+            MemorySequenceLogic.ToneMilliseconds(
                 Fast, _sequence.Count));
         if (number != _sequence[_inputIndex])
         {
-            var expected = SimonGameLogic.Pad(_sequence[_inputIndex]);
+            var expected = MemorySequenceLogic.Pad(_sequence[_inputIndex]);
             End($"Wrong. That was {expected.Number} {expected.Name}");
             return;
         }
@@ -322,7 +330,7 @@ public partial class SimonGameMainWindow : Window
         }
         if (e.Key == Key.F1)
         {
-            Announce("Audio Simon. " + SimonGameLogic.HelpText() +
+            Announce("Memory Sequence. " + MemorySequenceLogic.HelpText() +
                 " Settings before Start: Speed, Speak pad names, " +
                 "Speak help at start. Escape closes.");
             e.Handled = true;

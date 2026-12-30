@@ -55,16 +55,16 @@ internal static class HomeScreenEntryBuilder
                 "Hear the weather in plain words: right now, today, and the week ahead.")
         };
 
-        // Games (Kenneth, 2026-12-29): Response and Audio
-        // Simon, each its own small app in the Games
+        // Games (Kenneth, 2026-12-29): Response and Memory
+        // Sequence, each its own small app in the Games
         // category. Response is Kenneth's own copyright-
         // free reaction game.
         var games = new List<HomeScreenEntry>
         {
             HomeScreenEntry.ForSmallApp("Response",
                 "Play Response: answer each command before time runs out. Space Tap, T Twist, U Tug; Advanced adds W Twirl and G Toggle."),
-            HomeScreenEntry.ForSmallApp("Audio Simon",
-                "Play Audio Simon by ear: listen to the tones, then play them back on keys 1 to 4.")
+            HomeScreenEntry.ForSmallApp("Memory Sequence",
+                "Play Memory Sequence by ear: listen to the tone sequence, then play it back on keys 1 to 4.")
         };
 
         // System Utilities (Dominic Wysokinski's idea,
