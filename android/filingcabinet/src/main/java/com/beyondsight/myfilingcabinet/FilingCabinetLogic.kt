@@ -83,6 +83,9 @@ object FilingCabinetLogic {
     fun covers(grantedDocumentId: String, placeDocumentId: String): Boolean {
         if (grantedDocumentId == placeDocumentId) return true
         val granted = grantedDocumentId.trimEnd('/')
+        // Internal storage itself is "primary:", and its children
+        // are "primary:Documents" and so on, with no slash between.
+        if (granted.endsWith(":")) return placeDocumentId.startsWith(granted)
         return placeDocumentId.startsWith("$granted/")
     }
 
