@@ -1,6 +1,14 @@
 package com.beyondsight.networklauncher
 
 import android.app.Activity
+import android.app.DownloadManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.net.Uri
+import android.os.Environment
+import android.provider.Settings
 import android.media.AudioAttributes
 import android.media.SoundPool
 import android.os.Build
@@ -15,6 +23,10 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import org.json.JSONArray
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import java.text.DateFormat
 import java.util.Date
 
@@ -35,18 +47,42 @@ class MainActivity : Activity() {
     private val soundIds = mutableMapOf<String, Int>()
     private var pendingSound: Runnable? = null
     private val stack = ArrayDeque<LauncherScreen>()
+    private var downloadReceiver: BroadcastReceiver? = null
+    private var pendingUpdate: AndroidUpdate? = null
+
+    private val updaterPrefs get() = getSharedPreferences("updater", Context.MODE_PRIVATE)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
             setUpSounds()
             show(LauncherCatalog.home, push = false)
+            registerDownloadReceiver()
+            checkPendingDownload()
+            checkForUpdates(manual = false)
         } catch (error: Throwable) {
             showError(error)
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Returning from the install-permission settings: open the
+        // installer once, never in a loop.
+        val prefs = updaterPrefs
+        if (prefs.getBoolean("awaitingPermission", false) && canInstallPackages()) {
+            prefs.edit().putBoolean("awaitingPermission", false).apply()
+            val id = prefs.getLong("pendingDownloadId", -1L)
+            if (id > 0 && downloadStatus(id) == DownloadManager.STATUS_SUCCESSFUL &&
+                prefs.getLong("installerOpenedForId", -1L) != id) {
+                openInstaller(id)
+            }
+        }
+    }
+
     override fun onDestroy() {
+        downloadReceiver?.let { try { unregisterReceiver(it) } catch (_: Throwable) {} }
+        downloadReceiver = null
         cancelPendingSound()
         soundPool?.release()
         soundPool = null
@@ -230,6 +266,7 @@ class MainActivity : Activity() {
                         "Same Home screen, names, and sounds as Windows; " +
                         "small apps port one by one in later slices."
                 )
+                EntryAction.UPDATE_CHECK -> checkForUpdates(manual = true)
                 EntryAction.EXIT_LAUNCHER -> finish()
             }
         } catch (error: Throwable) {
@@ -237,7 +274,14 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun showMessage(title: String, message: String) {
+    private fun showMessage(
+        title: String,
+        message: String,
+        actionLabel: String? = null,
+        action: (() -> Unit)? = null,
+        backLabel: String = "Back",
+        backAction: (() -> Unit)? = null
+    ) {
         cancelPendingSound()
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -258,15 +302,32 @@ class MainActivity : Activity() {
             contentDescription = message
         }
         val back = Button(this).apply {
-            text = "Back"
+            text = backLabel
             textSize = 20f
             isAllCaps = false
             minHeight = dp(64)
-            contentDescription = "Back. Return to the previous screen."
-            setOnClickListener { render(stack.last()) }
+            contentDescription = "$backLabel. Return to the previous screen."
+            setOnClickListener { if (backAction != null) backAction() else render(stack.last()) }
         }
         column.addView(heading)
         column.addView(body)
+        if (actionLabel != null && action != null) {
+            val actionButton = Button(this).apply {
+                text = actionLabel
+                textSize = 20f
+                isAllCaps = false
+                minHeight = dp(64)
+                contentDescription = actionLabel
+                setOnClickListener { action() }
+            }
+            column.addView(
+                actionButton,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dp(16) }
+            )
+        }
         column.addView(
             back,
             LinearLayout.LayoutParams(
@@ -280,6 +341,242 @@ class MainActivity : Activity() {
             body.requestFocus()
             body.performAccessibilityAction(
                 AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null
+            )
+        }
+    }
+
+
+    // ---- In-app updater (0.1.1 onward) ----
+    // Checks Kenneth's GitHub Android releases, announces a new
+    // version once, downloads the APK, and opens the Android
+    // installer. A version already announced never nags again;
+    // The Control Room, Are there updates, checks by hand any time.
+
+    private fun canInstallPackages(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            packageManager.canRequestPackageInstalls()
+
+    private fun checkForUpdates(manual: Boolean) {
+        if (manual) showMessage("Are there updates?", "Checking for Network Launcher updates.")
+        Thread {
+            try {
+                val connection = URL(
+                    "https://api.github.com/repos/BeyondSight22/network-launcher/releases?per_page=30"
+                ).openConnection() as HttpURLConnection
+                connection.setRequestProperty("Accept", "application/vnd.github+json")
+                connection.setRequestProperty("User-Agent", "NetworkLauncherAndroid")
+                connection.connectTimeout = 15000
+                connection.readTimeout = 15000
+                val body = connection.inputStream.bufferedReader().readText()
+                val releases = JSONArray(body)
+                val candidates = mutableListOf<Pair<String, String>>()
+                for (i in 0 until releases.length()) {
+                    val release = releases.getJSONObject(i)
+                    val tag = release.optString("tag_name")
+                    val assets = release.optJSONArray("assets") ?: continue
+                    for (j in 0 until assets.length()) {
+                        val asset = assets.getJSONObject(j)
+                        if (asset.optString("name").endsWith(".apk")) {
+                            candidates.add(tag to asset.optString("browser_download_url"))
+                        }
+                    }
+                }
+                val update = AndroidUpdaterLogic.chooseUpdate(candidates)
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    when {
+                        update == null -> if (manual) showMessage(
+                            "Are there updates?",
+                            "Network Launcher ${AndroidUpdaterLogic.CURRENT_VERSION} is up to date."
+                        )
+                        manual || updaterPrefs.getString("lastAnnouncedTag", "") != update.tag -> {
+                            updaterPrefs.edit()
+                                .putString("lastAnnouncedTag", update.tag).apply()
+                            showUpdate(update)
+                        }
+                        // Already announced once: stay quiet, no loop.
+                    }
+                }
+            } catch (error: Throwable) {
+                runOnUiThread {
+                    if (manual && !isFinishing && !isDestroyed) showMessage(
+                        "Are there updates?",
+                        "The update check could not finish. Check your internet connection and try again."
+                    )
+                }
+            }
+        }.start()
+    }
+
+    private fun showUpdate(update: AndroidUpdate) {
+        pendingUpdate = update
+        showMessage(
+            "Update ready",
+            "Network Launcher ${update.version} is ready. You have " +
+                "${AndroidUpdaterLogic.CURRENT_VERSION}. Download it here, " +
+                "then Android asks you to install it.",
+            actionLabel = "Download update",
+            action = { downloadUpdate(update) },
+            backLabel = "Later"
+        )
+    }
+
+    private fun downloadUpdate(update: AndroidUpdate) {
+        if (!canInstallPackages()) {
+            showMessage(
+                "Allow installs",
+                "Android needs your permission before Network Launcher can " +
+                    "install its own update. Open the setting, allow installs " +
+                    "from Network Launcher, then come back.",
+                actionLabel = "Open install permission settings",
+                action = {
+                    updaterPrefs.edit().putBoolean("awaitingPermission", true).apply()
+                    try {
+                        startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:$packageName")
+                            )
+                        )
+                    } catch (_: Throwable) {
+                        showUpdate(update)
+                    }
+                },
+                backLabel = "Later",
+                backAction = { showUpdate(update) }
+            )
+            return
+        }
+        try {
+            val fileName = "Network-Launcher-Android-${update.version}-shell.apk"
+            getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+                ?.let { File(it, fileName).delete() }
+            val request = DownloadManager.Request(Uri.parse(update.apkUrl))
+                .setTitle("Network Launcher ${update.version}")
+                .setDescription("Downloading Network Launcher update")
+                .setMimeType("application/vnd.android.package-archive")
+                .setNotificationVisibility(
+                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                )
+                .setDestinationInExternalFilesDir(
+                    this, Environment.DIRECTORY_DOWNLOADS, fileName
+                )
+            val manager = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            val id = manager.enqueue(request)
+            updaterPrefs.edit()
+                .putLong("pendingDownloadId", id)
+                .putString("pendingVersion", update.version)
+                .apply()
+            showMessage(
+                "Downloading update",
+                "Downloading Network Launcher ${update.version}. " +
+                    "Android will open the installer when it finishes. " +
+                    "Play Protect may warn about a test app; that warning " +
+                    "is about the test signature, not about harming people."
+            )
+        } catch (error: Throwable) {
+            showMessage(
+                "Update ready",
+                "The download could not start. Try again from " +
+                    "The Control Room, Are there updates."
+            )
+        }
+    }
+
+    private fun registerDownloadReceiver() {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L)
+                if (id > 0 && id == updaterPrefs.getLong("pendingDownloadId", -1L)) {
+                    if (downloadStatus(id) == DownloadManager.STATUS_SUCCESSFUL) {
+                        openInstaller(id)
+                    } else {
+                        showMessage(
+                            "Update ready",
+                            "The update download did not finish. Try again from " +
+                                "The Control Room, Are there updates."
+                        )
+                    }
+                }
+            }
+        }
+        downloadReceiver = receiver
+        val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(receiver, filter)
+        }
+    }
+
+    private fun downloadStatus(id: Long): Int {
+        val manager = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        manager.query(DownloadManager.Query().setFilterById(id)).use { cursor ->
+            return if (cursor.moveToFirst()) {
+                cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+            } else -1
+        }
+    }
+
+    private fun checkPendingDownload() {
+        val id = updaterPrefs.getLong("pendingDownloadId", -1L)
+        if (id > 0 && downloadStatus(id) == DownloadManager.STATUS_SUCCESSFUL &&
+            updaterPrefs.getLong("installerOpenedForId", -1L) != id) {
+            val version = updaterPrefs.getString("pendingVersion", "") ?: ""
+            showMessage(
+                "Update downloaded",
+                "Network Launcher $version is downloaded and ready to install.",
+                actionLabel = "Install update",
+                action = { openInstaller(id) },
+                backLabel = "Later"
+            )
+        }
+    }
+
+    private fun openInstaller(id: Long) {
+        if (!canInstallPackages()) {
+            val version = updaterPrefs.getString("pendingVersion", "") ?: ""
+            showMessage(
+                "Allow installs",
+                "Android needs your permission before Network Launcher can " +
+                    "install its update. Open the setting, allow installs " +
+                    "from Network Launcher, then come back and the installer opens.",
+                actionLabel = "Open install permission settings",
+                action = {
+                    updaterPrefs.edit().putBoolean("awaitingPermission", true).apply()
+                    try {
+                        startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:$packageName")
+                            )
+                        )
+                    } catch (_: Throwable) { }
+                },
+                backLabel = "Later"
+            )
+            return
+        }
+        try {
+            val manager = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            val uri = manager.getUriForDownloadedFile(id)
+                ?: throw IllegalStateException("Downloaded file not found")
+            updaterPrefs.edit().putLong("installerOpenedForId", id).apply()
+            startActivity(
+                Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/vnd.android.package-archive")
+                    addFlags(
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                            Intent.FLAG_ACTIVITY_NEW_TASK
+                    )
+                }
+            )
+        } catch (error: Throwable) {
+            showMessage(
+                "Update downloaded",
+                "The installer could not open. Try again from " +
+                    "The Control Room, Are there updates."
             )
         }
     }

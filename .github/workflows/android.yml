@@ -20,14 +20,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Decode stable test signing key
+        env:
+          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_SIGNING_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing.p12"
+            echo "ANDROID_SIGNING_KEYSTORE=$RUNNER_TEMP/signing.p12" >> "$GITHUB_ENV"
+          fi
       - name: Test and build debug APK
+        env:
+          ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+          ANDROID_SIGNING_ALIAS: ${{ secrets.ANDROID_SIGNING_ALIAS }}
         run: gradle -p android testDebugUnitTest assembleDebug --stacktrace
       - name: Rename APK
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/debug/app-debug.apk \
-            dist/Network-Launcher-Android-0.1.0-shell-debug.apk
+            dist/Network-Launcher-Android-0.1.1-shell-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: network-launcher-android-shell
-          path: dist/Network-Launcher-Android-0.1.0-shell-debug.apk
+          path: dist/Network-Launcher-Android-0.1.1-shell-debug.apk

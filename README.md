@@ -373,7 +373,10 @@ really work in the shell. App installer lists the nineteen small
 apps, and installing Android small apps comes in later slices —
 Android will ask permission for each one. Windows System scan,
 NVDA Braille settings, and Windows Power need Android versions of
-their own. Only Kenneth's phone proves TalkBack speech.
+their own. From 0.1.1 the Android app checks GitHub Android
+releases, announces a new version once, downloads it, and opens
+the Android installer; 0.1.0 had no updater, so that one step is
+a manual download. Only Kenneth's phone proves TalkBack speech.
 
 ## Install
 

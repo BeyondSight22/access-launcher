@@ -58,6 +58,25 @@ class LauncherCatalogTest {
     }
 
     @Test
+    fun updaterChoosesOnlyNewerAndroidShell() {
+        assertEquals("0.1.2", AndroidUpdaterLogic.versionFromTag("android-v0.1.2-shell"))
+        assertEquals(null, AndroidUpdaterLogic.versionFromTag("v0.20.54"))
+        assertTrue(AndroidUpdaterLogic.isNewer("0.1.2"))
+        assertTrue(!AndroidUpdaterLogic.isNewer("0.1.1"))
+        assertTrue(!AndroidUpdaterLogic.isNewer("0.1.0"))
+        val chosen = AndroidUpdaterLogic.chooseUpdate(listOf(
+            "android-v0.1.0-shell" to "https://example.invalid/old.apk",
+            "android-v0.1.1-shell" to "https://example.invalid/current.apk",
+            "android-v0.2.0-shell" to "https://example.invalid/new.apk",
+            "android-v0.3.0-shell" to ""
+        ))
+        assertEquals("0.2.0", chosen?.version)
+        assertEquals(null, AndroidUpdaterLogic.chooseUpdate(listOf(
+            "android-v0.1.1-shell" to "https://example.invalid/current.apk"
+        )))
+    }
+
+    @Test
     fun audioDelayMatchesWindowsEstimate() {
         assertEquals(600L, LauncherCatalog.audioIconDelayMs("Mail"))
         assertEquals(350L + 60L * "My Filing Cabinet".length,

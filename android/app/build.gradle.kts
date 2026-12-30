@@ -17,10 +17,30 @@ android {
         versionName = "0.1.1-android-shell"
     }
 
+    // Stable test signing key from CI secrets, so each Android
+    // shell APK installs over the last and the in-app updater
+    // works. Without the secrets (local builds) the normal debug
+    // key is used. The key itself never lives in this repo.
+    val signingKeystore = System.getenv("ANDROID_SIGNING_KEYSTORE")
+    signingConfigs {
+        if (!signingKeystore.isNullOrBlank()) {
+            create("stableTest") {
+                storeFile = file(signingKeystore)
+                storePassword = System.getenv("ANDROID_SIGNING_PASSWORD")
+                keyAlias = System.getenv("ANDROID_SIGNING_ALIAS")
+                keyPassword = System.getenv("ANDROID_SIGNING_PASSWORD")
+                storeType = "PKCS12"
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            if (!signingKeystore.isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("stableTest")
+            }
         }
         release {
             isMinifyEnabled = false

@@ -14,7 +14,8 @@ enum class EntryAction {
     NOT_PORTED,
     DATE_AND_TIME,
     EXIT_LAUNCHER,
-    ABOUT
+    ABOUT,
+    UPDATE_CHECK
 }
 
 data class LauncherEntry(
@@ -87,7 +88,7 @@ object LauncherCatalog {
             "What about Braille is not ported to Android yet. On Windows it opens NVDA Braille settings; Android needs its own TalkBack and braille road in a later slice."
         ),
         notPorted("How do I get online?", "Wi-Fi and Bluetooth.", "control_room"),
-        notPorted("Are there updates?", "Check for Network Launcher updates.", "control_room"),
+        LauncherEntry("Are there updates?", "Check for Network Launcher updates.", "control_room", EntryAction.UPDATE_CHECK),
         notPorted(
             "What about Windows itself?", "Windows settings on the Windows launcher.", "control_room",
             "What about Windows itself stays on Windows. The Android version of this section comes in a later slice."
@@ -181,4 +182,37 @@ object LauncherCatalog {
     /** Same estimate as Windows: name speech, roughly. TalkBack rate varies; Kenneth's test decides. */
     fun audioIconDelayMs(name: String): Long =
         (350L + 60L * name.trim().length).coerceIn(600L, 2500L)
+}
+
+data class AndroidUpdate(
+    val version: String,
+    val tag: String,
+    val apkUrl: String
+)
+
+/** Pure update-choice logic, unit-tested without Android. */
+object AndroidUpdaterLogic {
+    const val CURRENT_VERSION = "0.1.1"
+    private val tagPattern = Regex("""^android-v(\d+)\.(\d+)\.(\d+)-shell$""")
+
+    fun versionFromTag(tag: String): String? =
+        tagPattern.matchEntire(tag)?.let { "${it.groupValues[1]}.${it.groupValues[2]}.${it.groupValues[3]}" }
+
+    fun isNewer(candidate: String, current: String = CURRENT_VERSION): Boolean {
+        val a = candidate.split(".").map { it.toIntOrNull() ?: return false }
+        val b = current.split(".").map { it.toIntOrNull() ?: return false }
+        for (i in 0 until maxOf(a.size, b.size)) {
+            val x = a.getOrElse(i) { 0 }; val y = b.getOrElse(i) { 0 }
+            if (x != y) return x > y
+        }
+        return false
+    }
+
+    /** Newest Android shell release with an APK, only if newer than installed. */
+    fun chooseUpdate(releases: List<Pair<String, String>>): AndroidUpdate? =
+        releases.mapNotNull { (tag, apkUrl) ->
+            val version = versionFromTag(tag) ?: return@mapNotNull null
+            if (apkUrl.isBlank() || !isNewer(version)) null
+            else AndroidUpdate(version, tag, apkUrl)
+        }.maxWithOrNull(compareBy { it.version.split(".").map { n -> n.toInt() }.let { v -> v[0] * 1000000 + v[1] * 1000 + v[2] } })
 }
