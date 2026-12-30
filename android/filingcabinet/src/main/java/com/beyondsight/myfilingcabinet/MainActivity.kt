@@ -8,7 +8,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
+import android.os.Environment
 import android.os.Looper
+import android.os.StatFs
 import android.provider.DocumentsContract
 import android.view.Gravity
 import android.view.accessibility.AccessibilityNodeInfo
@@ -17,10 +19,14 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
- * My Filing Cabinet for Android: the first small app ported from
- * the Windows launcher, as its own separate app like on Windows.
+ * My Filing Cabinet for Android: its own file manager app, and
+ * the first small app ported from the Windows launcher. It has
+ * its own icon and name, opens Internal storage first when
+ * Kenneth has allowed it, and still opens from Network Launcher.
  *
  * Android scoped storage is the plain limit: no app can view the
  * entire file system, and system folders and other apps' private
@@ -50,6 +56,11 @@ class MainActivity : Activity() {
         val isFolder: Boolean,
         val cut: Boolean
     )
+    private data class RecentEntry(
+        val treeUri: Uri,
+        val entry: CabinetEntry,
+        val openedMs: Long
+    )
     private data class Btn(
         val label: String,
         val description: String,
@@ -78,7 +89,15 @@ class MainActivity : Activity() {
                     prefs.edit().putString("place_custom", old).apply()
                 }
             }
-            if (!restoreLastFolder()) showPlaces()
+            // Its own file manager: Internal storage first when
+            // allowed, otherwise Places with Internal storage first
+            // for TalkBack focus.
+            val internal = FilingCabinetLogic.PLACES.first()
+            if (coveringRoot(internal) != null) {
+                openPlace(internal)
+            } else {
+                showPlaces()
+            }
         } catch (error: Throwable) {
             showError(error)
         }
@@ -154,14 +173,10 @@ class MainActivity : Activity() {
     private fun showPlaces() {
         currentBack = null
         val buttons = mutableListOf<Btn>()
-        lastFolderLabel()?.let { label ->
-            buttons.add(Btn(
-                "Continue where I left off",
-                "Continue where I left off. Back to $label, the last folder open.",
-                { if (!restoreLastFolder()) showPlaces() }
-            ))
-        }
-        val total = FilingCabinetLogic.PLACES.size + 2
+        val hasRecent = recentEntries().isNotEmpty()
+        val hasLast = lastFolderLabel() != null
+        val total = FilingCabinetLogic.PLACES.size + 2 +
+            (if (hasRecent) 1 else 0) + (if (hasLast) 1 else 0)
         FilingCabinetLogic.PLACES.forEachIndexed { index, place ->
             buttons.add(Btn(
                 place.name,
@@ -171,23 +186,50 @@ class MainActivity : Activity() {
                 { openPlace(place) }
             ))
         }
+        if (hasRecent) {
+            buttons.add(Btn(
+                "Recent",
+                "Recent. Files and folders opened lately in My Filing Cabinet. " +
+                    (buttons.size + 1) + " of " + total + ".",
+                { showRecent() }
+            ))
+        }
+        lastFolderLabel()?.let { label ->
+            buttons.add(Btn(
+                "Continue where I left off",
+                "Continue where I left off. Back to $label, the last folder open. " +
+                    (buttons.size + 1) + " of " + total + ".",
+                { if (!restoreLastFolder()) showPlaces() }
+            ))
+        }
         buttons.add(Btn(
             "Choose another folder",
             "Choose another folder. Android's folder picker opens anywhere " +
                 "Android allows. Pick a folder, then choose Use this folder and Allow. " +
-                (FilingCabinetLogic.PLACES.size + 1) + " of " + total + ".",
+                (buttons.size + 1) + " of " + total + ".",
             { pickFolder(null) }
         ))
         buttons.add(Btn(
             "Help",
-            "Help. What My Filing Cabinet can and cannot do. " + total + " of " + total + ".",
+            "Help. What My Filing Cabinet can and cannot do. " +
+                (buttons.size + 1) + " of " + total + ".",
             { showHelp { showPlaces() } }
         ))
+        val storage = storageWords()
         showScreen(
-            title = "Places",
-            body = "Places. " + FilingCabinetLogic.ANDROID_LIMIT,
+            title = "My Filing Cabinet",
+            body = "My Filing Cabinet, your file manager. Places. " +
+                FilingCabinetLogic.ANDROID_LIMIT +
+                if (storage.isNotEmpty()) " $storage" else "",
             buttons = buttons
         )
+    }
+
+    private fun storageWords(): String = try {
+        val stat = StatFs(Environment.getExternalStorageDirectory().path)
+        FilingCabinetLogic.storageText(stat.availableBytes, stat.totalBytes)
+    } catch (_: Throwable) {
+        ""
     }
 
     private fun openPlace(place: CabinetPlace) {
@@ -200,10 +242,22 @@ class MainActivity : Activity() {
         currentPlaceId = place.id
         val rootId = treeDocumentId(covering) ?: run { pickFolder(place); return }
         folderStack.clear()
-        folderStack.add(FolderRef(rootId, rootName(covering, rootId)))
+        folderStack.add(
+            FolderRef(
+                rootId,
+                if (rootId == place.documentId) place.name
+                else rootName(covering, rootId)
+            )
+        )
         if (rootId != place.documentId) {
             folderStack.add(FolderRef(place.documentId, place.name))
         }
+        recordRecent(
+            covering,
+            CabinetEntry(
+                place.documentId, place.name, CabinetEntry.FOLDER_MIME, -1, 0, 0
+            )
+        )
         renderFolder()
     }
 
@@ -368,8 +422,11 @@ class MainActivity : Activity() {
                 entries.add(CabinetEntry(id, name, mime, size, modified, flags))
             }
         }
-        return FilingCabinetLogic.sorted(entries)
+        return FilingCabinetLogic.sorted(entries, currentSort())
     }
+
+    private fun currentSort(): CabinetSort =
+        CabinetSort.fromId(prefs.getString("sort", null))
 
     private fun renderFolder(status: String = "") {
         val tree = treeUri ?: run { showPlaces(); return }
@@ -421,6 +478,10 @@ class MainActivity : Activity() {
         val files = entries.size - folders
         val body = buildString {
             if (status.isNotEmpty()) append(status).append(" ")
+            append("Path: ")
+                .append(folderStack.joinToString(", ") { it.name })
+                .append(". Sorted by ").append(currentSort().label.lowercase())
+                .append(". ")
             if (entries.isEmpty()) {
                 append("This folder is empty. Folder actions can create a folder or a text file here.")
             } else {
@@ -472,6 +533,7 @@ class MainActivity : Activity() {
     }
 
     private fun openEntry(entry: CabinetEntry, backTo: () -> Unit) {
+        treeUri?.let { recordRecent(it, entry) }
         if (entry.isFolder) {
             folderStack.add(FolderRef(entry.documentId, entry.name))
             renderFolder()
@@ -488,6 +550,12 @@ class MainActivity : Activity() {
         val buttons = listOf(
             Btn("Open file", "Open ${entry.name} with another app. Android may ask which app.", {
                 openFile(tree, entry)
+            }),
+            Btn("Share file", "Share ${entry.name} with another app or person. Android asks where to send it.", {
+                shareFile(tree, entry)
+            }),
+            Btn("Properties", "Properties of ${entry.name}. Kind, size, changed date, and location.", {
+                showProperties(tree, entry) { showFileActions(entry, backTo) }
             }),
             Btn("Rename", "Rename ${entry.name}.", {
                 showPrompt(
@@ -611,6 +679,30 @@ class MainActivity : Activity() {
             ))
         }
         buttons.add(Btn(
+            "Sort by",
+            "Sort by. Now sorted by ${currentSort().label.lowercase()}. " +
+                "Name, newest, oldest, largest, or smallest.",
+            { showSort(folder, entries) }
+        ))
+        buttons.add(Btn(
+            "Recent",
+            "Recent. Files and folders opened lately in My Filing Cabinet.",
+            { showRecent() }
+        ))
+        buttons.add(Btn(
+            "Properties of this folder",
+            "Properties of ${folder.name}. How many items, size, and location.",
+            {
+                showProperties(
+                    tree,
+                    CabinetEntry(
+                        folder.documentId, folder.name,
+                        CabinetEntry.FOLDER_MIME, -1, 0, 0
+                    )
+                ) { showFolderActions(folder, entries) }
+            }
+        ))
+        buttons.add(Btn(
             "Places",
             "Places. Switch to Internal storage, Documents, Download, " +
                 "Pictures, Music, Movies, or another folder.",
@@ -625,6 +717,219 @@ class MainActivity : Activity() {
             "Actions for ${folder.name}.",
             buttons
         )
+    }
+
+
+    // ---- Recent, sort, share, properties ----
+
+    private fun recordRecent(tree: Uri, entry: CabinetEntry) {
+        try {
+            val kept = recentEntries().filterNot {
+                it.treeUri == tree && it.entry.documentId == entry.documentId
+            }
+            val array = JSONArray()
+            val all = listOf(
+                RecentEntry(tree, entry, System.currentTimeMillis())
+            ) + kept
+            for (recent in all.take(30)) {
+                array.put(JSONObject().apply {
+                    put("tree", recent.treeUri.toString())
+                    put("id", recent.entry.documentId)
+                    put("name", recent.entry.name)
+                    put("mime", recent.entry.mimeType)
+                    put("size", recent.entry.sizeBytes)
+                    put("modified", recent.entry.modifiedMs)
+                    put("opened", recent.openedMs)
+                })
+            }
+            prefs.edit().putString("recent", array.toString()).apply()
+        } catch (_: Throwable) {
+            // Recent is a convenience; never break browsing for it.
+        }
+    }
+
+    private fun recentEntries(): List<RecentEntry> = try {
+        val text = prefs.getString("recent", null) ?: return emptyList()
+        val array = JSONArray(text)
+        val out = mutableListOf<RecentEntry>()
+        for (i in 0 until array.length()) {
+            val obj = array.optJSONObject(i) ?: continue
+            val tree = Uri.parse(obj.optString("tree"))
+            if (!hasPersistedPermission(tree)) continue
+            out.add(
+                RecentEntry(
+                    tree,
+                    CabinetEntry(
+                        obj.optString("id"),
+                        obj.optString("name", "(no name)"),
+                        obj.optString("mime"),
+                        obj.optLong("size", -1),
+                        obj.optLong("modified", 0),
+                        0
+                    ),
+                    obj.optLong("opened", 0)
+                )
+            )
+        }
+        out
+    } catch (_: Throwable) {
+        emptyList()
+    }
+
+    private fun showRecent() {
+        currentBack = { showPlaces() }
+        val recents = recentEntries()
+        val buttons = mutableListOf<Btn>()
+        recents.forEachIndexed { index, recent ->
+            buttons.add(Btn(
+                recent.entry.name,
+                FilingCabinetLogic.spokenDescription(
+                    recent.entry, index, recents.size
+                ),
+                { openRecent(recent) }
+            ))
+        }
+        buttons.add(Btn("Places", "Places. Internal storage and the other places.", {
+            showPlaces()
+        }))
+        buttons.add(Btn("Back", "Back to Places.", { showPlaces() }))
+        showScreen(
+            "Recent",
+            if (recents.isEmpty()) {
+                "Nothing opened yet. Open a folder or file and it will " +
+                    "be remembered here."
+            } else {
+                "Files and folders opened lately, newest first."
+            },
+            buttons
+        )
+    }
+
+    private fun openRecent(recent: RecentEntry) {
+        treeUri = recent.treeUri
+        currentPlaceId = null
+        if (recent.entry.isFolder) {
+            folderStack.clear()
+            folderStack.add(FolderRef(recent.entry.documentId, recent.entry.name))
+            recordRecent(recent.treeUri, recent.entry)
+            renderFolder()
+        } else {
+            // Land the stack on the granted root so rename, delete,
+            // and Back return to a real list.
+            val rootId = treeDocumentId(recent.treeUri)
+            folderStack.clear()
+            if (rootId != null) {
+                folderStack.add(FolderRef(rootId, rootName(recent.treeUri, rootId)))
+            }
+            recordRecent(recent.treeUri, recent.entry)
+            showFileActions(recent.entry) { showRecent() }
+        }
+    }
+
+    private fun showSort(folder: FolderRef, entries: List<CabinetEntry>) {
+        currentBack = { showFolderActions(folder, entries) }
+        val current = currentSort()
+        val buttons = CabinetSort.entries.map { sort ->
+            Btn(
+                sort.label + if (sort == current) ", current" else "",
+                sort.label + ". " + sort.description +
+                    if (sort == current) " This is the current sort." else "",
+                {
+                    prefs.edit().putString("sort", sort.id).apply()
+                    renderFolder("Sorted by ${sort.label.lowercase()}.")
+                }
+            )
+        } + Btn("Back", "Back to Folder actions.", {
+            showFolderActions(folder, entries)
+        })
+        showScreen(
+            "Sort by",
+            "How ${folder.name} is ordered. Folders stay first. " +
+                "Now sorted by ${current.label.lowercase()}.",
+            buttons
+        )
+    }
+
+    private fun shareFile(tree: Uri, entry: CabinetEntry) {
+        try {
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = entry.mimeType.ifBlank { "*/*" }
+                putExtra(Intent.EXTRA_STREAM, documentUri(tree, entry.documentId))
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(intent, "Share ${entry.name}"))
+        } catch (error: Throwable) {
+            showMessage(
+                entry.name,
+                "No app on this phone could share ${entry.name}. " +
+                    plainError(error)
+            ) { renderFolder() }
+        }
+    }
+
+    private fun showProperties(
+        tree: Uri,
+        entry: CabinetEntry,
+        backTo: () -> Unit
+    ) {
+        currentBack = backTo
+        val location = folderStack.joinToString(", ") { it.name }
+        if (!entry.isFolder) {
+            showScreen(
+                "Properties",
+                FilingCabinetLogic.propertiesText(entry, location),
+                listOf(
+                    Btn("Open file", "Open ${entry.name} with another app.", {
+                        openFile(tree, entry)
+                    }),
+                    Btn("Share file", "Share ${entry.name}.", {
+                        shareFile(tree, entry)
+                    }),
+                    Btn("Back", "Back.", backTo)
+                )
+            )
+            return
+        }
+        showScreen(
+            "Properties",
+            "Counting what is in ${entry.name}.",
+            emptyList()
+        )
+        Thread {
+            var count = 0
+            var size = 0L
+            var capped = false
+            try {
+                val queue = ArrayDeque<String>()
+                queue.add(entry.documentId)
+                while (queue.isNotEmpty()) {
+                    if (count >= 5000) { capped = true; break }
+                    val parent = queue.removeFirst()
+                    for (child in listChildren(tree, parent)) {
+                        count++
+                        if (child.isFolder) queue.add(child.documentId)
+                        else if (child.sizeBytes > 0) size += child.sizeBytes
+                    }
+                }
+            } catch (_: Throwable) {
+                // Say what was counted; a refused folder still gets
+                // plain properties below.
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                currentBack = backTo
+                showScreen(
+                    "Properties",
+                    FilingCabinetLogic.propertiesText(
+                        entry, location, count, size
+                    ) + if (capped) {
+                        " Counting stopped at 5000 items, so the real " +
+                            "count and size are larger."
+                    } else "",
+                    listOf(Btn("Back", "Back.", backTo))
+                )
+            }
+        }.start()
     }
 
     private fun showHelp(backTo: () -> Unit) {
@@ -900,7 +1205,7 @@ class MainActivity : Activity() {
                         }
                     }
                 }
-                val sorted = FilingCabinetLogic.sorted(results)
+                val sorted = FilingCabinetLogic.sorted(results, currentSort())
                 runOnUiThread {
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     showSearchResults(folder, query, sorted)

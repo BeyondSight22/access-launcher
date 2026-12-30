@@ -46,7 +46,7 @@ class FilingCabinetLogicTest {
     fun spokenDescriptionReadsOnce() {
         val file = entry("notes.txt", false, 2048)
         assertEquals(
-            "notes.txt. File, 2 kilobytes. 3 of 10.",
+            "notes.txt. Text file, 2 kilobytes. 3 of 10.",
             FilingCabinetLogic.spokenDescription(file, 2, 10)
         )
         val folder = entry("Music", true).copy(parentPath = "Documents")
@@ -107,6 +107,45 @@ class FilingCabinetLogicTest {
         assertTrue(spoken.endsWith("2 of 8."))
         assertTrue(FilingCabinetLogic.ANDROID_LIMIT.contains("entire file system"))
         assertTrue(FilingCabinetLogic.ANDROID_LIMIT.contains("private files stay blocked"))
+    }
+
+    @Test
+    fun sortOrdersKeepFoldersFirst() {
+        val entries = listOf(
+            entry("small.txt", false, 10).copy(modifiedMs = 300),
+            entry("big.txt", false, 900).copy(modifiedMs = 100),
+            entry("Music", true).copy(modifiedMs = 50)
+        )
+        assertEquals(
+            listOf("Music", "small.txt", "big.txt"),
+            FilingCabinetLogic.sorted(entries, CabinetSort.NEWEST).map { it.name }
+        )
+        assertEquals(
+            listOf("Music", "big.txt", "small.txt"),
+            FilingCabinetLogic.sorted(entries, CabinetSort.LARGEST).map { it.name }
+        )
+        assertEquals(CabinetSort.NAME, CabinetSort.fromId("nonsense"))
+    }
+
+    @Test
+    fun propertiesAndStorageWords() {
+        val file = entry("song.mp3", false, 2048)
+            .copy(mimeType = "audio/mpeg", modifiedMs = 0)
+        val text = FilingCabinetLogic.propertiesText(file, "Internal storage, Music")
+        assertTrue(text.contains("Kind: Audio file"))
+        assertTrue(text.contains("Size: 2 kilobytes"))
+        assertTrue(text.contains("Location: Internal storage, Music"))
+        val folderText = FilingCabinetLogic.propertiesText(
+            entry("Music", true), "Internal storage", 12, 4096
+        )
+        assertTrue(folderText.contains("Contains 12 items"))
+        assertTrue(folderText.contains("Size: 4 kilobytes"))
+        assertEquals(
+            "Storage: 1 gigabytes free of 2 gigabytes.",
+            FilingCabinetLogic.storageText(1024L*1024*1024, 2L*1024*1024*1024)
+        )
+        assertEquals("0.2.0", FilingCabinetLogic.VERSION)
+        assertTrue(FilingCabinetLogic.ANDROID_LIMIT.contains("own file manager"))
     }
 
     @Test

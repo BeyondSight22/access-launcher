@@ -36,13 +36,28 @@ data class CabinetPlace(
     val description: String
 )
 
+/** How a folder list is ordered. Folders stay first, like Windows. */
+enum class CabinetSort(val id: String, val label: String, val description: String) {
+    NAME("name", "Name", "Folders first, then files, each from A to Z."),
+    NEWEST("newest", "Newest first", "Folders first, then files, newest changed first."),
+    OLDEST("oldest", "Oldest first", "Folders first, then files, oldest changed first."),
+    LARGEST("largest", "Largest first", "Folders first, then files, largest first."),
+    SMALLEST("smallest", "Smallest first", "Folders first, then files, smallest first.");
+
+    companion object {
+        fun fromId(id: String?): CabinetSort =
+            entries.firstOrNull { it.id == id } ?: NAME
+    }
+}
+
 object FilingCabinetLogic {
-    const val VERSION = "0.1.1"
+    const val VERSION = "0.2.0"
 
     const val ANDROID_LIMIT =
-        "Android does not let any app view the entire file system. " +
-            "System folders and other apps' private files stay blocked. " +
-            "Places opens the folders Android allows, once you allow each one."
+        "My Filing Cabinet is its own file manager app. Android does not " +
+            "let any app view the entire file system. System folders and " +
+            "other apps' private files stay blocked. Places opens the " +
+            "folders Android allows, once you allow each one."
 
     /** Places in the order TalkBack meets them. */
     val PLACES = listOf(
@@ -100,11 +115,74 @@ object FilingCabinetLogic {
             append(" ").append(index + 1).append(" of ").append(total).append(".")
         }
 
-    fun sorted(entries: List<CabinetEntry>): List<CabinetEntry> =
-        entries.sortedWith(
-            compareByDescending<CabinetEntry> { it.isFolder }
-                .thenBy { it.name.lowercase(Locale.US) }
+    fun sorted(
+        entries: List<CabinetEntry>,
+        sort: CabinetSort = CabinetSort.NAME
+    ): List<CabinetEntry> {
+        val byName = compareBy<CabinetEntry> { it.name.lowercase(Locale.US) }
+        val withinKind = when (sort) {
+            CabinetSort.NAME -> byName
+            CabinetSort.NEWEST ->
+                compareByDescending<CabinetEntry> { it.modifiedMs }.then(byName)
+            CabinetSort.OLDEST ->
+                compareBy<CabinetEntry> { it.modifiedMs }.then(byName)
+            CabinetSort.LARGEST ->
+                compareByDescending<CabinetEntry> { it.sizeBytes }.then(byName)
+            CabinetSort.SMALLEST ->
+                compareBy<CabinetEntry> { it.sizeBytes }.then(byName)
+        }
+        return entries.sortedWith(
+            compareByDescending<CabinetEntry> { it.isFolder }.then(withinKind)
         )
+    }
+
+    /** Plain kind words, so TalkBack does not read raw MIME types. */
+    fun kindLabel(entry: CabinetEntry): String = when {
+        entry.isFolder -> "Folder"
+        entry.mimeType.startsWith("text/") -> "Text file"
+        entry.mimeType.startsWith("image/") -> "Picture"
+        entry.mimeType.startsWith("audio/") -> "Audio file"
+        entry.mimeType.startsWith("video/") -> "Video file"
+        entry.mimeType == "application/pdf" -> "PDF file"
+        entry.mimeType == "application/vnd.android.package-archive" -> "Android app package"
+        entry.mimeType.isBlank() -> "File"
+        else -> "File"
+    }
+
+    /** Properties in plain words, one screen TalkBack can read through. */
+    fun propertiesText(
+        entry: CabinetEntry,
+        location: String,
+        folderItemCount: Int? = null,
+        folderSizeBytes: Long? = null
+    ): String = buildString {
+        append(entry.name).append(". ")
+        append("Kind: ").append(kindLabel(entry)).append(". ")
+        if (entry.isFolder) {
+            if (folderItemCount != null) {
+                append("Contains ").append(folderItemCount)
+                append(if (folderItemCount == 1) " item" else " items")
+                append(", counting folders inside it. ")
+            }
+            if (folderSizeBytes != null) {
+                append("Size: ").append(formatSize(folderSizeBytes)).append(". ")
+            }
+        } else {
+            append("Size: ").append(formatSize(entry.sizeBytes)).append(". ")
+            if (entry.mimeType.isNotBlank()) {
+                append("Type: ").append(entry.mimeType).append(". ")
+            }
+        }
+        val date = formatDate(entry.modifiedMs)
+        if (date.isNotEmpty()) append("Changed ").append(date).append(". ")
+        if (location.isNotBlank()) append("Location: ").append(location).append(".")
+    }
+
+    /** Free-space words for the Places screen. */
+    fun storageText(freeBytes: Long, totalBytes: Long): String =
+        if (freeBytes < 0 || totalBytes <= 0) ""
+        else "Storage: " + formatSize(freeBytes) + " free of " +
+            formatSize(totalBytes) + "."
 
     /** Plain-words size TalkBack can read in one breath. */
     fun formatSize(bytes: Long): String = when {
@@ -138,7 +216,8 @@ object FilingCabinetLogic {
             if (entry.isFolder) {
                 append("Folder. ")
             } else {
-                append("File, ").append(formatSize(entry.sizeBytes)).append(". ")
+                append(kindLabel(entry)).append(", ")
+                    .append(formatSize(entry.sizeBytes)).append(". ")
             }
             val date = formatDate(entry.modifiedMs)
             if (date.isNotEmpty()) append("Changed ").append(date).append(". ")
