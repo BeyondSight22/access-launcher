@@ -61,7 +61,7 @@ class LauncherCatalogTest {
     fun updaterChoosesOnlyNewerAndroidShell() {
         assertEquals("0.1.6", AndroidUpdaterLogic.versionFromTag("android-v0.1.6-shell"))
         assertEquals(null, AndroidUpdaterLogic.versionFromTag("v0.20.54"))
-        assertTrue(AndroidUpdaterLogic.isNewer("0.1.6"))
+        assertTrue(AndroidUpdaterLogic.isNewer("0.1.7"))
         assertTrue(!AndroidUpdaterLogic.isNewer("0.1.6"))
         assertTrue(!AndroidUpdaterLogic.isNewer("0.1.2"))
         val chosen = AndroidUpdaterLogic.chooseUpdate(listOf(
