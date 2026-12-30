@@ -360,6 +360,20 @@ only. A first physical prototype will most likely see a release
 sometime in 2028. Once a BrailleMER prototype exists, Network
 Launcher is its launcher.
 
+## Android shell, started
+
+On 2026-12-30 Kenneth directed an Android version of this exact
+launcher, for Samsung and Pixel phones both. The first Android
+shell (0.1.0, in `android/`) carries the same Home screen order,
+names, submenu descriptions, and real CC0 audio icons, built
+TalkBack-first with standard Android only. Entries not ported yet
+say so plainly; Date and Time, About this computer, and Exit
+really work in the shell. App installer lists the nineteen small
+apps, and installing Android small apps comes in later slices —
+Android will ask permission for each one. Windows System scan,
+NVDA Braille settings, and Windows Power need Android versions of
+their own. Only Kenneth's phone proves TalkBack speech.
+
 ## Install
 
 Download the setup zip from the latest release, unzip the whole
@@ -384,6 +398,10 @@ dotnet build src/AccessLauncher/AccessLauncher.csproj
 dotnet run --project src/AccessLauncher/AccessLauncher.csproj
 dotnet test tests/AccessLauncher.Tests/AccessLauncher.Tests.csproj
 ```
+
+Android shell: JDK 17 and Gradle 8.9,
+`gradle -p android testDebugUnitTest assembleDebug`. CI builds
+the test APK on every Android push.
 
 ## Credit and terms
 

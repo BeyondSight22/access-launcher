@@ -1,0 +1,184 @@
+package com.beyondsight.networklauncher
+
+/**
+ * Kenneth's Network Launcher, Android shell slice 1.
+ *
+ * Names, Home order, submenu order, and Useful descriptions are
+ * carried over from the Windows launcher source
+ * (HomeScreenEntryBuilder) so Android is the same launcher, not a
+ * different one wearing its name. Entries that are not ported yet
+ * say so plainly; nothing here pretends to work.
+ */
+enum class EntryAction {
+    SUBMENU,
+    NOT_PORTED,
+    DATE_AND_TIME,
+    EXIT_LAUNCHER,
+    ABOUT
+}
+
+data class LauncherEntry(
+    val name: String,
+    val description: String = "",
+    val sound: String = "generic",
+    val action: EntryAction = EntryAction.NOT_PORTED,
+    val children: List<LauncherEntry> = emptyList(),
+    val notPortedNote: String = ""
+)
+
+data class LauncherScreen(
+    val title: String,
+    val entries: List<LauncherEntry>,
+    val intro: String = ""
+)
+
+object LauncherCatalog {
+    private fun notPorted(
+        name: String,
+        description: String,
+        sound: String,
+        note: String = "$name is not ported to Android yet. It opens in a later slice."
+    ) = LauncherEntry(name, description, sound, EntryAction.NOT_PORTED, notPortedNote = note)
+
+    val usefulApps = listOf(
+        notPorted("When Is It", "Keep track of your days, events, and appointments so you do not miss what matters.", "calendar"),
+        notPorted("The Calculation Machine", "Work out numbers, money, and everyday math.", "calculation_machine"),
+        notPorted("My People", "Keep people's names, phone numbers, and email addresses in one place.", "people"),
+        notPorted("My Memos", "Record important notes and memos by voice, and play them back later.", "memos"),
+        notPorted("Notetastic", "Write and keep plain text files, quick and simple.", "notetastic"),
+        notPorted("The Travel Desk", "Plan a trip, an Uber ride or a vacation, and carry the exact words to your phone.", "travel_desk"),
+        notPorted("My Shopping List", "Keep what you need to buy, check items off, and carry the list to your phone.", "shopping_list"),
+        notPorted("The Bill Keeper", "Keep track of your bills, amounts, and due dates, and mark them paid.", "bill_keeper"),
+        notPorted("My Passwords Notebook", "Keep your passwords in one notebook, locked with your own master password.", "passwords_notebook"),
+        notPorted("Weather by Ear", "Hear the weather in plain words: right now, today, and the week ahead.", "weather")
+    )
+
+    val games = listOf(
+        notPorted("Response", "Play Response: answer each command before time runs out.", "response"),
+        notPorted("Memory Sequence", "Play Memory Sequence by ear: listen to the tone sequence, then play it back.", "memory_sequence")
+    )
+
+    val additionalApps = listOf(
+        notPorted("My Player", "Play your music and media files.", "player"),
+        LauncherEntry(
+            "Date and Time",
+            "Hear the current date and time.",
+            "date_and_time",
+            EntryAction.DATE_AND_TIME
+        ),
+        notPorted("How's My Computer", "Hear a plain-language health summary of this phone.", "computer")
+    )
+
+    val systemUtilities = listOf(
+        notPorted(
+            "System scan",
+            "Check this phone and repair problems it finds. Idea by Dominic Wysokinski.",
+            "system_scan",
+            "System scan is not ported to Android yet. Windows runs SFC; Android needs its own phone check in a later slice. Idea by Dominic Wysokinski."
+        )
+    )
+
+    val controlRoom = listOf(
+        notPorted("How should it talk?", "Voice guidance and screen reader choices.", "control_room"),
+        notPorted("How should it look and feel?", "Interface mode and feel.", "control_room"),
+        notPorted("Which apps should open?", "Default apps: Browser, Mail, Word Processor, My Memos, My Player, and the editor.", "control_room"),
+        notPorted(
+            "What about Braille?", "Braille settings for this phone.", "control_room",
+            "What about Braille is not ported to Android yet. On Windows it opens NVDA Braille settings; Android needs its own TalkBack and braille road in a later slice."
+        ),
+        notPorted("How do I get online?", "Wi-Fi and Bluetooth.", "control_room"),
+        notPorted("Are there updates?", "Check for Network Launcher updates.", "control_room"),
+        notPorted(
+            "What about Windows itself?", "Windows settings on the Windows launcher.", "control_room",
+            "What about Windows itself stays on Windows. The Android version of this section comes in a later slice."
+        ),
+        LauncherEntry("About this computer", "About Network Launcher on this phone.", "control_room", EntryAction.ABOUT)
+    )
+
+    /** The nineteen small apps, in Windows manifest order. */
+    val appInstallerCatalog = listOf(
+        "The Calculation Machine" to "Utilities",
+        "My Memos" to "Utilities",
+        "When Is It" to "Utilities",
+        "My People" to "Utilities",
+        "My Filing Cabinet" to "Utilities",
+        "The Writing Desk" to "Utilities",
+        "My Player" to "Entertainment",
+        "How's My Computer" to "Utilities",
+        "Notetastic" to "Utilities",
+        "My Mailbox" to "Utilities",
+        "The Reading Room" to "Entertainment",
+        "The Travel Desk" to "Utilities",
+        "App installer" to "Utilities",
+        "My Shopping List" to "Utilities",
+        "The Bill Keeper" to "Utilities",
+        "My Passwords Notebook" to "Utilities",
+        "Weather by Ear" to "Utilities",
+        "Memory Sequence" to "Games",
+        "Response" to "Games"
+    ).map { (name, category) ->
+        notPorted(
+            name,
+            "$category. Not installed on Android yet.",
+            soundFor(name),
+            "$name is in the App installer catalog. Installing Android small apps comes in a later slice, and Android will ask permission for each one."
+        )
+    }
+
+    val powerAndExit = listOf(
+        notPorted(
+            "Shut Down", "Shut down this phone.", "power_and_exit",
+            "Shut Down is not ported to Android yet. Android does not let an app shut the phone down the Windows way."
+        ),
+        notPorted(
+            "Lock", "Lock this phone.", "power_and_exit",
+            "Lock is not ported to Android yet. It needs Android device-admin permission, decided in a later slice."
+        ),
+        LauncherEntry("Exit Network Launcher", "Close Network Launcher and return to your phone's home screen.", "power_and_exit", EntryAction.EXIT_LAUNCHER)
+    )
+
+    val home = LauncherScreen(
+        title = "Home screen",
+        intro = "Welcome to Braillemer. Network Launcher.",
+        entries = listOf(
+            notPorted("My Filing Cabinet", "Search, open, and organize your files.", "filing_cabinet"),
+            notPorted("Browser", "Your choice. The Reading Room is recommended, free, and built in on Windows.", "reading_room"),
+            notPorted("Mail", "Your choice. My Mailbox is recommended, free, and built in on Windows.", "mailbox"),
+            notPorted("Word Processor", "Your choice. The Writing Desk is recommended, free, and built in on Windows.", "writing_desk"),
+            LauncherEntry("Useful apps", "Apps that help you get things done.", "useful_apps", EntryAction.SUBMENU, usefulApps),
+            LauncherEntry("Games", "Response and Memory Sequence.", "games", EntryAction.SUBMENU, games),
+            LauncherEntry("Additional apps", "My Player, Date and Time, and How's My Computer.", "additional_apps", EntryAction.SUBMENU, additionalApps),
+            LauncherEntry("System Utilities", "Looking after this phone. Idea by Dominic Wysokinski.", "system_utilities", EntryAction.SUBMENU, systemUtilities),
+            LauncherEntry("App installer", "Choose which small apps you want.", "app_installer", EntryAction.SUBMENU, appInstallerCatalog),
+            LauncherEntry("The Control Room", "Settings as plain questions.", "control_room", EntryAction.SUBMENU, controlRoom),
+            LauncherEntry("Power and Exit", "Shut Down, Lock, Exit Network Launcher.", "power_and_exit", EntryAction.SUBMENU, powerAndExit)
+        )
+    )
+
+    fun soundFor(name: String): String = when (name) {
+        "My Filing Cabinet" -> "filing_cabinet"
+        "The Reading Room" -> "reading_room"
+        "My Mailbox" -> "mailbox"
+        "The Writing Desk" -> "writing_desk"
+        "My Player" -> "player"
+        "How's My Computer" -> "computer"
+        "Notetastic" -> "notetastic"
+        "App installer" -> "app_installer"
+        "The Calculation Machine" -> "calculation_machine"
+        "My Memos" -> "memos"
+        "When Is It" -> "calendar"
+        "My People" -> "people"
+        "The Travel Desk" -> "travel_desk"
+        "My Shopping List" -> "shopping_list"
+        "The Bill Keeper" -> "bill_keeper"
+        "My Passwords Notebook" -> "passwords_notebook"
+        "Weather by Ear" -> "weather"
+        "Memory Sequence" -> "memory_sequence"
+        "Response" -> "response"
+        else -> "generic"
+    }
+
+    /** Same estimate as Windows: name speech, roughly. TalkBack rate varies; Kenneth's test decides. */
+    fun audioIconDelayMs(name: String): Long =
+        (350L + 60L * name.trim().length).coerceIn(600L, 2500L)
+}

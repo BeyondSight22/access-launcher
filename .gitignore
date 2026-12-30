@@ -5,3 +5,10 @@ obj/
 .vs/
 *.DotSettings.user
 installer/AccessLauncherSetup/payload.zip
+
+# Android
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+*.apk
