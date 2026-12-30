@@ -363,20 +363,26 @@ Launcher is its launcher.
 ## Android shell, started
 
 On 2026-12-30 Kenneth directed an Android version of this exact
-launcher, for Samsung and Pixel phones both. The first Android
-shell (0.1.1, in `android/`) carries the Network Launcher name
+launcher, for Samsung and Pixel phones both. The Android shell
+(0.1.2, in `android/`) carries the Network Launcher name
 only on Android, and carries the same Home screen order,
 names, submenu descriptions, and real CC0 audio icons, built
-TalkBack-first with standard Android only. Entries not ported yet
+TalkBack-first with standard Android only. My Filing Cabinet is
+the first small app ported, as its own separate Android app like
+Windows: Home opens it when installed, App installer downloads
+it, and Android asks permission to install it. Android scoped
+storage means the cabinet only sees a folder Kenneth picks
+himself; there it browses, opens, searches, renames, copies,
+cuts, pastes, deletes with confirmation, and creates folders
+and text files where the folder allows. Entries not ported yet
 say so plainly; Date and Time, About this computer, and Exit
-really work in the shell. App installer lists the nineteen small
-apps, and installing Android small apps comes in later slices —
-Android will ask permission for each one. Windows System scan,
-NVDA Braille settings, and Windows Power need Android versions of
-their own. From 0.1.1 the Android app checks GitHub Android
-releases, announces a new version once, downloads it, and opens
-the Android installer; 0.1.0 had no updater, so that one step is
-a manual download. Only Kenneth's phone proves TalkBack speech.
+really work in the shell. The other small apps port one by one
+in later slices. Windows System scan, NVDA Braille settings,
+and Windows Power need Android versions of their own. From
+0.1.1 the Android app checks GitHub Android releases, announces
+a new version once, downloads it, and opens the Android
+installer; 0.1.0 had no updater, so that one step is a manual
+download. Only Kenneth's phone proves TalkBack speech.
 
 ## Install
 
@@ -403,9 +409,10 @@ dotnet run --project src/AccessLauncher/AccessLauncher.csproj
 dotnet test tests/AccessLauncher.Tests/AccessLauncher.Tests.csproj
 ```
 
-Android shell: JDK 17 and Gradle 8.9,
-`gradle -p android testDebugUnitTest assembleDebug`. CI builds
-the test APK on every Android push.
+Android: JDK 17 and Gradle 8.9,
+`gradle -p android testDebugUnitTest assembleDebug` builds the
+shell and My Filing Cabinet. CI builds both test APKs on every
+Android push and publishes each new version once as a prerelease.
 
 ## Credit and terms
 

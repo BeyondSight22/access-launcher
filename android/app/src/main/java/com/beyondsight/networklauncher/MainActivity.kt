@@ -76,6 +76,10 @@ class MainActivity : Activity() {
             if (id > 0 && downloadStatus(id) == DownloadManager.STATUS_SUCCESSFUL &&
                 prefs.getLong("installerOpenedForId", -1L) != id) {
                 openInstaller(id)
+            } else if (!prefs.getString("pendingApkUrl", "").isNullOrEmpty() &&
+                prefs.getBoolean("downloadWaitingOnPermission", false)) {
+                prefs.edit().putBoolean("downloadWaitingOnPermission", false).apply()
+                enqueueDownload()
             }
         }
     }
@@ -260,12 +264,15 @@ class MainActivity : Activity() {
                 }
                 EntryAction.ABOUT -> showMessage(
                     "About this computer",
-                    "Network Launcher Android shell 0.1.1. " +
+                    "Network Launcher Android shell 0.1.2. " +
                         "This phone: ${Build.MANUFACTURER} ${Build.MODEL}, " +
                         "Android ${Build.VERSION.RELEASE}. " +
                         "Same Home screen, names, and sounds as Windows; " +
-                        "small apps port one by one in later slices."
+                        "My Filing Cabinet is ported, and the other small " +
+                        "apps port one by one in later slices."
                 )
+                EntryAction.FILING_CABINET -> openFilingCabinet()
+                EntryAction.INSTALL_FILING_CABINET -> installFilingCabinet()
                 EntryAction.UPDATE_CHECK -> checkForUpdates(manual = true)
                 EntryAction.EXIT_LAUNCHER -> finish()
             }
@@ -422,15 +429,102 @@ class MainActivity : Activity() {
     }
 
     private fun downloadUpdate(update: AndroidUpdate) {
+        startApkDownload(
+            label = "Network Launcher ${update.version}",
+            url = update.apkUrl,
+            fileName = "Network-Launcher-Android-${update.version}-shell.apk"
+        )
+    }
+
+    // ---- My Filing Cabinet, first ported small app ----
+    // Separate APK like Windows. Home opens it when installed and
+    // offers the download when it is not; App installer does the
+    // same and can download it again over the installed copy.
+
+    private fun filingCabinetLaunchIntent(): Intent? {
+        for (pkg in listOf(FilingCabinetInstall.DEBUG_PACKAGE, FilingCabinetInstall.PACKAGE)) {
+            try {
+                packageManager.getLaunchIntentForPackage(pkg)?.let { return it }
+            } catch (_: Throwable) { }
+        }
+        return null
+    }
+
+    private fun openFilingCabinet() {
+        val intent = filingCabinetLaunchIntent()
+        if (intent != null) {
+            try {
+                startActivity(intent)
+                return
+            } catch (_: Throwable) {
+                // Fall through to the install prompt below.
+            }
+        }
+        showMessage(
+            "My Filing Cabinet",
+            "My Filing Cabinet is a separate app, like on Windows, and it " +
+                "is not installed on this phone yet. Download it here, then " +
+                "Android asks you to install it. After that, My Filing " +
+                "Cabinet on the Home screen opens it.",
+            actionLabel = "Download My Filing Cabinet",
+            action = { downloadFilingCabinet() },
+            backLabel = "Later"
+        )
+    }
+
+    private fun installFilingCabinet() {
+        val installed = filingCabinetLaunchIntent() != null
+        showMessage(
+            "My Filing Cabinet",
+            if (installed) {
+                "My Filing Cabinet ${FilingCabinetInstall.VERSION} is the " +
+                    "Android version in the catalog, and a copy is already " +
+                    "installed on this phone. My Filing Cabinet on the Home " +
+                    "screen opens it. Download it again here to install " +
+                    "this version over the installed copy."
+            } else {
+                "My Filing Cabinet ${FilingCabinetInstall.VERSION} is a " +
+                    "separate Android app, like on Windows. Download it " +
+                    "here, then Android asks you to install it."
+            },
+            actionLabel = "Download My Filing Cabinet",
+            action = { downloadFilingCabinet() },
+            backLabel = "Later"
+        )
+    }
+
+    private fun downloadFilingCabinet() {
+        startApkDownload(
+            label = "My Filing Cabinet ${FilingCabinetInstall.VERSION}",
+            url = FilingCabinetInstall.APK_URL,
+            fileName = FilingCabinetInstall.APK_FILE
+        )
+    }
+
+    /**
+     * One download-and-install road for launcher updates and small
+     * apps: install-permission setting when Android asks, then
+     * DownloadManager, then the installer once. No loop.
+     */
+    private fun startApkDownload(label: String, url: String, fileName: String) {
+        updaterPrefs.edit()
+            .putString("pendingLabel", label)
+            .putString("pendingApkUrl", url)
+            .putString("pendingFileName", fileName)
+            .apply()
         if (!canInstallPackages()) {
             showMessage(
                 "Allow installs",
                 "Android needs your permission before Network Launcher can " +
-                    "install its own update. Open the setting, allow installs " +
-                    "from Network Launcher, then come back.",
+                    "install $label. Open the setting, allow installs " +
+                    "from Network Launcher, then come back and the " +
+                    "download starts.",
                 actionLabel = "Open install permission settings",
                 action = {
-                    updaterPrefs.edit().putBoolean("awaitingPermission", true).apply()
+                    updaterPrefs.edit()
+                        .putBoolean("awaitingPermission", true)
+                        .putBoolean("downloadWaitingOnPermission", true)
+                        .apply()
                     try {
                         startActivity(
                             Intent(
@@ -439,21 +533,28 @@ class MainActivity : Activity() {
                             )
                         )
                     } catch (_: Throwable) {
-                        showUpdate(update)
+                        render(stack.last())
                     }
                 },
-                backLabel = "Later",
-                backAction = { showUpdate(update) }
+                backLabel = "Later"
             )
             return
         }
+        enqueueDownload()
+    }
+
+    private fun enqueueDownload() {
+        val label = updaterPrefs.getString("pendingLabel", "the update") ?: "the update"
+        val url = updaterPrefs.getString("pendingApkUrl", "") ?: ""
+        val fileName = updaterPrefs.getString("pendingFileName", "download.apk")
+            ?: "download.apk"
+        if (url.isEmpty()) return
         try {
-            val fileName = "Network-Launcher-Android-${update.version}-shell.apk"
             getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
                 ?.let { File(it, fileName).delete() }
-            val request = DownloadManager.Request(Uri.parse(update.apkUrl))
-                .setTitle("Network Launcher ${update.version}")
-                .setDescription("Downloading Network Launcher update")
+            val request = DownloadManager.Request(Uri.parse(url))
+                .setTitle(label)
+                .setDescription("Downloading $label")
                 .setMimeType("application/vnd.android.package-archive")
                 .setNotificationVisibility(
                     DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
@@ -463,22 +564,19 @@ class MainActivity : Activity() {
                 )
             val manager = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
             val id = manager.enqueue(request)
-            updaterPrefs.edit()
-                .putLong("pendingDownloadId", id)
-                .putString("pendingVersion", update.version)
-                .apply()
+            updaterPrefs.edit().putLong("pendingDownloadId", id).apply()
             showMessage(
-                "Downloading update",
-                "Downloading Network Launcher ${update.version}. " +
-                    "Android will open the installer when it finishes. " +
-                    "Play Protect may warn about a test app; that warning " +
-                    "is about the test signature, not about harming people."
+                "Downloading",
+                "Downloading $label. Android will open the installer when " +
+                    "it finishes. Play Protect may warn about a test app; " +
+                    "that warning is about the test signature, not about " +
+                    "harming people."
             )
         } catch (error: Throwable) {
             showMessage(
-                "Update ready",
-                "The download could not start. Try again from " +
-                    "The Control Room, Are there updates."
+                "Download",
+                "The download of $label could not start. Check your " +
+                    "internet connection and try again."
             )
         }
     }
@@ -491,10 +589,10 @@ class MainActivity : Activity() {
                     if (downloadStatus(id) == DownloadManager.STATUS_SUCCESSFUL) {
                         openInstaller(id)
                     } else {
+                        val label = updaterPrefs.getString("pendingLabel", "The download")
                         showMessage(
-                            "Update ready",
-                            "The update download did not finish. Try again from " +
-                                "The Control Room, Are there updates."
+                            "Download",
+                            "$label did not finish downloading. Try again."
                         )
                     }
                 }
@@ -523,11 +621,11 @@ class MainActivity : Activity() {
         val id = updaterPrefs.getLong("pendingDownloadId", -1L)
         if (id > 0 && downloadStatus(id) == DownloadManager.STATUS_SUCCESSFUL &&
             updaterPrefs.getLong("installerOpenedForId", -1L) != id) {
-            val version = updaterPrefs.getString("pendingVersion", "") ?: ""
+            val label = updaterPrefs.getString("pendingLabel", "The download")
             showMessage(
-                "Update downloaded",
-                "Network Launcher $version is downloaded and ready to install.",
-                actionLabel = "Install update",
+                "Downloaded",
+                "$label is downloaded and ready to install.",
+                actionLabel = "Install",
                 action = { openInstaller(id) },
                 backLabel = "Later"
             )
@@ -536,11 +634,11 @@ class MainActivity : Activity() {
 
     private fun openInstaller(id: Long) {
         if (!canInstallPackages()) {
-            val version = updaterPrefs.getString("pendingVersion", "") ?: ""
+            val label = updaterPrefs.getString("pendingLabel", "the download")
             showMessage(
                 "Allow installs",
                 "Android needs your permission before Network Launcher can " +
-                    "install its update. Open the setting, allow installs " +
+                    "install $label. Open the setting, allow installs " +
                     "from Network Launcher, then come back and the installer opens.",
                 actionLabel = "Open install permission settings",
                 action = {
@@ -574,9 +672,8 @@ class MainActivity : Activity() {
             )
         } catch (error: Throwable) {
             showMessage(
-                "Update downloaded",
-                "The installer could not open. Try again from " +
-                    "The Control Room, Are there updates."
+                "Downloaded",
+                "The installer could not open. Try again."
             )
         }
     }

@@ -1,10 +1,10 @@
-# Network Launcher for Android — shell slice 1
+# Network Launcher for Android — shell and small apps
 
 Kenneth directed an Android version of this exact launcher on
 2026-12-30, for Samsung and Pixel phones both. This is standard
 Android only, no Samsung-only or Pixel-only APIs, TalkBack-first.
 
-Version 0.1.1-android-shell carries the Network Launcher name
+Version 0.1.2-android-shell carries the Network Launcher name
 only on Android. It is the shell: the same Home screen
 order and names as Windows (My Filing Cabinet, Browser, Mail,
 Word Processor, Useful apps, Games, Additional apps, System
@@ -13,12 +13,24 @@ same submenu names and Useful descriptions, and the same real CC0
 audio-icon recordings, scheduled after an estimate of TalkBack
 finishing the name and cancelled by moving on.
 
+My Filing Cabinet is ported, as its own separate Android app
+(`android/filingcabinet/`, version 0.1.0), like Windows. Home
+opens it when installed and offers the download when it is not;
+App installer downloads it too, and Android asks permission to
+install it. Inside the cabinet, Android scoped storage is the
+plain limit: it only sees a folder Kenneth picks himself in
+Android's folder picker, and the permission is kept. There it
+lists folders and files, opens files with other apps, searches,
+renames, copies, cuts, pastes, deletes with confirmation (no
+Recycle Bin on Android, and it says so first), and creates
+folders and text files where the folder's provider allows.
+
 Plain limits of this slice: entries not ported yet say so and do
 not pretend to work. Date and Time really announces, About this
 computer really reports the phone, and Exit really closes.
-App installer lists the nineteen small apps; installing Android
-small apps comes later, and Android will ask permission for each
-one. Windows System scan (SFC), NVDA Braille settings, and
+App installer lists the nineteen small apps; My Filing Cabinet
+installs now, the rest come in later slices, and Android will
+ask permission for each one. Windows System scan (SFC), NVDA Braille settings, and
 Windows Power cannot work the same on Android; their Android
 versions come in later slices. Only Kenneth's phone proves
 TalkBack speech — his test device is a Samsung Galaxy A53, and
@@ -39,8 +51,10 @@ the last version. Play Protect may still warn about the test
 signature; that is a warning about an unsigned-by-a-store test
 app, not evidence the app harms people.
 
-Build: JDK 17 and Gradle 8.9, `gradle -p android assembleDebug`.
-CI (`.github/workflows/android.yml`) tests and builds the debug
-APK on every Android push. The debug APK is a test build, not a
+Build: JDK 17 and Gradle 8.9, `gradle -p android assembleDebug`
+builds the launcher shell and My Filing Cabinet. CI
+(`.github/workflows/android.yml`) tests and builds both debug
+APKs on every Android push and publishes each new version once
+as a GitHub prerelease. The debug APK is a test build, not a
 store release; Android will warn about installing it, which is
 normal for a test APK.

@@ -8,6 +8,9 @@ on:
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,17 +31,41 @@ jobs:
             echo "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing.p12"
             echo "ANDROID_SIGNING_KEYSTORE=$RUNNER_TEMP/signing.p12" >> "$GITHUB_ENV"
           fi
-      - name: Test and build debug APK
+      - name: Test and build debug APKs
         env:
           ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
           ANDROID_SIGNING_ALIAS: ${{ secrets.ANDROID_SIGNING_ALIAS }}
         run: gradle -p android testDebugUnitTest assembleDebug --stacktrace
-      - name: Rename APK
+      - name: Rename APKs
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/debug/app-debug.apk \
-            dist/Network-Launcher-Android-0.1.1-shell-debug.apk
+            dist/Network-Launcher-Android-0.1.2-shell-debug.apk
+          cp android/filingcabinet/build/outputs/apk/debug/filingcabinet-debug.apk \
+            dist/My-Filing-Cabinet-Android-0.1.0-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: network-launcher-android-shell
-          path: dist/Network-Launcher-Android-0.1.1-shell-debug.apk
+          name: network-launcher-android
+          path: dist/*.apk
+      # Publish each version once as a prerelease. A version that
+      # already has a release is left alone, so the in-app updater
+      # never sees the same version change underneath it. The next
+      # version bump publishes the next release.
+      - name: Publish Android prereleases if new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view android-v0.1.2-shell >/dev/null 2>&1; then
+            gh release create android-v0.1.2-shell \
+              dist/Network-Launcher-Android-0.1.2-shell-debug.apk \
+              --prerelease \
+              --title "Network Launcher Android 0.1.2 shell" \
+              --notes "Android shell 0.1.2 for Samsung and Pixel, TalkBack-first. My Filing Cabinet is ported as its own separate app: Home opens it when installed, and App installer downloads it. The in-app updater from 0.1.1 delivers this version. Test build: Play Protect may warn about the test signature."
+          fi
+          if ! gh release view android-filing-cabinet-v0.1.0 >/dev/null 2>&1; then
+            gh release create android-filing-cabinet-v0.1.0 \
+              dist/My-Filing-Cabinet-Android-0.1.0-debug.apk \
+              --prerelease \
+              --title "My Filing Cabinet Android 0.1.0" \
+              --notes "My Filing Cabinet for Android, the first small app ported from Windows, as its own separate app. Pick a folder once (Android scoped storage), then browse, open, search, rename, copy, cut, paste, delete with confirmation, and create folders and text files where the folder allows. TalkBack-first, Samsung and Pixel. Test build: Play Protect may warn about the test signature."
+          fi

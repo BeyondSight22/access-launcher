@@ -1,0 +1,1011 @@
+package com.beyondsight.myfilingcabinet
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.media.MediaPlayer
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.DocumentsContract
+import android.view.Gravity
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+
+/**
+ * My Filing Cabinet for Android: the first small app ported from
+ * the Windows launcher, as its own separate app like on Windows.
+ *
+ * Android scoped storage is the plain limit: the app can only see
+ * a folder Kenneth picks himself in Android's folder picker
+ * (Storage Access Framework). The permission is kept, so he picks
+ * once. Inside that folder it lists folders and files, opens files
+ * with other apps, and renames, deletes (with confirmation),
+ * copies, cuts, pastes, searches, and creates folders and text
+ * files where the folder's provider allows it. There is no
+ * Recycle Bin on Android: delete here is permanent, and the app
+ * says so before it happens.
+ *
+ * TalkBack-first, standard Android only (Samsung and Pixel both):
+ * one content description per row, read once, headings, focus
+ * lands on the first entry, and every failure is spoken plainly
+ * instead of silence.
+ */
+class MainActivity : Activity() {
+    private data class FolderRef(val documentId: String, val name: String)
+    private data class Clipboard(
+        val treeUri: Uri,
+        val documentId: String,
+        val name: String,
+        val isFolder: Boolean,
+        val cut: Boolean
+    )
+    private data class Btn(
+        val label: String,
+        val description: String,
+        val action: () -> Unit
+    )
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var treeUri: Uri? = null
+    private val folderStack = mutableListOf<FolderRef>()
+    private var clipboard: Clipboard? = null
+    private var currentBack: (() -> Unit)? = null
+    private var loadGeneration = 0
+    private var player: MediaPlayer? = null
+
+    private val prefs get() = getSharedPreferences("cabinet", Context.MODE_PRIVATE)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        try {
+            playCabinetSound()
+            val saved = prefs.getString("treeUri", null)?.let { Uri.parse(it) }
+            if (saved != null && hasPersistedPermission(saved)) {
+                treeUri = saved
+                openRoot()
+            } else {
+                showWelcome()
+            }
+        } catch (error: Throwable) {
+            showError(error)
+        }
+    }
+
+    override fun onDestroy() {
+        player?.release()
+        player = null
+        super.onDestroy()
+    }
+
+    @Deprecated("Back follows the cabinet's own screen stack")
+    override fun onBackPressed() {
+        val back = currentBack
+        if (back != null) {
+            try { back() } catch (error: Throwable) { showError(error) }
+        } else {
+            super.onBackPressed()
+        }
+    }
+
+    private fun playCabinetSound() {
+        // The same real filing-cabinet recording as Windows, after
+        // an estimate of TalkBack finishing the first name.
+        handler.postDelayed({
+            try {
+                player = MediaPlayer.create(this, R.raw.icon_filing_cabinet)
+                player?.setOnCompletionListener { it.release(); player = null }
+                player?.start()
+            } catch (_: Throwable) {
+                // A missing sound must never take the app down.
+            }
+        }, 1200)
+    }
+
+    // ---- Folder choice (Storage Access Framework) ----
+
+    private fun hasPersistedPermission(uri: Uri): Boolean =
+        contentResolver.persistedUriPermissions.any {
+            it.uri == uri && it.isReadPermission
+        }
+
+    private fun showWelcome() {
+        currentBack = null
+        showScreen(
+            title = "My Filing Cabinet",
+            body = "Welcome to My Filing Cabinet. Android only lets this app " +
+                "see a folder you pick yourself. Choose a folder, for " +
+                "example Documents or Download, and the cabinet remembers " +
+                "it. You can choose a different folder later.",
+            buttons = listOf(
+                Btn(
+                    "Choose a folder",
+                    "Choose a folder. Android's folder picker opens. " +
+                        "Pick a folder, then choose Use this folder.",
+                    { pickFolder() }
+                ),
+                Btn("Help", "Help. What My Filing Cabinet can and cannot do.", { showHelp { showWelcome() } })
+            )
+        )
+    }
+
+    private fun pickFolder() {
+        try {
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+                addFlags(
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                        Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
+                        Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
+                )
+            }
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, REQUEST_PICK_TREE)
+        } catch (error: Throwable) {
+            showMessage(
+                "My Filing Cabinet",
+                "Android's folder picker could not open. " + plainError(error)
+            ) { showWelcome() }
+        }
+    }
+
+    @Deprecated("Folder picker result")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_PICK_TREE) return
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) {
+            if (treeUri == null) {
+                showMessage(
+                    "My Filing Cabinet",
+                    "No folder was chosen, so the cabinet has nothing to show yet."
+                ) { showWelcome() }
+            } else {
+                renderFolder()
+            }
+            return
+        }
+        try {
+            val flags = (data.flags and
+                (Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
+            contentResolver.takePersistableUriPermission(uri, flags)
+            prefs.edit().putString("treeUri", uri.toString()).apply()
+            treeUri = uri
+            openRoot()
+        } catch (error: Throwable) {
+            showMessage(
+                "My Filing Cabinet",
+                "That folder could not be kept. " + plainError(error)
+            ) { if (treeUri == null) showWelcome() else renderFolder() }
+        }
+    }
+
+    private fun openRoot() {
+        val tree = treeUri ?: run { showWelcome(); return }
+        try {
+            val rootId = DocumentsContract.getTreeDocumentId(tree)
+            folderStack.clear()
+            folderStack.add(FolderRef(rootId, rootName(tree, rootId)))
+            renderFolder()
+        } catch (error: Throwable) {
+            showMessage(
+                "My Filing Cabinet",
+                "The remembered folder could not open. It may have been " +
+                    "moved or its permission removed. Choose a folder again. " +
+                    plainError(error)
+            ) { showWelcome() }
+        }
+    }
+
+    private fun rootName(tree: Uri, rootId: String): String {
+        return try {
+            val uri = DocumentsContract.buildDocumentUriUsingTree(tree, rootId)
+            contentResolver.query(
+                uri,
+                arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME),
+                null, null, null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            } ?: "My Filing Cabinet"
+        } catch (_: Throwable) {
+            "My Filing Cabinet"
+        }
+    }
+
+    // ---- Listing ----
+
+    private fun listChildren(tree: Uri, parentId: String): List<CabinetEntry> {
+        val childrenUri =
+            DocumentsContract.buildChildDocumentsUriUsingTree(tree, parentId)
+        val projection = arrayOf(
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_MIME_TYPE,
+            DocumentsContract.Document.COLUMN_SIZE,
+            DocumentsContract.Document.COLUMN_LAST_MODIFIED,
+            DocumentsContract.Document.COLUMN_FLAGS
+        )
+        val entries = mutableListOf<CabinetEntry>()
+        contentResolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
+            while (cursor.moveToNext()) {
+                val id = cursor.getString(0) ?: continue
+                val name = cursor.getString(1) ?: "(no name)"
+                val mime = cursor.getString(2) ?: ""
+                val size = if (cursor.isNull(3)) -1L else cursor.getLong(3)
+                val modified = if (cursor.isNull(4)) 0L else cursor.getLong(4)
+                val flags = if (cursor.isNull(5)) 0 else cursor.getInt(5)
+                entries.add(CabinetEntry(id, name, mime, size, modified, flags))
+            }
+        }
+        return FilingCabinetLogic.sorted(entries)
+    }
+
+    private fun renderFolder(status: String = "") {
+        val tree = treeUri ?: run { showWelcome(); return }
+        val folder = folderStack.lastOrNull() ?: run { openRoot(); return }
+        val generation = ++loadGeneration
+        currentBack = if (folderStack.size > 1) {
+            { folderStack.removeAt(folderStack.lastIndex); renderFolder() }
+        } else null
+        showScreen(
+            title = folder.name,
+            body = "Opening ${folder.name}.",
+            buttons = emptyList()
+        )
+        Thread {
+            try {
+                val entries = listChildren(tree, folder.documentId)
+                runOnUiThread {
+                    if (isFinishing || isDestroyed || generation != loadGeneration) {
+                        return@runOnUiThread
+                    }
+                    showFolderEntries(folder, entries, status)
+                }
+            } catch (error: Throwable) {
+                runOnUiThread {
+                    if (isFinishing || isDestroyed || generation != loadGeneration) {
+                        return@runOnUiThread
+                    }
+                    showMessage(
+                        folder.name,
+                        "This folder could not be read. " + plainError(error) +
+                            " You can choose a different folder.",
+                        actionLabel = "Choose a different folder",
+                        action = { pickFolder() }
+                    ) { if (folderStack.size > 1) onBackPressed() else showWelcome() }
+                }
+            }
+        }.start()
+    }
+
+    private fun showFolderEntries(
+        folder: FolderRef,
+        entries: List<CabinetEntry>,
+        status: String
+    ) {
+        val folders = entries.count { it.isFolder }
+        val files = entries.size - folders
+        val body = buildString {
+            if (status.isNotEmpty()) append(status).append(" ")
+            if (entries.isEmpty()) {
+                append("This folder is empty. Folder actions can create a folder or a text file here.")
+            } else {
+                append("$folders folders and $files files. ")
+                append("Double tap a folder to open it. Double tap a file for its actions. ")
+                append("Folder actions is first, for search, new folder, new text file, and paste.")
+            }
+        }
+        val buttons = mutableListOf<Btn>()
+        buttons.add(
+            Btn(
+                "Folder actions",
+                "Folder actions. Search, new folder, new text file, paste, and more for ${folder.name}.",
+                { showFolderActions(folder, entries) }
+            )
+        )
+        entries.forEachIndexed { index, entry ->
+            buttons.add(
+                Btn(
+                    entry.name,
+                    FilingCabinetLogic.spokenDescription(entry, index, entries.size),
+                    { openEntry(entry) { renderFolder() } }
+                )
+            )
+        }
+        if (folderStack.size > 1) {
+            val parent = folderStack[folderStack.lastIndex - 1]
+            buttons.add(
+                Btn("Back to ${parent.name}", "Back to ${parent.name}. Up one folder.", {
+                    folderStack.removeAt(folderStack.lastIndex)
+                    renderFolder()
+                })
+            )
+        }
+        currentBack = if (folderStack.size > 1) {
+            { folderStack.removeAt(folderStack.lastIndex); renderFolder() }
+        } else null
+        showScreen(folder.name, body, buttons)
+    }
+
+    private fun openEntry(entry: CabinetEntry, backTo: () -> Unit) {
+        if (entry.isFolder) {
+            folderStack.add(FolderRef(entry.documentId, entry.name))
+            renderFolder()
+        } else {
+            showFileActions(entry, backTo)
+        }
+    }
+
+    // ---- Actions ----
+
+    private fun showFileActions(entry: CabinetEntry, backTo: () -> Unit) {
+        val tree = treeUri ?: return
+        currentBack = backTo
+        val buttons = listOf(
+            Btn("Open file", "Open ${entry.name} with another app. Android may ask which app.", {
+                openFile(tree, entry)
+            }),
+            Btn("Rename", "Rename ${entry.name}.", {
+                showPrompt(
+                    "Rename",
+                    "Type the new name for ${entry.name}.",
+                    entry.name,
+                    "Rename",
+                    { typed -> renameEntry(tree, entry, typed, backTo) },
+                    { showFileActions(entry, backTo) }
+                )
+            }),
+            Btn("Copy", "Copy ${entry.name}. Then open a folder and choose Paste here in Folder actions.", {
+                clipboard = Clipboard(tree, entry.documentId, entry.name, false, cut = false)
+                showMessage(
+                    "Copy",
+                    "${entry.name} is copied. Open the folder you want, " +
+                        "choose Folder actions, then Paste here."
+                ) { backTo() }
+            }),
+            Btn("Cut", "Cut ${entry.name}. It moves when you paste it in another folder.", {
+                clipboard = Clipboard(tree, entry.documentId, entry.name, false, cut = true)
+                showMessage(
+                    "Cut",
+                    "${entry.name} is cut. Open the folder you want, " +
+                        "choose Folder actions, then Paste here. It moves then, not before."
+                ) { backTo() }
+            }),
+            Btn("Delete", "Delete ${entry.name}. Android has no Recycle Bin here, so this asks first.", {
+                showConfirmDelete(entry, backTo)
+            }),
+            Btn("Back", "Back to the list.", backTo)
+        )
+        showScreen(
+            entry.name,
+            FilingCabinetLogic.spokenDescription(entry, 0, 1)
+                .replace(" 1 of 1.", ""),
+            buttons
+        )
+    }
+
+    private fun showFolderActions(folder: FolderRef, entries: List<CabinetEntry>) {
+        val tree = treeUri ?: return
+        val isRoot = folderStack.size <= 1
+        currentBack = { renderFolder() }
+        val buttons = mutableListOf<Btn>()
+        buttons.add(Btn(
+            "Search this folder",
+            "Search ${folder.name} and the folders below it by name.",
+            {
+                showPrompt(
+                    "Search",
+                    "Type part of a name. Search looks in ${folder.name} and below it.",
+                    "",
+                    "Search",
+                    { query -> runSearch(folder, query) },
+                    { showFolderActions(folder, entries) }
+                )
+            }
+        ))
+        buttons.add(Btn("New folder", "Create a new folder in ${folder.name}.", {
+            showPrompt(
+                "New folder",
+                "Type the new folder's name.",
+                "",
+                "Create folder",
+                { typed -> createEntry(tree, folder, typed, isFolder = true) },
+                { showFolderActions(folder, entries) }
+            )
+        }))
+        buttons.add(Btn("New text file", "Create a new plain text file in ${folder.name}.", {
+            showPrompt(
+                "New text file",
+                "Type the new text file's name. .txt is added if you do not type an extension.",
+                "",
+                "Create text file",
+                { typed -> createEntry(tree, folder, typed, isFolder = false) },
+                { showFolderActions(folder, entries) }
+            )
+        }))
+        clipboard?.let { clip ->
+            buttons.add(Btn(
+                "Paste here",
+                "Paste ${clip.name} into ${folder.name}." +
+                    if (clip.cut) " It moves here." else " A copy is made here.",
+                { pasteHere(folder, entries) }
+            ))
+        }
+        if (!isRoot) {
+            val asEntry = CabinetEntry(
+                folder.documentId, folder.name,
+                CabinetEntry.FOLDER_MIME, -1, 0, 0
+            )
+            buttons.add(Btn("Rename this folder", "Rename ${folder.name}.", {
+                showPrompt(
+                    "Rename this folder",
+                    "Type the new name for ${folder.name}.",
+                    folder.name,
+                    "Rename",
+                    { typed ->
+                        renameEntry(tree, asEntry, typed) { renderFolder() }
+                    },
+                    { showFolderActions(folder, entries) }
+                )
+            }))
+            buttons.add(Btn(
+                "Copy this folder",
+                "Copy ${folder.name} and everything in it. Then paste in another folder.",
+                {
+                    clipboard = Clipboard(tree, folder.documentId, folder.name, true, cut = false)
+                    showMessage(
+                        "Copy this folder",
+                        "${folder.name} is copied. Open the folder you want, " +
+                            "choose Folder actions, then Paste here."
+                    ) { renderFolder() }
+                }
+            ))
+            buttons.add(Btn(
+                "Delete this folder",
+                "Delete ${folder.name} and everything in it. This asks first, and Android has no Recycle Bin here.",
+                { showConfirmDelete(asEntry) { renderFolder() } }
+            ))
+        }
+        buttons.add(Btn(
+            "Choose a different folder",
+            "Choose a different folder for the cabinet to remember.",
+            { pickFolder() }
+        ))
+        buttons.add(Btn("Help", "Help. What My Filing Cabinet can and cannot do.", {
+            showHelp { showFolderActions(folder, entries) }
+        }))
+        buttons.add(Btn("Back to list", "Back to the list in ${folder.name}.", { renderFolder() }))
+        showScreen(
+            "Folder actions",
+            "Actions for ${folder.name}.",
+            buttons
+        )
+    }
+
+    private fun showHelp(backTo: () -> Unit) {
+        currentBack = backTo
+        showScreen(
+            "Help",
+            "My Filing Cabinet ${FilingCabinetLogic.VERSION} for Android. " +
+                "Swipe right and left to move through folders and files. " +
+                "Double tap a folder to open it. Double tap a file for Open, " +
+                "Rename, Copy, Cut, and Delete. Folder actions, first in every " +
+                "folder, holds Search, New folder, New text file, and Paste here. " +
+                "Android only lets the cabinet see the folder you picked, and " +
+                "some folders do not allow renaming or deleting; the cabinet " +
+                "says so plainly when that happens. Delete is permanent: " +
+                "Android has no Recycle Bin for this app. Back goes up one folder.",
+            listOf(Btn("Back", "Back.", backTo))
+        )
+    }
+
+    // ---- Operations ----
+
+    private fun documentUri(tree: Uri, documentId: String): Uri =
+        DocumentsContract.buildDocumentUriUsingTree(tree, documentId)
+
+    private fun openFile(tree: Uri, entry: CabinetEntry) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(
+                    documentUri(tree, entry.documentId),
+                    entry.mimeType.ifBlank { "*/*" }
+                )
+                addFlags(
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+            }
+            startActivity(Intent.createChooser(intent, "Open ${entry.name} with"))
+        } catch (error: Throwable) {
+            showMessage(
+                entry.name,
+                "No app on this phone opened ${entry.name}. " + plainError(error)
+            ) { renderFolder() }
+        }
+    }
+
+    private fun renameEntry(
+        tree: Uri,
+        entry: CabinetEntry,
+        typed: String,
+        backTo: () -> Unit
+    ) {
+        val newName = typed.trim()
+        FilingCabinetLogic.nameProblem(newName)?.let { problem ->
+            showMessage("Rename", problem) { backTo() }
+            return
+        }
+        runWork("Renaming ${entry.name}.", {
+            val renamed = DocumentsContract.renameDocument(
+                contentResolver, documentUri(tree, entry.documentId), newName
+            ) ?: throw IllegalStateException(
+                "This folder does not allow renaming here."
+            )
+            // Keep the folder stack honest after a folder rename.
+            val index = folderStack.indexOfFirst { it.documentId == entry.documentId }
+            if (index >= 0) {
+                val newId = try {
+                    DocumentsContract.getDocumentId(renamed)
+                } catch (_: Throwable) {
+                    entry.documentId
+                }
+                folderStack[index] = FolderRef(newId, newName)
+            }
+            "Renamed to $newName."
+        }) { message -> renderFolder(message) }
+    }
+
+    private fun createEntry(
+        tree: Uri,
+        folder: FolderRef,
+        typed: String,
+        isFolder: Boolean
+    ) {
+        val name = if (isFolder) typed.trim() else FilingCabinetLogic.textFileName(typed)
+        FilingCabinetLogic.nameProblem(name)?.let { problem ->
+            showMessage(if (isFolder) "New folder" else "New text file", problem) {
+                renderFolder()
+            }
+            return
+        }
+        runWork("Creating $name.", {
+            val existing = listChildren(tree, folder.documentId).map { it.name }
+            val finalName = FilingCabinetLogic.uniqueName(name, existing)
+            DocumentsContract.createDocument(
+                contentResolver,
+                documentUri(tree, folder.documentId),
+                if (isFolder) CabinetEntry.FOLDER_MIME else "text/plain",
+                finalName
+            ) ?: throw IllegalStateException(
+                "This folder does not allow creating here."
+            )
+            if (isFolder) "Folder $finalName created." else "Text file $finalName created."
+        }) { message -> renderFolder(message) }
+    }
+
+    private fun showConfirmDelete(entry: CabinetEntry, backTo: () -> Unit) {
+        val tree = treeUri ?: return
+        currentBack = backTo
+        val what = if (entry.isFolder) {
+            "${entry.name} and everything in it"
+        } else entry.name
+        showScreen(
+            "Delete?",
+            "Delete $what? Android has no Recycle Bin for this app, " +
+                "so this cannot be undone.",
+            listOf(
+                Btn("Delete permanently", "Delete $what permanently.", {
+                    runWork("Deleting ${entry.name}.", {
+                        deleteRecursive(tree, entry.documentId)
+                        if (entry.isFolder) {
+                            // Leave the deleted folder if we are inside it.
+                            val index = folderStack.indexOfFirst {
+                                it.documentId == entry.documentId
+                            }
+                            if (index > 0) {
+                                while (folderStack.size > index) {
+                                    folderStack.removeAt(folderStack.lastIndex)
+                                }
+                            } else if (index == 0) {
+                                folderStack.clear()
+                                prefs.edit().remove("treeUri").apply()
+                                treeUri = null
+                            }
+                        }
+                        "Deleted ${entry.name}."
+                    }) { message ->
+                        if (folderStack.isEmpty()) showWelcome()
+                        else renderFolder(message)
+                    }
+                }),
+                Btn("Cancel", "Cancel. Keep $what.", backTo)
+            )
+        )
+    }
+
+    private fun deleteRecursive(tree: Uri, documentId: String) {
+        // Children first, so providers that refuse non-empty
+        // folders still delete cleanly.
+        try {
+            for (child in listChildren(tree, documentId)) {
+                deleteRecursive(tree, child.documentId)
+            }
+        } catch (_: Throwable) {
+            // Not a folder, or listing refused: delete directly.
+        }
+        val deleted = DocumentsContract.deleteDocument(
+            contentResolver, documentUri(tree, documentId)
+        )
+        if (!deleted) {
+            throw IllegalStateException("This folder does not allow deleting here.")
+        }
+    }
+
+    private fun pasteHere(folder: FolderRef, entries: List<CabinetEntry>) {
+        val tree = treeUri ?: return
+        val clip = clipboard ?: run {
+            showMessage("Paste here", "Nothing is copied or cut yet.") { renderFolder() }
+            return
+        }
+        if (clip.documentId == folder.documentId ||
+            (clip.isFolder && folderStack.any { it.documentId == clip.documentId })) {
+            showMessage(
+                "Paste here",
+                "${clip.name} cannot be pasted into itself or into a folder inside it."
+            ) { renderFolder() }
+            return
+        }
+        runWork("Pasting ${clip.name}.", {
+            val finalName = FilingCabinetLogic.uniqueName(
+                clip.name, entries.map { it.name }
+            )
+            copyRecursive(
+                clip.treeUri, clip.documentId, clip.name, clip.isFolder,
+                tree, folder.documentId, finalName
+            )
+            if (clip.cut) {
+                deleteRecursive(clip.treeUri, clip.documentId)
+                clipboard = null
+                "Moved $finalName here."
+            } else {
+                "Copied $finalName here."
+            }
+        }) { message -> renderFolder(message) }
+    }
+
+    private fun copyRecursive(
+        sourceTree: Uri,
+        sourceId: String,
+        sourceName: String,
+        isFolder: Boolean,
+        destTree: Uri,
+        destFolderId: String,
+        destName: String
+    ) {
+        if (!isFolder) {
+            val mime = mimeOf(sourceTree, sourceId)
+            val created = DocumentsContract.createDocument(
+                contentResolver, documentUri(destTree, destFolderId),
+                mime.ifBlank { "application/octet-stream" }, destName
+            ) ?: throw IllegalStateException("This folder does not allow creating here.")
+            val input = contentResolver.openInputStream(documentUri(sourceTree, sourceId))
+                ?: throw IllegalStateException("Could not read $sourceName.")
+            val output = contentResolver.openOutputStream(created, "w")
+                ?: throw IllegalStateException("Could not write $destName.")
+            input.use { ins -> output.use { outs -> ins.copyTo(outs) } }
+            return
+        }
+        val createdFolder = DocumentsContract.createDocument(
+            contentResolver, documentUri(destTree, destFolderId),
+            CabinetEntry.FOLDER_MIME, destName
+        ) ?: throw IllegalStateException("This folder does not allow creating here.")
+        val newFolderId = DocumentsContract.getDocumentId(createdFolder)
+        for (child in listChildren(sourceTree, sourceId)) {
+            copyRecursive(
+                sourceTree, child.documentId, child.name, child.isFolder,
+                destTree, newFolderId, child.name
+            )
+        }
+    }
+
+    private fun mimeOf(tree: Uri, documentId: String): String {
+        return try {
+            contentResolver.query(
+                documentUri(tree, documentId),
+                arrayOf(DocumentsContract.Document.COLUMN_MIME_TYPE),
+                null, null, null
+            )?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+                ?: ""
+        } catch (_: Throwable) {
+            ""
+        }
+    }
+
+    private fun runSearch(folder: FolderRef, query: String) {
+        val tree = treeUri ?: return
+        if (query.isBlank()) {
+            showMessage("Search", "Type part of a name first.") { renderFolder() }
+            return
+        }
+        currentBack = { renderFolder() }
+        showScreen("Search", "Searching ${folder.name} for $query.", emptyList())
+        Thread {
+            try {
+                val results = mutableListOf<CabinetEntry>()
+                val queue = ArrayDeque<Pair<String, String>>()
+                queue.add(folder.documentId to folder.name)
+                var visited = 0
+                while (queue.isNotEmpty() && visited < 2000 && results.size < 200) {
+                    val (parentId, path) = queue.removeFirst()
+                    visited++
+                    for (child in listChildren(tree, parentId)) {
+                        if (FilingCabinetLogic.matchesSearch(child.name, query)) {
+                            results.add(child.copy(parentPath = path))
+                        }
+                        if (child.isFolder) {
+                            queue.add(child.documentId to "$path, ${child.name}")
+                        }
+                    }
+                }
+                val sorted = FilingCabinetLogic.sorted(results)
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    showSearchResults(folder, query, sorted)
+                }
+            } catch (error: Throwable) {
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    showMessage(
+                        "Search",
+                        "The search could not finish. " + plainError(error)
+                    ) { renderFolder() }
+                }
+            }
+        }.start()
+    }
+
+    private fun showSearchResults(
+        folder: FolderRef,
+        query: String,
+        results: List<CabinetEntry>
+    ) {
+        currentBack = { renderFolder() }
+        val buttons = mutableListOf<Btn>()
+        results.forEachIndexed { index, entry ->
+            buttons.add(Btn(
+                entry.name,
+                FilingCabinetLogic.spokenDescription(entry, index, results.size),
+                {
+                    if (entry.isFolder) {
+                        // Jump straight there; Back returns to the
+                        // folder the search started from.
+                        folderStack.add(FolderRef(entry.documentId, entry.name))
+                        renderFolder()
+                    } else {
+                        showFileActions(entry) {
+                            showSearchResults(folder, query, results)
+                        }
+                    }
+                }
+            ))
+        }
+        buttons.add(Btn("Back to ${folder.name}", "Back to ${folder.name}.", { renderFolder() }))
+        showScreen(
+            "Search results",
+            if (results.isEmpty()) {
+                "Nothing named like $query was found in ${folder.name} or below it."
+            } else {
+                "${results.size} found for $query in ${folder.name} and below it."
+            },
+            buttons
+        )
+    }
+
+    /** Background work with a spoken start, result, or plain error. */
+    private fun runWork(
+        workingMessage: String,
+        work: () -> String,
+        done: (String) -> Unit
+    ) {
+        currentBack = null
+        showScreen("My Filing Cabinet", workingMessage, emptyList())
+        Thread {
+            try {
+                val message = work()
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) done(message)
+                }
+            } catch (error: Throwable) {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        showMessage(
+                            "My Filing Cabinet",
+                            "That did not work. " + plainError(error)
+                        ) { if (folderStack.isEmpty()) showWelcome() else renderFolder() }
+                    }
+                }
+            }
+        }.start()
+    }
+
+    private fun plainError(error: Throwable): String =
+        error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
+
+    // ---- Screens (same shape as the launcher shell) ----
+
+    private fun showScreen(title: String, body: String, buttons: List<Btn>) {
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+        }
+        val heading = TextView(this).apply {
+            text = title
+            textSize = 26f
+            gravity = Gravity.START
+            isFocusable = true
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                isAccessibilityHeading = true
+            }
+            contentDescription = title
+        }
+        column.addView(heading)
+        if (body.isNotEmpty()) {
+            column.addView(TextView(this).apply {
+                text = body
+                textSize = 20f
+                isFocusable = true
+                contentDescription = body
+            })
+        }
+        var firstButton: Button? = null
+        for (btn in buttons) {
+            val button = Button(this).apply {
+                text = btn.label
+                textSize = 20f
+                isAllCaps = false
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                minHeight = dp(64)
+                contentDescription = btn.description
+                setOnClickListener {
+                    try { btn.action() } catch (error: Throwable) { showError(error) }
+                }
+            }
+            if (firstButton == null) firstButton = button
+            column.addView(
+                button,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dp(8) }
+            )
+        }
+        setContentView(ScrollView(this).apply { addView(column) })
+        this.title = title
+        // Land TalkBack on the first entry, not nowhere.
+        val focusTarget: android.view.View = firstButton ?: heading
+        focusTarget.post {
+            focusTarget.requestFocus()
+            focusTarget.performAccessibilityAction(
+                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null
+            )
+        }
+    }
+
+    private fun showMessage(
+        title: String,
+        message: String,
+        actionLabel: String? = null,
+        action: (() -> Unit)? = null,
+        backTo: () -> Unit
+    ) {
+        currentBack = backTo
+        val buttons = mutableListOf<Btn>()
+        if (actionLabel != null && action != null) {
+            buttons.add(Btn(actionLabel, actionLabel, action))
+        }
+        buttons.add(Btn("Back", "Back. Return to the previous screen.", backTo))
+        showScreen(title, message, buttons)
+    }
+
+    private fun showPrompt(
+        title: String,
+        body: String,
+        initial: String,
+        submitLabel: String,
+        submit: (String) -> Unit,
+        backTo: () -> Unit
+    ) {
+        currentBack = backTo
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+        }
+        val heading = TextView(this).apply {
+            text = title
+            textSize = 26f
+            isFocusable = true
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                isAccessibilityHeading = true
+            }
+            contentDescription = title
+        }
+        val bodyView = TextView(this).apply {
+            text = body
+            textSize = 20f
+            isFocusable = true
+            contentDescription = body
+        }
+        val edit = EditText(this).apply {
+            setText(initial)
+            setSelection(text.length)
+            textSize = 20f
+            minHeight = dp(64)
+            contentDescription = "$title. Type here."
+            hint = title
+        }
+        val submitButton = Button(this).apply {
+            text = submitLabel
+            textSize = 20f
+            isAllCaps = false
+            minHeight = dp(64)
+            contentDescription = submitLabel
+            setOnClickListener {
+                try { submit(edit.text.toString()) }
+                catch (error: Throwable) { showError(error) }
+            }
+        }
+        val backButton = Button(this).apply {
+            text = "Back"
+            textSize = 20f
+            isAllCaps = false
+            minHeight = dp(64)
+            contentDescription = "Back. Return to the previous screen."
+            setOnClickListener { backTo() }
+        }
+        column.addView(heading)
+        column.addView(bodyView)
+        column.addView(edit)
+        column.addView(submitButton, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(8) })
+        column.addView(backButton, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(8) })
+        setContentView(ScrollView(this).apply { addView(column) })
+        this.title = title
+        edit.post {
+            edit.requestFocus()
+            edit.performAccessibilityAction(
+                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null
+            )
+        }
+    }
+
+    private fun showError(error: Throwable) {
+        val message = "My Filing Cabinet hit a problem and stayed open. " +
+            plainError(error)
+        currentBack = { if (folderStack.isEmpty()) showWelcome() else renderFolder() }
+        showScreen(
+            "My Filing Cabinet",
+            message,
+            listOf(Btn("Back", "Back.", { currentBack?.invoke() }))
+        )
+    }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
+    companion object {
+        private const val REQUEST_PICK_TREE = 1
+    }
+}

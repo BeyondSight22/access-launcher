@@ -61,19 +61,41 @@ class LauncherCatalogTest {
     fun updaterChoosesOnlyNewerAndroidShell() {
         assertEquals("0.1.2", AndroidUpdaterLogic.versionFromTag("android-v0.1.2-shell"))
         assertEquals(null, AndroidUpdaterLogic.versionFromTag("v0.20.54"))
-        assertTrue(AndroidUpdaterLogic.isNewer("0.1.2"))
+        assertTrue(AndroidUpdaterLogic.isNewer("0.1.3"))
+        assertTrue(!AndroidUpdaterLogic.isNewer("0.1.2"))
         assertTrue(!AndroidUpdaterLogic.isNewer("0.1.1"))
-        assertTrue(!AndroidUpdaterLogic.isNewer("0.1.0"))
         val chosen = AndroidUpdaterLogic.chooseUpdate(listOf(
-            "android-v0.1.0-shell" to "https://example.invalid/old.apk",
-            "android-v0.1.1-shell" to "https://example.invalid/current.apk",
+            "android-v0.1.1-shell" to "https://example.invalid/old.apk",
+            "android-v0.1.2-shell" to "https://example.invalid/current.apk",
             "android-v0.2.0-shell" to "https://example.invalid/new.apk",
-            "android-v0.3.0-shell" to ""
+            "android-v0.3.0-shell" to "",
+            // The Filing Cabinet release must never read as a
+            // launcher update.
+            "android-filing-cabinet-v0.1.0" to "https://example.invalid/cabinet.apk"
         ))
         assertEquals("0.2.0", chosen?.version)
         assertEquals(null, AndroidUpdaterLogic.chooseUpdate(listOf(
-            "android-v0.1.1-shell" to "https://example.invalid/current.apk"
+            "android-v0.1.2-shell" to "https://example.invalid/current.apk",
+            "android-filing-cabinet-v0.1.0" to "https://example.invalid/cabinet.apk"
         )))
+    }
+
+    @Test
+    fun filingCabinetIsPortedAndInstallable() {
+        assertEquals(
+            EntryAction.FILING_CABINET,
+            LauncherCatalog.home.entries.first().action
+        )
+        val catalogEntry = LauncherCatalog.appInstallerCatalog
+            .first { it.name == "My Filing Cabinet" }
+        assertEquals(EntryAction.INSTALL_FILING_CABINET, catalogEntry.action)
+        assertTrue(FilingCabinetInstall.APK_URL.endsWith(".apk"))
+        assertTrue(FilingCabinetInstall.APK_URL.contains("android-filing-cabinet-v0.1.0"))
+        // Every other catalog app still says not ported plainly.
+        LauncherCatalog.appInstallerCatalog
+            .filter { it.name != "My Filing Cabinet" }
+            .forEach { assertTrue(it.notPortedNote.contains("not ported") ||
+                it.notPortedNote.contains("later slice")) }
     }
 
     @Test

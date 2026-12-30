@@ -15,7 +15,25 @@ enum class EntryAction {
     DATE_AND_TIME,
     EXIT_LAUNCHER,
     ABOUT,
-    UPDATE_CHECK
+    UPDATE_CHECK,
+    FILING_CABINET,
+    INSTALL_FILING_CABINET
+}
+
+/**
+ * My Filing Cabinet, the first small app ported to Android, as its
+ * own separate APK like Windows. The launcher downloads it from
+ * Kenneth's GitHub prerelease and Android asks permission to
+ * install it; Home then opens the installed app.
+ */
+object FilingCabinetInstall {
+    const val VERSION = "0.1.0"
+    const val PACKAGE = "com.beyondsight.myfilingcabinet"
+    const val DEBUG_PACKAGE = "com.beyondsight.myfilingcabinet.debug"
+    const val APK_URL =
+        "https://github.com/BeyondSight22/network-launcher/releases/download/" +
+            "android-filing-cabinet-v0.1.0/My-Filing-Cabinet-Android-0.1.0-debug.apk"
+    const val APK_FILE = "My-Filing-Cabinet-Android-0.1.0-debug.apk"
 }
 
 data class LauncherEntry(
@@ -118,12 +136,21 @@ object LauncherCatalog {
         "Memory Sequence" to "Games",
         "Response" to "Games"
     ).map { (name, category) ->
-        notPorted(
-            name,
-            "$category. Not installed on Android yet.",
-            soundFor(name),
-            "$name is in the App installer catalog. Installing Android small apps comes in a later slice, and Android will ask permission for each one."
-        )
+        if (name == "My Filing Cabinet") {
+            LauncherEntry(
+                name,
+                "$category. Separate Android app. Double tap to install or open it.",
+                soundFor(name),
+                EntryAction.INSTALL_FILING_CABINET
+            )
+        } else {
+            notPorted(
+                name,
+                "$category. Not installed on Android yet.",
+                soundFor(name),
+                "$name is in the App installer catalog. Installing Android small apps comes in a later slice, and Android will ask permission for each one."
+            )
+        }
     }
 
     val powerAndExit = listOf(
@@ -142,7 +169,7 @@ object LauncherCatalog {
         title = "Home screen",
         intro = "Welcome to Network Launcher.",
         entries = listOf(
-            notPorted("My Filing Cabinet", "Search, open, and organize your files.", "filing_cabinet"),
+            LauncherEntry("My Filing Cabinet", "Search, open, and organize your files.", "filing_cabinet", EntryAction.FILING_CABINET),
             notPorted("Browser", "Your choice. The Reading Room is recommended, free, and built in on Windows.", "reading_room"),
             notPorted("Mail", "Your choice. My Mailbox is recommended, free, and built in on Windows.", "mailbox"),
             notPorted("Word Processor", "Your choice. The Writing Desk is recommended, free, and built in on Windows.", "writing_desk"),
@@ -192,7 +219,7 @@ data class AndroidUpdate(
 
 /** Pure update-choice logic, unit-tested without Android. */
 object AndroidUpdaterLogic {
-    const val CURRENT_VERSION = "0.1.1"
+    const val CURRENT_VERSION = "0.1.2"
     private val tagPattern = Regex("""^android-v(\d+)\.(\d+)\.(\d+)-shell$""")
 
     fun versionFromTag(tag: String): String? =
