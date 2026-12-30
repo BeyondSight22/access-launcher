@@ -59,14 +59,14 @@ class LauncherCatalogTest {
 
     @Test
     fun updaterChoosesOnlyNewerAndroidShell() {
-        assertEquals("0.1.5", AndroidUpdaterLogic.versionFromTag("android-v0.1.5-shell"))
+        assertEquals("0.1.6", AndroidUpdaterLogic.versionFromTag("android-v0.1.6-shell"))
         assertEquals(null, AndroidUpdaterLogic.versionFromTag("v0.20.54"))
         assertTrue(AndroidUpdaterLogic.isNewer("0.1.6"))
-        assertTrue(!AndroidUpdaterLogic.isNewer("0.1.5"))
+        assertTrue(!AndroidUpdaterLogic.isNewer("0.1.6"))
         assertTrue(!AndroidUpdaterLogic.isNewer("0.1.2"))
         val chosen = AndroidUpdaterLogic.chooseUpdate(listOf(
             ReleaseAsset("android-v0.1.2-shell", "https://example.invalid/old.apk"),
-            ReleaseAsset("android-v0.1.5-shell", "https://example.invalid/current.apk"),
+            ReleaseAsset("android-v0.1.6-shell", "https://example.invalid/current.apk"),
             ReleaseAsset("android-v0.2.0-shell", "https://example.invalid/new.apk", "a".repeat(64), 123),
             ReleaseAsset("android-v0.3.0-shell", ""),
             // The Filing Cabinet release must never read as a
@@ -77,7 +77,7 @@ class LauncherCatalogTest {
         assertEquals("a".repeat(64), chosen?.sha256)
         assertEquals(123L, chosen?.sizeBytes)
         assertEquals(null, AndroidUpdaterLogic.chooseUpdate(listOf(
-            ReleaseAsset("android-v0.1.5-shell", "https://example.invalid/current.apk"),
+            ReleaseAsset("android-v0.1.6-shell", "https://example.invalid/current.apk"),
             ReleaseAsset("android-filing-cabinet-v0.1.0", "https://example.invalid/cabinet.apk")
         )))
     }
@@ -109,18 +109,18 @@ class LauncherCatalogTest {
 
     @Test
     fun downloadVerificationNeedsExactChecksumAndSize() {
-        val sha = "9925c61372f4fbb61d79cc2dbf9948f250b5b4e6ae25672d86d2ea42f0e10ca2"
-        assertTrue(DownloadVerification.matches(sha, 961487, sha, 961487))
-        assertTrue(DownloadVerification.matches(sha.uppercase(), 961487, sha, 961487))
-        assertTrue(!DownloadVerification.matches("0".repeat(64), 961487, sha, 961487))
-        assertTrue(!DownloadVerification.matches(sha, 123, sha, 961487))
+        val sha = "ca23df883506db69e0537d788feedb185fe8f52361f3e0682dfa7c9f1d38332f"
+        assertTrue(DownloadVerification.matches(sha, 966623, sha, 966623))
+        assertTrue(DownloadVerification.matches(sha.uppercase(), 966623, sha, 966623))
+        assertTrue(!DownloadVerification.matches("0".repeat(64), 966623, sha, 966623))
+        assertTrue(!DownloadVerification.matches(sha, 123, sha, 966623))
         // No published checksum: never verified, never installed.
-        assertTrue(!DownloadVerification.matches(sha, 961487, "", 961487))
+        assertTrue(!DownloadVerification.matches(sha, 966623, "", 966623))
         assertEquals(sha, DownloadVerification.sha256FromDigest("sha256:$sha"))
         assertEquals("", DownloadVerification.sha256FromDigest("md5:abc"))
         assertEquals("", DownloadVerification.sha256FromDigest(null))
         assertEquals(sha, FilingCabinetInstall.APK_SHA256)
-        assertEquals(961487L, FilingCabinetInstall.APK_SIZE)
+        assertEquals(966623L, FilingCabinetInstall.APK_SIZE)
     }
 
     @Test
@@ -133,7 +133,7 @@ class LauncherCatalogTest {
             .first { it.name == "My Filing Cabinet" }
         assertEquals(EntryAction.INSTALL_FILING_CABINET, catalogEntry.action)
         assertTrue(FilingCabinetInstall.APK_URL.endsWith(".apk"))
-        assertTrue(FilingCabinetInstall.APK_URL.contains("android-filing-cabinet-v0.2.0"))
+        assertTrue(FilingCabinetInstall.APK_URL.contains("android-filing-cabinet-v0.2.1"))
         // Every other catalog app still says not ported plainly.
         LauncherCatalog.appInstallerCatalog
             .filter { it.name != "My Filing Cabinet" }

@@ -364,7 +364,7 @@ Launcher is its launcher.
 
 On 2026-12-30 Kenneth directed an Android version of this exact
 launcher, for Samsung and Pixel phones both. The Android shell
-(0.1.5, in `android/`) carries the Network Launcher name
+(0.1.6, in `android/`) carries the Network Launcher name
 only on Android, and carries the same Home screen order,
 names, submenu descriptions, and real CC0 audio icons, built
 TalkBack-first with standard Android only. My Filing Cabinet is

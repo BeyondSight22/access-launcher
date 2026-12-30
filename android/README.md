@@ -4,7 +4,7 @@ Kenneth directed an Android version of this exact launcher on
 2026-12-30, for Samsung and Pixel phones both. This is standard
 Android only, no Samsung-only or Pixel-only APIs, TalkBack-first.
 
-Version 0.1.5-android-shell carries the Network Launcher name
+Version 0.1.6-android-shell carries the Network Launcher name
 only on Android. It is the shell: the same Home screen
 order and names as Windows (My Filing Cabinet, Browser, Mail,
 Word Processor, Useful apps, Games, Additional apps, System
