@@ -364,12 +364,14 @@ Launcher is its launcher.
 
 On 2026-12-30 Kenneth directed an Android version of this exact
 launcher, for Samsung and Pixel phones both. The Android shell
-(0.1.4, in `android/`) carries the Network Launcher name
+(0.1.5, in `android/`) carries the Network Launcher name
 only on Android, and carries the same Home screen order,
 names, submenu descriptions, and real CC0 audio icons, built
 TalkBack-first with standard Android only. My Filing Cabinet is
-the first small app ported, as its own separate Android app like
-Windows: Home opens it when installed, App installer downloads
+the first small app ported, as its own file manager app with its
+own icon and name like Windows, opening Internal storage first
+when allowed, with Places, Recent, sort, share, and properties:
+Home opens it when installed, App installer downloads
 it, updates it when a newer cabinet release exists, and
 Android asks permission to install it. Every APK the launcher
 downloads is verified against its published SHA-256 checksum
@@ -379,7 +381,8 @@ system folders and other apps' private files stay blocked.
 The cabinet's Places screen offers Internal storage, Documents,
 Download, Pictures, Music, and Movies, opening Android's folder
 picker at each place; allowed places are remembered, places
-switch, and the last folder reopens. There it browses, opens, searches, renames, copies,
+switch, and Recent remembers what was opened lately. There it
+browses, opens, shares, searches, renames, copies,
 cuts, pastes, deletes with confirmation, and creates folders
 and text files where the folder allows. Entries not ported yet
 say so plainly; Date and Time, About this computer, and Exit

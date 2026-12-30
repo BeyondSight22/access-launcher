@@ -265,11 +265,11 @@ class MainActivity : Activity() {
                 }
                 EntryAction.ABOUT -> showMessage(
                     "About this computer",
-                    "Network Launcher Android shell 0.1.4. " +
+                    "Network Launcher Android shell 0.1.5. " +
                         "This phone: ${Build.MANUFACTURER} ${Build.MODEL}, " +
                         "Android ${Build.VERSION.RELEASE}. " +
                         "Same Home screen, names, and sounds as Windows; " +
-                        "My Filing Cabinet is ported and updates through " +
+                        "My Filing Cabinet is its own file manager app and updates through " +
                         "the App installer, and the other small " +
                         "apps port one by one in later slices."
                 )
@@ -505,7 +505,7 @@ class MainActivity : Activity() {
         }
         showMessage(
             "My Filing Cabinet",
-            "My Filing Cabinet is a separate app, like on Windows, and it " +
+            "My Filing Cabinet is its own file manager app, like on Windows, and it " +
                 "is not installed on this phone yet. Download it here, then " +
                 "Android asks you to install it. After that, My Filing " +
                 "Cabinet on the Home screen opens it.",

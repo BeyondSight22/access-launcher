@@ -4,7 +4,7 @@ Kenneth directed an Android version of this exact launcher on
 2026-12-30, for Samsung and Pixel phones both. This is standard
 Android only, no Samsung-only or Pixel-only APIs, TalkBack-first.
 
-Version 0.1.4-android-shell carries the Network Launcher name
+Version 0.1.5-android-shell carries the Network Launcher name
 only on Android. It is the shell: the same Home screen
 order and names as Windows (My Filing Cabinet, Browser, Mail,
 Word Processor, Useful apps, Games, Additional apps, System
@@ -13,8 +13,12 @@ same submenu names and Useful descriptions, and the same real CC0
 audio-icon recordings, scheduled after an estimate of TalkBack
 finishing the name and cancelled by moving on.
 
-My Filing Cabinet is ported, as its own separate Android app
-(`android/filingcabinet/`, version 0.1.1), like Windows. Home
+My Filing Cabinet is ported, as its own file manager app
+(`android/filingcabinet/`, version 0.2.0) with its own icon and
+name, like Windows. It opens Internal storage first when
+allowed, and offers Recent, sort by name, newest, oldest,
+largest, or smallest, share, and properties with kind, size,
+changed date, and location. Home
 opens it when installed and offers the download when it is not;
 App installer downloads it too, and Android asks permission to
 install it. The App installer also updates it: it compares the
@@ -29,8 +33,9 @@ blocked. The Places screen offers Internal storage, Documents,
 Download, Pictures, Music, and Movies, opening Android's folder
 picker at each place (Use this folder, then Allow); allowed
 places are remembered, places can be switched, another folder
-can be chosen, and the last folder reopens. There it
-lists folders and files, opens files with other apps, searches,
+can be chosen, and Recent remembers files and folders opened
+lately. There it lists folders and files with their path and
+sort spoken, opens and shares files with other apps, searches,
 renames, copies, cuts, pastes, deletes with confirmation (no
 Recycle Bin on Android, and it says so first), and creates
 folders and text files where the folder's provider allows.

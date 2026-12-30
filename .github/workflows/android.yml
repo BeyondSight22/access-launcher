@@ -40,7 +40,7 @@ jobs:
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/debug/app-debug.apk \
-            dist/Network-Launcher-Android-0.1.4-shell-debug.apk
+            dist/Network-Launcher-Android-0.1.5-shell-debug.apk
           cp android/filingcabinet/build/outputs/apk/debug/filingcabinet-debug.apk \
             dist/My-Filing-Cabinet-Android-0.2.0-debug.apk
       - uses: actions/upload-artifact@v4
@@ -55,12 +55,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view android-v0.1.4-shell >/dev/null 2>&1; then
-            gh release create android-v0.1.4-shell \
-              dist/Network-Launcher-Android-0.1.4-shell-debug.apk \
+          if ! gh release view android-v0.1.5-shell >/dev/null 2>&1; then
+            gh release create android-v0.1.5-shell \
+              dist/Network-Launcher-Android-0.1.5-shell-debug.apk \
               --prerelease \
-              --title "Network Launcher Android 0.1.4 shell" \
-              --notes "Android shell 0.1.4 for Samsung and Pixel, TalkBack-first. Catalog now carries My Filing Cabinet 0.1.1 with its Places screen: Internal storage, Documents, Download, Pictures, Music, and Movies. Downloads are verified against their published SHA-256 checksum before the installer opens. My Filing Cabinet updates through the App installer, which compares the installed version with the newest cabinet release. The in-app updater delivers this version. Test build: Play Protect may warn about the test signature."
+              --title "Network Launcher Android 0.1.5 shell" \
+              --notes "Android shell 0.1.5 for Samsung and Pixel, TalkBack-first. Catalog now carries My Filing Cabinet 0.2.0, its own file manager app with its own icon, Internal storage first, Places, Recent, sort, share, and properties. Downloads are verified against their published SHA-256 checksum before the installer opens. My Filing Cabinet updates through the App installer. The in-app updater delivers this version. Test build: Play Protect may warn about the test signature."
           fi
           if ! gh release view android-filing-cabinet-v0.2.0 >/dev/null 2>&1; then
             gh release create android-filing-cabinet-v0.2.0 \

@@ -27,17 +27,17 @@ enum class EntryAction {
  * install it; Home then opens the installed app.
  */
 object FilingCabinetInstall {
-    const val VERSION = "0.1.1"
+    const val VERSION = "0.2.0"
     const val PACKAGE = "com.beyondsight.myfilingcabinet"
     const val DEBUG_PACKAGE = "com.beyondsight.myfilingcabinet.debug"
     const val APK_URL =
         "https://github.com/BeyondSight22/network-launcher/releases/download/" +
-            "android-filing-cabinet-v0.1.1/My-Filing-Cabinet-Android-0.1.1-debug.apk"
-    const val APK_FILE = "My-Filing-Cabinet-Android-0.1.1-debug.apk"
-    /** Published SHA-256 of the 0.1.1 APK; verified before install. */
+            "android-filing-cabinet-v0.2.0/My-Filing-Cabinet-Android-0.2.0-debug.apk"
+    const val APK_FILE = "My-Filing-Cabinet-Android-0.2.0-debug.apk"
+    /** Published SHA-256 of the 0.2.0 APK; verified before install. */
     const val APK_SHA256 =
-        "f364bc3f7fee0c4ad7b5b117e1d6fdb63a80c45984a8d5f5fb0fce72322d5b15"
-    const val APK_SIZE = 946095L
+        "9925c61372f4fbb61d79cc2dbf9948f250b5b4e6ae25672d86d2ea42f0e10ca2"
+    const val APK_SIZE = 961487L
 }
 
 data class LauncherEntry(
@@ -173,7 +173,7 @@ object LauncherCatalog {
         title = "Home screen",
         intro = "Welcome to Network Launcher.",
         entries = listOf(
-            LauncherEntry("My Filing Cabinet", "Search, open, and organize your files.", "filing_cabinet", EntryAction.FILING_CABINET),
+            LauncherEntry("My Filing Cabinet", "Your file manager. Search, open, share, and organize your files.", "filing_cabinet", EntryAction.FILING_CABINET),
             notPorted("Browser", "Your choice. The Reading Room is recommended, free, and built in on Windows.", "reading_room"),
             notPorted("Mail", "Your choice. My Mailbox is recommended, free, and built in on Windows.", "mailbox"),
             notPorted("Word Processor", "Your choice. The Writing Desk is recommended, free, and built in on Windows.", "writing_desk"),
@@ -234,7 +234,7 @@ data class AndroidUpdate(
 
 /** Pure update-choice logic, unit-tested without Android. */
 object AndroidUpdaterLogic {
-    const val CURRENT_VERSION = "0.1.4"
+    const val CURRENT_VERSION = "0.1.5"
     private val tagPattern = Regex("""^android-v(\d+)\.(\d+)\.(\d+)-shell$""")
 
     fun versionFromTag(tag: String): String? =
