@@ -61,7 +61,7 @@ class LauncherCatalogTest {
     fun updaterChoosesOnlyNewerAndroidShell() {
         assertEquals("0.1.5", AndroidUpdaterLogic.versionFromTag("android-v0.1.5-shell"))
         assertEquals(null, AndroidUpdaterLogic.versionFromTag("v0.20.54"))
-        assertTrue(AndroidUpdaterLogic.isNewer("0.1.5"))
+        assertTrue(AndroidUpdaterLogic.isNewer("0.1.6"))
         assertTrue(!AndroidUpdaterLogic.isNewer("0.1.5"))
         assertTrue(!AndroidUpdaterLogic.isNewer("0.1.2"))
         val chosen = AndroidUpdaterLogic.chooseUpdate(listOf(
@@ -109,18 +109,18 @@ class LauncherCatalogTest {
 
     @Test
     fun downloadVerificationNeedsExactChecksumAndSize() {
-        val sha = "f364bc3f7fee0c4ad7b5b117e1d6fdb63a80c45984a8d5f5fb0fce72322d5b15"
-        assertTrue(DownloadVerification.matches(sha, 946095, sha, 946095))
-        assertTrue(DownloadVerification.matches(sha.uppercase(), 946095, sha, 946095))
-        assertTrue(!DownloadVerification.matches("0".repeat(64), 946095, sha, 946095))
-        assertTrue(!DownloadVerification.matches(sha, 123, sha, 946095))
+        val sha = "9925c61372f4fbb61d79cc2dbf9948f250b5b4e6ae25672d86d2ea42f0e10ca2"
+        assertTrue(DownloadVerification.matches(sha, 961487, sha, 961487))
+        assertTrue(DownloadVerification.matches(sha.uppercase(), 961487, sha, 961487))
+        assertTrue(!DownloadVerification.matches("0".repeat(64), 961487, sha, 961487))
+        assertTrue(!DownloadVerification.matches(sha, 123, sha, 961487))
         // No published checksum: never verified, never installed.
-        assertTrue(!DownloadVerification.matches(sha, 946095, "", 946095))
+        assertTrue(!DownloadVerification.matches(sha, 961487, "", 961487))
         assertEquals(sha, DownloadVerification.sha256FromDigest("sha256:$sha"))
         assertEquals("", DownloadVerification.sha256FromDigest("md5:abc"))
         assertEquals("", DownloadVerification.sha256FromDigest(null))
         assertEquals(sha, FilingCabinetInstall.APK_SHA256)
-        assertEquals(946095L, FilingCabinetInstall.APK_SIZE)
+        assertEquals(961487L, FilingCabinetInstall.APK_SIZE)
     }
 
     @Test
