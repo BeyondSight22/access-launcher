@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "NetworkLauncherAndroid"
-include(":app", ":filingcabinet")
+include(":app", ":filingcabinet", ":readingroom")

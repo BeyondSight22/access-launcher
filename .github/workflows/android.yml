@@ -43,6 +43,8 @@ jobs:
             dist/Network-Launcher-Android-0.1.6-shell-debug.apk
           cp android/filingcabinet/build/outputs/apk/debug/filingcabinet-debug.apk \
             dist/My-Filing-Cabinet-Android-0.2.1-debug.apk
+          cp android/readingroom/build/outputs/apk/debug/readingroom-debug.apk \
+            dist/The-Reading-Room-Android-0.1.0-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: network-launcher-android
@@ -68,4 +70,11 @@ jobs:
               --prerelease \
               --title "My Filing Cabinet Android 0.2.1" \
               --notes "My Filing Cabinet for Android 0.2.1, access fix. Each Place is allowed on its own and checked by name: a Documents grant no longer stands in for Download, Pictures, Music, or Movies. Spoken Samsung picker steps come before Android picker opens, and the cabinet says which folder Android really gave. Android refuses the whole Internal storage and the Download folder itself, so Documents, Pictures, Music, and Movies are allowed one at a time and a folder inside Download is allowed for downloads. TalkBack-first, Samsung and Pixel. Updates through Network Launcher App installer. Test build: Play Protect may warn about the test signature."
+          fi
+          if ! gh release view android-reading-room-v0.1.0 >/dev/null 2>&1; then
+            gh release create android-reading-room-v0.1.0 \
+              dist/The-Reading-Room-Android-0.1.0-debug.apk \
+              --prerelease \
+              --title "The Reading Room Android 0.1.0" \
+              --notes "The Reading Room for Android 0.1.0, first port. Reading pages by ear with TalkBack, like Windows: address or search, quick sites (Google, Wikipedia, BARD, Bookshare, NFB Newsline), back, forward, reload, stop, reader view plain text, headings and links list, bookmarks and history kept inside the app, start page, save-history, and text-size settings. Heavy video and social sites (YouTube, Facebook, Instagram, TikTok, X, Threads, Snapchat, Netflix, Hulu, Disney Plus, Max, Prime Video, Twitch, Vimeo, Dailymotion, Discord, Spotify) open in your real browser; downloads hand off too. Samsung and Pixel. Updates through Network Launcher App installer. Test build: Play Protect may warn about the test signature."
           fi
