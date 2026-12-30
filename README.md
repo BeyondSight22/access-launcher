@@ -364,7 +364,7 @@ Launcher is its launcher.
 
 On 2026-12-30 Kenneth directed an Android version of this exact
 launcher, for Samsung and Pixel phones both. The Android shell
-(0.1.6, in `android/`) carries the Network Launcher name
+(0.1.7, in `android/`) carries the Network Launcher name
 only on Android, and carries the same Home screen order,
 names, submenu descriptions, and real CC0 audio icons, built
 TalkBack-first with standard Android only. My Filing Cabinet is
@@ -424,7 +424,8 @@ dotnet test tests/AccessLauncher.Tests/AccessLauncher.Tests.csproj
 
 Android: JDK 17 and Gradle 8.9,
 `gradle -p android testDebugUnitTest assembleDebug` builds the
-shell and My Filing Cabinet. CI builds both test APKs on every
+shell, My Filing Cabinet, and The Reading Room. CI builds the
+test APKs on every
 Android push and publishes each new version once as a prerelease.
 
 ## Credit and terms

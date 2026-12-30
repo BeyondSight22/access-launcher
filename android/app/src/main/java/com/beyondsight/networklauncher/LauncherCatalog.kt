@@ -17,7 +17,9 @@ enum class EntryAction {
     ABOUT,
     UPDATE_CHECK,
     FILING_CABINET,
-    INSTALL_FILING_CABINET
+    INSTALL_FILING_CABINET,
+    READING_ROOM,
+    INSTALL_READING_ROOM
 }
 
 /**
@@ -39,6 +41,84 @@ object FilingCabinetInstall {
         "ca23df883506db69e0537d788feedb185fe8f52361f3e0682dfa7c9f1d38332f"
     const val APK_SIZE = 966623L
 }
+
+/**
+ * The Reading Room, second small app ported to Android, its own
+ * separate APK like Windows. Home Browser opens it when
+ * installed and offers the verified download when it is not.
+ */
+object ReadingRoomInstall {
+    const val VERSION = "0.1.0"
+    const val PACKAGE = "com.beyondsight.thereadingroom"
+    const val DEBUG_PACKAGE = "com.beyondsight.thereadingroom.debug"
+    const val APK_URL =
+        "https://github.com/BeyondSight22/network-launcher/releases/download/" +
+            "android-reading-room-v0.1.0/The-Reading-Room-Android-0.1.0-debug.apk"
+    const val APK_FILE = "The-Reading-Room-Android-0.1.0-debug.apk"
+    /** Published SHA-256 of the 0.1.0 APK; verified before install. */
+    const val APK_SHA256 =
+        "9152958a15a8a623591faa72b4bb3b09759ce48acd5c135eec068d7c5c8cf6f8"
+    const val APK_SIZE = 929182L
+}
+
+/**
+ * One ported small app as the launcher installs and updates it:
+ * catalog version with built-in checksum for the offline road,
+ * GitHub tag prefix for the per-app update road, and the plain
+ * words each screen says.
+ */
+data class SmallAppInstallSpec(
+    val name: String,
+    val version: String,
+    val packageName: String,
+    val debugPackage: String,
+    val apkUrl: String,
+    val apkFile: String,
+    val apkSha256: String,
+    val apkSize: Long,
+    val tagPrefix: String,
+    val filePrefix: String,
+    /** "My Filing Cabinet is its own file manager app, like on Windows" */
+    val introLine: String,
+    /** Said after an update download is offered. */
+    val keptNote: String,
+    /** Where Home opens it, for the up-to-date message. */
+    val homeLine: String
+) {
+    fun apkFileFor(version: String): String = "$filePrefix-$version-debug.apk"
+}
+
+val filingCabinetSpec = SmallAppInstallSpec(
+    name = "My Filing Cabinet",
+    version = FilingCabinetInstall.VERSION,
+    packageName = FilingCabinetInstall.PACKAGE,
+    debugPackage = FilingCabinetInstall.DEBUG_PACKAGE,
+    apkUrl = FilingCabinetInstall.APK_URL,
+    apkFile = FilingCabinetInstall.APK_FILE,
+    apkSha256 = FilingCabinetInstall.APK_SHA256,
+    apkSize = FilingCabinetInstall.APK_SIZE,
+    tagPrefix = "android-filing-cabinet-v",
+    filePrefix = "My-Filing-Cabinet-Android",
+    introLine = "My Filing Cabinet is its own file manager app, like on Windows",
+    keptNote = "Your folder choice is kept.",
+    homeLine = "My Filing Cabinet on the Home screen opens it."
+)
+
+val readingRoomSpec = SmallAppInstallSpec(
+    name = "The Reading Room",
+    version = ReadingRoomInstall.VERSION,
+    packageName = ReadingRoomInstall.PACKAGE,
+    debugPackage = ReadingRoomInstall.DEBUG_PACKAGE,
+    apkUrl = ReadingRoomInstall.APK_URL,
+    apkFile = ReadingRoomInstall.APK_FILE,
+    apkSha256 = ReadingRoomInstall.APK_SHA256,
+    apkSize = ReadingRoomInstall.APK_SIZE,
+    tagPrefix = "android-reading-room-v",
+    filePrefix = "The-Reading-Room-Android",
+    introLine = "The Reading Room is its own reading app, like on Windows",
+    keptNote = "Your bookmarks and history are kept.",
+    homeLine = "Browser on the Home screen opens it."
+)
 
 data class LauncherEntry(
     val name: String,
@@ -140,12 +220,16 @@ object LauncherCatalog {
         "Memory Sequence" to "Games",
         "Response" to "Games"
     ).map { (name, category) ->
-        if (name == "My Filing Cabinet") {
+        if (name == "My Filing Cabinet" || name == "The Reading Room") {
             LauncherEntry(
                 name,
                 "$category. Separate Android app. Double tap to install, open, or update it.",
                 soundFor(name),
-                EntryAction.INSTALL_FILING_CABINET
+                if (name == "My Filing Cabinet") {
+                    EntryAction.INSTALL_FILING_CABINET
+                } else {
+                    EntryAction.INSTALL_READING_ROOM
+                }
             )
         } else {
             notPorted(
@@ -174,7 +258,7 @@ object LauncherCatalog {
         intro = "Welcome to Network Launcher.",
         entries = listOf(
             LauncherEntry("My Filing Cabinet", "Your file manager. Search, open, share, and organize your files.", "filing_cabinet", EntryAction.FILING_CABINET),
-            notPorted("Browser", "Your choice. The Reading Room is recommended, free, and built in on Windows.", "reading_room"),
+            LauncherEntry("Browser", "The Reading Room. Read web pages by ear. Heavy video and social sites open in your real browser.", "reading_room", EntryAction.READING_ROOM),
             notPorted("Mail", "Your choice. My Mailbox is recommended, free, and built in on Windows.", "mailbox"),
             notPorted("Word Processor", "Your choice. The Writing Desk is recommended, free, and built in on Windows.", "writing_desk"),
             LauncherEntry("Useful apps", "Apps that help you get things done.", "useful_apps", EntryAction.SUBMENU, usefulApps),
@@ -234,7 +318,7 @@ data class AndroidUpdate(
 
 /** Pure update-choice logic, unit-tested without Android. */
 object AndroidUpdaterLogic {
-    const val CURRENT_VERSION = "0.1.6"
+    const val CURRENT_VERSION = "0.1.7"
     private val tagPattern = Regex("""^android-v(\d+)\.(\d+)\.(\d+)-shell$""")
 
     fun versionFromTag(tag: String): String? =
@@ -264,17 +348,17 @@ object AndroidUpdaterLogic {
 }
 
 /**
- * Per-app update road for My Filing Cabinet: the App installer
- * compares the installed cabinet version with the newest cabinet
- * release on GitHub, so a future cabinet version is offered as an
+ * Per-app update road for a ported small app: the App installer
+ * compares the installed version with the newest release for
+ * that app on GitHub, so a future version is offered as an
  * update instead of the catalog version being re-downloaded.
  */
-object FilingCabinetUpdateLogic {
-    private val tagPattern =
-        Regex("""^android-filing-cabinet-v(\d+)\.(\d+)\.(\d+)$""")
-
-    fun versionFromTag(tag: String): String? =
-        tagPattern.matchEntire(tag)?.let { "${it.groupValues[1]}.${it.groupValues[2]}.${it.groupValues[3]}" }
+object SmallAppUpdateLogic {
+    fun versionFromTag(tag: String, tagPrefix: String): String? {
+        if (!tag.startsWith(tagPrefix)) return null
+        val version = tag.removePrefix(tagPrefix)
+        return if (Regex("""^\d+\.\d+\.\d+$""").matches(version)) version else null
+    }
 
     /** "0.1.0-android-debug" -> "0.1.0"; null when unreadable. */
     fun parseInstalledVersion(versionName: String?): String? {
@@ -284,10 +368,10 @@ object FilingCabinetUpdateLogic {
         return "${match.groupValues[1]}.${match.groupValues[2]}.${match.groupValues[3]}"
     }
 
-    /** Newest cabinet release with an APK, whatever is installed. */
-    fun chooseLatest(releases: List<ReleaseAsset>): AndroidUpdate? =
+    /** Newest release for this app with an APK, whatever is installed. */
+    fun chooseLatest(releases: List<ReleaseAsset>, tagPrefix: String): AndroidUpdate? =
         releases.mapNotNull { asset ->
-            val version = versionFromTag(asset.tag) ?: return@mapNotNull null
+            val version = versionFromTag(asset.tag, tagPrefix) ?: return@mapNotNull null
             if (asset.apkUrl.isBlank()) null
             else AndroidUpdate(version, asset.tag, asset.apkUrl, asset.sha256, asset.sizeBytes)
         }.maxWithOrNull(compareBy { AndroidUpdaterLogic.versionRank(it.version) })
@@ -295,6 +379,34 @@ object FilingCabinetUpdateLogic {
     fun updateAvailable(installedVersion: String?, latestVersion: String): Boolean =
         installedVersion == null ||
             AndroidUpdaterLogic.isNewer(latestVersion, installedVersion)
+}
+
+object FilingCabinetUpdateLogic {
+    fun versionFromTag(tag: String): String? =
+        SmallAppUpdateLogic.versionFromTag(tag, filingCabinetSpec.tagPrefix)
+
+    fun parseInstalledVersion(versionName: String?): String? =
+        SmallAppUpdateLogic.parseInstalledVersion(versionName)
+
+    fun chooseLatest(releases: List<ReleaseAsset>): AndroidUpdate? =
+        SmallAppUpdateLogic.chooseLatest(releases, filingCabinetSpec.tagPrefix)
+
+    fun updateAvailable(installedVersion: String?, latestVersion: String): Boolean =
+        SmallAppUpdateLogic.updateAvailable(installedVersion, latestVersion)
+}
+
+object ReadingRoomUpdateLogic {
+    fun versionFromTag(tag: String): String? =
+        SmallAppUpdateLogic.versionFromTag(tag, readingRoomSpec.tagPrefix)
+
+    fun parseInstalledVersion(versionName: String?): String? =
+        SmallAppUpdateLogic.parseInstalledVersion(versionName)
+
+    fun chooseLatest(releases: List<ReleaseAsset>): AndroidUpdate? =
+        SmallAppUpdateLogic.chooseLatest(releases, readingRoomSpec.tagPrefix)
+
+    fun updateAvailable(installedVersion: String?, latestVersion: String): Boolean =
+        SmallAppUpdateLogic.updateAvailable(installedVersion, latestVersion)
 }
 
 /** Download verification: exact size and SHA-256, or no install. */

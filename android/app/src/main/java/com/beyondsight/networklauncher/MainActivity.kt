@@ -265,16 +265,19 @@ class MainActivity : Activity() {
                 }
                 EntryAction.ABOUT -> showMessage(
                     "About this computer",
-                    "Network Launcher Android shell 0.1.6. " +
+                    "Network Launcher Android shell 0.1.7. " +
                         "This phone: ${Build.MANUFACTURER} ${Build.MODEL}, " +
                         "Android ${Build.VERSION.RELEASE}. " +
                         "Same Home screen, names, and sounds as Windows; " +
-                        "My Filing Cabinet is its own file manager app and updates through " +
-                        "the App installer, and the other small " +
+                        "My Filing Cabinet is its own file manager app, The Reading " +
+                        "Room reads web pages by ear, and both update through " +
+                        "the App installer. The other small " +
                         "apps port one by one in later slices."
                 )
-                EntryAction.FILING_CABINET -> openFilingCabinet()
-                EntryAction.INSTALL_FILING_CABINET -> installFilingCabinet()
+                EntryAction.FILING_CABINET -> openSmallApp(filingCabinetSpec)
+                EntryAction.INSTALL_FILING_CABINET -> installSmallApp(filingCabinetSpec)
+                EntryAction.READING_ROOM -> openSmallApp(readingRoomSpec)
+                EntryAction.INSTALL_READING_ROOM -> installSmallApp(readingRoomSpec)
                 EntryAction.UPDATE_CHECK -> checkForUpdates(manual = true)
                 EntryAction.EXIT_LAUNCHER -> finish()
             }
@@ -391,7 +394,7 @@ class MainActivity : Activity() {
         Thread {
             val assets = try {
                 val connection = URL(
-                    "https://api.github.com/repos/BeyondSight22/network-launcher/releases?per_page=30"
+                    "https://api.github.com/repos/BeyondSight22/network-launcher/releases?per_page=100"
                 ).openConnection() as HttpURLConnection
                 connection.setRequestProperty("Accept", "application/vnd.github+json")
                 connection.setRequestProperty("User-Agent", "NetworkLauncherAndroid")
@@ -479,13 +482,13 @@ class MainActivity : Activity() {
         )
     }
 
-    // ---- My Filing Cabinet, first ported small app ----
-    // Separate APK like Windows. Home opens it when installed and
-    // offers the download when it is not; App installer does the
-    // same and can download it again over the installed copy.
+    // ---- Ported small apps ----
+    // Separate APKs like Windows. Home opens one when installed
+    // and offers the verified download when it is not; App
+    // installer does the same and offers updates by version.
 
-    private fun filingCabinetLaunchIntent(): Intent? {
-        for (pkg in listOf(FilingCabinetInstall.DEBUG_PACKAGE, FilingCabinetInstall.PACKAGE)) {
+    private fun smallAppLaunchIntent(spec: SmallAppInstallSpec): Intent? {
+        for (pkg in listOf(spec.debugPackage, spec.packageName)) {
             try {
                 packageManager.getLaunchIntentForPackage(pkg)?.let { return it }
             } catch (_: Throwable) { }
@@ -493,8 +496,8 @@ class MainActivity : Activity() {
         return null
     }
 
-    private fun openFilingCabinet() {
-        val intent = filingCabinetLaunchIntent()
+    private fun openSmallApp(spec: SmallAppInstallSpec) {
+        val intent = smallAppLaunchIntent(spec)
         if (intent != null) {
             try {
                 startActivity(intent)
@@ -504,23 +507,22 @@ class MainActivity : Activity() {
             }
         }
         showMessage(
-            "My Filing Cabinet",
-            "My Filing Cabinet is its own file manager app, like on Windows, and it " +
-                "is not installed on this phone yet. Download it here, then " +
-                "Android asks you to install it. After that, My Filing " +
-                "Cabinet on the Home screen opens it.",
-            actionLabel = "Download My Filing Cabinet",
-            action = { downloadFilingCabinet(null) },
+            spec.name,
+            "${spec.introLine}, and it is not installed on this " +
+                "phone yet. Download it here, then Android asks you " +
+                "to install it. After that, ${spec.homeLine}",
+            actionLabel = "Download ${spec.name}",
+            action = { downloadSmallApp(spec, null) },
             backLabel = "Later"
         )
     }
 
-    private fun installedCabinetVersion(): String? {
-        for (pkg in listOf(FilingCabinetInstall.DEBUG_PACKAGE, FilingCabinetInstall.PACKAGE)) {
+    private fun installedSmallAppVersion(spec: SmallAppInstallSpec): String? {
+        for (pkg in listOf(spec.debugPackage, spec.packageName)) {
             try {
                 @Suppress("DEPRECATION")
                 val info = packageManager.getPackageInfo(pkg, 0)
-                FilingCabinetUpdateLogic.parseInstalledVersion(info.versionName)
+                SmallAppUpdateLogic.parseInstalledVersion(info.versionName)
                     ?.let { return it }
             } catch (_: Throwable) { }
         }
@@ -528,88 +530,91 @@ class MainActivity : Activity() {
     }
 
     /**
-     * App installer road for the cabinet: compare the installed
-     * version with the newest cabinet release on GitHub and offer
-     * install, update, open, or download again, in plain words.
+     * App installer road for a ported small app: compare the
+     * installed version with the newest release for that app on
+     * GitHub and offer install, update, open, or download again,
+     * in plain words.
      */
-    private fun installFilingCabinet() {
-        val installed = installedCabinetVersion()
+    private fun installSmallApp(spec: SmallAppInstallSpec) {
+        val installed = installedSmallAppVersion(spec)
         showMessage(
-            "My Filing Cabinet",
-            "Checking for the newest My Filing Cabinet."
+            spec.name,
+            "Checking for the newest ${spec.name}."
         )
         fetchReleaseAssets { assets ->
-            val latest = assets?.let { FilingCabinetUpdateLogic.chooseLatest(it) }
+            val latest = assets?.let {
+                SmallAppUpdateLogic.chooseLatest(it, spec.tagPrefix)
+            }
             if (latest == null) {
                 // No answer from GitHub: offer the catalog version,
                 // whose checksum is built in, and say so plainly.
                 showMessage(
-                    "My Filing Cabinet",
+                    spec.name,
                     "The update check could not finish, so here is the " +
-                        "catalog version, My Filing Cabinet " +
-                        "${FilingCabinetInstall.VERSION}" +
+                        "catalog version, ${spec.name} " +
+                        "${spec.version}" +
                         if (installed != null) ", to install over your $installed copy."
                         else ", to install.",
-                    actionLabel = "Download My Filing Cabinet ${FilingCabinetInstall.VERSION}",
-                    action = { downloadFilingCabinet(null) },
+                    actionLabel = "Download ${spec.name} ${spec.version}",
+                    action = { downloadSmallApp(spec, null) },
                     backLabel = "Later"
                 )
                 return@fetchReleaseAssets
             }
             when {
                 installed == null -> showMessage(
-                    "My Filing Cabinet",
-                    "My Filing Cabinet ${latest.version} is a separate " +
+                    spec.name,
+                    "${spec.name} ${latest.version} is a separate " +
                         "Android app, like on Windows, and it is not " +
                         "installed on this phone yet. Download it here, " +
                         "then Android asks you to install it.",
-                    actionLabel = "Download My Filing Cabinet ${latest.version}",
-                    action = { downloadFilingCabinet(latest) },
+                    actionLabel = "Download ${spec.name} ${latest.version}",
+                    action = { downloadSmallApp(spec, latest) },
                     backLabel = "Later"
                 )
-                FilingCabinetUpdateLogic.updateAvailable(installed, latest.version) ->
+                SmallAppUpdateLogic.updateAvailable(installed, latest.version) ->
                     showMessage(
-                        "My Filing Cabinet update",
-                        "My Filing Cabinet ${latest.version} is ready. " +
+                        "${spec.name} update",
+                        "${spec.name} ${latest.version} is ready. " +
                             "You have $installed. Download the update " +
                             "here, then Android asks you to install it " +
-                            "over your copy. Your folder choice is kept.",
+                            "over your copy. ${spec.keptNote}",
                         actionLabel = "Download update ${latest.version}",
-                        action = { downloadFilingCabinet(latest) },
-                        secondActionLabel = "Open My Filing Cabinet",
-                        secondAction = { openFilingCabinet() },
+                        action = { downloadSmallApp(spec, latest) },
+                        secondActionLabel = "Open ${spec.name}",
+                        secondAction = { openSmallApp(spec) },
                         backLabel = "Later"
                     )
                 else -> showMessage(
-                    "My Filing Cabinet",
-                    "My Filing Cabinet $installed is up to date. " +
-                        "My Filing Cabinet on the Home screen opens it.",
-                    actionLabel = "Open My Filing Cabinet",
-                    action = { openFilingCabinet() },
+                    spec.name,
+                    "${spec.name} $installed is up to date. " +
+                        spec.homeLine,
+                    actionLabel = "Open ${spec.name}",
+                    action = { openSmallApp(spec) },
                     secondActionLabel = "Download again ${latest.version}",
-                    secondAction = { downloadFilingCabinet(latest) },
+                    secondAction = { downloadSmallApp(spec, latest) },
                     backLabel = "Later"
                 )
             }
         }
     }
 
-    private fun downloadFilingCabinet(latest: AndroidUpdate?) {
+    private fun downloadSmallApp(spec: SmallAppInstallSpec, latest: AndroidUpdate?) {
         if (latest != null) {
             startApkDownload(
-                label = "My Filing Cabinet ${latest.version}",
+                label = "${spec.name} ${latest.version}",
                 url = latest.apkUrl,
-                fileName = "My-Filing-Cabinet-Android-${latest.version}-debug.apk",
+                fileName = spec.apkFileFor(latest.version),
                 sha256 = latest.sha256,
                 sizeBytes = latest.sizeBytes
             )
         } else {
             startApkDownload(
-                label = "My Filing Cabinet ${FilingCabinetInstall.VERSION}",
-                url = FilingCabinetInstall.APK_URL,
-                fileName = FilingCabinetInstall.APK_FILE,
-                sha256 = FilingCabinetInstall.APK_SHA256,
-                sizeBytes = FilingCabinetInstall.APK_SIZE
+                label = "${spec.name} ${spec.version}",
+                url = spec.apkUrl,
+                fileName = spec.apkFile,
+                sha256 = spec.apkSha256,
+                sizeBytes = spec.apkSize
             )
         }
     }

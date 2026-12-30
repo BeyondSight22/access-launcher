@@ -13,8 +13,8 @@ android {
         // older phones in reach without losing TalkBack basics.
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.1.6-android-shell"
+        versionCode = 8
+        versionName = "0.1.7-android-shell"
     }
 
     // Stable test signing key from CI secrets, so each Android

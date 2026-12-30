@@ -40,7 +40,7 @@ jobs:
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/debug/app-debug.apk \
-            dist/Network-Launcher-Android-0.1.6-shell-debug.apk
+            dist/Network-Launcher-Android-0.1.7-shell-debug.apk
           cp android/filingcabinet/build/outputs/apk/debug/filingcabinet-debug.apk \
             dist/My-Filing-Cabinet-Android-0.2.1-debug.apk
           cp android/readingroom/build/outputs/apk/debug/readingroom-debug.apk \
@@ -57,12 +57,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view android-v0.1.6-shell >/dev/null 2>&1; then
-            gh release create android-v0.1.6-shell \
-              dist/Network-Launcher-Android-0.1.6-shell-debug.apk \
+          if ! gh release view android-v0.1.7-shell >/dev/null 2>&1; then
+            gh release create android-v0.1.7-shell \
+              dist/Network-Launcher-Android-0.1.7-shell-debug.apk \
               --prerelease \
-              --title "Network Launcher Android 0.1.6 shell" \
-              --notes "Android shell 0.1.6 for Samsung and Pixel, TalkBack-first. Catalog carries My Filing Cabinet 0.2.1, the access fix: each Place allowed on its own and checked by name, spoken Samsung picker steps, and plain words when Android refuses the whole Internal storage or Download itself. Downloads verified against published SHA-256 before installer opens. Cabinet updates through App installer; in-app updater delivers this shell. Test build: Play Protect may warn about the test signature."
+              --title "Network Launcher Android 0.1.7 shell" \
+              --notes "Android shell 0.1.7 for Samsung and Pixel, TalkBack-first. Browser on Home now opens The Reading Room 0.1.0, reading web pages by ear with reader view, headings and links, bookmarks and history; heavy video and social sites open in your real browser. My Filing Cabinet 0.2.1 stays. Catalog carries both small apps with verified downloads; App installer installs and updates each, in-app updater delivers this shell. Test build: Play Protect may warn about the test signature."
           fi
           if ! gh release view android-filing-cabinet-v0.2.1 >/dev/null 2>&1; then
             gh release create android-filing-cabinet-v0.2.1 \
