@@ -34,6 +34,10 @@ object FilingCabinetInstall {
         "https://github.com/BeyondSight22/network-launcher/releases/download/" +
             "android-filing-cabinet-v0.1.0/My-Filing-Cabinet-Android-0.1.0-debug.apk"
     const val APK_FILE = "My-Filing-Cabinet-Android-0.1.0-debug.apk"
+    /** Published SHA-256 of the 0.1.0 APK; verified before install. */
+    const val APK_SHA256 =
+        "071ead0719128f35d6d4097f57cc41dc2f53db197d7142e47f5e681a0e4efa2d"
+    const val APK_SIZE = 940711L
 }
 
 data class LauncherEntry(
@@ -139,7 +143,7 @@ object LauncherCatalog {
         if (name == "My Filing Cabinet") {
             LauncherEntry(
                 name,
-                "$category. Separate Android app. Double tap to install or open it.",
+                "$category. Separate Android app. Double tap to install, open, or update it.",
                 soundFor(name),
                 EntryAction.INSTALL_FILING_CABINET
             )
@@ -211,15 +215,26 @@ object LauncherCatalog {
         (350L + 60L * name.trim().length).coerceIn(600L, 2500L)
 }
 
+/** One APK asset from a GitHub release, with its published checksum. */
+data class ReleaseAsset(
+    val tag: String,
+    val apkUrl: String,
+    /** Lowercase hex SHA-256 from GitHub's asset digest, or empty. */
+    val sha256: String = "",
+    val sizeBytes: Long = 0
+)
+
 data class AndroidUpdate(
     val version: String,
     val tag: String,
-    val apkUrl: String
+    val apkUrl: String,
+    val sha256: String = "",
+    val sizeBytes: Long = 0
 )
 
 /** Pure update-choice logic, unit-tested without Android. */
 object AndroidUpdaterLogic {
-    const val CURRENT_VERSION = "0.1.2"
+    const val CURRENT_VERSION = "0.1.3"
     private val tagPattern = Regex("""^android-v(\d+)\.(\d+)\.(\d+)-shell$""")
 
     fun versionFromTag(tag: String): String? =
@@ -235,11 +250,70 @@ object AndroidUpdaterLogic {
         return false
     }
 
+    fun versionRank(version: String): Int =
+        version.split(".").map { it.toIntOrNull() ?: 0 }
+            .let { it.getOrElse(0) { 0 } * 1000000 + it.getOrElse(1) { 0 } * 1000 + it.getOrElse(2) { 0 } }
+
     /** Newest Android shell release with an APK, only if newer than installed. */
-    fun chooseUpdate(releases: List<Pair<String, String>>): AndroidUpdate? =
-        releases.mapNotNull { (tag, apkUrl) ->
-            val version = versionFromTag(tag) ?: return@mapNotNull null
-            if (apkUrl.isBlank() || !isNewer(version)) null
-            else AndroidUpdate(version, tag, apkUrl)
-        }.maxWithOrNull(compareBy { it.version.split(".").map { n -> n.toInt() }.let { v -> v[0] * 1000000 + v[1] * 1000 + v[2] } })
+    fun chooseUpdate(releases: List<ReleaseAsset>): AndroidUpdate? =
+        releases.mapNotNull { asset ->
+            val version = versionFromTag(asset.tag) ?: return@mapNotNull null
+            if (asset.apkUrl.isBlank() || !isNewer(version)) null
+            else AndroidUpdate(version, asset.tag, asset.apkUrl, asset.sha256, asset.sizeBytes)
+        }.maxWithOrNull(compareBy { versionRank(it.version) })
+}
+
+/**
+ * Per-app update road for My Filing Cabinet: the App installer
+ * compares the installed cabinet version with the newest cabinet
+ * release on GitHub, so a future cabinet version is offered as an
+ * update instead of the catalog version being re-downloaded.
+ */
+object FilingCabinetUpdateLogic {
+    private val tagPattern =
+        Regex("""^android-filing-cabinet-v(\d+)\.(\d+)\.(\d+)$""")
+
+    fun versionFromTag(tag: String): String? =
+        tagPattern.matchEntire(tag)?.let { "${it.groupValues[1]}.${it.groupValues[2]}.${it.groupValues[3]}" }
+
+    /** "0.1.0-android-debug" -> "0.1.0"; null when unreadable. */
+    fun parseInstalledVersion(versionName: String?): String? {
+        if (versionName.isNullOrBlank()) return null
+        val match = Regex("""^(\d+)\.(\d+)\.(\d+)""").find(versionName.trim())
+            ?: return null
+        return "${match.groupValues[1]}.${match.groupValues[2]}.${match.groupValues[3]}"
+    }
+
+    /** Newest cabinet release with an APK, whatever is installed. */
+    fun chooseLatest(releases: List<ReleaseAsset>): AndroidUpdate? =
+        releases.mapNotNull { asset ->
+            val version = versionFromTag(asset.tag) ?: return@mapNotNull null
+            if (asset.apkUrl.isBlank()) null
+            else AndroidUpdate(version, asset.tag, asset.apkUrl, asset.sha256, asset.sizeBytes)
+        }.maxWithOrNull(compareBy { AndroidUpdaterLogic.versionRank(it.version) })
+
+    fun updateAvailable(installedVersion: String?, latestVersion: String): Boolean =
+        installedVersion == null ||
+            AndroidUpdaterLogic.isNewer(latestVersion, installedVersion)
+}
+
+/** Download verification: exact size and SHA-256, or no install. */
+object DownloadVerification {
+    fun matches(
+        actualSha256: String,
+        actualSize: Long,
+        expectedSha256: String,
+        expectedSize: Long
+    ): Boolean {
+        if (expectedSha256.isBlank()) return false
+        if (expectedSize > 0 && actualSize != expectedSize) return false
+        return actualSha256.equals(expectedSha256, ignoreCase = true)
+    }
+
+    /** GitHub digest "sha256:abc..." -> "abc..."; empty otherwise. */
+    fun sha256FromDigest(digest: String?): String {
+        if (digest.isNullOrBlank()) return ""
+        val hex = digest.removePrefix("sha256:").trim().lowercase()
+        return if (hex.length == 64 && hex.all { it in '0'..'9' || it in 'a'..'f' }) hex else ""
+    }
 }

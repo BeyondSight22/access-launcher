@@ -4,7 +4,7 @@ Kenneth directed an Android version of this exact launcher on
 2026-12-30, for Samsung and Pixel phones both. This is standard
 Android only, no Samsung-only or Pixel-only APIs, TalkBack-first.
 
-Version 0.1.2-android-shell carries the Network Launcher name
+Version 0.1.3-android-shell carries the Network Launcher name
 only on Android. It is the shell: the same Home screen
 order and names as Windows (My Filing Cabinet, Browser, Mail,
 Word Processor, Useful apps, Games, Additional apps, System
@@ -17,7 +17,12 @@ My Filing Cabinet is ported, as its own separate Android app
 (`android/filingcabinet/`, version 0.1.0), like Windows. Home
 opens it when installed and offers the download when it is not;
 App installer downloads it too, and Android asks permission to
-install it. Inside the cabinet, Android scoped storage is the
+install it. The App installer also updates it: it compares the
+installed cabinet version with the newest cabinet release on
+GitHub and offers the update in plain words. Every APK the
+launcher downloads, its own updates included, is verified
+against its published SHA-256 checksum and size before the
+installer opens; a mismatch is deleted and never installed. Inside the cabinet, Android scoped storage is the
 plain limit: it only sees a folder Kenneth picks himself in
 Android's folder picker, and the permission is kept. There it
 lists folders and files, opens files with other apps, searches,

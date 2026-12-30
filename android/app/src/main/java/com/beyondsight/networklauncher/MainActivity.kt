@@ -27,6 +27,7 @@ import org.json.JSONArray
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 import java.text.DateFormat
 import java.util.Date
 
@@ -75,7 +76,7 @@ class MainActivity : Activity() {
             val id = prefs.getLong("pendingDownloadId", -1L)
             if (id > 0 && downloadStatus(id) == DownloadManager.STATUS_SUCCESSFUL &&
                 prefs.getLong("installerOpenedForId", -1L) != id) {
-                openInstaller(id)
+                verifyThenInstall(id)
             } else if (!prefs.getString("pendingApkUrl", "").isNullOrEmpty() &&
                 prefs.getBoolean("downloadWaitingOnPermission", false)) {
                 prefs.edit().putBoolean("downloadWaitingOnPermission", false).apply()
@@ -264,11 +265,12 @@ class MainActivity : Activity() {
                 }
                 EntryAction.ABOUT -> showMessage(
                     "About this computer",
-                    "Network Launcher Android shell 0.1.2. " +
+                    "Network Launcher Android shell 0.1.3. " +
                         "This phone: ${Build.MANUFACTURER} ${Build.MODEL}, " +
                         "Android ${Build.VERSION.RELEASE}. " +
                         "Same Home screen, names, and sounds as Windows; " +
-                        "My Filing Cabinet is ported, and the other small " +
+                        "My Filing Cabinet is ported and updates through " +
+                        "the App installer, and the other small " +
                         "apps port one by one in later slices."
                 )
                 EntryAction.FILING_CABINET -> openFilingCabinet()
@@ -286,6 +288,8 @@ class MainActivity : Activity() {
         message: String,
         actionLabel: String? = null,
         action: (() -> Unit)? = null,
+        secondActionLabel: String? = null,
+        secondAction: (() -> Unit)? = null,
         backLabel: String = "Back",
         backAction: (() -> Unit)? = null
     ) {
@@ -335,6 +339,23 @@ class MainActivity : Activity() {
                 ).apply { topMargin = dp(16) }
             )
         }
+        if (secondActionLabel != null && secondAction != null) {
+            val secondButton = Button(this).apply {
+                text = secondActionLabel
+                textSize = 20f
+                isAllCaps = false
+                minHeight = dp(64)
+                contentDescription = secondActionLabel
+                setOnClickListener { secondAction() }
+            }
+            column.addView(
+                secondButton,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dp(16) }
+            )
+        }
         column.addView(
             back,
             LinearLayout.LayoutParams(
@@ -363,10 +384,12 @@ class MainActivity : Activity() {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
             packageManager.canRequestPackageInstalls()
 
-    private fun checkForUpdates(manual: Boolean) {
-        if (manual) showMessage("Are there updates?", "Checking for Network Launcher updates.")
+    /** All APK assets from Kenneth's GitHub releases, with checksums. */
+    private fun fetchReleaseAssets(
+        onDone: (List<ReleaseAsset>?) -> Unit
+    ) {
         Thread {
-            try {
+            val assets = try {
                 val connection = URL(
                     "https://api.github.com/repos/BeyondSight22/network-launcher/releases?per_page=30"
                 ).openConnection() as HttpURLConnection
@@ -376,43 +399,61 @@ class MainActivity : Activity() {
                 connection.readTimeout = 15000
                 val body = connection.inputStream.bufferedReader().readText()
                 val releases = JSONArray(body)
-                val candidates = mutableListOf<Pair<String, String>>()
+                val found = mutableListOf<ReleaseAsset>()
                 for (i in 0 until releases.length()) {
                     val release = releases.getJSONObject(i)
                     val tag = release.optString("tag_name")
-                    val assets = release.optJSONArray("assets") ?: continue
-                    for (j in 0 until assets.length()) {
-                        val asset = assets.getJSONObject(j)
+                    val releaseAssets = release.optJSONArray("assets") ?: continue
+                    for (j in 0 until releaseAssets.length()) {
+                        val asset = releaseAssets.getJSONObject(j)
                         if (asset.optString("name").endsWith(".apk")) {
-                            candidates.add(tag to asset.optString("browser_download_url"))
+                            found.add(
+                                ReleaseAsset(
+                                    tag = tag,
+                                    apkUrl = asset.optString("browser_download_url"),
+                                    sha256 = DownloadVerification.sha256FromDigest(
+                                        asset.optString("digest")
+                                    ),
+                                    sizeBytes = asset.optLong("size")
+                                )
+                            )
                         }
                     }
                 }
-                val update = AndroidUpdaterLogic.chooseUpdate(candidates)
-                runOnUiThread {
-                    if (isFinishing || isDestroyed) return@runOnUiThread
-                    when {
-                        update == null -> if (manual) showMessage(
-                            "Are there updates?",
-                            "Network Launcher ${AndroidUpdaterLogic.CURRENT_VERSION} is up to date."
-                        )
-                        manual || updaterPrefs.getString("lastAnnouncedTag", "") != update.tag -> {
-                            updaterPrefs.edit()
-                                .putString("lastAnnouncedTag", update.tag).apply()
-                            showUpdate(update)
-                        }
-                        // Already announced once: stay quiet, no loop.
-                    }
-                }
+                found
             } catch (error: Throwable) {
-                runOnUiThread {
-                    if (manual && !isFinishing && !isDestroyed) showMessage(
-                        "Are there updates?",
-                        "The update check could not finish. Check your internet connection and try again."
-                    )
-                }
+                null
+            }
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) onDone(assets)
             }
         }.start()
+    }
+
+    private fun checkForUpdates(manual: Boolean) {
+        if (manual) showMessage("Are there updates?", "Checking for Network Launcher updates.")
+        fetchReleaseAssets { assets ->
+            if (assets == null) {
+                if (manual) showMessage(
+                    "Are there updates?",
+                    "The update check could not finish. Check your internet connection and try again."
+                )
+                return@fetchReleaseAssets
+            }
+            val update = AndroidUpdaterLogic.chooseUpdate(assets)
+            when {
+                update == null -> if (manual) showMessage(
+                    "Are there updates?",
+                    "Network Launcher ${AndroidUpdaterLogic.CURRENT_VERSION} is up to date."
+                )
+                manual || updaterPrefs.getString("lastAnnouncedTag", "") != update.tag -> {
+                    updaterPrefs.edit()
+                        .putString("lastAnnouncedTag", update.tag).apply()
+                    showUpdate(update)
+                }
+                // Already announced once: stay quiet, no loop.
+            }
+        }
     }
 
     private fun showUpdate(update: AndroidUpdate) {
@@ -432,7 +473,9 @@ class MainActivity : Activity() {
         startApkDownload(
             label = "Network Launcher ${update.version}",
             url = update.apkUrl,
-            fileName = "Network-Launcher-Android-${update.version}-shell.apk"
+            fileName = "Network-Launcher-Android-${update.version}-shell.apk",
+            sha256 = update.sha256,
+            sizeBytes = update.sizeBytes
         )
     }
 
@@ -467,38 +510,108 @@ class MainActivity : Activity() {
                 "Android asks you to install it. After that, My Filing " +
                 "Cabinet on the Home screen opens it.",
             actionLabel = "Download My Filing Cabinet",
-            action = { downloadFilingCabinet() },
+            action = { downloadFilingCabinet(null) },
             backLabel = "Later"
         )
     }
 
+    private fun installedCabinetVersion(): String? {
+        for (pkg in listOf(FilingCabinetInstall.DEBUG_PACKAGE, FilingCabinetInstall.PACKAGE)) {
+            try {
+                @Suppress("DEPRECATION")
+                val info = packageManager.getPackageInfo(pkg, 0)
+                FilingCabinetUpdateLogic.parseInstalledVersion(info.versionName)
+                    ?.let { return it }
+            } catch (_: Throwable) { }
+        }
+        return null
+    }
+
+    /**
+     * App installer road for the cabinet: compare the installed
+     * version with the newest cabinet release on GitHub and offer
+     * install, update, open, or download again, in plain words.
+     */
     private fun installFilingCabinet() {
-        val installed = filingCabinetLaunchIntent() != null
+        val installed = installedCabinetVersion()
         showMessage(
             "My Filing Cabinet",
-            if (installed) {
-                "My Filing Cabinet ${FilingCabinetInstall.VERSION} is the " +
-                    "Android version in the catalog, and a copy is already " +
-                    "installed on this phone. My Filing Cabinet on the Home " +
-                    "screen opens it. Download it again here to install " +
-                    "this version over the installed copy."
-            } else {
-                "My Filing Cabinet ${FilingCabinetInstall.VERSION} is a " +
-                    "separate Android app, like on Windows. Download it " +
-                    "here, then Android asks you to install it."
-            },
-            actionLabel = "Download My Filing Cabinet",
-            action = { downloadFilingCabinet() },
-            backLabel = "Later"
+            "Checking for the newest My Filing Cabinet."
         )
+        fetchReleaseAssets { assets ->
+            val latest = assets?.let { FilingCabinetUpdateLogic.chooseLatest(it) }
+            if (latest == null) {
+                // No answer from GitHub: offer the catalog version,
+                // whose checksum is built in, and say so plainly.
+                showMessage(
+                    "My Filing Cabinet",
+                    "The update check could not finish, so here is the " +
+                        "catalog version, My Filing Cabinet " +
+                        "${FilingCabinetInstall.VERSION}" +
+                        if (installed != null) ", to install over your $installed copy."
+                        else ", to install.",
+                    actionLabel = "Download My Filing Cabinet ${FilingCabinetInstall.VERSION}",
+                    action = { downloadFilingCabinet(null) },
+                    backLabel = "Later"
+                )
+                return@fetchReleaseAssets
+            }
+            when {
+                installed == null -> showMessage(
+                    "My Filing Cabinet",
+                    "My Filing Cabinet ${latest.version} is a separate " +
+                        "Android app, like on Windows, and it is not " +
+                        "installed on this phone yet. Download it here, " +
+                        "then Android asks you to install it.",
+                    actionLabel = "Download My Filing Cabinet ${latest.version}",
+                    action = { downloadFilingCabinet(latest) },
+                    backLabel = "Later"
+                )
+                FilingCabinetUpdateLogic.updateAvailable(installed, latest.version) ->
+                    showMessage(
+                        "My Filing Cabinet update",
+                        "My Filing Cabinet ${latest.version} is ready. " +
+                            "You have $installed. Download the update " +
+                            "here, then Android asks you to install it " +
+                            "over your copy. Your folder choice is kept.",
+                        actionLabel = "Download update ${latest.version}",
+                        action = { downloadFilingCabinet(latest) },
+                        secondActionLabel = "Open My Filing Cabinet",
+                        secondAction = { openFilingCabinet() },
+                        backLabel = "Later"
+                    )
+                else -> showMessage(
+                    "My Filing Cabinet",
+                    "My Filing Cabinet $installed is up to date. " +
+                        "My Filing Cabinet on the Home screen opens it.",
+                    actionLabel = "Open My Filing Cabinet",
+                    action = { openFilingCabinet() },
+                    secondActionLabel = "Download again ${latest.version}",
+                    secondAction = { downloadFilingCabinet(latest) },
+                    backLabel = "Later"
+                )
+            }
+        }
     }
 
-    private fun downloadFilingCabinet() {
-        startApkDownload(
-            label = "My Filing Cabinet ${FilingCabinetInstall.VERSION}",
-            url = FilingCabinetInstall.APK_URL,
-            fileName = FilingCabinetInstall.APK_FILE
-        )
+    private fun downloadFilingCabinet(latest: AndroidUpdate?) {
+        if (latest != null) {
+            startApkDownload(
+                label = "My Filing Cabinet ${latest.version}",
+                url = latest.apkUrl,
+                fileName = "My-Filing-Cabinet-Android-${latest.version}-debug.apk",
+                sha256 = latest.sha256,
+                sizeBytes = latest.sizeBytes
+            )
+        } else {
+            startApkDownload(
+                label = "My Filing Cabinet ${FilingCabinetInstall.VERSION}",
+                url = FilingCabinetInstall.APK_URL,
+                fileName = FilingCabinetInstall.APK_FILE,
+                sha256 = FilingCabinetInstall.APK_SHA256,
+                sizeBytes = FilingCabinetInstall.APK_SIZE
+            )
+        }
     }
 
     /**
@@ -506,11 +619,30 @@ class MainActivity : Activity() {
      * apps: install-permission setting when Android asks, then
      * DownloadManager, then the installer once. No loop.
      */
-    private fun startApkDownload(label: String, url: String, fileName: String) {
+    private fun startApkDownload(
+        label: String,
+        url: String,
+        fileName: String,
+        sha256: String,
+        sizeBytes: Long
+    ) {
+        if (sha256.isBlank()) {
+            // No published checksum means no verified install.
+            showMessage(
+                "Download",
+                "$label has no published checksum to verify the " +
+                    "download against, so Network Launcher will not " +
+                    "install it. Try again later."
+            )
+            return
+        }
         updaterPrefs.edit()
             .putString("pendingLabel", label)
             .putString("pendingApkUrl", url)
             .putString("pendingFileName", fileName)
+            .putString("pendingSha256", sha256)
+            .putLong("pendingSize", sizeBytes)
+            .remove("verifiedDownloadId")
             .apply()
         if (!canInstallPackages()) {
             showMessage(
@@ -587,7 +719,7 @@ class MainActivity : Activity() {
                 val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L)
                 if (id > 0 && id == updaterPrefs.getLong("pendingDownloadId", -1L)) {
                     if (downloadStatus(id) == DownloadManager.STATUS_SUCCESSFUL) {
-                        openInstaller(id)
+                        verifyThenInstall(id)
                     } else {
                         val label = updaterPrefs.getString("pendingLabel", "The download")
                         showMessage(
@@ -626,13 +758,83 @@ class MainActivity : Activity() {
                 "Downloaded",
                 "$label is downloaded and ready to install.",
                 actionLabel = "Install",
-                action = { openInstaller(id) },
+                action = { verifyThenInstall(id) },
                 backLabel = "Later"
             )
         }
     }
 
+    /**
+     * Verify the downloaded APK against its published SHA-256 and
+     * size before the installer ever opens. A mismatch deletes the
+     * download and says so plainly; nothing unverified installs.
+     */
+    private fun verifyThenInstall(id: Long) {
+        if (updaterPrefs.getLong("verifiedDownloadId", -1L) == id) {
+            openInstaller(id)
+            return
+        }
+        val label = updaterPrefs.getString("pendingLabel", "The download")
+        val expectedSha = updaterPrefs.getString("pendingSha256", "") ?: ""
+        val expectedSize = updaterPrefs.getLong("pendingSize", 0L)
+        showMessage("Verifying download", "Verifying $label before installing.")
+        Thread {
+            var actualSha = ""
+            var actualSize = 0L
+            try {
+                val manager = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+                val uri = manager.getUriForDownloadedFile(id)
+                if (uri != null) {
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        val digest = MessageDigest.getInstance("SHA-256")
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            digest.update(buffer, 0, read)
+                            actualSize += read
+                        }
+                        actualSha = digest.digest()
+                            .joinToString("") { "%02x".format(it) }
+                    }
+                }
+            } catch (_: Throwable) {
+                actualSha = ""
+            }
+            val verified = DownloadVerification.matches(
+                actualSha, actualSize, expectedSha, expectedSize
+            )
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (verified) {
+                    updaterPrefs.edit().putLong("verifiedDownloadId", id).apply()
+                    openInstaller(id)
+                } else {
+                    try {
+                        val manager =
+                            getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+                        manager.remove(id)
+                    } catch (_: Throwable) { }
+                    updaterPrefs.edit()
+                        .remove("pendingDownloadId")
+                        .remove("verifiedDownloadId")
+                        .apply()
+                    showMessage(
+                        "Download not verified",
+                        "$label did not match its published checksum, " +
+                            "so it was deleted and not installed. " +
+                            "Download it again."
+                    )
+                }
+            }
+        }.start()
+    }
+
     private fun openInstaller(id: Long) {
+        if (updaterPrefs.getLong("verifiedDownloadId", -1L) != id) {
+            verifyThenInstall(id)
+            return
+        }
         if (!canInstallPackages()) {
             val label = updaterPrefs.getString("pendingLabel", "the download")
             showMessage(

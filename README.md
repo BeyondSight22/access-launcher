@@ -364,13 +364,16 @@ Launcher is its launcher.
 
 On 2026-12-30 Kenneth directed an Android version of this exact
 launcher, for Samsung and Pixel phones both. The Android shell
-(0.1.2, in `android/`) carries the Network Launcher name
+(0.1.3, in `android/`) carries the Network Launcher name
 only on Android, and carries the same Home screen order,
 names, submenu descriptions, and real CC0 audio icons, built
 TalkBack-first with standard Android only. My Filing Cabinet is
 the first small app ported, as its own separate Android app like
 Windows: Home opens it when installed, App installer downloads
-it, and Android asks permission to install it. Android scoped
+it, updates it when a newer cabinet release exists, and
+Android asks permission to install it. Every APK the launcher
+downloads is verified against its published SHA-256 checksum
+before the installer opens. Android scoped
 storage means the cabinet only sees a folder Kenneth picks
 himself; there it browses, opens, searches, renames, copies,
 cuts, pastes, deletes with confirmation, and creates folders
