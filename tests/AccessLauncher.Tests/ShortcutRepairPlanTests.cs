@@ -30,12 +30,14 @@ public sealed class ShortcutRepairPlanTests
         var remove = ShortcutRepairPlan.ShortcutsToRemove(
             Desktop, Programs);
 
-        Assert.Equal(22, remove.Count);
+        Assert.Equal(24, remove.Count);
         // Renamed games (2026-12-29): old shortcuts removed.
         Assert.Contains(
             Path.Combine(Desktop, "Bop It Game.lnk"), remove);
         Assert.Contains(
             Path.Combine(Programs, "Simon Game.lnk"), remove);
+        Assert.Contains(
+            Path.Combine(Desktop, "Audio Simon.lnk"), remove);
         Assert.Contains(
             Path.Combine(Desktop, "Access Launcher.lnk"), remove);
         Assert.Contains(
