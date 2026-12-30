@@ -51,13 +51,17 @@ enum class CabinetSort(val id: String, val label: String, val description: Strin
 }
 
 object FilingCabinetLogic {
-    const val VERSION = "0.2.0"
+    const val VERSION = "0.2.1"
 
     const val ANDROID_LIMIT =
         "My Filing Cabinet is its own file manager app. Android does not " +
             "let any app view the entire file system. System folders and " +
-            "other apps' private files stay blocked. Places opens the " +
-            "folders Android allows, once you allow each one."
+            "other apps' private files stay blocked. Android also will " +
+            "not let any app be allowed the whole Internal storage or " +
+            "the Download folder itself. Allow Documents, Pictures, " +
+            "Music, and Movies one at a time here, and a folder inside " +
+            "Download for downloads. Each place says allowed only when " +
+            "Android really gave that place."
 
     /** Places in the order TalkBack meets them. */
     val PLACES = listOf(
@@ -104,16 +108,100 @@ object FilingCabinetLogic {
         return placeDocumentId.startsWith("$granted/")
     }
 
+    /**
+     * True when a folder Android gave really is this place, covers
+     * it, or sits inside it. The inside case matters for Download:
+     * Android will not grant Download itself, only a folder in it.
+     * A Documents grant is never Download, Pictures, Music, or
+     * Movies, no matter which row asked for it.
+     */
+    fun grantBelongsToPlace(grantedDocumentId: String, place: CabinetPlace): Boolean =
+        covers(grantedDocumentId, place.documentId) ||
+            covers(place.documentId, grantedDocumentId)
+
+    /** Places Android refuses to grant whole on Android 11 and up. */
+    fun androidRefusesWholePlace(place: CabinetPlace): Boolean =
+        place.id == "internal" || place.id == "download"
+
     /** One content description for a Places row, read once. */
     fun placeDescription(place: CabinetPlace, allowed: Boolean, index: Int, total: Int): String =
         buildString {
             append(place.description).append(" ")
             append(
-                if (allowed) "Allowed already. Double tap to open."
-                else "Not allowed yet. Double tap, then choose Use this folder and Allow in Android's picker."
+                when {
+                    allowed -> "Allowed already. Double tap to open."
+                    place.id == "internal" ->
+                        "Not allowed whole, because Android refuses that. " +
+                            "Double tap for the folders to allow one at a time."
+                    place.id == "download" ->
+                        "Not allowed yet. Android refuses Download itself, " +
+                            "so double tap to allow a folder inside Download."
+                    else ->
+                        "Not allowed yet. Double tap for the exact picker steps, " +
+                            "then allow " + place.name + " itself."
+                }
             )
             append(" ").append(index + 1).append(" of ").append(total).append(".")
         }
+
+    /** Exact Samsung picker steps, spoken before the picker opens. */
+    fun pickerInstructions(place: CabinetPlace?): String = when {
+        place == null ->
+            "Android's folder picker will open. Swipe through the folders. " +
+                "Double tap a folder to go into it. When the folder you want " +
+                "is open, find Use this folder at the bottom and double tap " +
+                "it. Then find Allow and double tap it. The cabinet will " +
+                "say the name of the folder Android really gave."
+        place.id == "internal" ->
+            "Android will not allow the whole Internal storage to any app, " +
+                "so there is no one switch for everything. Allow each folder " +
+                "on its own instead: Documents, Pictures, Music, and Movies " +
+                "from Places, plus a folder inside Download. Each one is " +
+                "allowed once and remembered."
+        place.id == "download" ->
+            "Android will not allow the Download folder itself. The picker " +
+                "will open in Download. Use this folder may be greyed out " +
+                "there, and Android may say Can't use this folder. That is " +
+                "Android refusing, not the cabinet. Swipe to a folder inside " +
+                "Download and double tap it to go in, or choose Create new " +
+                "folder, name it, and open it. Then find Use this folder at " +
+                "the bottom and double tap it, then Allow. The cabinet will " +
+                "say which folder inside Download Android gave."
+        else ->
+            "The picker will open at " + place.name + ". Check TalkBack " +
+                "says " + place.name + " before you allow anything. If it " +
+                "says Documents or another folder instead, do not choose " +
+                "Use this folder there: press Back, swipe to " + place.name +
+                ", and double tap it to go in. When " + place.name + " is " +
+                "open, find Use this folder at the bottom and double tap " +
+                "it. Then find Allow and double tap it. The cabinet will " +
+                "check the folder Android gave and say " + place.name +
+                " is allowed only if it really is " + place.name + "."
+    }
+
+    /** Spoken after a grant, naming what Android really gave. */
+    fun allowedWords(place: CabinetPlace?, grantedName: String): String = when {
+        place == null -> "$grantedName is allowed. The cabinet can open it now."
+        place.id == "download" ->
+            "Download folder $grantedName is allowed. Android would not " +
+                "give Download itself, so the cabinet opens $grantedName " +
+                "inside Download."
+        else -> "${place.name} is allowed. Android gave $grantedName."
+    }
+
+    /** Spoken when Android gave a different folder than asked. */
+    fun wrongFolderWords(
+        place: CabinetPlace,
+        grantedName: String,
+        savedAs: String?
+    ): String = buildString {
+        append("Android gave $grantedName, not ${place.name}, so ")
+        append("${place.name} is still not allowed. ")
+        if (savedAs != null) append("$savedAs is allowed instead. ")
+        append("Nothing was faked: the cabinet only opens folders ")
+        append("Android really gave. Try ${place.name} again and check ")
+        append("the picker says ${place.name} before Use this folder.")
+    }
 
     fun sorted(
         entries: List<CabinetEntry>,

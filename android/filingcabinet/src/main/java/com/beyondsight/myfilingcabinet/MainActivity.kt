@@ -93,7 +93,7 @@ class MainActivity : Activity() {
             // allowed, otherwise Places with Internal storage first
             // for TalkBack focus.
             val internal = FilingCabinetLogic.PLACES.first()
-            if (coveringRoot(internal) != null) {
+            if (placeRoot(internal)?.second == true) {
                 openPlace(internal)
             } else {
                 showPlaces()
@@ -162,13 +162,38 @@ class MainActivity : Activity() {
         null
     }
 
-    /** A granted root that already covers this place, if any. */
-    private fun coveringRoot(place: CabinetPlace): Uri? =
-        grantedRoots().values.firstOrNull { uri ->
-            treeDocumentId(uri)?.let {
-                FilingCabinetLogic.covers(it, place.documentId)
-            } == true
+    /**
+     * The granted folder to open for a place, and whether it
+     * covers the whole place. A place's own grant wins, but only
+     * when the folder Android gave really belongs to that place:
+     * a Documents grant saved under another row by an older
+     * version does not make that row allowed. A folder inside
+     * Download counts for Download, because Android refuses
+     * Download itself. An ancestor grant covering the place
+     * counts too. Anything else is not allowed, plainly.
+     */
+    private fun placeRoot(place: CabinetPlace): Pair<Uri, Boolean>? {
+        val roots = grantedRoots()
+        roots[place.id]?.let { own ->
+            val ownId = treeDocumentId(own)
+            if (ownId != null &&
+                FilingCabinetLogic.grantBelongsToPlace(ownId, place)
+            ) {
+                return own to FilingCabinetLogic.covers(ownId, place.documentId)
+            }
         }
+        for (uri in roots.values) {
+            val id = treeDocumentId(uri) ?: continue
+            if (FilingCabinetLogic.covers(id, place.documentId)) {
+                return uri to true
+            }
+        }
+        return null
+    }
+
+    private fun placeAllowed(place: CabinetPlace): Boolean =
+        if (place.id == "internal") placeRoot(place)?.second == true
+        else placeRoot(place) != null
 
     private fun showPlaces() {
         currentBack = null
@@ -181,7 +206,7 @@ class MainActivity : Activity() {
             buttons.add(Btn(
                 place.name,
                 FilingCabinetLogic.placeDescription(
-                    place, coveringRoot(place) != null, index, total
+                    place, placeAllowed(place), index, total
                 ),
                 { openPlace(place) }
             ))
@@ -207,7 +232,7 @@ class MainActivity : Activity() {
             "Choose another folder. Android's folder picker opens anywhere " +
                 "Android allows. Pick a folder, then choose Use this folder and Allow. " +
                 (buttons.size + 1) + " of " + total + ".",
-            { pickFolder(null) }
+            { showPickerInstructions(null) }
         ))
         buttons.add(Btn(
             "Help",
@@ -233,32 +258,86 @@ class MainActivity : Activity() {
     }
 
     private fun openPlace(place: CabinetPlace) {
-        val covering = coveringRoot(place)
-        if (covering == null) {
-            pickFolder(place)
+        if (place.id == "internal" && placeRoot(place)?.second != true) {
+            // Android refuses the whole Internal storage, so this
+            // row explains and points at the folders instead of
+            // opening a picker whose Use this folder is greyed out.
+            showPickerInstructions(place)
             return
         }
+        val found = placeRoot(place)
+        if (found == null) {
+            showPickerInstructions(place)
+            return
+        }
+        val (covering, coversWholePlace) = found
         treeUri = covering
         currentPlaceId = place.id
-        val rootId = treeDocumentId(covering) ?: run { pickFolder(place); return }
+        val rootId = treeDocumentId(covering) ?: run {
+            showPickerInstructions(place); return
+        }
         folderStack.clear()
-        folderStack.add(
-            FolderRef(
-                rootId,
-                if (rootId == place.documentId) place.name
-                else rootName(covering, rootId)
-            )
-        )
-        if (rootId != place.documentId) {
+        if (coversWholePlace && rootId != place.documentId) {
+            folderStack.add(FolderRef(rootId, rootName(covering, rootId)))
             folderStack.add(FolderRef(place.documentId, place.name))
+        } else {
+            // The granted folder itself: the place, or a folder
+            // inside Download that Android gave instead.
+            folderStack.add(
+                FolderRef(
+                    rootId,
+                    if (rootId == place.documentId) place.name
+                    else rootName(covering, rootId)
+                )
+            )
         }
         recordRecent(
             covering,
             CabinetEntry(
-                place.documentId, place.name, CabinetEntry.FOLDER_MIME, -1, 0, 0
+                folderStack.last().documentId, folderStack.last().name,
+                CabinetEntry.FOLDER_MIME, -1, 0, 0
             )
         )
         renderFolder()
+    }
+
+    /** Spoken Samsung steps first, then the picker. */
+    private fun showPickerInstructions(place: CabinetPlace?) {
+        currentBack = { showPlaces() }
+        val buttons = mutableListOf<Btn>()
+        if (place?.id == "internal") {
+            for (folderPlace in FilingCabinetLogic.PLACES.drop(1)) {
+                buttons.add(Btn(
+                    "Allow " + folderPlace.name,
+                    "Allow " + folderPlace.name + ". " +
+                        if (placeAllowed(folderPlace)) {
+                            "Allowed already. Double tap to open it."
+                        } else {
+                            "Not allowed yet. Double tap for its picker steps."
+                        },
+                    { openPlace(folderPlace) }
+                ))
+            }
+            buttons.add(Btn(
+                "Choose another folder",
+                "Choose another folder. Allow any other folder Android offers.",
+                { showPickerInstructions(null) }
+            ))
+        } else {
+            buttons.add(Btn(
+                "Open Android picker",
+                "Open Android picker. " +
+                    (place?.let { "Allow " + it.name + "." }
+                        ?: "Choose a folder to allow."),
+                { pickFolder(place) }
+            ))
+        }
+        buttons.add(Btn("Back to Places", "Back to Places.", { showPlaces() }))
+        showScreen(
+            title = place?.let { "Allow " + it.name } ?: "Choose another folder",
+            body = FilingCabinetLogic.pickerInstructions(place),
+            buttons = buttons
+        )
     }
 
     private fun pickFolder(place: CabinetPlace?) {
@@ -276,7 +355,7 @@ class MainActivity : Activity() {
                 if (place != null) {
                     putExtra(
                         DocumentsContract.EXTRA_INITIAL_URI,
-                        DocumentsContract.buildTreeDocumentUri(
+                        DocumentsContract.buildDocumentUri(
                             "com.android.externalstorage.documents",
                             place.documentId
                         )
@@ -332,11 +411,14 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != REQUEST_PICK_TREE) return
+        val place = pendingPlace
+        pendingPlace = null
         val uri = data?.data
         if (resultCode != RESULT_OK || uri == null) {
             showMessage(
                 "Places",
-                "No folder was allowed, so nothing changed."
+                (place?.let { it.name + " is still not allowed. " } ?: "") +
+                    "No folder was allowed, so nothing changed."
             ) { showPlaces() }
             return
         }
@@ -345,24 +427,84 @@ class MainActivity : Activity() {
                 (Intent.FLAG_GRANT_READ_URI_PERMISSION or
                     Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
             contentResolver.takePersistableUriPermission(uri, flags)
-            val place = pendingPlace
-            prefs.edit()
-                .putString("place_" + (place?.id ?: "custom"), uri.toString())
-                .apply()
-            pendingPlace = null
-            if (place != null) {
-                openPlace(place)
-            } else {
-                treeUri = uri
-                currentPlaceId = "custom"
-                openRoot()
+            val grantedId = treeDocumentId(uri)
+            val grantedName = grantedId?.let { rootName(uri, it) }
+                ?: "That folder"
+            if (place == null) {
+                prefs.edit().putString("place_custom", uri.toString()).apply()
+                showAllowed(place, uri, grantedName)
+                return
             }
+            if (grantedId != null &&
+                FilingCabinetLogic.grantBelongsToPlace(grantedId, place)
+            ) {
+                prefs.edit()
+                    .putString("place_" + place.id, uri.toString())
+                    .apply()
+                showAllowed(place, uri, grantedName)
+                return
+            }
+            // Android gave a different folder than the row asked
+            // for, for example Documents when Download was tapped.
+            // Save it under the place it really is, if it is one,
+            // and say plainly that the tapped place is not allowed.
+            val realPlace = FilingCabinetLogic.PLACES.firstOrNull {
+                grantedId != null && it.documentId == grantedId
+            }
+            if (realPlace != null) {
+                prefs.edit()
+                    .putString("place_" + realPlace.id, uri.toString())
+                    .apply()
+            } else {
+                prefs.edit().putString("place_custom", uri.toString()).apply()
+            }
+            currentBack = { showPlaces() }
+            showScreen(
+                place.name + " not allowed",
+                FilingCabinetLogic.wrongFolderWords(
+                    place, grantedName, realPlace?.name
+                ),
+                listOf(
+                    Btn(
+                        "Try " + place.name + " again",
+                        "Try " + place.name + " again. Hear the picker steps first.",
+                        { showPickerInstructions(place) }
+                    ),
+                    Btn("Places", "Places. See which places are allowed.", {
+                        showPlaces()
+                    })
+                )
+            )
         } catch (error: Throwable) {
             showMessage(
                 "My Filing Cabinet",
                 "That folder could not be kept. " + plainError(error)
             ) { showPlaces() }
         }
+    }
+
+    /** Confirm the grant by name before opening anything. */
+    private fun showAllowed(place: CabinetPlace?, uri: Uri, grantedName: String) {
+        currentBack = { showPlaces() }
+        val openLabel = place?.let { "Open " + it.name } ?: "Open $grantedName"
+        showScreen(
+            (place?.name ?: grantedName) + " allowed",
+            FilingCabinetLogic.allowedWords(place, grantedName),
+            listOf(
+                Btn(openLabel, "$openLabel now.", {
+                    if (place != null) {
+                        openPlace(place)
+                    } else {
+                        treeUri = uri
+                        currentPlaceId = "custom"
+                        openRoot()
+                    }
+                }),
+                Btn("Places", "Places. Allow another folder, or open one.", {
+                    showPlaces()
+                })
+            )
+        )
     }
 
     private fun openRoot() {
@@ -941,8 +1083,11 @@ class MainActivity : Activity() {
                 "Double tap a folder to open it. Double tap a file for Open, " +
                 "Rename, Copy, Cut, and Delete. Folder actions, first in every " +
                 "folder, holds Search, New folder, New text file, and Paste here. " +
-                "Android only lets the cabinet see the folder you picked, and " +
-                "some folders do not allow renaming or deleting; the cabinet " +
+                "Android only lets the cabinet see folders you allowed. " +
+                "It will not allow the whole Internal storage or Download " +
+                "itself, so allow Documents, Pictures, Music, and Movies " +
+                "one at a time in Places, and a folder inside Download. " +
+                "Some folders do not allow renaming or deleting; the cabinet " +
                 "says so plainly when that happens. Delete is permanent: " +
                 "Android has no Recycle Bin for this app. Back goes up one folder.",
             listOf(Btn("Back", "Back.", backTo))

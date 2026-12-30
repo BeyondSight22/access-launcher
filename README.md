@@ -378,9 +378,12 @@ downloads is verified against its published SHA-256 checksum
 before the installer opens. Android scoped
 storage means no app can view the entire file system, and
 system folders and other apps' private files stay blocked.
-The cabinet's Places screen offers Internal storage, Documents,
-Download, Pictures, Music, and Movies, opening Android's folder
-picker at each place; allowed places are remembered, places
+Android also refuses to grant the whole Internal storage or
+the Download folder itself, so the cabinet's Places screen
+allows Documents, Pictures, Music, and Movies one at a time
+with spoken Samsung picker steps, checks the folder Android
+really gave each time, and reaches downloads through a folder
+inside Download. Allowed places are remembered, places
 switch, and Recent remembers what was opened lately. There it
 browses, opens, shares, searches, renames, copies,
 cuts, pastes, deletes with confirmation, and creates folders

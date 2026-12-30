@@ -42,7 +42,7 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk \
             dist/Network-Launcher-Android-0.1.5-shell-debug.apk
           cp android/filingcabinet/build/outputs/apk/debug/filingcabinet-debug.apk \
-            dist/My-Filing-Cabinet-Android-0.2.0-debug.apk
+            dist/My-Filing-Cabinet-Android-0.2.1-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: network-launcher-android
@@ -62,10 +62,10 @@ jobs:
               --title "Network Launcher Android 0.1.5 shell" \
               --notes "Android shell 0.1.5 for Samsung and Pixel, TalkBack-first. Catalog now carries My Filing Cabinet 0.2.0, its own file manager app with its own icon, Internal storage first, Places, Recent, sort, share, and properties. Downloads are verified against their published SHA-256 checksum before the installer opens. My Filing Cabinet updates through the App installer. The in-app updater delivers this version. Test build: Play Protect may warn about the test signature."
           fi
-          if ! gh release view android-filing-cabinet-v0.2.0 >/dev/null 2>&1; then
-            gh release create android-filing-cabinet-v0.2.0 \
-              dist/My-Filing-Cabinet-Android-0.2.0-debug.apk \
+          if ! gh release view android-filing-cabinet-v0.2.1 >/dev/null 2>&1; then
+            gh release create android-filing-cabinet-v0.2.1 \
+              dist/My-Filing-Cabinet-Android-0.2.1-debug.apk \
               --prerelease \
-              --title "My Filing Cabinet Android 0.2.0" \
-              --notes "My Filing Cabinet for Android 0.2.0, now its own file manager app with its own icon and name. Opens Internal storage first when allowed; Places for Documents, Download, Pictures, Music, and Movies; Recent files and folders; sort by name, newest, oldest, largest, or smallest; share files; properties with kind, size, changed date, and location; browse, search, open, rename, copy, cut, paste, delete with confirmation, and create folders and text files where the folder allows. Android does not let any app view the entire file system; system folders and other apps private files stay blocked, and folders are seen only after Kenneth allows them. TalkBack-first, Samsung and Pixel. Updates through Network Launcher App installer. Test build: Play Protect may warn about the test signature."
+              --title "My Filing Cabinet Android 0.2.1" \
+              --notes "My Filing Cabinet for Android 0.2.1, access fix. Each Place is allowed on its own and checked by name: a Documents grant no longer stands in for Download, Pictures, Music, or Movies. Spoken Samsung picker steps come before Android picker opens, and the cabinet says which folder Android really gave. Android refuses the whole Internal storage and the Download folder itself, so Documents, Pictures, Music, and Movies are allowed one at a time and a folder inside Download is allowed for downloads. TalkBack-first, Samsung and Pixel. Updates through Network Launcher App installer. Test build: Play Protect may warn about the test signature."
           fi

@@ -103,7 +103,7 @@ class FilingCabinetLogicTest {
         val spoken = FilingCabinetLogic.placeDescription(
             FilingCabinetLogic.PLACES[1], allowed = false, index = 1, total = 8
         )
-        assertTrue(spoken.contains("Use this folder and Allow"))
+        assertTrue(spoken.contains("exact picker steps"))
         assertTrue(spoken.endsWith("2 of 8."))
         assertTrue(FilingCabinetLogic.ANDROID_LIMIT.contains("entire file system"))
         assertTrue(FilingCabinetLogic.ANDROID_LIMIT.contains("private files stay blocked"))
@@ -144,8 +144,44 @@ class FilingCabinetLogicTest {
             "Storage: 1 gigabytes free of 2 gigabytes.",
             FilingCabinetLogic.storageText(1024L*1024*1024, 2L*1024*1024*1024)
         )
-        assertEquals("0.2.0", FilingCabinetLogic.VERSION)
+        assertEquals("0.2.1", FilingCabinetLogic.VERSION)
         assertTrue(FilingCabinetLogic.ANDROID_LIMIT.contains("own file manager"))
+    }
+
+    @Test
+    fun eachPlaceGrantIsCheckedByName() {
+        val places = FilingCabinetLogic.PLACES.associateBy { it.id }
+        // Documents is only Documents, never the other places.
+        assertTrue(FilingCabinetLogic.grantBelongsToPlace(
+            "primary:Documents", places.getValue("documents")))
+        for (id in listOf("download", "pictures", "music", "movies")) {
+            assertFalse(FilingCabinetLogic.grantBelongsToPlace(
+                "primary:Documents", places.getValue(id)))
+        }
+        // Android refuses Download itself; a folder inside counts.
+        assertTrue(FilingCabinetLogic.grantBelongsToPlace(
+            "primary:Download/Kenneth", places.getValue("download")))
+        assertTrue(FilingCabinetLogic.androidRefusesWholePlace(
+            places.getValue("internal")))
+        assertTrue(FilingCabinetLogic.androidRefusesWholePlace(
+            places.getValue("download")))
+        assertFalse(FilingCabinetLogic.androidRefusesWholePlace(
+            places.getValue("pictures")))
+        val downloadSteps = FilingCabinetLogic.pickerInstructions(
+            places.getValue("download"))
+        assertTrue(downloadSteps.contains("Can't use this folder"))
+        assertTrue(downloadSteps.contains("Use this folder"))
+        assertTrue(downloadSteps.contains("Allow"))
+        val picturesSteps = FilingCabinetLogic.pickerInstructions(
+            places.getValue("pictures"))
+        assertTrue(picturesSteps.contains("says Documents"))
+        assertTrue(picturesSteps.contains("really is Pictures"))
+        val wrong = FilingCabinetLogic.wrongFolderWords(
+            places.getValue("pictures"), "Documents", "Documents")
+        assertTrue(wrong.contains("Pictures is still not allowed"))
+        assertTrue(wrong.contains("Documents is allowed instead"))
+        assertTrue(FilingCabinetLogic.allowedWords(
+            places.getValue("music"), "Music").contains("Music is allowed"))
     }
 
     @Test

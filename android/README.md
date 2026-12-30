@@ -14,9 +14,9 @@ audio-icon recordings, scheduled after an estimate of TalkBack
 finishing the name and cancelled by moving on.
 
 My Filing Cabinet is ported, as its own file manager app
-(`android/filingcabinet/`, version 0.2.0) with its own icon and
+(`android/filingcabinet/`, version 0.2.1) with its own icon and
 name, like Windows. It opens Internal storage first when
-allowed, and offers Recent, sort by name, newest, oldest,
+Android has allowed it, and offers Recent, sort by name, newest, oldest,
 largest, or smallest, share, and properties with kind, size,
 changed date, and location. Home
 opens it when installed and offers the download when it is not;
@@ -29,10 +29,16 @@ against its published SHA-256 checksum and size before the
 installer opens; a mismatch is deleted and never installed. Inside the cabinet, Android scoped storage is the
 plain limit: Android does not let any app view the entire file
 system, and system folders and other apps' private files stay
-blocked. The Places screen offers Internal storage, Documents,
-Download, Pictures, Music, and Movies, opening Android's folder
-picker at each place (Use this folder, then Allow); allowed
-places are remembered, places can be switched, another folder
+blocked. Android also refuses to grant the whole Internal
+storage or the Download folder itself. The Places screen offers
+Internal storage (which explains that refusal and points at the
+folders), Documents, Download, Pictures, Music, and Movies.
+Each place is allowed on its own: spoken Samsung picker steps
+come first, the picker opens at that place, and the cabinet
+checks the folder Android really gave, so a Documents grant
+never stands in for another place. Download is reached by
+allowing a folder inside Download. Allowed places are
+remembered, places can be switched, another folder
 can be chosen, and Recent remembers files and folders opened
 lately. There it lists folders and files with their path and
 sort spoken, opens and shares files with other apps, searches,

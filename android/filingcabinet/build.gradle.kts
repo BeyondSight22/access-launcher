@@ -14,8 +14,8 @@ android {
         applicationId = "com.beyondsight.myfilingcabinet"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.2.0-android"
+        versionCode = 4
+        versionName = "0.2.1-android"
     }
 
     // Same stable test signing key as the launcher shell, from CI
