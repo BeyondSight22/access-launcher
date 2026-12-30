@@ -364,7 +364,8 @@ Launcher is its launcher.
 
 On 2026-12-30 Kenneth directed an Android version of this exact
 launcher, for Samsung and Pixel phones both. The first Android
-shell (0.1.0, in `android/`) carries the same Home screen order,
+shell (0.1.1, in `android/`) carries the Network Launcher name
+only on Android, and carries the same Home screen order,
 names, submenu descriptions, and real CC0 audio icons, built
 TalkBack-first with standard Android only. Entries not ported yet
 say so plainly; Date and Time, About this computer, and Exit

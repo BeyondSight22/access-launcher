@@ -36,6 +36,28 @@ class LauncherCatalogTest {
     }
 
     @Test
+    fun androidBrandingIsNetworkLauncherOnly() {
+        assertEquals("Welcome to Network Launcher.", LauncherCatalog.home.intro)
+        assertEquals("Home screen", LauncherCatalog.home.title)
+        assertEquals("My Filing Cabinet", LauncherCatalog.home.entries.first().name)
+        val allText = buildString {
+            append(LauncherCatalog.home.title).append(' ')
+            append(LauncherCatalog.home.intro).append(' ')
+            val entries = LauncherCatalog.home.entries + LauncherCatalog.usefulApps +
+                LauncherCatalog.games + LauncherCatalog.additionalApps +
+                LauncherCatalog.systemUtilities + LauncherCatalog.appInstallerCatalog +
+                LauncherCatalog.controlRoom + LauncherCatalog.powerAndExit
+            entries.forEach {
+                append(it.name).append(' ')
+                append(it.description).append(' ')
+                append(it.notPortedNote).append(' ')
+            }
+        }.lowercase()
+        assertTrue(!allText.contains("braillemer"))
+        assertTrue(!allText.contains("braille mer"))
+    }
+
+    @Test
     fun audioDelayMatchesWindowsEstimate() {
         assertEquals(600L, LauncherCatalog.audioIconDelayMs("Mail"))
         assertEquals(350L + 60L * "My Filing Cabinet".length,

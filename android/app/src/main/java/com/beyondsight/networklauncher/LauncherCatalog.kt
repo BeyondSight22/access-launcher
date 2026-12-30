@@ -139,7 +139,7 @@ object LauncherCatalog {
 
     val home = LauncherScreen(
         title = "Home screen",
-        intro = "Welcome to Braillemer. Network Launcher.",
+        intro = "Welcome to Network Launcher.",
         entries = listOf(
             notPorted("My Filing Cabinet", "Search, open, and organize your files.", "filing_cabinet"),
             notPorted("Browser", "Your choice. The Reading Room is recommended, free, and built in on Windows.", "reading_room"),

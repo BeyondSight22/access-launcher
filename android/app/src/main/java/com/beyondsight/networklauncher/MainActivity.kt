@@ -224,7 +224,7 @@ class MainActivity : Activity() {
                 }
                 EntryAction.ABOUT -> showMessage(
                     "About this computer",
-                    "Network Launcher Android shell 0.1.0. " +
+                    "Network Launcher Android shell 0.1.1. " +
                         "This phone: ${Build.MANUFACTURER} ${Build.MODEL}, " +
                         "Android ${Build.VERSION.RELEASE}. " +
                         "Same Home screen, names, and sounds as Windows; " +
