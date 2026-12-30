@@ -374,8 +374,12 @@ it, updates it when a newer cabinet release exists, and
 Android asks permission to install it. Every APK the launcher
 downloads is verified against its published SHA-256 checksum
 before the installer opens. Android scoped
-storage means the cabinet only sees a folder Kenneth picks
-himself; there it browses, opens, searches, renames, copies,
+storage means no app can view the entire file system, and
+system folders and other apps' private files stay blocked.
+The cabinet's Places screen offers Internal storage, Documents,
+Download, Pictures, Music, and Movies, opening Android's folder
+picker at each place; allowed places are remembered, places
+switch, and the last folder reopens. There it browses, opens, searches, renames, copies,
 cuts, pastes, deletes with confirmation, and creates folders
 and text files where the folder allows. Entries not ported yet
 say so plainly; Date and Time, About this computer, and Exit

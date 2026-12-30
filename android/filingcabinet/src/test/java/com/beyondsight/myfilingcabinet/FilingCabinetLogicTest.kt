@@ -90,10 +90,32 @@ class FilingCabinetLogicTest {
     }
 
     @Test
+    fun placesOrderCoverageAndLimit() {
+        assertEquals(
+            listOf("Internal storage", "Documents", "Download", "Pictures", "Music", "Movies"),
+            FilingCabinetLogic.PLACES.map { it.name }
+        )
+        assertEquals("primary:", FilingCabinetLogic.PLACES.first().documentId)
+        assertTrue(FilingCabinetLogic.covers("primary:", "primary:Documents"))
+        assertTrue(FilingCabinetLogic.covers("primary:Documents", "primary:Documents"))
+        assertFalse(FilingCabinetLogic.covers("primary:Documents", "primary:Download"))
+        assertFalse(FilingCabinetLogic.covers("primary:Doc", "primary:Documents"))
+        val spoken = FilingCabinetLogic.placeDescription(
+            FilingCabinetLogic.PLACES[1], allowed = false, index = 1, total = 8
+        )
+        assertTrue(spoken.contains("Use this folder and Allow"))
+        assertTrue(spoken.endsWith("2 of 8."))
+        assertTrue(FilingCabinetLogic.ANDROID_LIMIT.contains("entire file system"))
+        assertTrue(FilingCabinetLogic.ANDROID_LIMIT.contains("private files stay blocked"))
+    }
+
+    @Test
     fun noBrailleMerBrandingOnAndroid() {
         val text = listOf(
             FilingCabinetLogic.VERSION,
-            FilingCabinetLogic.spokenDescription(entry("a.txt", false), 0, 1)
+            FilingCabinetLogic.spokenDescription(entry("a.txt", false), 0, 1),
+            FilingCabinetLogic.ANDROID_LIMIT,
+            FilingCabinetLogic.PLACES.joinToString(" ") { it.name + " " + it.description }
         ).joinToString(" ").lowercase()
         assertFalse(text.contains("braillemer"))
     }

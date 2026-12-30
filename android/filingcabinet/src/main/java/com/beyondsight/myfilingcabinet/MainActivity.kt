@@ -22,10 +22,14 @@ import android.widget.TextView
  * My Filing Cabinet for Android: the first small app ported from
  * the Windows launcher, as its own separate app like on Windows.
  *
- * Android scoped storage is the plain limit: the app can only see
- * a folder Kenneth picks himself in Android's folder picker
- * (Storage Access Framework). The permission is kept, so he picks
- * once. Inside that folder it lists folders and files, opens files
+ * Android scoped storage is the plain limit: no app can view the
+ * entire file system, and system folders and other apps' private
+ * files stay blocked. The Places screen offers Internal storage,
+ * Documents, Download, Pictures, Music, and Movies through
+ * Android's folder picker (Storage Access Framework), opening the
+ * picker at each place. Every allowed place is remembered, places
+ * can be switched, and the last folder is restored. Inside a
+ * folder it lists folders and files, opens files
  * with other apps, and renames, deletes (with confirmation),
  * copies, cuts, pastes, searches, and creates folders and text
  * files where the folder's provider allows it. There is no
@@ -56,6 +60,8 @@ class MainActivity : Activity() {
     private var treeUri: Uri? = null
     private val folderStack = mutableListOf<FolderRef>()
     private var clipboard: Clipboard? = null
+    private var pendingPlace: CabinetPlace? = null
+    private var currentPlaceId: String? = null
     private var currentBack: (() -> Unit)? = null
     private var loadGeneration = 0
     private var player: MediaPlayer? = null
@@ -66,13 +72,13 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         try {
             playCabinetSound()
-            val saved = prefs.getString("treeUri", null)?.let { Uri.parse(it) }
-            if (saved != null && hasPersistedPermission(saved)) {
-                treeUri = saved
-                openRoot()
-            } else {
-                showWelcome()
+            // Migrate the single folder remembered by 0.1.0.
+            prefs.getString("treeUri", null)?.let { old ->
+                if (prefs.getString("place_custom", null) == null) {
+                    prefs.edit().putString("place_custom", old).apply()
+                }
             }
+            if (!restoreLastFolder()) showPlaces()
         } catch (error: Throwable) {
             showError(error)
         }
@@ -115,27 +121,94 @@ class MainActivity : Activity() {
             it.uri == uri && it.isReadPermission
         }
 
-    private fun showWelcome() {
+    /** Every folder Kenneth has allowed, by place id. */
+    private fun grantedRoots(): Map<String, Uri> {
+        val roots = linkedMapOf<String, Uri>()
+        for (place in FilingCabinetLogic.PLACES) {
+            prefs.getString("place_" + place.id, null)?.let { saved ->
+                val uri = Uri.parse(saved)
+                if (hasPersistedPermission(uri)) roots[place.id] = uri
+            }
+        }
+        prefs.getString("place_custom", null)?.let { saved ->
+            val uri = Uri.parse(saved)
+            if (hasPersistedPermission(uri)) roots["custom"] = uri
+        }
+        return roots
+    }
+
+    private fun treeDocumentId(uri: Uri): String? = try {
+        DocumentsContract.getTreeDocumentId(uri)
+    } catch (_: Throwable) {
+        null
+    }
+
+    /** A granted root that already covers this place, if any. */
+    private fun coveringRoot(place: CabinetPlace): Uri? =
+        grantedRoots().values.firstOrNull { uri ->
+            treeDocumentId(uri)?.let {
+                FilingCabinetLogic.covers(it, place.documentId)
+            } == true
+        }
+
+    private fun showPlaces() {
         currentBack = null
-        showScreen(
-            title = "My Filing Cabinet",
-            body = "Welcome to My Filing Cabinet. Android only lets this app " +
-                "see a folder you pick yourself. Choose a folder, for " +
-                "example Documents or Download, and the cabinet remembers " +
-                "it. You can choose a different folder later.",
-            buttons = listOf(
-                Btn(
-                    "Choose a folder",
-                    "Choose a folder. Android's folder picker opens. " +
-                        "Pick a folder, then choose Use this folder.",
-                    { pickFolder() }
+        val buttons = mutableListOf<Btn>()
+        lastFolderLabel()?.let { label ->
+            buttons.add(Btn(
+                "Continue where I left off",
+                "Continue where I left off. Back to $label, the last folder open.",
+                { if (!restoreLastFolder()) showPlaces() }
+            ))
+        }
+        val total = FilingCabinetLogic.PLACES.size + 2
+        FilingCabinetLogic.PLACES.forEachIndexed { index, place ->
+            buttons.add(Btn(
+                place.name,
+                FilingCabinetLogic.placeDescription(
+                    place, coveringRoot(place) != null, index, total
                 ),
-                Btn("Help", "Help. What My Filing Cabinet can and cannot do.", { showHelp { showWelcome() } })
-            )
+                { openPlace(place) }
+            ))
+        }
+        buttons.add(Btn(
+            "Choose another folder",
+            "Choose another folder. Android's folder picker opens anywhere " +
+                "Android allows. Pick a folder, then choose Use this folder and Allow. " +
+                (FilingCabinetLogic.PLACES.size + 1) + " of " + total + ".",
+            { pickFolder(null) }
+        ))
+        buttons.add(Btn(
+            "Help",
+            "Help. What My Filing Cabinet can and cannot do. " + total + " of " + total + ".",
+            { showHelp { showPlaces() } }
+        ))
+        showScreen(
+            title = "Places",
+            body = "Places. " + FilingCabinetLogic.ANDROID_LIMIT,
+            buttons = buttons
         )
     }
 
-    private fun pickFolder() {
+    private fun openPlace(place: CabinetPlace) {
+        val covering = coveringRoot(place)
+        if (covering == null) {
+            pickFolder(place)
+            return
+        }
+        treeUri = covering
+        currentPlaceId = place.id
+        val rootId = treeDocumentId(covering) ?: run { pickFolder(place); return }
+        folderStack.clear()
+        folderStack.add(FolderRef(rootId, rootName(covering, rootId)))
+        if (rootId != place.documentId) {
+            folderStack.add(FolderRef(place.documentId, place.name))
+        }
+        renderFolder()
+    }
+
+    private fun pickFolder(place: CabinetPlace?) {
+        pendingPlace = place
         try {
             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
                 addFlags(
@@ -144,15 +217,61 @@ class MainActivity : Activity() {
                         Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
                         Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
                 )
+                // Open Android's picker at this place, so Kenneth
+                // only has to choose Use this folder and Allow.
+                if (place != null) {
+                    putExtra(
+                        DocumentsContract.EXTRA_INITIAL_URI,
+                        DocumentsContract.buildTreeDocumentUri(
+                            "com.android.externalstorage.documents",
+                            place.documentId
+                        )
+                    )
+                }
             }
             @Suppress("DEPRECATION")
             startActivityForResult(intent, REQUEST_PICK_TREE)
         } catch (error: Throwable) {
             showMessage(
-                "My Filing Cabinet",
+                "Places",
                 "Android's folder picker could not open. " + plainError(error)
-            ) { showWelcome() }
+            ) { showPlaces() }
         }
+    }
+
+    private fun lastFolderLabel(): String? =
+        prefs.getString("lastLabel", null)?.takeIf { it.isNotBlank() }
+
+    private fun saveLastFolder() {
+        val tree = treeUri ?: return
+        if (folderStack.isEmpty()) return
+        prefs.edit()
+            .putString("lastTreeUri", tree.toString())
+            .putString("lastPlaceId", currentPlaceId)
+            .putString(
+                "lastStack",
+                folderStack.joinToString("\u001f") { it.documentId + "\u001e" + it.name }
+            )
+            .putString("lastLabel", folderStack.last().name)
+            .apply()
+    }
+
+    private fun restoreLastFolder(): Boolean {
+        val saved = prefs.getString("lastTreeUri", null)?.let { Uri.parse(it) }
+            ?: return false
+        if (!hasPersistedPermission(saved)) return false
+        val stackText = prefs.getString("lastStack", null) ?: return false
+        val stack = stackText.split("\u001f").mapNotNull { part ->
+            val pieces = part.split("\u001e", limit = 2)
+            if (pieces.size == 2) FolderRef(pieces[0], pieces[1]) else null
+        }
+        if (stack.isEmpty()) return false
+        treeUri = saved
+        currentPlaceId = prefs.getString("lastPlaceId", null)
+        folderStack.clear()
+        folderStack.addAll(stack)
+        renderFolder()
+        return true
     }
 
     @Deprecated("Folder picker result")
@@ -161,14 +280,10 @@ class MainActivity : Activity() {
         if (requestCode != REQUEST_PICK_TREE) return
         val uri = data?.data
         if (resultCode != RESULT_OK || uri == null) {
-            if (treeUri == null) {
-                showMessage(
-                    "My Filing Cabinet",
-                    "No folder was chosen, so the cabinet has nothing to show yet."
-                ) { showWelcome() }
-            } else {
-                renderFolder()
-            }
+            showMessage(
+                "Places",
+                "No folder was allowed, so nothing changed."
+            ) { showPlaces() }
             return
         }
         try {
@@ -176,19 +291,28 @@ class MainActivity : Activity() {
                 (Intent.FLAG_GRANT_READ_URI_PERMISSION or
                     Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
             contentResolver.takePersistableUriPermission(uri, flags)
-            prefs.edit().putString("treeUri", uri.toString()).apply()
-            treeUri = uri
-            openRoot()
+            val place = pendingPlace
+            prefs.edit()
+                .putString("place_" + (place?.id ?: "custom"), uri.toString())
+                .apply()
+            pendingPlace = null
+            if (place != null) {
+                openPlace(place)
+            } else {
+                treeUri = uri
+                currentPlaceId = "custom"
+                openRoot()
+            }
         } catch (error: Throwable) {
             showMessage(
                 "My Filing Cabinet",
                 "That folder could not be kept. " + plainError(error)
-            ) { if (treeUri == null) showWelcome() else renderFolder() }
+            ) { showPlaces() }
         }
     }
 
     private fun openRoot() {
-        val tree = treeUri ?: run { showWelcome(); return }
+        val tree = treeUri ?: run { showPlaces(); return }
         try {
             val rootId = DocumentsContract.getTreeDocumentId(tree)
             folderStack.clear()
@@ -198,9 +322,9 @@ class MainActivity : Activity() {
             showMessage(
                 "My Filing Cabinet",
                 "The remembered folder could not open. It may have been " +
-                    "moved or its permission removed. Choose a folder again. " +
+                    "moved or its permission removed. Choose a place again. " +
                     plainError(error)
-            ) { showWelcome() }
+            ) { showPlaces() }
         }
     }
 
@@ -248,12 +372,15 @@ class MainActivity : Activity() {
     }
 
     private fun renderFolder(status: String = "") {
-        val tree = treeUri ?: run { showWelcome(); return }
+        val tree = treeUri ?: run { showPlaces(); return }
         val folder = folderStack.lastOrNull() ?: run { openRoot(); return }
+        saveLastFolder()
         val generation = ++loadGeneration
         currentBack = if (folderStack.size > 1) {
             { folderStack.removeAt(folderStack.lastIndex); renderFolder() }
-        } else null
+        } else {
+            { showPlaces() }
+        }
         showScreen(
             title = folder.name,
             body = "Opening ${folder.name}.",
@@ -276,10 +403,10 @@ class MainActivity : Activity() {
                     showMessage(
                         folder.name,
                         "This folder could not be read. " + plainError(error) +
-                            " You can choose a different folder.",
-                        actionLabel = "Choose a different folder",
-                        action = { pickFolder() }
-                    ) { if (folderStack.size > 1) onBackPressed() else showWelcome() }
+                            " You can choose a place.",
+                        actionLabel = "Places",
+                        action = { showPlaces() }
+                    ) { if (folderStack.size > 1) onBackPressed() else showPlaces() }
                 }
             }
         }.start()
@@ -310,6 +437,14 @@ class MainActivity : Activity() {
                 { showFolderActions(folder, entries) }
             )
         )
+        buttons.add(
+            Btn(
+                "Places",
+                "Places. Switch to Internal storage, Documents, Download, " +
+                    "Pictures, Music, or Movies.",
+                { showPlaces() }
+            )
+        )
         entries.forEachIndexed { index, entry ->
             buttons.add(
                 Btn(
@@ -330,7 +465,9 @@ class MainActivity : Activity() {
         }
         currentBack = if (folderStack.size > 1) {
             { folderStack.removeAt(folderStack.lastIndex); renderFolder() }
-        } else null
+        } else {
+            { showPlaces() }
+        }
         showScreen(folder.name, body, buttons)
     }
 
@@ -474,9 +611,10 @@ class MainActivity : Activity() {
             ))
         }
         buttons.add(Btn(
-            "Choose a different folder",
-            "Choose a different folder for the cabinet to remember.",
-            { pickFolder() }
+            "Places",
+            "Places. Switch to Internal storage, Documents, Download, " +
+                "Pictures, Music, Movies, or another folder.",
+            { showPlaces() }
         ))
         buttons.add(Btn("Help", "Help. What My Filing Cabinet can and cannot do.", {
             showHelp { showFolderActions(folder, entries) }
@@ -616,13 +754,20 @@ class MainActivity : Activity() {
                                 }
                             } else if (index == 0) {
                                 folderStack.clear()
-                                prefs.edit().remove("treeUri").apply()
+                                val editor = prefs.edit()
+                                    .remove("treeUri")
+                                    .remove("lastTreeUri")
+                                    .remove("lastStack")
+                                    .remove("lastLabel")
+                                currentPlaceId?.let { editor.remove("place_" + it) }
+                                editor.apply()
                                 treeUri = null
+                                currentPlaceId = null
                             }
                         }
                         "Deleted ${entry.name}."
                     }) { message ->
-                        if (folderStack.isEmpty()) showWelcome()
+                        if (folderStack.isEmpty()) showPlaces()
                         else renderFolder(message)
                     }
                 }),
@@ -829,7 +974,7 @@ class MainActivity : Activity() {
                         showMessage(
                             "My Filing Cabinet",
                             "That did not work. " + plainError(error)
-                        ) { if (folderStack.isEmpty()) showWelcome() else renderFolder() }
+                        ) { if (folderStack.isEmpty()) showPlaces() else renderFolder() }
                     }
                 }
             }
@@ -994,7 +1139,7 @@ class MainActivity : Activity() {
     private fun showError(error: Throwable) {
         val message = "My Filing Cabinet hit a problem and stayed open. " +
             plainError(error)
-        currentBack = { if (folderStack.isEmpty()) showWelcome() else renderFolder() }
+        currentBack = { if (folderStack.isEmpty()) showPlaces() else renderFolder() }
         showScreen(
             "My Filing Cabinet",
             message,

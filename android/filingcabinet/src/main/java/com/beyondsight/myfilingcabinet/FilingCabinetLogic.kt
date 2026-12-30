@@ -27,8 +27,75 @@ data class CabinetEntry(
  * without Android. The Windows app lists folders first, then files,
  * each by name; Android does the same so the cabinet feels the same.
  */
+/** A place Kenneth can open from the cabinet's Places screen. */
+data class CabinetPlace(
+    val id: String,
+    val name: String,
+    /** External-storage document ID, for example primary:Documents. */
+    val documentId: String,
+    val description: String
+)
+
 object FilingCabinetLogic {
-    const val VERSION = "0.1.0"
+    const val VERSION = "0.1.1"
+
+    const val ANDROID_LIMIT =
+        "Android does not let any app view the entire file system. " +
+            "System folders and other apps' private files stay blocked. " +
+            "Places opens the folders Android allows, once you allow each one."
+
+    /** Places in the order TalkBack meets them. */
+    val PLACES = listOf(
+        CabinetPlace(
+            "internal", "Internal storage", "primary:",
+            "Internal storage. The main storage on this phone, with " +
+                "Documents, Download, Pictures, Music, and Movies inside it."
+        ),
+        CabinetPlace(
+            "documents", "Documents", "primary:Documents",
+            "Documents. Your documents folder."
+        ),
+        CabinetPlace(
+            "download", "Download", "primary:Download",
+            "Download. Files downloaded to this phone."
+        ),
+        CabinetPlace(
+            "pictures", "Pictures", "primary:Pictures",
+            "Pictures. Your pictures folder."
+        ),
+        CabinetPlace(
+            "music", "Music", "primary:Music",
+            "Music. Your music folder."
+        ),
+        CabinetPlace(
+            "movies", "Movies", "primary:Movies",
+            "Movies. Your movies folder."
+        )
+    )
+
+    fun placeById(id: String?): CabinetPlace? = PLACES.firstOrNull { it.id == id }
+
+    /**
+     * True when a granted folder already covers a place, so no new
+     * picker is needed. Internal storage (primary:) covers every
+     * place below it.
+     */
+    fun covers(grantedDocumentId: String, placeDocumentId: String): Boolean {
+        if (grantedDocumentId == placeDocumentId) return true
+        val granted = grantedDocumentId.trimEnd('/')
+        return placeDocumentId.startsWith("$granted/")
+    }
+
+    /** One content description for a Places row, read once. */
+    fun placeDescription(place: CabinetPlace, allowed: Boolean, index: Int, total: Int): String =
+        buildString {
+            append(place.description).append(" ")
+            append(
+                if (allowed) "Allowed already. Double tap to open."
+                else "Not allowed yet. Double tap, then choose Use this folder and Allow in Android's picker."
+            )
+            append(" ").append(index + 1).append(" of ").append(total).append(".")
+        }
 
     fun sorted(entries: List<CabinetEntry>): List<CabinetEntry> =
         entries.sortedWith(

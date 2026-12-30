@@ -14,7 +14,7 @@ audio-icon recordings, scheduled after an estimate of TalkBack
 finishing the name and cancelled by moving on.
 
 My Filing Cabinet is ported, as its own separate Android app
-(`android/filingcabinet/`, version 0.1.0), like Windows. Home
+(`android/filingcabinet/`, version 0.1.1), like Windows. Home
 opens it when installed and offers the download when it is not;
 App installer downloads it too, and Android asks permission to
 install it. The App installer also updates it: it compares the
@@ -23,8 +23,13 @@ GitHub and offers the update in plain words. Every APK the
 launcher downloads, its own updates included, is verified
 against its published SHA-256 checksum and size before the
 installer opens; a mismatch is deleted and never installed. Inside the cabinet, Android scoped storage is the
-plain limit: it only sees a folder Kenneth picks himself in
-Android's folder picker, and the permission is kept. There it
+plain limit: Android does not let any app view the entire file
+system, and system folders and other apps' private files stay
+blocked. The Places screen offers Internal storage, Documents,
+Download, Pictures, Music, and Movies, opening Android's folder
+picker at each place (Use this folder, then Allow); allowed
+places are remembered, places can be switched, another folder
+can be chosen, and the last folder reopens. There it
 lists folders and files, opens files with other apps, searches,
 renames, copies, cuts, pastes, deletes with confirmation (no
 Recycle Bin on Android, and it says so first), and creates
