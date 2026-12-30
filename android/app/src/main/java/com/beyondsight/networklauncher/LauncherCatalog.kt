@@ -27,17 +27,17 @@ enum class EntryAction {
  * install it; Home then opens the installed app.
  */
 object FilingCabinetInstall {
-    const val VERSION = "0.1.0"
+    const val VERSION = "0.1.1"
     const val PACKAGE = "com.beyondsight.myfilingcabinet"
     const val DEBUG_PACKAGE = "com.beyondsight.myfilingcabinet.debug"
     const val APK_URL =
         "https://github.com/BeyondSight22/network-launcher/releases/download/" +
-            "android-filing-cabinet-v0.1.0/My-Filing-Cabinet-Android-0.1.0-debug.apk"
-    const val APK_FILE = "My-Filing-Cabinet-Android-0.1.0-debug.apk"
-    /** Published SHA-256 of the 0.1.0 APK; verified before install. */
+            "android-filing-cabinet-v0.1.1/My-Filing-Cabinet-Android-0.1.1-debug.apk"
+    const val APK_FILE = "My-Filing-Cabinet-Android-0.1.1-debug.apk"
+    /** Published SHA-256 of the 0.1.1 APK; verified before install. */
     const val APK_SHA256 =
-        "071ead0719128f35d6d4097f57cc41dc2f53db197d7142e47f5e681a0e4efa2d"
-    const val APK_SIZE = 940711L
+        "f364bc3f7fee0c4ad7b5b117e1d6fdb63a80c45984a8d5f5fb0fce72322d5b15"
+    const val APK_SIZE = 946095L
 }
 
 data class LauncherEntry(
@@ -234,7 +234,7 @@ data class AndroidUpdate(
 
 /** Pure update-choice logic, unit-tested without Android. */
 object AndroidUpdaterLogic {
-    const val CURRENT_VERSION = "0.1.3"
+    const val CURRENT_VERSION = "0.1.4"
     private val tagPattern = Regex("""^android-v(\d+)\.(\d+)\.(\d+)-shell$""")
 
     fun versionFromTag(tag: String): String? =
